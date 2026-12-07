@@ -6,7 +6,7 @@ import type { WeightUnit } from '@/lib/units'
 import { cn } from '@/lib/utils'
 import { THEMES, type ThemeName } from '@/theme/themes'
 import { useTheme } from '@/theme/use-theme'
-import { downloadBackup, exportData, importData } from './backup'
+import { exportData, importData, saveBackup } from './backup'
 import { getSetting, setSetting } from './settings-repo'
 
 const REST_MIN_SEC = 30
@@ -127,10 +127,18 @@ function BackupSection() {
     }
   }
 
+  async function handleExport() {
+    try {
+      await saveBackup(await exportData(db))
+    } catch {
+      setMessage({ text: "Couldn't export the backup — please try again.", isError: true })
+    }
+  }
+
   return (
     <Section title="Backup">
       <p className="text-sm text-muted-foreground">Back up regularly — data lives only on this device.</p>
-      <button type="button" className={actionButtonClass} onClick={async () => downloadBackup(await exportData(db))}>
+      <button type="button" className={actionButtonClass} onClick={handleExport}>
         Export backup
       </button>
       <label className={cn(actionButtonClass, 'cursor-pointer')}>

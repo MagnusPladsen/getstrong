@@ -1,6 +1,6 @@
 import { createDb, type GetStrongDb } from '@/db/db'
 import type { Exercise } from '@/db/types'
-import { downloadBackup, exportData, importData } from './backup'
+import { exportData, importData, saveBackup } from './backup'
 
 const customExercise: Exercise = {
   id: 'custom-1',
@@ -91,32 +91,84 @@ describe('invalid imports leave existing rows unchanged', () => {
     expect(await target.exercises.toArray()).toEqual([customExercise])
   })
 
+  it('reports a row Dexie rejects as a damaged backup and keeps old data', async () => {
+    await target.exercises.add(customExercise)
+    const tables = Object.fromEntries(source.tables.map((table) => [table.name, [] as unknown[]]))
+    tables.exercises = [{ name: 'no primary key' }]
+    const json = JSON.stringify({ app: 'getstrong', schemaVersion: 1, exportedAt: 'now', tables })
+    await expect(importData(target, json)).rejects.toThrow('This backup is damaged and was not imported.')
+    expect(await target.exercises.toArray()).toEqual([customExercise])
+  })
+
   it('rolls back when a row fails mid-import', async () => {
     await target.exercises.add(customExercise)
     const tables = Object.fromEntries(source.tables.map((table) => [table.name, [] as unknown[]]))
     tables.exercises = [{ ...customExercise, id: 'new-1' }]
     tables.sessions = [{ id: 'dup' }, { id: 'dup' }]
     const json = JSON.stringify({ app: 'getstrong', schemaVersion: 1, exportedAt: 'now', tables })
-    await expect(importData(target, json)).rejects.toThrow()
+    await expect(importData(target, json)).rejects.toThrow('This backup is damaged and was not imported.')
     expect(await target.exercises.toArray()).toEqual([customExercise])
     expect(await target.sessions.count()).toBe(0)
   })
 })
 
-describe('downloadBackup', () => {
-  it('clicks a temporary link named with the local date', async () => {
-    const createObjectURL = vi.fn(() => 'blob:test')
-    const revokeObjectURL = vi.fn()
+describe('saveBackup', () => {
+  const createObjectURL = vi.fn(() => 'blob:test')
+  const revokeObjectURL = vi.fn()
+  let clicked: string[]
+
+  beforeEach(() => {
     Object.assign(URL, { createObjectURL, revokeObjectURL })
-    const clicked: string[] = []
-    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (this: HTMLAnchorElement) {
+    clicked = []
+    vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (this: HTMLAnchorElement) {
       clicked.push(this.download)
     })
-    downloadBackup(await exportData(source))
+    Object.assign(navigator, { canShare: undefined, share: undefined })
+  })
+
+  afterEach(() => {
+    vi.useRealTimers()
+    vi.restoreAllMocks()
+    revokeObjectURL.mockClear()
+  })
+
+  function expectedFileName(): string {
     const now = new Date()
     const pad = (value: number) => String(value).padStart(2, '0')
-    expect(clicked).toEqual([`getstrong-backup-${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}.json`])
+    return `getstrong-backup-${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}.json`
+  }
+
+  it('downloads through a temporary link and revokes the URL only after a delay', async () => {
+    const backup = await exportData(source)
+    vi.useFakeTimers({ toFake: ['setTimeout'] })
+    await saveBackup(backup)
+    expect(clicked).toEqual([expectedFileName()])
+    expect(revokeObjectURL).not.toHaveBeenCalled()
+    vi.advanceTimersByTime(40_000)
     expect(revokeObjectURL).toHaveBeenCalledWith('blob:test')
-    click.mockRestore()
+  })
+
+  it('shares the file when the browser can share files', async () => {
+    const share = vi.fn().mockResolvedValue(undefined)
+    Object.assign(navigator, { canShare: () => true, share })
+    await saveBackup(await exportData(source))
+    expect(share).toHaveBeenCalledTimes(1)
+    expect(share.mock.calls[0][0].files[0].name).toBe(expectedFileName())
+    expect(clicked).toEqual([])
+  })
+
+  it('stays silent when the user cancels the share', async () => {
+    Object.assign(navigator, {
+      canShare: () => true,
+      share: vi.fn().mockRejectedValue(new DOMException('cancelled', 'AbortError')),
+    })
+    await saveBackup(await exportData(source))
+    expect(clicked).toEqual([])
+  })
+
+  it('falls back to the download link when sharing fails', async () => {
+    Object.assign(navigator, { canShare: () => true, share: vi.fn().mockRejectedValue(new Error('nope')) })
+    await saveBackup(await exportData(source))
+    expect(clicked).toEqual([expectedFileName()])
   })
 })

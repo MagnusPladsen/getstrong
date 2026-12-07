@@ -9,7 +9,9 @@ export interface BackupFile {
 
 const NOT_A_BACKUP = 'This is not a GetStrong backup'
 const NEWER_VERSION = 'This backup is from a newer version of GetStrong'
+const DAMAGED_BACKUP = 'This backup is damaged and was not imported.'
 const SCHEMA_VERSION = 1
+const OBJECT_URL_LIFETIME_MS = 40_000
 const TRANSIENT_SETTING_KEYS = ['activeRest']
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -30,14 +32,38 @@ function localDateStamp(date: Date): string {
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
 }
 
-export function downloadBackup(file: BackupFile): void {
-  const blob = new Blob([JSON.stringify(file)], { type: 'application/json' })
+function backupFileName(): string {
+  return `getstrong-backup-${localDateStamp(new Date())}.json`
+}
+
+function downloadBlob(blob: Blob, fileName: string): void {
   const url = URL.createObjectURL(blob)
   const link = document.createElement('a')
   link.href = url
-  link.download = `getstrong-backup-${localDateStamp(new Date())}.json`
+  link.download = fileName
   link.click()
-  URL.revokeObjectURL(url)
+  setTimeout(() => URL.revokeObjectURL(url), OBJECT_URL_LIFETIME_MS)
+}
+
+function isAbortError(error: unknown): boolean {
+  return error instanceof DOMException && error.name === 'AbortError'
+}
+
+async function shareFile(file: File): Promise<boolean> {
+  if (!navigator.canShare?.({ files: [file] })) return false
+  try {
+    await navigator.share({ files: [file] })
+    return true
+  } catch (error) {
+    return isAbortError(error)
+  }
+}
+
+export async function saveBackup(backup: BackupFile): Promise<void> {
+  const fileName = backupFileName()
+  const blob = new Blob([JSON.stringify(backup)], { type: 'application/json' })
+  const wasShared = await shareFile(new File([blob], fileName, { type: 'application/json' }))
+  if (!wasShared) downloadBlob(blob, fileName)
 }
 
 function parseBackup(db: GetStrongDb, json: string): Record<string, unknown[]> {
@@ -55,13 +81,21 @@ function parseBackup(db: GetStrongDb, json: string): Record<string, unknown[]> {
   return tables as Record<string, unknown[]>
 }
 
-export async function importData(db: GetStrongDb, json: string): Promise<{ sessions: number; exercises: number }> {
-  const tables = parseBackup(db, json)
-  await db.transaction('rw', db.tables, async () => {
+function replaceAllTables(db: GetStrongDb, tables: Record<string, unknown[]>): Promise<void> {
+  return db.transaction('rw', db.tables, async () => {
     for (const table of db.tables) {
       await table.clear()
       await table.bulkAdd(tables[table.name])
     }
   })
+}
+
+export async function importData(db: GetStrongDb, json: string): Promise<{ sessions: number; exercises: number }> {
+  const tables = parseBackup(db, json)
+  try {
+    await replaceAllTables(db, tables)
+  } catch {
+    throw new Error(DAMAGED_BACKUP)
+  }
   return { sessions: tables.sessions.length, exercises: tables.exercises.length }
 }

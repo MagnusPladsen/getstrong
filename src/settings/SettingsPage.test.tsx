@@ -27,3 +27,15 @@ test('unit toggle persists and a theme swatch applies the theme', async () => {
   expect(ember).toHaveAttribute('aria-pressed', 'true')
   expect(screen.getByRole('button', { name: 'Volt' })).toHaveAttribute('aria-pressed', 'false')
 })
+
+test('shows a readable error when the export fails', async () => {
+  const user = userEvent.setup()
+  vi.spyOn(db, 'transaction').mockRejectedValueOnce(new Error('boom'))
+  render(
+    <MemoryRouter initialEntries={['/settings']}>
+      <App />
+    </MemoryRouter>,
+  )
+  await user.click(await screen.findByRole('button', { name: 'Export backup' }))
+  expect(await screen.findByRole('alert')).toHaveTextContent("Couldn't export the backup")
+})
