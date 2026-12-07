@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { REST_FINISHED_EVENT } from './rest-alert'
 import { remainingSec, type RestTimerState } from './rest-timer'
 
+const BANNER_HEIGHT_VARIABLE = '--gs-rest-banner-height'
 const FLASH_DURATION_MS = 600
 const TICK_INTERVAL_MS = 250
 
@@ -12,6 +13,18 @@ function useNow(): number {
     return () => clearInterval(intervalId)
   }, [])
   return now
+}
+
+function usePublishBannerHeight() {
+  const bannerRef = useRef<HTMLElement>(null)
+  useEffect(() => {
+    const root = document.documentElement
+    root.style.setProperty(BANNER_HEIGHT_VARIABLE, `${bannerRef.current?.offsetHeight ?? 0}px`)
+    return () => {
+      root.style.removeProperty(BANNER_HEIGHT_VARIABLE)
+    }
+  }, [])
+  return bannerRef
 }
 
 function formatClock(totalSeconds: number): string {
@@ -31,15 +44,17 @@ const BANNER_BUTTON_CLASS =
 
 export default function RestTimerBanner({ state, onAdjust, onSkip }: RestTimerBannerProps) {
   const now = useNow()
+  const bannerRef = usePublishBannerHeight()
   const remaining = remainingSec(state, now)
   const progressPercent = state.durationSec > 0 ? Math.min(100, (remaining / state.durationSec) * 100) : 0
 
   return (
     <section
+      ref={bannerRef}
       aria-label="Rest timer"
       className="fixed inset-x-0 z-40 mx-auto flex max-w-xl flex-col gap-2 rounded-t-2xl p-3 shadow-lg"
       style={{
-        bottom: 'calc(72px + env(safe-area-inset-bottom))',
+        bottom: 'calc(var(--gs-tab-bar-height) + env(safe-area-inset-bottom))',
         background: 'var(--gs-accent)',
         color: 'var(--gs-on-accent)',
       }}

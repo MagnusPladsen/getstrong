@@ -34,3 +34,10 @@ test('flashes full screen on rest-finished and then goes away', async () => {
   expect(screen.getByTestId('rest-flash')).toHaveClass('pointer-events-none')
   await waitFor(() => expect(screen.queryByTestId('rest-flash')).not.toBeInTheDocument(), { timeout: 1500 })
 })
+
+test('publishes its height for the page padding and removes it on unmount', () => {
+  const { unmount } = render(<RestTimerBanner state={startRest(90, START)} onAdjust={() => {}} onSkip={() => {}} />)
+  expect(document.documentElement.style.getPropertyValue('--gs-rest-banner-height')).toBe('0px')
+  unmount()
+  expect(document.documentElement.style.getPropertyValue('--gs-rest-banner-height')).toBe('')
+})

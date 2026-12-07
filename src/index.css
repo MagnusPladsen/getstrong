@@ -49,6 +49,7 @@
 }
 
 :root {
+    --gs-tab-bar-height: 72px;
     --gs-bg: #0A0A0A;
     --gs-surface: #161616;
     --gs-surface-2: #222222;

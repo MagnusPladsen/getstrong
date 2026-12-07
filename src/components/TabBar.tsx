@@ -81,7 +81,7 @@ export default function TabBar() {
   return (
     <nav
       aria-label="Main"
-      className="fixed inset-x-0 bottom-0 z-50 flex h-[72px] box-content border-t border-border bg-card pb-[env(safe-area-inset-bottom)]"
+      className="fixed inset-x-0 bottom-0 z-50 flex h-[var(--gs-tab-bar-height)] box-content border-t border-border bg-card pb-[env(safe-area-inset-bottom)]"
     >
       {TABS.map((tab) => (
         <NavLink
