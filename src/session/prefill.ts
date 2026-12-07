@@ -1,5 +1,6 @@
 import type { GetStrongDb } from '@/db/db'
 import type { SetEntry, SetType } from '@/db/types'
+import { formatDuration } from '@/lib/parse-number'
 import { kgToDisplay, type WeightUnit } from '@/lib/units'
 
 export type PrefilledValues = Pick<SetEntry, 'weightKg' | 'reps' | 'durationSec' | 'distanceM'>
@@ -38,14 +39,6 @@ function formatNumber(value: number): string {
 
 function formatWeight(weightKg: number, unit: WeightUnit): string {
   return formatNumber(kgToDisplay(weightKg, unit))
-}
-
-function formatDuration(totalSeconds: number): string {
-  const hours = Math.floor(totalSeconds / 3600)
-  const minutes = Math.floor((totalSeconds % 3600) / 60)
-  const seconds = String(totalSeconds % 60).padStart(2, '0')
-  if (hours === 0) return `${minutes}:${seconds}`
-  return `${hours}:${String(minutes).padStart(2, '0')}:${seconds}`
 }
 
 function formatWeightReps(set: SetEntry, unit: WeightUnit): string {

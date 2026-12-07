@@ -1,6 +1,6 @@
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { MemoryRouter } from 'react-router'
+import { MemoryRouter, useNavigate } from 'react-router'
 import App from '@/App'
 import { db } from '@/db/db'
 import type { Exercise } from '@/db/types'
@@ -83,4 +83,28 @@ test('typing a sticky note on the detail page and blurring persists it for the n
 
   renderAt('/exercises/push-press')
   expect(await screen.findByRole('textbox', { name: 'Sticky note' })).toHaveValue('drive through heels')
+})
+
+function GoToCurl() {
+  const navigate = useNavigate()
+  return (
+    <button type="button" onClick={() => navigate('/exercises/curl')}>
+      Go to curl
+    </button>
+  )
+}
+
+test('a sticky note draft does not carry over to the next exercise', async () => {
+  await db.stickyNotes.clear()
+  const user = userEvent.setup()
+  render(
+    <MemoryRouter initialEntries={['/exercises/push-press']}>
+      <App />
+      <GoToCurl />
+    </MemoryRouter>,
+  )
+  await user.type(await screen.findByRole('textbox', { name: 'Sticky note' }), '   ')
+  await user.click(screen.getByRole('button', { name: 'Go to curl' }))
+  expect(await screen.findByRole('heading', { name: 'Cable Curl' })).toBeInTheDocument()
+  expect(await screen.findByRole('textbox', { name: 'Sticky note' })).toHaveValue('')
 })

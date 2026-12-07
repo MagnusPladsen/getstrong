@@ -1,0 +1,154 @@
+import { render, screen, waitFor, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { MemoryRouter } from 'react-router'
+import App from '@/App'
+import { db } from '@/db/db'
+import type { Exercise } from '@/db/types'
+import ActiveSessionPage from './ActiveSessionPage'
+import { addExerciseToSession, addSet, startSession } from './session-repo'
+
+const bench: Exercise = {
+  id: 'bench',
+  name: 'Bench Press',
+  group: 'chest',
+  equipment: 'barbell',
+  primaryMuscles: ['chest'],
+  secondaryMuscles: ['triceps'],
+  instructions: [],
+  setType: 'weight_reps',
+  isCustom: false,
+  archived: false,
+}
+
+beforeEach(async () => {
+  await Promise.all([
+    db.exercises.clear(),
+    db.templates.clear(),
+    db.sessions.clear(),
+    db.sessionExercises.clear(),
+    db.sets.clear(),
+    db.stickyNotes.clear(),
+    db.settings.clear(),
+  ])
+  await db.exercises.add(bench)
+})
+
+afterEach(() => vi.restoreAllMocks())
+
+function renderWorkout() {
+  return render(
+    <MemoryRouter initialEntries={['/workout']}>
+      <App />
+    </MemoryRouter>,
+  )
+}
+
+async function startWithBench() {
+  const session = await startSession(db, {})
+  const sessionExercise = await addExerciseToSession(db, session.id, bench.id)
+  return { session, sessionExercise }
+}
+
+test('Workout tab starts an empty workout', async () => {
+  const user = userEvent.setup()
+  await db.templates.add({ id: 'push', name: 'Push Day', isDefault: true, archived: false, exercises: [], updatedAt: 1 })
+  renderWorkout()
+  expect(await screen.findByRole('button', { name: /Push Day/ })).toBeInTheDocument()
+  expect(screen.getByRole('link', { name: 'Edit templates' })).toHaveAttribute('href', '/templates')
+
+  await user.click(screen.getByRole('button', { name: 'Start empty workout' }))
+  expect(await screen.findByRole('button', { name: 'Finish' })).toBeInTheDocument()
+  expect(await db.sessions.count()).toBe(1)
+})
+
+test('typing 82,5 and blurring saves 82.5 kg', async () => {
+  const user = userEvent.setup()
+  const { sessionExercise } = await startWithBench()
+  renderWorkout()
+  const field = await screen.findByRole('textbox', { name: 'Set 1 kg' })
+  await user.type(field, '82,5')
+  await user.tab()
+  await waitFor(async () => {
+    const [set] = await db.sets.where('sessionExerciseId').equals(sessionExercise.id).toArray()
+    expect(set.weightKg).toBe(82.5)
+  })
+})
+
+test('shows the exercise card, adds a set and reports completed sets', async () => {
+  const user = userEvent.setup()
+  await db.stickyNotes.put({ exerciseId: bench.id, text: 'Seat on 4', updatedAt: 1 })
+  const { sessionExercise } = await startWithBench()
+  const onSetCompleted = vi.fn()
+  render(
+    <MemoryRouter>
+      <ActiveSessionPage onSetCompleted={onSetCompleted} />
+    </MemoryRouter>,
+  )
+  const card = await screen.findByRole('region', { name: 'Bench Press' })
+  expect(within(card).getByText('Chest')).toBeInTheDocument()
+  expect(within(card).getByText('Seat on 4')).toBeInTheDocument()
+
+  await user.click(within(card).getByRole('button', { name: 'Add set' }))
+  expect(await within(card).findByRole('textbox', { name: 'Set 2 kg' })).toBeInTheDocument()
+
+  await user.type(within(card).getByRole('textbox', { name: 'Set 1 kg' }), '100')
+  await user.type(within(card).getByRole('textbox', { name: 'Set 1 Reps' }), '5')
+  await user.tab()
+  await user.click(within(card).getByRole('button', { name: 'Mark set 1 done' }))
+  await waitFor(() => expect(onSetCompleted).toHaveBeenCalledTimes(1))
+  expect(onSetCompleted.mock.calls[0][0]).toMatchObject({ sessionExerciseId: sessionExercise.id, done: true })
+  expect(await screen.findByText('500 kg')).toBeInTheDocument()
+
+  await user.click(within(card).getByRole('button', { name: 'Mark set 1 not done' }))
+  await within(card).findByRole('button', { name: 'Mark set 1 done' })
+  expect(onSetCompleted).toHaveBeenCalledTimes(1)
+})
+
+test('saves the exercise note and the workout comment on blur', async () => {
+  const user = userEvent.setup()
+  const { session, sessionExercise } = await startWithBench()
+  renderWorkout()
+  await user.click(await screen.findByRole('button', { name: 'Bench Press options' }))
+  await user.click(screen.getByRole('menuitem', { name: 'Edit note' }))
+  await user.type(screen.getByRole('textbox', { name: 'Bench Press note' }), 'Felt heavy')
+  await user.type(screen.getByRole('textbox', { name: 'Workout comment' }), 'Good day')
+  await user.tab()
+  await waitFor(async () => {
+    expect((await db.sessionExercises.get(sessionExercise.id))?.note).toBe('Felt heavy')
+    expect((await db.sessions.get(session.id))?.comment).toBe('Good day')
+  })
+})
+
+test('finish removes untouched rows and navigates to the session in history', async () => {
+  const user = userEvent.setup()
+  vi.spyOn(window, 'confirm').mockReturnValue(true)
+  const { session, sessionExercise } = await startWithBench()
+  await addSet(db, sessionExercise.id)
+  renderWorkout()
+  await user.type(await screen.findByRole('textbox', { name: 'Set 1 kg' }), '60')
+  await user.type(screen.getByRole('textbox', { name: 'Set 1 Reps' }), '8')
+  await user.click(screen.getByRole('button', { name: 'Mark set 1 done' }))
+  await screen.findByRole('button', { name: 'Mark set 1 not done' })
+
+  await user.click(screen.getByRole('button', { name: 'Finish' }))
+  expect(window.confirm).toHaveBeenCalledWith('Finish workout?')
+  expect(await screen.findByRole('heading', { name: 'Session' })).toBeInTheDocument()
+  const sets = await db.sets.where('sessionId').equals(session.id).toArray()
+  expect(sets).toHaveLength(1)
+  expect(sets[0]).toMatchObject({ weightKg: 60, reps: 8, done: true })
+  expect((await db.sessions.get(session.id))?.endedAt).toBeDefined()
+})
+
+test('discard asks first and returns to the start screen', async () => {
+  const user = userEvent.setup()
+  const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false)
+  await startWithBench()
+  renderWorkout()
+  await user.click(await screen.findByRole('button', { name: 'Discard workout' }))
+  expect(await db.sessions.count()).toBe(1)
+
+  confirm.mockReturnValue(true)
+  await user.click(screen.getByRole('button', { name: 'Discard workout' }))
+  expect(await screen.findByRole('button', { name: 'Start empty workout' })).toBeInTheDocument()
+  expect(await db.sessions.count()).toBe(0)
+})

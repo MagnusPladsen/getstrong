@@ -30,6 +30,18 @@ test('applyTheme sets color-scheme from the theme brightness', () => {
   expect(document.documentElement.style.colorScheme).toBe('dark')
 })
 
+test('applyTheme sets the done-row tint from the accent, lighter on light themes', () => {
+  applyTheme('volt', document.documentElement)
+  expect(document.documentElement.style.getPropertyValue('--gs-done-tint')).toBe(
+    'color-mix(in srgb, #A3E635 14%, transparent)',
+  )
+  applyTheme('sage-light', document.documentElement)
+  expect(document.documentElement.style.getPropertyValue('--gs-done-tint')).toBe(
+    `color-mix(in srgb, ${THEMES['sage-light'].colors.accent} 10%, transparent)`,
+  )
+  applyTheme('volt', document.documentElement)
+})
+
 test('isThemeName rejects inherited object keys', () => {
   expect(isThemeName('toString')).toBe(false)
   expect(isThemeName('constructor')).toBe(false)

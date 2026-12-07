@@ -49,7 +49,7 @@ export default function ExerciseDetailPage() {
       <MuscleDiagram primary={exercise.primaryMuscles} secondary={exercise.secondaryMuscles} />
       <MuscleChips title="Primary muscles" muscles={exercise.primaryMuscles} />
       <MuscleChips title="Secondary muscles" muscles={exercise.secondaryMuscles} />
-      <StickyNoteEditor exerciseId={exercise.id} />
+      <StickyNoteEditor key={exercise.id} exerciseId={exercise.id} />
       {exercise.instructions.length > 0 && (
         <section aria-label="How to" className="flex flex-col gap-2">
           <h2 className="text-lg font-semibold">How to</h2>

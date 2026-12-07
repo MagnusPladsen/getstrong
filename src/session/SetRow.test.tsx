@@ -1,0 +1,135 @@
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import type { SetEntry, SetType } from '@/db/types'
+import SetRow from './SetRow'
+
+const baseSet: SetEntry = {
+  id: 'set-1',
+  sessionId: 'session',
+  sessionExerciseId: 'session-exercise',
+  exerciseId: 'exercise',
+  order: 0,
+  done: false,
+}
+
+function renderRow(setType: SetType, set: Partial<SetEntry> = {}, handlers: Partial<Parameters<typeof SetRow>[0]> = {}) {
+  return render(
+    <table>
+      <tbody>
+        <SetRow
+          set={{ ...baseSet, ...set }}
+          setType={setType}
+          unit="kg"
+          onSave={() => {}}
+          onToggleDone={() => {}}
+          onMove={() => {}}
+          onRemove={() => {}}
+          {...handlers}
+        />
+      </tbody>
+    </table>,
+  )
+}
+
+function inputNames(): string[] {
+  return screen.getAllByRole('textbox').map((input) => input.getAttribute('aria-label') ?? '')
+}
+
+test.each<[SetType, string[]]>([
+  ['weight_reps', ['Set 1 kg', 'Set 1 Reps']],
+  ['bodyweight_reps', ['Set 1 +kg', 'Set 1 Reps']],
+  ['time', ['Set 1 Time']],
+  ['distance_time', ['Set 1 km', 'Set 1 Time']],
+])('SetRow shows the right inputs for %s', (setType, names) => {
+  renderRow(setType)
+  expect(inputNames()).toEqual(names)
+})
+
+test('inputs use a numeric keyboard', () => {
+  renderRow('weight_reps')
+  expect(screen.getByRole('textbox', { name: 'Set 1 kg' })).toHaveAttribute('inputmode', 'decimal')
+  expect(screen.getByRole('textbox', { name: 'Set 1 Reps' })).toHaveAttribute('inputmode', 'numeric')
+})
+
+test('shows stored values converted to the display unit and the previous set', () => {
+  render(
+    <table>
+      <tbody>
+        <SetRow
+          set={{ ...baseSet, weightKg: 100, reps: 5 }}
+          setType="weight_reps"
+          unit="lb"
+          previous={{ ...baseSet, weightKg: 100, reps: 3, done: true }}
+          onSave={() => {}}
+          onToggleDone={() => {}}
+          onMove={() => {}}
+          onRemove={() => {}}
+        />
+      </tbody>
+    </table>,
+  )
+  expect(screen.getByRole('textbox', { name: 'Set 1 lb' })).toHaveValue('220.5')
+  expect(screen.getByText('220.5 × 3')).toBeInTheDocument()
+})
+
+test('Enter saves the parsed value, unparseable input resets, empty input clears', async () => {
+  const user = userEvent.setup()
+  const onSave = vi.fn()
+  renderRow('time', { durationSec: 60 }, { onSave })
+  const field = screen.getByRole('textbox', { name: 'Set 1 Time' })
+  expect(field).toHaveValue('1:00')
+
+  await user.clear(field)
+  await user.type(field, '1:30{Enter}')
+  expect(onSave).toHaveBeenLastCalledWith({ durationSec: 90 })
+  expect(field).not.toHaveFocus()
+
+  await user.clear(field)
+  await user.type(field, 'abc')
+  await user.tab()
+  expect(onSave).toHaveBeenCalledTimes(1)
+  expect(field).toHaveValue('1:00')
+
+  await user.clear(field)
+  await user.tab()
+  expect(onSave).toHaveBeenLastCalledWith({ durationSec: undefined })
+})
+
+test('blurring an unchanged field does not save', async () => {
+  const user = userEvent.setup()
+  const onSave = vi.fn()
+  renderRow('weight_reps', { weightKg: 80, isPrefilled: true }, { onSave })
+  await user.click(screen.getByRole('textbox', { name: 'Set 1 kg' }))
+  await user.tab()
+  expect(onSave).not.toHaveBeenCalled()
+})
+
+test('distance is entered in km and stored in metres', async () => {
+  const user = userEvent.setup()
+  const onSave = vi.fn()
+  renderRow('distance_time', {}, { onSave })
+  await user.type(screen.getByRole('textbox', { name: 'Set 1 km' }), '5,2')
+  await user.tab()
+  expect(onSave).toHaveBeenLastCalledWith({ distanceM: 5200 })
+})
+
+test('done button reflects state and the set menu offers move and remove', async () => {
+  const user = userEvent.setup()
+  const onToggleDone = vi.fn()
+  const onMove = vi.fn()
+  const onRemove = vi.fn()
+  renderRow('weight_reps', { done: true }, { onToggleDone, onMove, onRemove })
+  const doneButton = screen.getByRole('button', { name: 'Mark set 1 not done' })
+  expect(doneButton).toHaveAttribute('aria-pressed', 'true')
+  await user.click(doneButton)
+  expect(onToggleDone).toHaveBeenCalled()
+
+  await user.click(screen.getByRole('button', { name: 'Set 1 options' }))
+  await user.click(screen.getByRole('menuitem', { name: 'Move down' }))
+  expect(onMove).toHaveBeenCalledWith('down')
+  expect(screen.queryByRole('menu')).not.toBeInTheDocument()
+
+  await user.click(screen.getByRole('button', { name: 'Set 1 options' }))
+  await user.click(screen.getByRole('menuitem', { name: 'Remove set' }))
+  expect(onRemove).toHaveBeenCalled()
+})

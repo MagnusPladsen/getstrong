@@ -1,0 +1,192 @@
+import { Check } from 'lucide-react'
+import type { KeyboardEvent } from 'react'
+import { OverflowMenu } from '@/components/OverflowMenu'
+import type { SetEntry, SetType } from '@/db/types'
+import { formatDuration, parseDuration, parseNumberInput } from '@/lib/parse-number'
+import { useDraft } from '@/lib/use-draft'
+import { displayToKg, kgToDisplay, type WeightUnit } from '@/lib/units'
+import { cn } from '@/lib/utils'
+import { formatPrevious } from './prefill'
+
+export type SetPatch = Partial<Pick<SetEntry, 'weightKg' | 'reps' | 'durationSec' | 'distanceM'>>
+export type MoveDirection = 'up' | 'down'
+
+interface FieldDefinition {
+  label: string
+  inputMode: 'decimal' | 'numeric'
+  format: (set: SetEntry) => string
+  parse: (raw: string) => SetPatch | undefined
+  clear: SetPatch
+}
+
+const METRES_PER_KM = 1000
+
+function formatOptional(value: number | undefined, toText: (value: number) => string = String): string {
+  return value === undefined ? '' : toText(value)
+}
+
+function parseInto<Key extends keyof SetPatch>(
+  key: Key,
+  parse: (raw: string) => number | undefined,
+  toStored: (value: number) => number = (value) => value,
+) {
+  return (raw: string): SetPatch | undefined => {
+    const value = parse(raw)
+    return value === undefined ? undefined : { [key]: toStored(value) }
+  }
+}
+
+function weightField(label: string, unit: WeightUnit): FieldDefinition {
+  return {
+    label,
+    inputMode: 'decimal',
+    format: (set) => formatOptional(set.weightKg, (kg) => String(kgToDisplay(kg, unit))),
+    parse: parseInto('weightKg', parseNumberInput, (value) => displayToKg(value, unit)),
+    clear: { weightKg: undefined },
+  }
+}
+
+const REPS_FIELD: FieldDefinition = {
+  label: 'Reps',
+  inputMode: 'numeric',
+  format: (set) => formatOptional(set.reps),
+  parse: parseInto('reps', parseNumberInput, Math.round),
+  clear: { reps: undefined },
+}
+
+const TIME_FIELD: FieldDefinition = {
+  label: 'Time',
+  inputMode: 'decimal',
+  format: (set) => formatOptional(set.durationSec, formatDuration),
+  parse: parseInto('durationSec', parseDuration),
+  clear: { durationSec: undefined },
+}
+
+const DISTANCE_FIELD: FieldDefinition = {
+  label: 'km',
+  inputMode: 'decimal',
+  format: (set) => formatOptional(set.distanceM, (metres) => String(metres / METRES_PER_KM)),
+  parse: parseInto('distanceM', parseNumberInput, (km) => Math.round(km * METRES_PER_KM)),
+  clear: { distanceM: undefined },
+}
+
+function getSetFields(setType: SetType, unit: WeightUnit): FieldDefinition[] {
+  switch (setType) {
+    case 'weight_reps':
+      return [weightField(unit, unit), REPS_FIELD]
+    case 'bodyweight_reps':
+      return [weightField(`+${unit}`, unit), REPS_FIELD]
+    case 'time':
+      return [TIME_FIELD]
+    case 'distance_time':
+      return [DISTANCE_FIELD, TIME_FIELD]
+  }
+}
+
+interface SetFieldInputProps {
+  field: FieldDefinition
+  set: SetEntry
+  setNumber: number
+  onSave: (patch: SetPatch) => void
+}
+
+function blurOnEnter(event: KeyboardEvent<HTMLInputElement>) {
+  if (event.key === 'Enter') event.currentTarget.blur()
+}
+
+function SetFieldInput({ field, set, setNumber, onSave }: SetFieldInputProps) {
+  const storedText = field.format(set)
+  const [draft, setDraft] = useDraft(storedText)
+
+  function handleBlur() {
+    if (draft === storedText) return
+    if (draft.trim() === '') return onSave(field.clear)
+    const patch = field.parse(draft)
+    if (patch) onSave(patch)
+    else setDraft(storedText)
+  }
+
+  return (
+    <input
+      type="text"
+      inputMode={field.inputMode}
+      aria-label={`Set ${setNumber} ${field.label}`}
+      value={draft}
+      onChange={(event) => setDraft(event.target.value)}
+      onBlur={handleBlur}
+      onKeyDown={blurOnEnter}
+      className="h-11 w-full min-w-0 rounded-md border border-border bg-background text-center tabular-nums"
+    />
+  )
+}
+
+interface SetTableHeaderProps {
+  setType: SetType
+  unit: WeightUnit
+}
+
+export function SetTableHeader({ setType, unit }: SetTableHeaderProps) {
+  return (
+    <thead className="text-xs uppercase text-muted-foreground">
+      <tr>
+        <th scope="col" className="w-8 py-1 font-medium">Set</th>
+        <th scope="col" className="px-1 py-1 text-left font-medium">Previous</th>
+        {getSetFields(setType, unit).map((field) => (
+          <th key={field.label} scope="col" className="w-16 px-1 py-1 font-medium">{field.label}</th>
+        ))}
+        <th scope="col" className="w-11 py-1 font-medium"><span className="sr-only">Done</span></th>
+        <th scope="col" className="w-11 py-1 font-medium"><span className="sr-only">Options</span></th>
+      </tr>
+    </thead>
+  )
+}
+
+interface SetRowProps {
+  set: SetEntry
+  setType: SetType
+  unit: WeightUnit
+  previous?: SetEntry
+  onSave: (patch: SetPatch) => void
+  onToggleDone: () => void
+  onMove: (direction: MoveDirection) => void
+  onRemove: () => void
+}
+
+export default function SetRow({ set, setType, unit, previous, onSave, onToggleDone, onMove, onRemove }: SetRowProps) {
+  const setNumber = set.order + 1
+  return (
+    <tr className={cn('transition-colors', set.done && 'bg-[var(--gs-done-tint)]')}>
+      <td className="py-1 text-center font-medium tabular-nums">{setNumber}</td>
+      <td className="truncate px-1 py-1 text-sm text-muted-foreground">{formatPrevious(previous, setType, unit)}</td>
+      {getSetFields(setType, unit).map((field) => (
+        <td key={field.label} className="px-1 py-1">
+          <SetFieldInput field={field} set={set} setNumber={setNumber} onSave={onSave} />
+        </td>
+      ))}
+      <td className="py-1">
+        <button
+          type="button"
+          aria-label={set.done ? `Mark set ${setNumber} not done` : `Mark set ${setNumber} done`}
+          aria-pressed={set.done}
+          onClick={onToggleDone}
+          className={cn(
+            'flex size-11 items-center justify-center rounded-lg border border-border',
+            set.done && 'border-primary bg-primary text-primary-foreground',
+          )}
+        >
+          <Check aria-hidden="true" className="size-5" />
+        </button>
+      </td>
+      <td className="py-1">
+        <OverflowMenu
+          label={`Set ${setNumber} options`}
+          items={[
+            { label: 'Move up', onSelect: () => onMove('up') },
+            { label: 'Move down', onSelect: () => onMove('down') },
+            { label: 'Remove set', onSelect: onRemove },
+          ]}
+        />
+      </td>
+    </tr>
+  )
+}

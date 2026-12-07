@@ -1,0 +1,143 @@
+import { Pin, Plus } from 'lucide-react'
+import { useState } from 'react'
+import { OverflowMenu } from '@/components/OverflowMenu'
+import { db } from '@/db/db'
+import type { Exercise, SessionExercise, SetEntry } from '@/db/types'
+import { formatMuscleLabel } from '@/exercises/muscles'
+import type { WeightUnit } from '@/lib/units'
+import { useDraft } from '@/lib/use-draft'
+import { setExerciseNote } from './notes-repo'
+import {
+  addSet,
+  moveExercise,
+  moveSet,
+  removeExerciseFromSession,
+  removeSet,
+  toggleSetDone,
+  updateSet,
+} from './session-repo'
+import SetRow, { SetTableHeader } from './SetRow'
+
+interface ExerciseCardProps {
+  sessionExercise: SessionExercise
+  exercise: Exercise
+  sets: SetEntry[]
+  previousSets: SetEntry[]
+  stickyNote: string
+  unit: WeightUnit
+  onSetCompleted?: (set: SetEntry) => void
+}
+
+function StickyNoteBanner({ text }: { text: string }) {
+  return (
+    <p className="flex items-start gap-2 rounded-lg bg-muted px-3 py-2 text-sm">
+      <Pin aria-label="Sticky note" className="mt-0.5 size-4 shrink-0 text-primary" />
+      <span className="whitespace-pre-wrap">{text}</span>
+    </p>
+  )
+}
+
+interface ExerciseNoteFieldProps {
+  sessionExercise: SessionExercise
+  exerciseName: string
+}
+
+function ExerciseNoteField({ sessionExercise, exerciseName }: ExerciseNoteFieldProps) {
+  const [draft, setDraft] = useDraft(sessionExercise.note)
+
+  function handleBlur() {
+    if (draft !== sessionExercise.note) void setExerciseNote(db, sessionExercise.id, draft)
+  }
+
+  return (
+    <textarea
+      aria-label={`${exerciseName} note`}
+      placeholder="Note for this workout"
+      value={draft}
+      rows={2}
+      autoFocus={sessionExercise.note === ''}
+      onChange={(event) => setDraft(event.target.value)}
+      onBlur={handleBlur}
+      className="min-h-11 rounded-lg border border-border bg-background p-3"
+    />
+  )
+}
+
+function confirmRemoveExercise(exercise: Exercise, sessionExerciseId: string) {
+  if (window.confirm(`Remove ${exercise.name} from this workout?`)) {
+    void removeExerciseFromSession(db, sessionExerciseId)
+  }
+}
+
+export default function ExerciseCard({
+  sessionExercise,
+  exercise,
+  sets,
+  previousSets,
+  stickyNote,
+  unit,
+  onSetCompleted,
+}: ExerciseCardProps) {
+  const [isEditingNote, setIsEditingNote] = useState(false)
+  const headingId = `exercise-${sessionExercise.id}`
+  const isNoteVisible = isEditingNote || sessionExercise.note.trim() !== ''
+
+  async function handleToggleDone(setId: string) {
+    const toggled = await toggleSetDone(db, setId)
+    if (toggled.done) onSetCompleted?.(toggled)
+  }
+
+  return (
+    <section aria-labelledby={headingId} className="flex flex-col gap-3 rounded-xl border border-border bg-card p-3">
+      <header className="flex items-start justify-between gap-2">
+        <div className="flex flex-col gap-2">
+          <h2 id={headingId} className="text-lg font-bold text-primary">{exercise.name}</h2>
+          <ul className="flex flex-wrap gap-1">
+            {exercise.primaryMuscles.map((muscle) => (
+              <li key={muscle} className="rounded-full bg-muted px-2 py-0.5 text-xs">
+                {formatMuscleLabel(muscle)}
+              </li>
+            ))}
+          </ul>
+        </div>
+        <OverflowMenu
+          label={`${exercise.name} options`}
+          items={[
+            { label: 'Move up', onSelect: () => void moveExercise(db, sessionExercise.id, 'up') },
+            { label: 'Move down', onSelect: () => void moveExercise(db, sessionExercise.id, 'down') },
+            { label: 'Edit note', onSelect: () => setIsEditingNote(true) },
+            { label: 'Remove exercise', onSelect: () => confirmRemoveExercise(exercise, sessionExercise.id) },
+          ]}
+        />
+      </header>
+      {stickyNote.trim() !== '' && <StickyNoteBanner text={stickyNote} />}
+      {isNoteVisible && <ExerciseNoteField sessionExercise={sessionExercise} exerciseName={exercise.name} />}
+      <table className="w-full table-fixed border-collapse">
+        <SetTableHeader setType={exercise.setType} unit={unit} />
+        <tbody>
+          {sets.map((set, index) => (
+            <SetRow
+              key={set.id}
+              set={set}
+              setType={exercise.setType}
+              unit={unit}
+              previous={previousSets[index]}
+              onSave={(patch) => void updateSet(db, set.id, patch)}
+              onToggleDone={() => void handleToggleDone(set.id)}
+              onMove={(direction) => void moveSet(db, set.id, direction)}
+              onRemove={() => void removeSet(db, set.id)}
+            />
+          ))}
+        </tbody>
+      </table>
+      <button
+        type="button"
+        onClick={() => void addSet(db, sessionExercise.id)}
+        className="flex min-h-11 items-center justify-center gap-2 rounded-lg bg-muted font-medium"
+      >
+        <Plus aria-hidden="true" className="size-4" />
+        Add set
+      </button>
+    </section>
+  )
+}
