@@ -1,0 +1,104 @@
+import type { ReactNode } from 'react'
+import { NavLink } from 'react-router'
+import { cn } from '@/lib/utils'
+
+interface TabDefinition {
+  label: string
+  path: string
+  icon: ReactNode
+}
+
+function TabIcon({ children }: { children: ReactNode }) {
+  return (
+    <svg
+      width="24"
+      height="24"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      {children}
+    </svg>
+  )
+}
+
+const TABS: TabDefinition[] = [
+  {
+    label: 'Home',
+    path: '/',
+    icon: (
+      <TabIcon>
+        <path d="M3 11l9-8 9 8" />
+        <path d="M5 10v10h14V10" />
+      </TabIcon>
+    ),
+  },
+  {
+    label: 'History',
+    path: '/history',
+    icon: (
+      <TabIcon>
+        <circle cx="12" cy="12" r="9" />
+        <path d="M12 7v5l3 2" />
+      </TabIcon>
+    ),
+  },
+  {
+    label: 'Workout',
+    path: '/workout',
+    icon: (
+      <TabIcon>
+        <path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12" />
+      </TabIcon>
+    ),
+  },
+  {
+    label: 'Exercises',
+    path: '/exercises',
+    icon: (
+      <TabIcon>
+        <path d="M4 6h16M4 12h16M4 18h16" />
+      </TabIcon>
+    ),
+  },
+  {
+    label: 'Profile',
+    path: '/profile',
+    icon: (
+      <TabIcon>
+        <circle cx="12" cy="8" r="4" />
+        <path d="M4 21c0-4 4-6 8-6s8 2 8 6" />
+      </TabIcon>
+    ),
+  },
+]
+
+export default function TabBar() {
+  return (
+    <nav
+      aria-label="Main"
+      className="fixed inset-x-0 bottom-0 z-50 flex h-[72px] box-content border-t border-border bg-card pb-[env(safe-area-inset-bottom)]"
+    >
+      {TABS.map((tab) => (
+        <NavLink
+          key={tab.path}
+          to={tab.path}
+          end={tab.path === '/'}
+          className={({ isActive }) =>
+            cn(
+              'flex min-h-11 flex-1 flex-col items-center justify-center gap-1 text-xs font-medium',
+              isActive ? 'text-primary' : 'text-muted-foreground',
+            )
+          }
+        >
+          {tab.icon}
+          {tab.label}
+        </NavLink>
+      ))}
+    </nav>
+  )
+}

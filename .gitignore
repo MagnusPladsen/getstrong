@@ -4,3 +4,10 @@ dev-dist
 .superpowers
 .DS_Store
 *.local
+dist-ssr
+*.log
+.vscode/*
+!.vscode/extensions.json
+.idea
+*.suo
+*.sw?

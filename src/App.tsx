@@ -1,0 +1,34 @@
+import { Route, Routes } from 'react-router'
+import TabBar from '@/components/TabBar'
+import ExerciseDetailPage from '@/exercises/ExerciseDetailPage'
+import ExerciseListPage from '@/exercises/ExerciseListPage'
+import NewExercisePage from '@/exercises/NewExercisePage'
+import HistoryPage from '@/history/HistoryPage'
+import SessionDetailPage from '@/history/SessionDetailPage'
+import HomePage from '@/home/HomePage'
+import ProfilePage from '@/profile/ProfilePage'
+import ActiveSessionPage from '@/session/ActiveSessionPage'
+import SettingsPage from '@/settings/SettingsPage'
+import TemplateEditorPage from '@/templates/TemplateEditorPage'
+import TemplateListPage from '@/templates/TemplateListPage'
+
+export default function App() {
+  return (
+    <div className="min-h-dvh bg-background pb-[calc(72px+env(safe-area-inset-bottom))] text-foreground">
+      <Routes>
+        <Route path="/" element={<HomePage />} />
+        <Route path="/history" element={<HistoryPage />} />
+        <Route path="/history/:sessionId" element={<SessionDetailPage />} />
+        <Route path="/workout" element={<ActiveSessionPage />} />
+        <Route path="/exercises" element={<ExerciseListPage />} />
+        <Route path="/exercises/new" element={<NewExercisePage />} />
+        <Route path="/exercises/:exerciseId" element={<ExerciseDetailPage />} />
+        <Route path="/templates" element={<TemplateListPage />} />
+        <Route path="/templates/:templateId" element={<TemplateEditorPage />} />
+        <Route path="/profile" element={<ProfilePage />} />
+        <Route path="/settings" element={<SettingsPage />} />
+      </Routes>
+      <TabBar />
+    </div>
+  )
+}
