@@ -17,7 +17,7 @@ import TemplatesPage from '@/templates/TemplatesPage'
 export default function App() {
   return (
     <RestTimerProvider>
-      <div className="min-h-dvh bg-background pb-[calc(72px+env(safe-area-inset-bottom))] text-foreground">
+      <div className="min-h-dvh bg-background pt-[env(safe-area-inset-top)] pb-[calc(72px+env(safe-area-inset-bottom))] text-foreground">
         <Routes>
           <Route path="/" element={<HomePage />} />
           <Route path="/history" element={<HistoryPage />} />

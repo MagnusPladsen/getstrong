@@ -9,7 +9,8 @@
     "lint": "oxlint",
     "seed:build": "bun scripts/build-exercise-seed.ts",
     "test": "vitest run",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "icons:build": "pwa-assets-generator"
   },
   "dependencies": {
     "@fontsource/inter": "^5.3.1",
@@ -38,12 +39,14 @@
     "@types/node": "^26.6.6",
     "@types/react": "18",
     "@types/react-dom": "18",
+    "@vite-pwa/assets-generator": "^2.0.0",
     "@vitejs/plugin-react": "^6.3.0",
     "fake-indexeddb": "^6.2.9",
     "jsdom": "26",
     "oxlint": "^1.94.0",
     "typescript": "~7.0.2",
     "vite": "^8.4.0",
+    "vite-plugin-pwa": "^2.0.0",
     "vitest": "^5.1.2"
   }
 }
