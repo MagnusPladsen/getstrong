@@ -2,7 +2,14 @@ import { afterEach, beforeEach, describe, expect, test } from 'vitest'
 import { createDb, type GetStrongDb } from '@/db/db'
 import { seedIfEmpty } from '@/db/seed'
 import type { Exercise } from '@/db/types'
-import { getExercise, listEquipment, searchExercises } from './exercise-repo'
+import {
+  archiveExercise,
+  createCustomExercise,
+  getExercise,
+  listEquipment,
+  searchExercises,
+  updateCustomExercise,
+} from './exercise-repo'
 
 let db: GetStrongDb
 let counter = 0
@@ -81,5 +88,76 @@ describe('getExercise', () => {
     await db.exercises.add(makeExercise({ name: 'Old', archived: true }))
     expect((await getExercise(db, 'Old'))?.name).toBe('Old')
     expect(await getExercise(db, 'missing')).toBeUndefined()
+  })
+})
+
+const customInput = {
+  name: 'Sled Push',
+  group: 'legs' as const,
+  equipment: 'sled',
+  primaryMuscles: ['quadriceps' as const],
+  secondaryMuscles: ['glutes' as const],
+  setType: 'weight_reps' as const,
+}
+
+describe('custom exercises', () => {
+  test('created exercise is custom and appears in search under its group', async () => {
+    const created = await createCustomExercise(db, { ...customInput, name: '  Sled Push  ' })
+    expect(created).toMatchObject({ name: 'Sled Push', isCustom: true, archived: false, instructions: [] })
+    const found = await searchExercises(db, 'sled', { group: 'legs' })
+    expect(found.map((exercise) => exercise.id)).toEqual([created.id])
+  })
+
+  test('rejects empty names and case-insensitive duplicates', async () => {
+    await createCustomExercise(db, customInput)
+    await expect(createCustomExercise(db, { ...customInput, name: '   ' })).rejects.toThrow('Name is required')
+    await expect(createCustomExercise(db, { ...customInput, name: ' sled PUSH ' })).rejects.toThrow(
+      'An exercise with this name already exists',
+    )
+  })
+
+  test('allows reusing the name of an archived exercise', async () => {
+    const first = await createCustomExercise(db, customInput)
+    await archiveExercise(db, first.id)
+    await expect(createCustomExercise(db, customInput)).resolves.toMatchObject({ name: 'Sled Push' })
+  })
+
+  test('updates a custom exercise and allows keeping its own name', async () => {
+    const created = await createCustomExercise(db, customInput)
+    await updateCustomExercise(db, created.id, { name: 'Sled Push', equipment: 'prowler' })
+    expect(await getExercise(db, created.id)).toMatchObject({ name: 'Sled Push', equipment: 'prowler' })
+  })
+
+  test('update applies name rules and refuses built-in exercises', async () => {
+    const created = await createCustomExercise(db, customInput)
+    await createCustomExercise(db, { ...customInput, name: 'Sled Pull' })
+    await expect(updateCustomExercise(db, created.id, { name: 'sled pull' })).rejects.toThrow(
+      'An exercise with this name already exists',
+    )
+    await expect(updateCustomExercise(db, created.id, { name: ' ' })).rejects.toThrow('Name is required')
+    await db.exercises.add(makeExercise({ id: 'bench', name: 'Bench Press' }))
+    await expect(updateCustomExercise(db, 'bench', { equipment: 'x' })).rejects.toThrow(
+      'Only custom exercises can be edited',
+    )
+  })
+
+  test('archiving hides an exercise from search but keeps it for finished sessions', async () => {
+    const created = await createCustomExercise(db, customInput)
+    await db.sessions.add({ id: 's1', name: 'Legs', startedAt: 1, endedAt: 2, comment: '' })
+    await db.sessionExercises.add({ id: 'se1', sessionId: 's1', exerciseId: created.id, order: 0, note: '' })
+    await db.sets.add({
+      id: 'set1',
+      sessionId: 's1',
+      sessionExerciseId: 'se1',
+      exerciseId: created.id,
+      order: 0,
+      weightKg: 100,
+      reps: 5,
+      done: true,
+    })
+    await archiveExercise(db, created.id)
+    await archiveExercise(db, created.id)
+    expect(await searchExercises(db, 'sled')).toEqual([])
+    expect((await getExercise(db, created.id))?.name).toBe('Sled Push')
   })
 })
