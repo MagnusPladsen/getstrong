@@ -1,0 +1,257 @@
+import { newId, type GetStrongDb } from '@/db/db'
+import type { Exercise, Session, SessionExercise, SetEntry } from '@/db/types'
+
+type Direction = 'up' | 'down'
+type SetValues = Pick<SetEntry, 'weightKg' | 'reps' | 'durationSec' | 'distanceM'>
+
+const SET_VALUE_FIELDS = ['weightKg', 'reps', 'durationSec', 'distanceM'] as const
+
+export interface SessionDetail {
+  session: Session
+  exercises: { sessionExercise: SessionExercise; exercise: Exercise; sets: SetEntry[] }[]
+}
+
+function createEmptySet(sessionExercise: SessionExercise, order: number): SetEntry {
+  return {
+    id: newId(),
+    sessionId: sessionExercise.sessionId,
+    sessionExerciseId: sessionExercise.id,
+    exerciseId: sessionExercise.exerciseId,
+    order,
+    done: false,
+  }
+}
+
+function createSessionExercise(sessionId: string, exerciseId: string, order: number): SessionExercise {
+  return { id: newId(), sessionId, exerciseId, order, note: '' }
+}
+
+function hasAnyValue(set: SetEntry): boolean {
+  return SET_VALUE_FIELDS.some((field) => set[field] !== undefined)
+}
+
+function sortByOrder<Row extends { order: number }>(rows: Row[]): Row[] {
+  return [...rows].sort((first, second) => first.order - second.order)
+}
+
+async function listSessionExercises(db: GetStrongDb, sessionId: string): Promise<SessionExercise[]> {
+  return sortByOrder(await db.sessionExercises.where('sessionId').equals(sessionId).toArray())
+}
+
+async function listSets(db: GetStrongDb, sessionExerciseId: string): Promise<SetEntry[]> {
+  return sortByOrder(await db.sets.where('sessionExerciseId').equals(sessionExerciseId).toArray())
+}
+
+async function renumberSessionExercises(db: GetStrongDb, sessionId: string): Promise<void> {
+  const rows = await listSessionExercises(db, sessionId)
+  await db.sessionExercises.bulkPut(rows.map((row, index) => ({ ...row, order: index })))
+}
+
+async function renumberSets(db: GetStrongDb, sessionExerciseId: string): Promise<void> {
+  const rows = await listSets(db, sessionExerciseId)
+  await db.sets.bulkPut(rows.map((row, index) => ({ ...row, order: index })))
+}
+
+async function swapWithNeighbour<Row extends { order: number }>(
+  rows: Row[],
+  isTarget: (row: Row) => boolean,
+  direction: Direction,
+  save: (changed: Row[]) => Promise<unknown>,
+): Promise<void> {
+  const index = rows.findIndex(isTarget)
+  const neighbourIndex = direction === 'up' ? index - 1 : index + 1
+  if (index === -1 || neighbourIndex < 0 || neighbourIndex >= rows.length) return
+  const target = rows[index]
+  const neighbour = rows[neighbourIndex]
+  await save([
+    { ...target, order: neighbour.order },
+    { ...neighbour, order: target.order },
+  ])
+}
+
+async function loadTemplateExercises(db: GetStrongDb, templateId: string) {
+  const template = await db.templates.get(templateId)
+  if (!template || template.archived) throw new Error('Template not found')
+  const exercises = await db.exercises.bulkGet(template.exercises.map((entry) => entry.exerciseId))
+  const entries = template.exercises.filter((_, index) => exercises[index] !== undefined)
+  return { template, entries }
+}
+
+async function addTemplateExercises(
+  db: GetStrongDb,
+  sessionId: string,
+  entries: { exerciseId: string; sets: number }[],
+): Promise<void> {
+  const sessionExercises = entries.map((entry, order) =>
+    createSessionExercise(sessionId, entry.exerciseId, order),
+  )
+  const sets = sessionExercises.flatMap((sessionExercise, index) =>
+    Array.from({ length: entries[index].sets }, (_, order) => createEmptySet(sessionExercise, order)),
+  )
+  await db.sessionExercises.bulkAdd(sessionExercises)
+  await db.sets.bulkAdd(sets)
+}
+
+export function getActiveSession(db: GetStrongDb): Promise<Session | undefined> {
+  return db.sessions.filter((session) => session.endedAt === undefined).first()
+}
+
+export function startSession(db: GetStrongDb, opts: { templateId?: string; now?: number }): Promise<Session> {
+  return db.transaction('rw', [db.sessions, db.sessionExercises, db.sets, db.templates, db.exercises], async () => {
+    if (await getActiveSession(db)) throw new Error('A workout is already in progress')
+    const loaded = opts.templateId ? await loadTemplateExercises(db, opts.templateId) : undefined
+    const session: Session = {
+      id: newId(),
+      name: loaded?.template.name ?? 'Workout',
+      templateId: loaded?.template.id,
+      startedAt: opts.now ?? Date.now(),
+      comment: '',
+    }
+    await db.sessions.add(session)
+    if (loaded) await addTemplateExercises(db, session.id, loaded.entries)
+    return session
+  })
+}
+
+export function addExerciseToSession(
+  db: GetStrongDb,
+  sessionId: string,
+  exerciseId: string,
+): Promise<SessionExercise> {
+  return db.transaction('rw', [db.sessionExercises, db.sets], async () => {
+    const order = await db.sessionExercises.where('sessionId').equals(sessionId).count()
+    const sessionExercise = createSessionExercise(sessionId, exerciseId, order)
+    await db.sessionExercises.add(sessionExercise)
+    await db.sets.add(createEmptySet(sessionExercise, 0))
+    return sessionExercise
+  })
+}
+
+export function removeExerciseFromSession(db: GetStrongDb, sessionExerciseId: string): Promise<void> {
+  return db.transaction('rw', [db.sessionExercises, db.sets], async () => {
+    const sessionExercise = await db.sessionExercises.get(sessionExerciseId)
+    if (!sessionExercise) return
+    await db.sets.where('sessionExerciseId').equals(sessionExerciseId).delete()
+    await db.sessionExercises.delete(sessionExerciseId)
+    await renumberSessionExercises(db, sessionExercise.sessionId)
+  })
+}
+
+export function moveExercise(db: GetStrongDb, sessionExerciseId: string, direction: Direction): Promise<void> {
+  return db.transaction('rw', db.sessionExercises, async () => {
+    const sessionExercise = await db.sessionExercises.get(sessionExerciseId)
+    if (!sessionExercise) return
+    const siblings = await listSessionExercises(db, sessionExercise.sessionId)
+    await swapWithNeighbour(siblings, (row) => row.id === sessionExerciseId, direction, (changed) =>
+      db.sessionExercises.bulkPut(changed),
+    )
+  })
+}
+
+export function addSet(db: GetStrongDb, sessionExerciseId: string): Promise<SetEntry> {
+  return db.transaction('rw', [db.sessionExercises, db.sets], async () => {
+    const sessionExercise = await db.sessionExercises.get(sessionExerciseId)
+    if (!sessionExercise) throw new Error('Session exercise not found')
+    const order = await db.sets.where('sessionExerciseId').equals(sessionExerciseId).count()
+    const set = createEmptySet(sessionExercise, order)
+    await db.sets.add(set)
+    return set
+  })
+}
+
+async function requireSet(db: GetStrongDb, setId: string): Promise<SetEntry> {
+  const set = await db.sets.get(setId)
+  if (!set) throw new Error('Set not found')
+  return set
+}
+
+export function updateSet(db: GetStrongDb, setId: string, patch: Partial<SetValues>): Promise<void> {
+  return db.transaction('rw', db.sets, async () => {
+    const updated: SetEntry = { ...(await requireSet(db, setId)) }
+    for (const field of SET_VALUE_FIELDS) {
+      if (!(field in patch)) continue
+      if (patch[field] === undefined) delete updated[field]
+      else updated[field] = patch[field]
+    }
+    await db.sets.put(updated)
+  })
+}
+
+export function removeSet(db: GetStrongDb, setId: string): Promise<void> {
+  return db.transaction('rw', db.sets, async () => {
+    const set = await db.sets.get(setId)
+    if (!set) return
+    await db.sets.delete(setId)
+    await renumberSets(db, set.sessionExerciseId)
+  })
+}
+
+export function moveSet(db: GetStrongDb, setId: string, direction: Direction): Promise<void> {
+  return db.transaction('rw', db.sets, async () => {
+    const set = await db.sets.get(setId)
+    if (!set) return
+    const siblings = await listSets(db, set.sessionExerciseId)
+    await swapWithNeighbour(siblings, (row) => row.id === setId, direction, (changed) =>
+      db.sets.bulkPut(changed),
+    )
+  })
+}
+
+export function toggleSetDone(db: GetStrongDb, setId: string, now: number = Date.now()): Promise<SetEntry> {
+  return db.transaction('rw', db.sets, async () => {
+    const toggled: SetEntry = { ...(await requireSet(db, setId)) }
+    toggled.done = !toggled.done
+    if (toggled.done) toggled.completedAt = now
+    else delete toggled.completedAt
+    await db.sets.put(toggled)
+    return toggled
+  })
+}
+
+async function dropEmptySetsAndExercises(db: GetStrongDb, sessionId: string): Promise<void> {
+  const sets = await db.sets.where('sessionId').equals(sessionId).toArray()
+  await db.sets.bulkDelete(sets.filter((set) => !set.done && !hasAnyValue(set)).map((set) => set.id))
+  const sessionExercises = await listSessionExercises(db, sessionId)
+  for (const sessionExercise of sessionExercises) {
+    const remainingSets = await db.sets.where('sessionExerciseId').equals(sessionExercise.id).count()
+    if (remainingSets === 0) await db.sessionExercises.delete(sessionExercise.id)
+    else await renumberSets(db, sessionExercise.id)
+  }
+  await renumberSessionExercises(db, sessionId)
+}
+
+export function finishSession(db: GetStrongDb, sessionId: string, now: number = Date.now()): Promise<void> {
+  return db.transaction('rw', [db.sessions, db.sessionExercises, db.sets], async () => {
+    const session = await db.sessions.get(sessionId)
+    if (!session) throw new Error('Session not found')
+    await db.sessions.put({ ...session, endedAt: now })
+    await dropEmptySetsAndExercises(db, sessionId)
+  })
+}
+
+export function discardSession(db: GetStrongDb, sessionId: string): Promise<void> {
+  return db.transaction('rw', [db.sessions, db.sessionExercises, db.sets], async () => {
+    await db.sets.where('sessionId').equals(sessionId).delete()
+    await db.sessionExercises.where('sessionId').equals(sessionId).delete()
+    await db.sessions.delete(sessionId)
+  })
+}
+
+export function getSessionDetail(db: GetStrongDb, sessionId: string): Promise<SessionDetail> {
+  return db.transaction('r', [db.sessions, db.sessionExercises, db.sets, db.exercises], async () => {
+    const session = await db.sessions.get(sessionId)
+    if (!session) throw new Error('Session not found')
+    const sessionExercises = await listSessionExercises(db, sessionId)
+    const exercises = await db.exercises.bulkGet(sessionExercises.map((row) => row.exerciseId))
+    const sets = await db.sets.where('sessionId').equals(sessionId).toArray()
+    return {
+      session,
+      exercises: sessionExercises.flatMap((sessionExercise, index) => {
+        const exercise = exercises[index]
+        if (!exercise) return []
+        const ownSets = sortByOrder(sets.filter((set) => set.sessionExerciseId === sessionExercise.id))
+        return [{ sessionExercise, exercise, sets: ownSets }]
+      }),
+    }
+  })
+}

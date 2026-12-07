@@ -1,0 +1,332 @@
+import { createDb, newId, type GetStrongDb } from '@/db/db'
+import type { Exercise, Template } from '@/db/types'
+import {
+  addExerciseToSession,
+  addSet,
+  discardSession,
+  finishSession,
+  getActiveSession,
+  getSessionDetail,
+  moveExercise,
+  moveSet,
+  removeExerciseFromSession,
+  removeSet,
+  startSession,
+  toggleSetDone,
+  updateSet,
+} from './session-repo'
+
+let db: GetStrongDb
+
+function makeExercise(name: string, overrides: Partial<Exercise> = {}): Exercise {
+  return {
+    id: newId(),
+    name,
+    group: 'chest',
+    equipment: 'barbell',
+    primaryMuscles: [],
+    secondaryMuscles: [],
+    instructions: [],
+    setType: 'weight_reps',
+    isCustom: false,
+    archived: false,
+    ...overrides,
+  }
+}
+
+async function seedTemplate(exercises: Exercise[], overrides: Partial<Template> = {}): Promise<Template> {
+  await db.exercises.bulkAdd(exercises)
+  const template: Template = {
+    id: newId(),
+    name: 'Push Day',
+    isDefault: false,
+    archived: false,
+    exercises: exercises.map((exercise, index) => ({ exerciseId: exercise.id, sets: index + 2 })),
+    updatedAt: 1,
+    ...overrides,
+  }
+  await db.templates.add(template)
+  return template
+}
+
+async function orderedSetIds(sessionExerciseId: string): Promise<string[]> {
+  const sets = await db.sets.where('sessionExerciseId').equals(sessionExerciseId).sortBy('order')
+  expect(sets.map((set) => set.order)).toEqual(sets.map((_, index) => index))
+  return sets.map((set) => set.id)
+}
+
+beforeEach(() => {
+  db = createDb(`session-repo-${crypto.randomUUID()}`)
+})
+
+afterEach(() => {
+  db.close()
+})
+
+test('startSession from a template creates ordered exercises with empty sets', async () => {
+  const bench = makeExercise('Bench')
+  const fly = makeExercise('Fly')
+  const template = await seedTemplate([bench, fly])
+  const session = await startSession(db, { templateId: template.id, now: 500 })
+  expect(session).toMatchObject({ name: 'Push Day', templateId: template.id, startedAt: 500, comment: '' })
+  expect(session.endedAt).toBeUndefined()
+
+  const detail = await getSessionDetail(db, session.id)
+  expect(detail.exercises.map((entry) => entry.exercise.id)).toEqual([bench.id, fly.id])
+  expect(detail.exercises.map((entry) => entry.sessionExercise.order)).toEqual([0, 1])
+  expect(detail.exercises.map((entry) => entry.sets.length)).toEqual([2, 3])
+  const firstSet = detail.exercises[0].sets[0]
+  expect(firstSet).toMatchObject({ done: false, order: 0, sessionId: session.id, exerciseId: bench.id })
+  expect(firstSet.weightKg).toBeUndefined()
+  expect(firstSet.reps).toBeUndefined()
+  expect(detail.exercises[1].sets.map((set) => set.order)).toEqual([0, 1, 2])
+})
+
+test('startSession without a template makes an empty Workout', async () => {
+  const session = await startSession(db, {})
+  expect(session.name).toBe('Workout')
+  expect(session.templateId).toBeUndefined()
+  expect(session.startedAt).toBeGreaterThan(0)
+  expect((await getSessionDetail(db, session.id)).exercises).toEqual([])
+})
+
+test('startSession throws for a missing or archived template', async () => {
+  await expect(startSession(db, { templateId: 'missing' })).rejects.toThrow('Template not found')
+  const template = await seedTemplate([makeExercise('Bench')], { archived: true })
+  await expect(startSession(db, { templateId: template.id })).rejects.toThrow('Template not found')
+  expect(await getActiveSession(db)).toBeUndefined()
+})
+
+test('startSession skips template entries whose exercise no longer exists', async () => {
+  const bench = makeExercise('Bench')
+  const template = await seedTemplate([bench])
+  await db.templates.update(template.id, {
+    exercises: [{ exerciseId: 'gone', sets: 3 }, { exerciseId: bench.id, sets: 1 }],
+  })
+  const session = await startSession(db, { templateId: template.id })
+  const detail = await getSessionDetail(db, session.id)
+  expect(detail.exercises).toHaveLength(1)
+  expect(detail.exercises[0].sessionExercise.order).toBe(0)
+})
+
+test('a second startSession throws, even when started at the same time', async () => {
+  await startSession(db, {})
+  await expect(startSession(db, {})).rejects.toThrow('A workout is already in progress')
+  const results = await Promise.allSettled([startSession(db, {}), startSession(db, {})])
+  expect(results.every((result) => result.status === 'rejected')).toBe(true)
+  expect(await db.sessions.count()).toBe(1)
+})
+
+test('two simultaneous startSession calls create exactly one session', async () => {
+  const results = await Promise.allSettled([startSession(db, {}), startSession(db, {})])
+  expect(results.filter((result) => result.status === 'fulfilled')).toHaveLength(1)
+  expect(await db.sessions.count()).toBe(1)
+})
+
+test('getActiveSession ignores finished sessions', async () => {
+  const session = await startSession(db, {})
+  expect((await getActiveSession(db))?.id).toBe(session.id)
+  await finishSession(db, session.id)
+  expect(await getActiveSession(db)).toBeUndefined()
+})
+
+test('addExerciseToSession appends an exercise with one empty set', async () => {
+  const bench = makeExercise('Bench')
+  const fly = makeExercise('Fly')
+  await db.exercises.bulkAdd([bench, fly])
+  const session = await startSession(db, {})
+  await addExerciseToSession(db, session.id, bench.id)
+  const added = await addExerciseToSession(db, session.id, fly.id)
+  expect(added).toMatchObject({ sessionId: session.id, exerciseId: fly.id, order: 1, note: '' })
+  const detail = await getSessionDetail(db, session.id)
+  expect(detail.exercises.map((entry) => entry.exercise.id)).toEqual([bench.id, fly.id])
+  expect(detail.exercises[1].sets).toHaveLength(1)
+  expect(detail.exercises[1].sets[0]).toMatchObject({ done: false, order: 0 })
+})
+
+test('removeExerciseFromSession deletes its sets and renumbers the rest', async () => {
+  const exercises = [makeExercise('A'), makeExercise('B'), makeExercise('C')]
+  const template = await seedTemplate(exercises)
+  const session = await startSession(db, { templateId: template.id })
+  const detail = await getSessionDetail(db, session.id)
+  const removed = detail.exercises[1].sessionExercise
+  await removeExerciseFromSession(db, removed.id)
+
+  const after = await getSessionDetail(db, session.id)
+  expect(after.exercises.map((entry) => entry.exercise.id)).toEqual([exercises[0].id, exercises[2].id])
+  expect(after.exercises.map((entry) => entry.sessionExercise.order)).toEqual([0, 1])
+  expect(await db.sets.where('sessionExerciseId').equals(removed.id).count()).toBe(0)
+})
+
+test('moveExercise swaps with the neighbour and is a no-op at the edges', async () => {
+  const exercises = [makeExercise('A'), makeExercise('B'), makeExercise('C')]
+  const template = await seedTemplate(exercises)
+  const session = await startSession(db, { templateId: template.id })
+  const [first] = (await getSessionDetail(db, session.id)).exercises.map((entry) => entry.sessionExercise)
+  const namesInOrder = async () =>
+    (await getSessionDetail(db, session.id)).exercises.map((entry) => entry.exercise.name)
+
+  await moveExercise(db, first.id, 'up')
+  expect(await namesInOrder()).toEqual(['A', 'B', 'C'])
+  await moveExercise(db, first.id, 'down')
+  expect(await namesInOrder()).toEqual(['B', 'A', 'C'])
+  await moveExercise(db, first.id, 'up')
+  expect(await namesInOrder()).toEqual(['A', 'B', 'C'])
+  const last = (await getSessionDetail(db, session.id)).exercises[2].sessionExercise
+  await moveExercise(db, last.id, 'down')
+  expect(await namesInOrder()).toEqual(['A', 'B', 'C'])
+})
+
+test('addSet appends an empty set with the next order', async () => {
+  const bench = makeExercise('Bench')
+  const template = await seedTemplate([bench])
+  const session = await startSession(db, { templateId: template.id })
+  const sessionExercise = (await getSessionDetail(db, session.id)).exercises[0].sessionExercise
+  const added = await addSet(db, sessionExercise.id)
+  expect(added).toMatchObject({
+    sessionId: session.id,
+    sessionExerciseId: sessionExercise.id,
+    exerciseId: bench.id,
+    order: 2,
+    done: false,
+  })
+  expect(await orderedSetIds(sessionExercise.id)).toHaveLength(3)
+})
+
+test('updateSet writes only the given fields and clears fields set to undefined', async () => {
+  const template = await seedTemplate([makeExercise('Bench')])
+  const session = await startSession(db, { templateId: template.id })
+  const [set] = (await getSessionDetail(db, session.id)).exercises[0].sets
+
+  await updateSet(db, set.id, { weightKg: 60, reps: 8 })
+  expect(await db.sets.get(set.id)).toMatchObject({ weightKg: 60, reps: 8, done: false })
+
+  await updateSet(db, set.id, { durationSec: 30 })
+  expect(await db.sets.get(set.id)).toMatchObject({ weightKg: 60, reps: 8, durationSec: 30 })
+
+  await updateSet(db, set.id, { weightKg: undefined })
+  const cleared = await db.sets.get(set.id)
+  expect(cleared?.weightKg).toBeUndefined()
+  expect(cleared).toMatchObject({ reps: 8, durationSec: 30, order: 0 })
+})
+
+test('updateSet throws for a missing set', async () => {
+  await expect(updateSet(db, 'missing', { reps: 1 })).rejects.toThrow('Set not found')
+})
+
+test('removeSet renumbers the remaining sets', async () => {
+  const template = await seedTemplate([makeExercise('A'), makeExercise('B')])
+  const session = await startSession(db, { templateId: template.id })
+  const { sessionExercise, sets } = (await getSessionDetail(db, session.id)).exercises[1]
+  await removeSet(db, sets[0].id)
+  expect(await orderedSetIds(sessionExercise.id)).toEqual([sets[1].id, sets[2].id])
+})
+
+test('moveSet swaps with the neighbour and is a no-op at the edges', async () => {
+  const template = await seedTemplate([makeExercise('A'), makeExercise('B')])
+  const session = await startSession(db, { templateId: template.id })
+  const { sessionExercise, sets } = (await getSessionDetail(db, session.id)).exercises[1]
+  const ids = sets.map((set) => set.id)
+
+  await moveSet(db, ids[0], 'up')
+  expect(await orderedSetIds(sessionExercise.id)).toEqual(ids)
+  await moveSet(db, ids[0], 'down')
+  expect(await orderedSetIds(sessionExercise.id)).toEqual([ids[1], ids[0], ids[2]])
+  await moveSet(db, ids[2], 'down')
+  expect(await orderedSetIds(sessionExercise.id)).toEqual([ids[1], ids[0], ids[2]])
+})
+
+test('toggleSetDone sets and removes completedAt', async () => {
+  const template = await seedTemplate([makeExercise('Bench')])
+  const session = await startSession(db, { templateId: template.id })
+  const [set] = (await getSessionDetail(db, session.id)).exercises[0].sets
+
+  const done = await toggleSetDone(db, set.id, 1234)
+  expect(done).toMatchObject({ done: true, completedAt: 1234 })
+  expect(await db.sets.get(set.id)).toEqual(done)
+
+  const undone = await toggleSetDone(db, set.id, 2000)
+  expect(undone.done).toBe(false)
+  expect('completedAt' in undone).toBe(false)
+  expect((await db.sets.get(set.id))?.completedAt).toBeUndefined()
+})
+
+test('finishSession drops empty sets and emptied exercises, keeps the rest in order', async () => {
+  const exercises = [makeExercise('A'), makeExercise('B'), makeExercise('C')]
+  const template = await seedTemplate(exercises)
+  const session = await startSession(db, { templateId: template.id })
+  const detail = await getSessionDetail(db, session.id)
+  const [exerciseA, , exerciseC] = detail.exercises
+
+  await updateSet(db, exerciseA.sets[1].id, { reps: 5 })
+  await toggleSetDone(db, exerciseC.sets[0].id)
+  await finishSession(db, session.id, 9000)
+
+  const after = await getSessionDetail(db, session.id)
+  expect(after.session.endedAt).toBe(9000)
+  expect(after.exercises.map((entry) => entry.exercise.name)).toEqual(['A', 'C'])
+  expect(after.exercises.map((entry) => entry.sessionExercise.order)).toEqual([0, 1])
+  expect(after.exercises[0].sets.map((set) => set.id)).toEqual([exerciseA.sets[1].id])
+  expect(after.exercises[0].sets[0].order).toBe(0)
+  expect(after.exercises[1].sets.map((set) => set.id)).toEqual([exerciseC.sets[0].id])
+  expect(await db.sets.count()).toBe(2)
+  expect(await db.sessionExercises.count()).toBe(2)
+})
+
+test('finishSession and getSessionDetail throw for a missing session', async () => {
+  await expect(finishSession(db, 'missing')).rejects.toThrow('Session not found')
+  await expect(getSessionDetail(db, 'missing')).rejects.toThrow('Session not found')
+})
+
+test('discardSession deletes the session, its exercises and its sets', async () => {
+  const template = await seedTemplate([makeExercise('A'), makeExercise('B')])
+  const session = await startSession(db, { templateId: template.id })
+  const other = await seedTemplate([makeExercise('Other')], { name: 'Other' })
+  await discardSession(db, session.id)
+  expect(await db.sessions.count()).toBe(0)
+  expect(await db.sessionExercises.count()).toBe(0)
+  expect(await db.sets.count()).toBe(0)
+  await expect(startSession(db, { templateId: other.id })).resolves.toBeDefined()
+})
+
+test('getSessionDetail includes archived exercises and skips rows whose exercise is missing', async () => {
+  const archived = makeExercise('Old', { archived: true })
+  const vanished = makeExercise('Vanished')
+  const template = await seedTemplate([archived, vanished])
+  const session = await startSession(db, { templateId: template.id })
+  await db.exercises.delete(vanished.id)
+  const detail = await getSessionDetail(db, session.id)
+  expect(detail.exercises.map((entry) => entry.exercise.id)).toEqual([archived.id])
+})
+
+test('logged sets survive reopening the database', async () => {
+  const name = `session-repo-reopen-${crypto.randomUUID()}`
+  const writer = createDb(name)
+  const exercises = [makeExercise('Bench'), makeExercise('Fly')]
+  await writer.exercises.bulkAdd(exercises)
+  await writer.templates.add({
+    id: 'template',
+    name: 'Push Day',
+    isDefault: false,
+    archived: false,
+    exercises: exercises.map((exercise) => ({ exerciseId: exercise.id, sets: 3 })),
+    updatedAt: 1,
+  })
+  const session = await startSession(writer, { templateId: 'template', now: 100 })
+  const written = await getSessionDetail(writer, session.id)
+  await updateSet(writer, written.exercises[0].sets[0].id, { weightKg: 80, reps: 5 })
+  await toggleSetDone(writer, written.exercises[0].sets[0].id, 200)
+  await updateSet(writer, written.exercises[1].sets[1].id, { reps: 12 })
+  const activeBefore = await getActiveSession(writer)
+  const detailBefore = await getSessionDetail(writer, session.id)
+  writer.close()
+
+  const reader = createDb(name)
+  try {
+    expect(await getActiveSession(reader)).toEqual(activeBefore)
+    expect(await getSessionDetail(reader, session.id)).toEqual(detailBefore)
+    expect(detailBefore.exercises[0].sets[0]).toMatchObject({ weightKg: 80, reps: 5, done: true, completedAt: 200 })
+  } finally {
+    reader.close()
+  }
+})
