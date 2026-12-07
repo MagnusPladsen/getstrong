@@ -152,7 +152,7 @@ test('finish removes untouched rows and navigates to the session in history', as
 
   await user.click(screen.getByRole('button', { name: 'Finish' }))
   expect(window.confirm).toHaveBeenCalledWith('Finish workout?')
-  expect(await screen.findByRole('heading', { name: 'Workout' })).toBeInTheDocument()
+  expect(await screen.findByRole('button', { name: 'Delete workout' })).toBeInTheDocument()
   const sets = await db.sets.where('sessionId').equals(session.id).toArray()
   expect(sets).toHaveLength(1)
   expect(sets[0]).toMatchObject({ weightKg: 60, reps: 8, done: true })
