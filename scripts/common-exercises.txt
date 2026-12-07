@@ -1,0 +1,155 @@
+Barbell Bench Press - Medium Grip
+Barbell Incline Bench Press - Medium Grip
+Decline Barbell Bench Press
+Wide-Grip Barbell Bench Press
+Smith Machine Bench Press
+Dumbbell Bench Press
+Incline Dumbbell Press
+Decline Dumbbell Bench Press
+Dumbbell Flyes
+Incline Dumbbell Flyes
+Cable Crossover
+Low Cable Crossover
+Incline Cable Chest Press
+Butterfly
+Machine Bench Press
+Pushups
+Decline Push-Up
+Incline Push-Up
+Dips - Chest Version
+Barbell Deadlift
+Sumo Deadlift
+Trap Bar Deadlift
+Rack Pulls
+Wide-Grip Lat Pulldown
+Close-Grip Front Lat Pulldown
+V-Bar Pulldown
+Underhand Cable Pulldowns
+Straight-Arm Pulldown
+Pullups
+Chin-Up
+Weighted Pull Ups
+Bent Over Barbell Row
+Reverse Grip Bent-Over Rows
+Bent Over Two-Dumbbell Row
+One-Arm Dumbbell Row
+Seated Cable Rows
+T-Bar Row with Handle
+Lying T-Bar Row
+Inverted Row
+Leverage High Row
+Smith Machine Bent Over Row
+Hyperextensions (Back Extensions)
+Good Morning
+Barbell Shrug
+Dumbbell Shrug
+Standing Military Press
+Seated Barbell Military Press
+Dumbbell Shoulder Press
+Seated Dumbbell Press
+Arnold Dumbbell Press
+Machine Shoulder (Military) Press
+Smith Machine Overhead Shoulder Press
+Push Press
+Side Lateral Raise
+Cable Seated Lateral Raise
+Front Dumbbell Raise
+Seated Bent-Over Rear Delt Raise
+Cable Rear Delt Fly
+Reverse Machine Flyes
+Reverse Flyes
+Face Pull
+Upright Barbell Row
+Standing Dumbbell Upright Row
+Barbell Curl
+EZ-Bar Curl
+Close-Grip EZ Bar Curl
+Dumbbell Bicep Curl
+Seated Dumbbell Curl
+Incline Dumbbell Curl
+Hammer Curls
+Cable Hammer Curls - Rope Attachment
+Preacher Curl
+Concentration Curls
+Standing Biceps Cable Curl
+Machine Bicep Curl
+Reverse Barbell Curl
+Zottman Curl
+Palms-Up Barbell Wrist Curl Over A Bench
+Palms-Down Wrist Curl Over A Bench
+Triceps Pushdown
+Triceps Pushdown - Rope Attachment
+Triceps Pushdown - V-Bar Attachment
+Reverse Grip Triceps Pushdown
+Close-Grip Barbell Bench Press
+EZ-Bar Skullcrusher
+Lying Triceps Press
+Cable Rope Overhead Triceps Extension
+Standing Dumbbell Triceps Extension
+Tricep Dumbbell Kickback
+Machine Triceps Extension
+Bench Dips
+Dips - Triceps Version
+Barbell Squat
+Barbell Full Squat
+Front Barbell Squat
+Smith Machine Squat
+Box Squat
+Goblet Squat
+Bodyweight Squat
+Hack Squat
+Leg Press
+Leg Extensions
+Lying Leg Curls
+Seated Leg Curl
+Romanian Deadlift
+Stiff-Legged Barbell Deadlift
+Barbell Lunge
+Barbell Walking Lunge
+Dumbbell Lunges
+Split Squat with Dumbbells
+Dumbbell Step Ups
+Barbell Step Ups
+Barbell Hip Thrust
+Barbell Glute Bridge
+Glute Kickback
+One-Legged Cable Kickback
+Thigh Abductor
+Thigh Adductor
+Standing Calf Raises
+Seated Calf Raise
+Standing Dumbbell Calf Raise
+Calf Press On The Leg Press Machine
+Plank
+Side Bridge
+Crunches
+Decline Crunch
+Cable Crunch
+Ab Crunch Machine
+Reverse Crunch
+Oblique Crunches
+Sit-Up
+Hanging Leg Raise
+Knee/Hip Raise On Parallel Bars
+Flat Bench Lying Leg Raise
+Flutter Kicks
+Dead Bug
+Mountain Climbers
+Russian Twist
+Cable Russian Twists
+Standing Cable Wood Chop
+Pallof Press
+Ab Roller
+Barbell Ab Rollout
+Running, Treadmill
+Jogging, Treadmill
+Walking, Treadmill
+Bicycling
+Bicycling, Stationary
+Recumbent Bike
+Elliptical Trainer
+Rowing, Stationary
+Stairmaster
+Rope Jumping
+Jumping Jacks
+Burpees
