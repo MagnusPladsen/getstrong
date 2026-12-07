@@ -140,7 +140,8 @@ export function addExerciseToSession(
     const order = await db.sessionExercises.where('sessionId').equals(sessionId).count()
     const sessionExercise = createSessionExercise(sessionId, exerciseId, order)
     await db.sessionExercises.add(sessionExercise)
-    const previous = await getPreviousSets(db, exerciseId, sessionId)
+    const isFinished = (await db.sessions.get(sessionId))?.endedAt !== undefined
+    const previous = isFinished ? [] : await getPreviousSets(db, exerciseId, sessionId)
     await db.sets.add(createPrefilledSet(sessionExercise, 0, previous, []))
     return sessionExercise
   })
@@ -172,8 +173,9 @@ export function addSet(db: GetStrongDb, sessionExerciseId: string): Promise<SetE
     const sessionExercise = await db.sessionExercises.get(sessionExerciseId)
     if (!sessionExercise) throw new Error('Session exercise not found')
     const current = await listSets(db, sessionExerciseId)
-    const previous = await getPreviousSets(db, sessionExercise.exerciseId, sessionExercise.sessionId)
-    const set = createPrefilledSet(sessionExercise, current.length, previous, current)
+    const isFinished = (await db.sessions.get(sessionExercise.sessionId))?.endedAt !== undefined
+    const previous = isFinished ? [] : await getPreviousSets(db, sessionExercise.exerciseId, sessionExercise.sessionId)
+    const set = createPrefilledSet(sessionExercise, current.length, previous, isFinished ? [] : current)
     await db.sets.add(set)
     return set
   })

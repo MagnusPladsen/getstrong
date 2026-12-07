@@ -507,4 +507,31 @@ describe('history', () => {
     expect(await db.sets.where('sessionId').equals(removed.id).count()).toBe(0)
     expect(await db.sessionExercises.where('sessionId').equals(kept.id).count()).toBe(1)
   })
+
+  test('addSet and addExerciseToSession on a finished session create plain empty sets', async () => {
+    const bench = makeExercise('Bench')
+    const finished = await seedFinishedSession('Done', 1000, [bench])
+    const sessionExercise = (await getSessionDetail(db, finished.id)).exercises[0].sessionExercise
+    const added = await addSet(db, sessionExercise.id)
+    expect(added).toMatchObject({ done: false })
+    expect(added.weightKg).toBeUndefined()
+    expect(added.reps).toBeUndefined()
+    expect(added.isPrefilled).toBeFalsy()
+
+    const other = makeExercise('Row')
+    await db.exercises.add(other)
+    const addedExercise = await addExerciseToSession(db, finished.id, other.id)
+    const [set] = await db.sets.where('sessionExerciseId').equals(addedExercise.id).toArray()
+    expect(set.isPrefilled).toBeFalsy()
+  })
+
+  test('addExerciseToSession on a finished session does not prefill from history', async () => {
+    const bench = makeExercise('Bench')
+    await seedFinishedSession('Earlier', 1000, [bench])
+    const later = await seedFinishedSession('Later', 5000, [])
+    const added = await addExerciseToSession(db, later.id, bench.id)
+    const [set] = await db.sets.where('sessionExerciseId').equals(added.id).toArray()
+    expect(set.weightKg).toBeUndefined()
+    expect(set.isPrefilled).toBeFalsy()
+  })
 })
