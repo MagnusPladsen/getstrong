@@ -18,7 +18,7 @@ export default function ExercisePicker({ onPick, onClose }: ExercisePickerProps)
   const exercises = useLiveQuery(() => searchExercises(db, query, { group }), [query, group])
 
   return (
-    <div role="dialog" aria-label="Pick an exercise" className="fixed inset-0 z-50 flex flex-col gap-3 overflow-y-auto bg-background p-4 pt-[calc(1rem+env(safe-area-inset-top))]">
+    <div role="dialog" aria-label="Pick an exercise" className="fixed inset-0 z-[60] flex flex-col gap-3 overflow-y-auto bg-background p-4 pt-[calc(1rem+env(safe-area-inset-top))] pb-[calc(1rem+env(safe-area-inset-bottom))]">
       <header className="flex items-center justify-between">
         <h2 className="text-xl font-bold">Add exercise</h2>
         <button
