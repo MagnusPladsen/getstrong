@@ -1,0 +1,87 @@
+export type ThemeName =
+  | 'volt'
+  | 'forest'
+  | 'emerald-slate'
+  | 'ember'
+  | 'electric'
+  | 'crimson'
+  | 'violet'
+  | 'gold'
+  | 'teal'
+  | 'sage-light'
+
+export interface ThemeColors {
+  bg: string
+  surface: string
+  surface2: string
+  border: string
+  text: string
+  muted: string
+  accent: string
+  onAccent: string
+}
+
+export interface Theme {
+  label: string
+  isLight: boolean
+  colors: ThemeColors
+}
+
+export const DEFAULT_THEME: ThemeName = 'volt'
+
+export const THEMES: Record<ThemeName, Theme> = {
+  volt: {
+    label: 'Volt',
+    isLight: false,
+    colors: { bg: '#0A0A0A', surface: '#161616', surface2: '#222222', border: '#2A2A2A', text: '#FAFAFA', muted: '#A3A3A3', accent: '#A3E635', onAccent: '#1A2E05' },
+  },
+  forest: {
+    label: 'Forest',
+    isLight: false,
+    colors: { bg: '#18181B', surface: '#232327', surface2: '#2E2E33', border: '#34343A', text: '#F4F4F5', muted: '#A1A1AA', accent: '#22C55E', onAccent: '#052E14' },
+  },
+  'emerald-slate': {
+    label: 'Emerald Slate',
+    isLight: false,
+    colors: { bg: '#0F172A', surface: '#1E293B', surface2: '#283548', border: '#334155', text: '#F1F5F9', muted: '#94A3B8', accent: '#34D399', onAccent: '#022C22' },
+  },
+  ember: {
+    label: 'Ember',
+    isLight: false,
+    colors: { bg: '#1C1917', surface: '#292524', surface2: '#35302E', border: '#44403C', text: '#FAFAF9', muted: '#A8A29E', accent: '#FB923C', onAccent: '#431407' },
+  },
+  electric: {
+    label: 'Electric',
+    isLight: false,
+    colors: { bg: '#0B1220', surface: '#141D30', surface2: '#1C2740', border: '#26334F', text: '#F1F5FF', muted: '#94A3C4', accent: '#60A5FA', onAccent: '#0B1A33' },
+  },
+  crimson: {
+    label: 'Crimson',
+    isLight: false,
+    colors: { bg: '#18181B', surface: '#232327', surface2: '#2E2E33', border: '#3A3A40', text: '#F4F4F5', muted: '#A1A1AA', accent: '#F87171', onAccent: '#3B0A0A' },
+  },
+  violet: {
+    label: 'Violet',
+    isLight: false,
+    colors: { bg: '#13111C', surface: '#1E1A2B', surface2: '#282338', border: '#342D48', text: '#F5F3FF', muted: '#A59FC0', accent: '#A78BFA', onAccent: '#1E1040' },
+  },
+  gold: {
+    label: 'Gold',
+    isLight: false,
+    colors: { bg: '#141414', surface: '#1F1F1F', surface2: '#2A2A2A', border: '#333333', text: '#FAFAFA', muted: '#A3A3A3', accent: '#FACC15', onAccent: '#2A2100' },
+  },
+  teal: {
+    label: 'Teal',
+    isLight: false,
+    colors: { bg: '#0F1A1C', surface: '#182629', surface2: '#213235', border: '#2B4044', text: '#ECFEFF', muted: '#94B5B8', accent: '#2DD4BF', onAccent: '#042F2B' },
+  },
+  'sage-light': {
+    label: 'Sage Light',
+    isLight: true,
+    colors: { bg: '#F6F7F3', surface: '#FFFFFF', surface2: '#EEF0EA', border: '#DADDD4', text: '#1A1C18', muted: '#5F6559', accent: '#15803D', onAccent: '#FFFFFF' },
+  },
+}
+
+export function isThemeName(value: unknown): value is ThemeName {
+  return typeof value === 'string' && value in THEMES
+}

@@ -1,0 +1,30 @@
+import { DEFAULT_THEME, THEMES } from './themes'
+import { applyTheme } from './apply-theme'
+
+test('has the ten themes with Volt as default', () => {
+  expect(Object.keys(THEMES)).toHaveLength(10)
+  expect(DEFAULT_THEME).toBe('volt')
+  expect(THEMES.volt.colors).toEqual({
+    bg: '#0A0A0A',
+    surface: '#161616',
+    surface2: '#222222',
+    border: '#2A2A2A',
+    text: '#FAFAFA',
+    muted: '#A3A3A3',
+    accent: '#A3E635',
+    onAccent: '#1A2E05',
+  })
+  expect(THEMES['sage-light'].isLight).toBe(true)
+})
+
+test('applyTheme writes CSS variables', () => {
+  applyTheme('ember', document.documentElement)
+  expect(document.documentElement.style.getPropertyValue('--gs-accent')).toBe('#FB923C')
+})
+
+test('applyTheme sets color-scheme from the theme brightness', () => {
+  applyTheme('sage-light', document.documentElement)
+  expect(document.documentElement.style.colorScheme).toBe('light')
+  applyTheme('volt', document.documentElement)
+  expect(document.documentElement.style.colorScheme).toBe('dark')
+})
