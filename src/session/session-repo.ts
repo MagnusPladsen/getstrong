@@ -237,6 +237,10 @@ function isDroppedOnFinish(set: SetEntry): boolean {
   return !set.done && (!hasAnyValue(set) || set.isPrefilled === true)
 }
 
+export function countSetsToDrop(sets: SetEntry[]): number {
+  return sets.filter(isDroppedOnFinish).length
+}
+
 async function dropEmptySetsAndExercises(db: GetStrongDb, sessionId: string): Promise<void> {
   const sets = await db.sets.where('sessionId').equals(sessionId).toArray()
   await db.sets.bulkDelete(sets.filter(isDroppedOnFinish).map((set) => set.id))

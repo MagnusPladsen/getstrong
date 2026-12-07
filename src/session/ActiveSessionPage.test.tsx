@@ -278,3 +278,18 @@ test('finishing the workout clears an active rest', async () => {
   await user.click(screen.getByRole('button', { name: 'Finish' }))
   await waitFor(async () => expect((await db.settings.get('activeRest'))?.value).toBeNull())
 })
+
+test('finish confirm names how many unticked sets will be removed', async () => {
+  const user = userEvent.setup()
+  const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false)
+  const { sessionExercise } = await startWithBench()
+  renderWorkout()
+  await screen.findByRole('textbox', { name: 'Set 1 kg' })
+  await user.click(screen.getByRole('button', { name: 'Finish' }))
+  expect(confirm).toHaveBeenLastCalledWith('Finish workout? 1 unticked set will be removed.')
+
+  await addSet(db, sessionExercise.id)
+  await waitFor(() => expect(screen.getByRole('textbox', { name: 'Set 2 kg' })).toBeInTheDocument())
+  await user.click(screen.getByRole('button', { name: 'Finish' }))
+  expect(confirm).toHaveBeenLastCalledWith('Finish workout? 2 unticked sets will be removed.')
+})

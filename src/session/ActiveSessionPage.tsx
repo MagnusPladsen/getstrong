@@ -17,6 +17,7 @@ import { getPreviousSets } from './prefill'
 import {
   addExerciseToSession,
   calculateVolumeKg,
+  countSetsToDrop,
   discardSession,
   finishSession,
   getActiveSession,
@@ -127,6 +128,12 @@ function WorkoutSummary({ startedAt, volumeKg, unit }: { startedAt: number; volu
   )
 }
 
+function buildFinishPrompt(droppedCount: number): string {
+  if (droppedCount === 0) return 'Finish workout?'
+  const noun = droppedCount === 1 ? 'set' : 'sets'
+  return `Finish workout? ${droppedCount} unticked ${noun} will be removed.`
+}
+
 function blurActiveTextField() {
   const active = document.activeElement
   if (active instanceof HTMLInputElement || active instanceof HTMLTextAreaElement) active.blur()
@@ -165,7 +172,8 @@ function ActiveWorkoutView({ workout, onSetCompleted }: ActiveWorkoutViewProps) 
   }
 
   async function handleFinish() {
-    if (!window.confirm('Finish workout?')) return
+    const droppedCount = countSetsToDrop(detail.exercises.flatMap((entry) => entry.sets))
+    if (!window.confirm(buildFinishPrompt(droppedCount))) return
     restTimer.skip()
     await finishSession(db, session.id)
     navigate(`/history/${session.id}`)

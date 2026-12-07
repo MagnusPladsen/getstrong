@@ -1,8 +1,9 @@
 import { createDb, newId, type GetStrongDb } from '@/db/db'
-import type { Exercise, Template } from '@/db/types'
+import type { Exercise, SetEntry, Template } from '@/db/types'
 import {
   addExerciseToSession,
   addSet,
+  countSetsToDrop,
   deleteSession,
   discardSession,
   finishSession,
@@ -533,5 +534,33 @@ describe('history', () => {
     const [set] = await db.sets.where('sessionExerciseId').equals(added.id).toArray()
     expect(set.weightKg).toBeUndefined()
     expect(set.isPrefilled).toBeFalsy()
+  })
+})
+
+describe('countSetsToDrop', () => {
+  const baseSet: SetEntry = { id: 's', sessionId: 'x', sessionExerciseId: 'y', exerciseId: 'z', order: 0, done: false }
+
+  test('counts empty and prefilled unticked sets only', () => {
+    const sets: SetEntry[] = [
+      { ...baseSet, id: 'empty' },
+      { ...baseSet, id: 'prefilled', weightKg: 60, reps: 8, isPrefilled: true },
+      { ...baseSet, id: 'typed', weightKg: 60 },
+      { ...baseSet, id: 'done', weightKg: 60, done: true },
+      { ...baseSet, id: 'done-empty', done: true },
+    ]
+    expect(countSetsToDrop(sets)).toBe(2)
+  })
+
+  test('matches what finishSession deletes', async () => {
+    const exercise = makeExercise('Bench')
+    await db.exercises.add(exercise)
+    const session = await startSession(db, {})
+    const sessionExercise = await addExerciseToSession(db, session.id, exercise.id)
+    await addSet(db, sessionExercise.id)
+    await addSet(db, sessionExercise.id)
+    await updateSet(db, (await db.sets.toArray())[0].id, { weightKg: 50 })
+    const before = await db.sets.toArray()
+    await finishSession(db, session.id)
+    expect(countSetsToDrop(before)).toBe(before.length - (await db.sets.count()))
   })
 })
