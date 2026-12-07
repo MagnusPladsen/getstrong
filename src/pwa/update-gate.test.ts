@@ -5,7 +5,8 @@ describe('update gate', () => {
     const applyUpdate = vi.fn()
     const gate = createUpdateGate(applyUpdate)
 
-    gate.requestUpdate(false)
+    gate.reportActiveSession(false)
+    gate.requestUpdate()
 
     expect(applyUpdate).toHaveBeenCalledTimes(1)
   })
@@ -14,8 +15,8 @@ describe('update gate', () => {
     const applyUpdate = vi.fn()
     const gate = createUpdateGate(applyUpdate)
 
-    gate.requestUpdate(true)
     gate.reportActiveSession(true)
+    gate.requestUpdate()
     expect(applyUpdate).not.toHaveBeenCalled()
 
     gate.reportActiveSession(false)
@@ -36,10 +37,33 @@ describe('update gate', () => {
     const applyUpdate = vi.fn()
     const gate = createUpdateGate(applyUpdate)
 
-    gate.requestUpdate(true)
+    gate.requestUpdate()
     gate.reportActiveSession(false)
     gate.reportActiveSession(false)
 
+    expect(applyUpdate).toHaveBeenCalledTimes(1)
+  })
+
+  it('holds a request made before the first report, then applies once if idle', () => {
+    const applyUpdate = vi.fn()
+    const gate = createUpdateGate(applyUpdate)
+
+    gate.requestUpdate()
+    expect(applyUpdate).not.toHaveBeenCalled()
+
+    gate.reportActiveSession(false)
+    expect(applyUpdate).toHaveBeenCalledTimes(1)
+  })
+
+  it('holds a request made before the first report until the workout ends if active', () => {
+    const applyUpdate = vi.fn()
+    const gate = createUpdateGate(applyUpdate)
+
+    gate.requestUpdate()
+    gate.reportActiveSession(true)
+    expect(applyUpdate).not.toHaveBeenCalled()
+
+    gate.reportActiveSession(false)
     expect(applyUpdate).toHaveBeenCalledTimes(1)
   })
 })

@@ -1,23 +1,26 @@
 export interface UpdateGate {
-  requestUpdate: (hasActiveSession: boolean) => void
+  requestUpdate: () => void
   reportActiveSession: (hasActiveSession: boolean) => void
 }
 
 export function createUpdateGate(applyUpdate: () => void): UpdateGate {
   let isUpdatePending = false
+  let hasActiveSession: boolean | undefined
 
-  function applyPendingUpdate() {
+  function applyIfIdle() {
+    if (!isUpdatePending || hasActiveSession !== false) return
     isUpdatePending = false
     applyUpdate()
   }
 
   return {
-    requestUpdate(hasActiveSession) {
-      if (hasActiveSession) isUpdatePending = true
-      else applyPendingUpdate()
+    requestUpdate() {
+      isUpdatePending = true
+      applyIfIdle()
     },
-    reportActiveSession(hasActiveSession) {
-      if (!hasActiveSession && isUpdatePending) applyPendingUpdate()
+    reportActiveSession(isActive) {
+      hasActiveSession = isActive
+      applyIfIdle()
     },
   }
 }
