@@ -151,7 +151,7 @@ test('finish removes untouched rows and navigates to the session in history', as
   await screen.findByRole('button', { name: 'Mark set 1 not done' })
 
   await user.click(screen.getByRole('button', { name: 'Finish' }))
-  expect(window.confirm).toHaveBeenCalledWith('Finish workout?')
+  expect(window.confirm).toHaveBeenCalledWith('Finish workout? 1 unticked set will be removed.')
   expect(await screen.findByRole('button', { name: 'Delete workout' })).toBeInTheDocument()
   const sets = await db.sets.where('sessionId').equals(session.id).toArray()
   expect(sets).toHaveLength(1)
