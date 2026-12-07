@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
 import App from '@/App'
@@ -68,4 +68,19 @@ test('detail shows instructions and Edit for custom exercises', async () => {
   renderAt('/exercises/curl')
   expect(await screen.findByText('Curl the handle up.')).toBeInTheDocument()
   expect(screen.getByRole('link', { name: 'Edit' })).toHaveAttribute('href', '/exercises/curl/edit')
+})
+
+test('typing a sticky note on the detail page and blurring persists it for the next render', async () => {
+  await db.stickyNotes.clear()
+  const user = userEvent.setup()
+  const first = renderAt('/exercises/push-press')
+  const field = await screen.findByRole('textbox', { name: 'Sticky note' })
+  expect(screen.getByText('Shows every time you do this exercise')).toBeInTheDocument()
+  await user.type(field, 'drive through heels')
+  await user.tab()
+  await waitFor(async () => expect((await db.stickyNotes.get('push-press'))?.text).toBe('drive through heels'))
+  first.unmount()
+
+  renderAt('/exercises/push-press')
+  expect(await screen.findByRole('textbox', { name: 'Sticky note' })).toHaveValue('drive through heels')
 })

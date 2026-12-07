@@ -5,6 +5,7 @@ import type { Muscle } from '@/db/types'
 import { getExercise } from './exercise-repo'
 import { MuscleDiagram } from './MuscleDiagram'
 import { formatMuscleLabel } from './muscles'
+import { StickyNoteEditor } from './StickyNoteEditor'
 
 function MuscleChips({ title, muscles }: { title: string; muscles: Muscle[] }) {
   if (muscles.length === 0) return null
@@ -48,7 +49,7 @@ export default function ExerciseDetailPage() {
       <MuscleDiagram primary={exercise.primaryMuscles} secondary={exercise.secondaryMuscles} />
       <MuscleChips title="Primary muscles" muscles={exercise.primaryMuscles} />
       <MuscleChips title="Secondary muscles" muscles={exercise.secondaryMuscles} />
-      <section aria-label="Sticky note" data-slot="sticky-note" />
+      <StickyNoteEditor exerciseId={exercise.id} />
       {exercise.instructions.length > 0 && (
         <section aria-label="How to" className="flex flex-col gap-2">
           <h2 className="text-lg font-semibold">How to</h2>
