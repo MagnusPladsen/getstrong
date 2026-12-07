@@ -6,6 +6,7 @@ import type { Exercise, SessionExercise, SetEntry } from '@/db/types'
 import { formatMuscleLabel } from '@/exercises/muscles'
 import type { WeightUnit } from '@/lib/units'
 import { useDraft } from '@/lib/use-draft'
+import { unlockRestAudio } from '@/rest-timer/rest-alert'
 import { setExerciseNote } from './notes-repo'
 import {
   addSet,
@@ -83,6 +84,7 @@ export default function ExerciseCard({
   const isNoteVisible = isEditingNote || sessionExercise.note.trim() !== ''
 
   async function handleToggleDone(setId: string) {
+    unlockRestAudio()
     const toggled = await toggleSetDone(db, setId)
     if (toggled.done) onSetCompleted?.(toggled)
   }

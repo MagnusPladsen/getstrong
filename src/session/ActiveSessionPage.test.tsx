@@ -8,7 +8,12 @@ import { playRestAlert, unlockRestAudio } from '@/rest-timer/rest-alert'
 import RestTimerProvider from '@/rest-timer/RestTimerProvider'
 import { claimRestFinish } from '@/rest-timer/use-rest-timer'
 import ActiveSessionPage from './ActiveSessionPage'
-import { addExerciseToSession, addSet, startSession } from './session-repo'
+import { addExerciseToSession, addSet, startSession, toggleSetDone } from './session-repo'
+
+vi.mock('./session-repo', async (importOriginal) => {
+  const original = await importOriginal<typeof import('./session-repo')>()
+  return { ...original, toggleSetDone: vi.fn(original.toggleSetDone) }
+})
 
 const bench: Exercise = {
   id: 'bench',
@@ -233,10 +238,16 @@ test('hiding the page saves a value that is still being typed', async () => {
   })
 })
 
-test('marking a set done unlocks audio inside the tap', async () => {
-  await completeFirstSet()
-  await screen.findByRole('region', { name: 'Rest timer' })
+test('the done button unlocks audio synchronously, before the toggle resolves', async () => {
+  const user = userEvent.setup()
+  await startWithBench()
+  renderWorkout()
+  await screen.findByRole('textbox', { name: 'Set 1 kg' })
+  vi.mocked(unlockRestAudio).mockClear()
+  vi.mocked(toggleSetDone).mockReturnValueOnce(new Promise(() => undefined))
+  await user.click(screen.getByRole('button', { name: 'Mark set 1 done' }))
   expect(unlockRestAudio).toHaveBeenCalled()
+  expect(toggleSetDone).toHaveBeenCalledTimes(1)
 })
 
 test('a rest that finishes after navigating to another tab still alerts', async () => {

@@ -6,7 +6,6 @@ import { db } from '@/db/db'
 import type { Exercise, Session, SetEntry } from '@/db/types'
 import { kgToDisplay, type WeightUnit } from '@/lib/units'
 import { useDraft } from '@/lib/use-draft'
-import { unlockRestAudio } from '@/rest-timer/rest-alert'
 import { useRestTimerControls } from '@/rest-timer/RestTimerProvider'
 import { getSetting } from '@/settings/settings-repo'
 import { listTemplates } from '@/templates/template-repo'
@@ -168,7 +167,6 @@ function ActiveWorkoutView({ workout, onSetCompleted }: ActiveWorkoutViewProps) 
   useSaveTypedValueBeforeSuspend()
 
   function handleSetCompleted(set: SetEntry) {
-    unlockRestAudio()
     restTimer.start()
     onSetCompleted?.(set)
   }

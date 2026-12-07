@@ -16,8 +16,12 @@ export default function RestTimerProvider({ children }: { children: ReactNode })
   const controls = useMemo(() => ({ start, adjust, skip }), [start, adjust, skip])
 
   useEffect(() => {
-    window.addEventListener('pointerdown', unlockRestAudio, { once: true })
-    return () => window.removeEventListener('pointerdown', unlockRestAudio)
+    window.addEventListener('click', unlockRestAudio)
+    window.addEventListener('touchend', unlockRestAudio)
+    return () => {
+      window.removeEventListener('click', unlockRestAudio)
+      window.removeEventListener('touchend', unlockRestAudio)
+    }
   }, [])
 
   return (
