@@ -1,5 +1,6 @@
 import { Route, Routes } from 'react-router'
 import TabBar from '@/components/TabBar'
+import EditExercisePage from '@/exercises/EditExercisePage'
 import ExerciseDetailPage from '@/exercises/ExerciseDetailPage'
 import ExerciseListPage from '@/exercises/ExerciseListPage'
 import NewExercisePage from '@/exercises/NewExercisePage'
@@ -23,6 +24,7 @@ export default function App() {
         <Route path="/exercises" element={<ExerciseListPage />} />
         <Route path="/exercises/new" element={<NewExercisePage />} />
         <Route path="/exercises/:exerciseId" element={<ExerciseDetailPage />} />
+        <Route path="/exercises/:exerciseId/edit" element={<EditExercisePage />} />
         <Route path="/templates" element={<TemplateListPage />} />
         <Route path="/templates/:templateId" element={<TemplateEditorPage />} />
         <Route path="/profile" element={<ProfilePage />} />

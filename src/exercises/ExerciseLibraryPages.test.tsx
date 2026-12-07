@@ -1,0 +1,71 @@
+import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { MemoryRouter } from 'react-router'
+import App from '@/App'
+import { db } from '@/db/db'
+import type { Exercise } from '@/db/types'
+
+const pushPress: Exercise = {
+  id: 'push-press',
+  name: 'Push Press',
+  group: 'shoulders',
+  equipment: 'barbell',
+  primaryMuscles: ['shoulders'],
+  secondaryMuscles: ['triceps'],
+  instructions: [],
+  setType: 'weight_reps',
+  isCustom: false,
+  archived: false,
+}
+const curl: Exercise = {
+  ...pushPress,
+  id: 'curl',
+  name: 'Cable Curl',
+  group: 'arms',
+  equipment: 'cable',
+  primaryMuscles: ['biceps'],
+  secondaryMuscles: [],
+  instructions: ['Curl the handle up.'],
+  isCustom: true,
+}
+
+function renderAt(path: string) {
+  return render(
+    <MemoryRouter initialEntries={[path]}>
+      <App />
+    </MemoryRouter>,
+  )
+}
+
+beforeEach(async () => {
+  await db.exercises.clear()
+  await db.exercises.bulkAdd([pushPress, curl])
+})
+
+test('list filters by search text and shows an empty state', async () => {
+  const user = userEvent.setup()
+  renderAt('/exercises')
+  expect(await screen.findByRole('link', { name: /Push Press/ })).toHaveAttribute(
+    'href',
+    '/exercises/push-press',
+  )
+  await user.type(screen.getByRole('searchbox', { name: 'Search exercises' }), 'zzz')
+  expect(await screen.findByText('No exercises found')).toBeInTheDocument()
+  await user.clear(screen.getByRole('searchbox', { name: 'Search exercises' }))
+  await user.click(screen.getByRole('button', { name: 'Arms' }))
+  expect(await screen.findByRole('link', { name: /Cable Curl/ })).toBeInTheDocument()
+  expect(screen.queryByRole('link', { name: /Push Press/ })).not.toBeInTheDocument()
+})
+
+test('detail omits "How to" when there are no instructions and hides Edit for seeded exercises', async () => {
+  renderAt('/exercises/push-press')
+  expect(await screen.findByRole('heading', { name: 'Push Press' })).toBeInTheDocument()
+  expect(screen.queryByText('How to')).not.toBeInTheDocument()
+  expect(screen.queryByRole('link', { name: 'Edit' })).not.toBeInTheDocument()
+})
+
+test('detail shows instructions and Edit for custom exercises', async () => {
+  renderAt('/exercises/curl')
+  expect(await screen.findByText('Curl the handle up.')).toBeInTheDocument()
+  expect(screen.getByRole('link', { name: 'Edit' })).toHaveAttribute('href', '/exercises/curl/edit')
+})

@@ -1,3 +1,64 @@
+import { useLiveQuery } from 'dexie-react-hooks'
+import { Link, useParams } from 'react-router'
+import { db } from '@/db/db'
+import type { Muscle } from '@/db/types'
+import { getExercise } from './exercise-repo'
+import { MuscleDiagram } from './MuscleDiagram'
+import { formatMuscleLabel } from './muscles'
+
+function MuscleChips({ title, muscles }: { title: string; muscles: Muscle[] }) {
+  if (muscles.length === 0) return null
+  return (
+    <section aria-label={title} className="flex flex-col gap-2">
+      <h2 className="text-sm text-muted-foreground">{title}</h2>
+      <ul className="flex flex-wrap gap-2">
+        {muscles.map((muscle) => (
+          <li key={muscle} className="rounded-full border border-border bg-card px-3 py-1 text-sm">
+            {formatMuscleLabel(muscle)}
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
 export default function ExerciseDetailPage() {
-  return <h1>Exercise</h1>
+  const { exerciseId = '' } = useParams()
+  const exercise = useLiveQuery(
+    async () => (await getExercise(db, exerciseId)) ?? null,
+    [exerciseId],
+  )
+
+  if (exercise === undefined) return null
+  if (exercise === null) return <p className="p-4">Exercise not found</p>
+
+  return (
+    <main className="mx-auto flex max-w-xl flex-col gap-4 p-4">
+      <header className="flex items-center justify-between gap-2">
+        <h1 className="text-2xl font-bold">{exercise.name}</h1>
+        {exercise.isCustom && (
+          <Link
+            to={`/exercises/${exercise.id}/edit`}
+            className="flex min-h-11 items-center rounded-lg border border-border px-4"
+          >
+            Edit
+          </Link>
+        )}
+      </header>
+      <MuscleDiagram primary={exercise.primaryMuscles} secondary={exercise.secondaryMuscles} />
+      <MuscleChips title="Primary muscles" muscles={exercise.primaryMuscles} />
+      <MuscleChips title="Secondary muscles" muscles={exercise.secondaryMuscles} />
+      <section aria-label="Sticky note" data-slot="sticky-note" />
+      {exercise.instructions.length > 0 && (
+        <section aria-label="How to" className="flex flex-col gap-2">
+          <h2 className="text-lg font-semibold">How to</h2>
+          <ol className="flex list-decimal flex-col gap-2 pl-5">
+            {exercise.instructions.map((step, index) => (
+              <li key={index}>{step}</li>
+            ))}
+          </ol>
+        </section>
+      )}
+    </main>
+  )
 }
