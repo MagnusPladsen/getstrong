@@ -246,8 +246,10 @@ test('the done button unlocks audio synchronously, before the toggle resolves', 
   vi.mocked(unlockRestAudio).mockClear()
   vi.mocked(toggleSetDone).mockReturnValueOnce(new Promise(() => undefined))
   await user.click(screen.getByRole('button', { name: 'Mark set 1 done' }))
-  expect(unlockRestAudio).toHaveBeenCalled()
   expect(toggleSetDone).toHaveBeenCalledTimes(1)
+  const [firstUnlockOrder] = vi.mocked(unlockRestAudio).mock.invocationCallOrder
+  const [toggleOrder] = vi.mocked(toggleSetDone).mock.invocationCallOrder
+  expect(firstUnlockOrder).toBeLessThan(toggleOrder)
 })
 
 test('a rest that finishes after navigating to another tab still alerts', async () => {
