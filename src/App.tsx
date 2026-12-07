@@ -11,7 +11,7 @@ import ProfilePage from '@/profile/ProfilePage'
 import ActiveSessionPage from '@/session/ActiveSessionPage'
 import SettingsPage from '@/settings/SettingsPage'
 import TemplateEditorPage from '@/templates/TemplateEditorPage'
-import TemplateListPage from '@/templates/TemplateListPage'
+import TemplatesPage from '@/templates/TemplatesPage'
 
 export default function App() {
   return (
@@ -25,7 +25,7 @@ export default function App() {
         <Route path="/exercises/new" element={<NewExercisePage />} />
         <Route path="/exercises/:exerciseId" element={<ExerciseDetailPage />} />
         <Route path="/exercises/:exerciseId/edit" element={<EditExercisePage />} />
-        <Route path="/templates" element={<TemplateListPage />} />
+        <Route path="/templates" element={<TemplatesPage />} />
         <Route path="/templates/:templateId" element={<TemplateEditorPage />} />
         <Route path="/profile" element={<ProfilePage />} />
         <Route path="/settings" element={<SettingsPage />} />

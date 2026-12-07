@@ -1,0 +1,60 @@
+import { newId, type GetStrongDb } from '@/db/db'
+import type { Template } from '@/db/types'
+
+function requireName(name: string): string {
+  const trimmed = name.trim()
+  if (!trimmed) throw new Error('Name is required')
+  return trimmed
+}
+
+export async function listTemplates(db: GetStrongDb): Promise<Template[]> {
+  const templates = await db.templates.toArray()
+  return templates
+    .filter((template) => !template.archived)
+    .sort(
+      (first, second) =>
+        Number(second.isDefault) - Number(first.isDefault) || first.name.localeCompare(second.name),
+    )
+}
+
+export async function createTemplate(db: GetStrongDb, name: string): Promise<Template> {
+  const template: Template = {
+    id: newId(),
+    name: requireName(name),
+    isDefault: false,
+    archived: false,
+    exercises: [],
+    updatedAt: Date.now(),
+  }
+  await db.templates.add(template)
+  return template
+}
+
+export async function updateTemplate(
+  db: GetStrongDb,
+  id: string,
+  patch: { name?: string; exercises?: Template['exercises'] },
+): Promise<void> {
+  const changes: Partial<Template> = { ...patch, updatedAt: Date.now() }
+  if (patch.name !== undefined) changes.name = requireName(patch.name)
+  await db.templates.update(id, changes)
+}
+
+export async function duplicateTemplate(db: GetStrongDb, id: string): Promise<Template> {
+  const source = await db.templates.get(id)
+  if (!source) throw new Error('Template not found')
+  const copy: Template = {
+    ...source,
+    id: newId(),
+    name: `${source.name} (copy)`,
+    isDefault: false,
+    exercises: source.exercises.map((entry) => ({ ...entry })),
+    updatedAt: Date.now(),
+  }
+  await db.templates.add(copy)
+  return copy
+}
+
+export async function archiveTemplate(db: GetStrongDb, id: string): Promise<void> {
+  await db.templates.update(id, { archived: true, updatedAt: Date.now() })
+}

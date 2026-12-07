@@ -1,3 +1,130 @@
+import { useLiveQuery } from 'dexie-react-hooks'
+import { ArrowDown, ArrowUp, Minus, Plus, Trash2 } from 'lucide-react'
+import { useState } from 'react'
+import { Link, useNavigate, useParams } from 'react-router'
+import { db } from '@/db/db'
+import type { Exercise, Template } from '@/db/types'
+import ExercisePicker from '@/session/ExercisePicker'
+import { archiveTemplate, duplicateTemplate, updateTemplate } from './template-repo'
+
+type TemplateEntry = Template['exercises'][number]
+
+const MIN_SETS = 1
+const MAX_SETS = 10
+const DEFAULT_SETS = 3
+const ICON_BUTTON = 'flex size-11 items-center justify-center rounded-full border border-border disabled:opacity-40'
+
+function moveEntry(entries: TemplateEntry[], index: number, offset: number): TemplateEntry[] {
+  const target = index + offset
+  if (target < 0 || target >= entries.length) return entries
+  const reordered = [...entries]
+  ;[reordered[index], reordered[target]] = [reordered[target], reordered[index]]
+  return reordered
+}
+
+interface EntryRowProps {
+  entry: TemplateEntry
+  name: string
+  index: number
+  count: number
+  onChange: (entries: (current: TemplateEntry[]) => TemplateEntry[]) => void
+}
+
+function EntryRow({ entry, name, index, count, onChange }: EntryRowProps) {
+  const setSets = (sets: number) =>
+    onChange((entries) => entries.map((item, at) => (at === index ? { ...item, sets } : item)))
+  return (
+    <li className="flex flex-col gap-2 border-b border-border py-3">
+      <span className="font-medium">{name}</span>
+      <div className="flex items-center gap-2">
+        <button type="button" aria-label="Fewer sets" disabled={entry.sets <= MIN_SETS} onClick={() => setSets(entry.sets - 1)} className={ICON_BUTTON}>
+          <Minus aria-hidden="true" />
+        </button>
+        <span aria-label="Sets" className="min-w-16 text-center">{entry.sets} sets</span>
+        <button type="button" aria-label="More sets" disabled={entry.sets >= MAX_SETS} onClick={() => setSets(entry.sets + 1)} className={ICON_BUTTON}>
+          <Plus aria-hidden="true" />
+        </button>
+        <span className="flex-1" />
+        <button type="button" aria-label="Move up" disabled={index === 0} onClick={() => onChange((entries) => moveEntry(entries, index, -1))} className={ICON_BUTTON}>
+          <ArrowUp aria-hidden="true" />
+        </button>
+        <button type="button" aria-label="Move down" disabled={index === count - 1} onClick={() => onChange((entries) => moveEntry(entries, index, 1))} className={ICON_BUTTON}>
+          <ArrowDown aria-hidden="true" />
+        </button>
+        <button type="button" aria-label="Remove" onClick={() => onChange((entries) => entries.filter((_, at) => at !== index))} className={ICON_BUTTON}>
+          <Trash2 aria-hidden="true" />
+        </button>
+      </div>
+    </li>
+  )
+}
+
+function useExerciseNames(entries: TemplateEntry[] | undefined): Map<string, string> {
+  const ids = entries?.map((entry) => entry.exerciseId).join(',')
+  const exercises = useLiveQuery(
+    () => db.exercises.bulkGet(ids ? ids.split(',') : []),
+    [ids],
+    [] as (Exercise | undefined)[],
+  )
+  return new Map(exercises.flatMap((exercise) => (exercise ? [[exercise.id, exercise.name] as const] : [])))
+}
+
+interface EditorProps {
+  template: Template
+}
+
+function TemplateEditor({ template }: EditorProps) {
+  const navigate = useNavigate()
+  const [name, setName] = useState(template.name)
+  const [isPickerOpen, setIsPickerOpen] = useState(false)
+  const names = useExerciseNames(template.exercises)
+
+  const saveName = () => {
+    if (name.trim()) updateTemplate(db, template.id, { name })
+    else setName(template.name)
+  }
+  const saveEntries = (change: (entries: TemplateEntry[]) => TemplateEntry[]) =>
+    updateTemplate(db, template.id, { exercises: change(template.exercises) })
+  const addExercise = (exercise: Exercise) => {
+    saveEntries((entries) => [...entries, { exerciseId: exercise.id, sets: DEFAULT_SETS }])
+    setIsPickerOpen(false)
+  }
+  const duplicate = async () => navigate(`/templates/${(await duplicateTemplate(db, template.id)).id}`)
+  const archive = async () => {
+    if (!window.confirm(`Archive "${template.name}"?`)) return
+    await archiveTemplate(db, template.id)
+    navigate('/templates')
+  }
+
+  return (
+    <main className="mx-auto flex max-w-xl flex-col gap-3 p-4">
+      <Link to="/templates" className="text-sm text-muted-foreground">Templates</Link>
+      <input aria-label="Template name" value={name} onChange={(event) => setName(event.target.value)} onBlur={saveName} className="min-h-11 rounded-lg border border-border bg-card px-3 text-xl font-bold" />
+      <ul className="flex flex-col">
+        {template.exercises.map((entry, index) => (
+          <EntryRow key={`${entry.exerciseId}-${index}`} entry={entry} name={names.get(entry.exerciseId) ?? 'Unknown exercise'} index={index} count={template.exercises.length} onChange={saveEntries} />
+        ))}
+      </ul>
+      <button type="button" onClick={() => setIsPickerOpen(true)} className="min-h-11 rounded-lg bg-primary px-4 font-medium text-primary-foreground">Add exercise</button>
+      <button type="button" onClick={duplicate} className="min-h-11 rounded-lg border border-border px-4">Duplicate</button>
+      <button type="button" onClick={archive} className="min-h-11 rounded-lg border border-border px-4">Archive template</button>
+      {isPickerOpen && <ExercisePicker onPick={addExercise} onClose={() => setIsPickerOpen(false)} />}
+    </main>
+  )
+}
+
 export default function TemplateEditorPage() {
-  return <h1>Template</h1>
+  const { templateId = '' } = useParams()
+  const template = useLiveQuery(async () => (await db.templates.get(templateId)) ?? null, [templateId])
+
+  if (template === undefined) return null
+  if (template === null || template.archived) {
+    return (
+      <main className="mx-auto flex max-w-xl flex-col gap-3 p-4">
+        <p>Template not found</p>
+        <Link to="/templates" className="underline">Back to templates</Link>
+      </main>
+    )
+  }
+  return <TemplateEditor key={template.id} template={template} />
 }

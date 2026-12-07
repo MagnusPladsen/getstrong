@@ -3,32 +3,10 @@ import { Plus } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { db } from '@/db/db'
-import { MUSCLE_GROUPS, type MuscleGroup } from '@/db/types'
+import type { MuscleGroup } from '@/db/types'
+import GroupChips from './GroupChips'
 import { listEquipment, searchExercises } from './exercise-repo'
 import { formatMuscleLabel } from './muscles'
-
-const CHIP_BASE = 'min-h-11 shrink-0 rounded-full border px-4 text-sm font-medium'
-const CHIP_ACTIVE = 'border-primary bg-primary text-primary-foreground'
-const CHIP_IDLE = 'border-border bg-card text-foreground'
-
-interface GroupChipProps {
-  label: string
-  isSelected: boolean
-  onSelect: () => void
-}
-
-function GroupChip({ label, isSelected, onSelect }: GroupChipProps) {
-  return (
-    <button
-      type="button"
-      aria-pressed={isSelected}
-      onClick={onSelect}
-      className={`${CHIP_BASE} ${isSelected ? CHIP_ACTIVE : CHIP_IDLE}`}
-    >
-      {label}
-    </button>
-  )
-}
 
 export default function ExerciseListPage() {
   const [query, setQuery] = useState('')
@@ -60,17 +38,7 @@ export default function ExerciseListPage() {
         onChange={(event) => setQuery(event.target.value)}
         className="min-h-11 rounded-lg border border-border bg-card px-3"
       />
-      <div className="flex gap-2 overflow-x-auto pb-1">
-        <GroupChip label="All" isSelected={group === undefined} onSelect={() => setGroup(undefined)} />
-        {MUSCLE_GROUPS.map((muscleGroup) => (
-          <GroupChip
-            key={muscleGroup}
-            label={formatMuscleLabel(muscleGroup)}
-            isSelected={group === muscleGroup}
-            onSelect={() => setGroup(muscleGroup)}
-          />
-        ))}
-      </div>
+      <GroupChips selected={group} onSelect={setGroup} />
       <select
         aria-label="Equipment"
         value={equipment}
