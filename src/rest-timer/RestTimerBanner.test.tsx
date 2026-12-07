@@ -1,0 +1,32 @@
+import { act, render, screen, waitFor } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import RestTimerBanner, { RestFlash } from './RestTimerBanner'
+import { REST_FINISHED_EVENT } from './rest-alert'
+import { startRest } from './rest-timer'
+
+const START = 1_000_000
+
+test('shows the remaining time and the three controls', async () => {
+  const user = userEvent.setup()
+  const onAdjust = vi.fn()
+  const onSkip = vi.fn()
+  render(<RestTimerBanner state={startRest(90, START)} now={START + 6_000} onAdjust={onAdjust} onSkip={onSkip} />)
+
+  expect(screen.getByText('1:24')).toBeInTheDocument()
+  expect(screen.getByRole('progressbar', { name: 'Rest remaining' })).toHaveAttribute('aria-valuenow', '84')
+  await user.click(screen.getByRole('button', { name: '−15s' }))
+  await user.click(screen.getByRole('button', { name: '+15s' }))
+  await user.click(screen.getByRole('button', { name: 'Skip' }))
+  expect(onAdjust.mock.calls).toEqual([[-15], [15]])
+  expect(onSkip).toHaveBeenCalledTimes(1)
+})
+
+test('flashes full screen on rest-finished and then goes away', async () => {
+  render(<RestFlash />)
+  expect(screen.queryByTestId('rest-flash')).not.toBeInTheDocument()
+  act(() => {
+    window.dispatchEvent(new Event(REST_FINISHED_EVENT))
+  })
+  expect(screen.getByTestId('rest-flash')).toHaveClass('pointer-events-none')
+  await waitFor(() => expect(screen.queryByTestId('rest-flash')).not.toBeInTheDocument(), { timeout: 1500 })
+})

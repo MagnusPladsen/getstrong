@@ -4,6 +4,7 @@ import { MemoryRouter } from 'react-router'
 import App from '@/App'
 import { db } from '@/db/db'
 import type { Exercise } from '@/db/types'
+import { playRestAlert } from '@/rest-timer/rest-alert'
 import ActiveSessionPage from './ActiveSessionPage'
 import { addExerciseToSession, addSet, startSession } from './session-repo'
 
@@ -20,6 +21,11 @@ const bench: Exercise = {
   archived: false,
 }
 
+vi.mock('@/rest-timer/rest-alert', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/rest-timer/rest-alert')>()),
+  playRestAlert: vi.fn(),
+}))
+
 beforeEach(async () => {
   await Promise.all([
     db.exercises.clear(),
@@ -33,7 +39,10 @@ beforeEach(async () => {
   await db.exercises.add(bench)
 })
 
-afterEach(() => vi.restoreAllMocks())
+afterEach(() => {
+  vi.restoreAllMocks()
+  vi.mocked(playRestAlert).mockClear()
+})
 
 function renderWorkout() {
   return render(
@@ -151,4 +160,69 @@ test('discard asks first and returns to the start screen', async () => {
   await user.click(screen.getByRole('button', { name: 'Discard workout' }))
   expect(await screen.findByRole('button', { name: 'Start empty workout' })).toBeInTheDocument()
   expect(await db.sessions.count()).toBe(0)
+})
+
+async function completeFirstSet() {
+  const user = userEvent.setup()
+  await startWithBench()
+  renderWorkout()
+  await user.type(await screen.findByRole('textbox', { name: 'Set 1 kg' }), '100')
+  await user.type(screen.getByRole('textbox', { name: 'Set 1 Reps' }), '5')
+  await user.click(screen.getByRole('button', { name: 'Mark set 1 done' }))
+}
+
+test('completing a set starts a 90 s rest by default', async () => {
+  await completeFirstSet()
+  expect(await screen.findByRole('region', { name: 'Rest timer' })).toBeInTheDocument()
+  expect(screen.getByText(/^1:(29|30)$/)).toBeInTheDocument()
+  expect((await db.settings.get('activeRest'))?.value).toMatchObject({ durationSec: 90 })
+})
+
+test('completing a set uses the restDefaultSec setting', async () => {
+  await db.settings.put({ key: 'restDefaultSec', value: 120 })
+  await completeFirstSet()
+  expect(await screen.findByText(/^(1:59|2:00)$/)).toBeInTheDocument()
+})
+
+test('skip clears the rest', async () => {
+  const user = userEvent.setup()
+  await completeFirstSet()
+  await user.click(await screen.findByRole('button', { name: 'Skip' }))
+  await waitFor(() => expect(screen.queryByRole('region', { name: 'Rest timer' })).not.toBeInTheDocument())
+  expect(playRestAlert).not.toHaveBeenCalled()
+})
+
+test('a finished rest alerts once and clears the state', async () => {
+  await startWithBench()
+  const startedAt = Date.now()
+  await db.settings.put({ key: 'activeRest', value: { startedAt, endsAt: startedAt + 600, durationSec: 1 } })
+  renderWorkout()
+  await screen.findByRole('region', { name: 'Rest timer' })
+  await waitFor(() => expect(playRestAlert).toHaveBeenCalledTimes(1), { timeout: 3000 })
+  await waitFor(() => expect(screen.queryByRole('region', { name: 'Rest timer' })).not.toBeInTheDocument())
+  expect((await db.settings.get('activeRest'))?.value).toBeNull()
+  await new Promise((resolve) => setTimeout(resolve, 600))
+  expect(playRestAlert).toHaveBeenCalledTimes(1)
+})
+
+test('a rest that ended while the page was closed is cleared silently', async () => {
+  await startWithBench()
+  await db.settings.put({ key: 'activeRest', value: { startedAt: 1, endsAt: 2, durationSec: 1 } })
+  renderWorkout()
+  await screen.findByRole('button', { name: 'Finish' })
+  await waitFor(async () => expect((await db.settings.get('activeRest'))?.value).toBeNull())
+  expect(playRestAlert).not.toHaveBeenCalled()
+})
+
+test('hiding the page saves a value that is still being typed', async () => {
+  const user = userEvent.setup()
+  const { sessionExercise } = await startWithBench()
+  renderWorkout()
+  await user.type(await screen.findByRole('textbox', { name: 'Set 1 kg' }), '77')
+  vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('hidden')
+  document.dispatchEvent(new Event('visibilitychange'))
+  await waitFor(async () => {
+    const [set] = await db.sets.where('sessionExerciseId').equals(sessionExercise.id).toArray()
+    expect(set.weightKg).toBe(77)
+  })
 })

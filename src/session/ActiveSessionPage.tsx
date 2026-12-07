@@ -1,11 +1,13 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { Plus } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { db } from '@/db/db'
 import type { Exercise, Session, SetEntry } from '@/db/types'
 import { kgToDisplay, type WeightUnit } from '@/lib/units'
 import { useDraft } from '@/lib/use-draft'
+import RestTimerBanner, { RestFlash } from '@/rest-timer/RestTimerBanner'
+import { useRestTimer } from '@/rest-timer/use-rest-timer'
 import { getSetting } from '@/settings/settings-repo'
 import { listTemplates } from '@/templates/template-repo'
 import ElapsedTimer from './ElapsedTimer'
@@ -133,6 +135,25 @@ function WorkoutSummary({ startedAt, volumeKg, unit }: { startedAt: number; volu
   )
 }
 
+function blurActiveTextField() {
+  const active = document.activeElement
+  if (active instanceof HTMLInputElement || active instanceof HTMLTextAreaElement) active.blur()
+}
+
+function useSaveTypedValueBeforeSuspend() {
+  useEffect(() => {
+    function handleVisibilityChange() {
+      if (document.visibilityState === 'hidden') blurActiveTextField()
+    }
+    document.addEventListener('visibilitychange', handleVisibilityChange)
+    window.addEventListener('pagehide', blurActiveTextField)
+    return () => {
+      document.removeEventListener('visibilitychange', handleVisibilityChange)
+      window.removeEventListener('pagehide', blurActiveTextField)
+    }
+  }, [])
+}
+
 interface ActiveWorkoutViewProps {
   workout: ActiveWorkout
   onSetCompleted?: (set: SetEntry) => void
@@ -141,8 +162,15 @@ interface ActiveWorkoutViewProps {
 function ActiveWorkoutView({ workout, onSetCompleted }: ActiveWorkoutViewProps) {
   const navigate = useNavigate()
   const [isPickerOpen, setIsPickerOpen] = useState(false)
+  const restTimer = useRestTimer()
   const { detail, unit } = workout
   const { session } = detail
+  useSaveTypedValueBeforeSuspend()
+
+  function handleSetCompleted(set: SetEntry) {
+    restTimer.start()
+    onSetCompleted?.(set)
+  }
 
   async function handleFinish() {
     if (!window.confirm('Finish workout?')) return
@@ -184,7 +212,7 @@ function ActiveWorkoutView({ workout, onSetCompleted }: ActiveWorkoutViewProps) 
           previousSets={workout.previousSetsByExercise.get(entry.exercise.id) ?? []}
           stickyNote={workout.stickyNotesByExercise.get(entry.exercise.id) ?? ''}
           unit={unit}
-          onSetCompleted={onSetCompleted}
+          onSetCompleted={handleSetCompleted}
         />
       ))}
       <button
@@ -200,6 +228,10 @@ function ActiveWorkoutView({ workout, onSetCompleted }: ActiveWorkoutViewProps) 
         Discard workout
       </button>
       {isPickerOpen && <ExercisePicker onPick={handlePick} onClose={() => setIsPickerOpen(false)} />}
+      {restTimer.state && (
+        <RestTimerBanner state={restTimer.state} now={restTimer.now} onAdjust={restTimer.adjust} onSkip={restTimer.skip} />
+      )}
+      <RestFlash />
     </main>
   )
 }
