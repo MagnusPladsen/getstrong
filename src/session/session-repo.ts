@@ -1,5 +1,6 @@
 import { newId, type GetStrongDb } from '@/db/db'
 import type { Exercise, Session, SessionExercise, SetEntry } from '@/db/types'
+import { buildPrefilledSet, getPreviousSets } from './prefill'
 
 type Direction = 'up' | 'down'
 type SetValues = Pick<SetEntry, 'weightKg' | 'reps' | 'durationSec' | 'distanceM'>
@@ -11,8 +12,13 @@ export interface SessionDetail {
   exercises: { sessionExercise: SessionExercise; exercise: Exercise; sets: SetEntry[] }[]
 }
 
-function createEmptySet(sessionExercise: SessionExercise, order: number): SetEntry {
-  return {
+function createPrefilledSet(
+  sessionExercise: SessionExercise,
+  order: number,
+  previous: SetEntry[],
+  current: SetEntry[],
+): SetEntry {
+  const set: SetEntry = {
     id: newId(),
     sessionId: sessionExercise.sessionId,
     sessionExerciseId: sessionExercise.id,
@@ -20,6 +26,12 @@ function createEmptySet(sessionExercise: SessionExercise, order: number): SetEnt
     order,
     done: false,
   }
+  const values = buildPrefilledSet(previous, current, order)
+  for (const field of SET_VALUE_FIELDS) {
+    if (values[field] !== undefined) set[field] = values[field]
+  }
+  if (hasAnyValue(set)) set.isPrefilled = true
+  return set
 }
 
 function createSessionExercise(sessionId: string, exerciseId: string, order: number): SessionExercise {
@@ -85,9 +97,15 @@ async function addTemplateExercises(
   const sessionExercises = entries.map((entry, order) =>
     createSessionExercise(sessionId, entry.exerciseId, order),
   )
-  const sets = sessionExercises.flatMap((sessionExercise, index) =>
-    Array.from({ length: entries[index].sets }, (_, order) => createEmptySet(sessionExercise, order)),
-  )
+  const sets: SetEntry[] = []
+  for (const [index, sessionExercise] of sessionExercises.entries()) {
+    const previous = await getPreviousSets(db, sessionExercise.exerciseId, sessionId)
+    const created: SetEntry[] = []
+    for (let order = 0; order < entries[index].sets; order++) {
+      created.push(createPrefilledSet(sessionExercise, order, previous, created))
+    }
+    sets.push(...created)
+  }
   await db.sessionExercises.bulkAdd(sessionExercises)
   await db.sets.bulkAdd(sets)
 }
@@ -118,11 +136,12 @@ export function addExerciseToSession(
   sessionId: string,
   exerciseId: string,
 ): Promise<SessionExercise> {
-  return db.transaction('rw', [db.sessionExercises, db.sets], async () => {
+  return db.transaction('rw', [db.sessions, db.sessionExercises, db.sets], async () => {
     const order = await db.sessionExercises.where('sessionId').equals(sessionId).count()
     const sessionExercise = createSessionExercise(sessionId, exerciseId, order)
     await db.sessionExercises.add(sessionExercise)
-    await db.sets.add(createEmptySet(sessionExercise, 0))
+    const previous = await getPreviousSets(db, exerciseId, sessionId)
+    await db.sets.add(createPrefilledSet(sessionExercise, 0, previous, []))
     return sessionExercise
   })
 }
@@ -149,11 +168,12 @@ export function moveExercise(db: GetStrongDb, sessionExerciseId: string, directi
 }
 
 export function addSet(db: GetStrongDb, sessionExerciseId: string): Promise<SetEntry> {
-  return db.transaction('rw', [db.sessionExercises, db.sets], async () => {
+  return db.transaction('rw', [db.sessions, db.sessionExercises, db.sets], async () => {
     const sessionExercise = await db.sessionExercises.get(sessionExerciseId)
     if (!sessionExercise) throw new Error('Session exercise not found')
-    const order = await db.sets.where('sessionExerciseId').equals(sessionExerciseId).count()
-    const set = createEmptySet(sessionExercise, order)
+    const current = await listSets(db, sessionExerciseId)
+    const previous = await getPreviousSets(db, sessionExercise.exerciseId, sessionExercise.sessionId)
+    const set = createPrefilledSet(sessionExercise, current.length, previous, current)
     await db.sets.add(set)
     return set
   })
@@ -168,6 +188,7 @@ async function requireSet(db: GetStrongDb, setId: string): Promise<SetEntry> {
 export function updateSet(db: GetStrongDb, setId: string, patch: Partial<SetValues>): Promise<void> {
   return db.transaction('rw', db.sets, async () => {
     const updated: SetEntry = { ...(await requireSet(db, setId)) }
+    delete updated.isPrefilled
     for (const field of SET_VALUE_FIELDS) {
       if (!(field in patch)) continue
       if (patch[field] === undefined) delete updated[field]
@@ -201,20 +222,27 @@ export function toggleSetDone(db: GetStrongDb, setId: string, now: number = Date
   return db.transaction('rw', db.sets, async () => {
     const toggled: SetEntry = { ...(await requireSet(db, setId)) }
     toggled.done = !toggled.done
-    if (toggled.done) toggled.completedAt = now
-    else delete toggled.completedAt
+    if (toggled.done) {
+      toggled.completedAt = now
+      delete toggled.isPrefilled
+    } else delete toggled.completedAt
     await db.sets.put(toggled)
     return toggled
   })
 }
 
+function isDroppedOnFinish(set: SetEntry): boolean {
+  return !set.done && (!hasAnyValue(set) || set.isPrefilled === true)
+}
+
 async function dropEmptySetsAndExercises(db: GetStrongDb, sessionId: string): Promise<void> {
   const sets = await db.sets.where('sessionId').equals(sessionId).toArray()
-  await db.sets.bulkDelete(sets.filter((set) => !set.done && !hasAnyValue(set)).map((set) => set.id))
+  await db.sets.bulkDelete(sets.filter(isDroppedOnFinish).map((set) => set.id))
   const sessionExercises = await listSessionExercises(db, sessionId)
   for (const sessionExercise of sessionExercises) {
     const remainingSets = await db.sets.where('sessionExerciseId').equals(sessionExercise.id).count()
-    if (remainingSets === 0) await db.sessionExercises.delete(sessionExercise.id)
+    const hasNote = sessionExercise.note.trim() !== ''
+    if (remainingSets === 0 && !hasNote) await db.sessionExercises.delete(sessionExercise.id)
     else await renumberSets(db, sessionExercise.id)
   }
   await renumberSessionExercises(db, sessionId)

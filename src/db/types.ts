@@ -85,6 +85,7 @@ export interface SetEntry {
   distanceM?: number
   done: boolean
   completedAt?: number
+  isPrefilled?: boolean
 }
 
 export interface StickyNote {

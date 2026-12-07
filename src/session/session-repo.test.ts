@@ -330,3 +330,139 @@ test('logged sets survive reopening the database', async () => {
     reader.close()
   }
 })
+
+describe('prefill from the previous session', () => {
+  async function finishedSessionWith(exercise: Exercise, values: { weightKg: number; reps: number }[]) {
+    const session = await startSession(db, { now: 1000 })
+    const sessionExercise = await addExerciseToSession(db, session.id, exercise.id)
+    const [firstSet] = await db.sets.where('sessionExerciseId').equals(sessionExercise.id).toArray()
+    for (const [index, value] of values.entries()) {
+      const set = index === 0 ? firstSet : await addSet(db, sessionExercise.id)
+      await updateSet(db, set.id, value)
+      await toggleSetDone(db, set.id)
+    }
+    await finishSession(db, session.id, 2000)
+  }
+
+  async function setsOf(sessionExerciseId: string) {
+    return db.sets.where('sessionExerciseId').equals(sessionExerciseId).sortBy('order')
+  }
+
+  it('prefills template sets by index, then from the last created set', async () => {
+    const exercise = makeExercise('Bench Press')
+    const template = await seedTemplate([exercise], { exercises: [{ exerciseId: exercise.id, sets: 3 }] })
+    await finishedSessionWith(exercise, [
+      { weightKg: 60, reps: 8 },
+      { weightKg: 62.5, reps: 6 },
+    ])
+
+    const session = await startSession(db, { templateId: template.id })
+    const detail = await getSessionDetail(db, session.id)
+
+    const sets = detail.exercises[0].sets
+    expect(sets.map((set) => [set.weightKg, set.reps])).toEqual([
+      [60, 8],
+      [62.5, 6],
+      [62.5, 6],
+    ])
+    expect(sets.every((set) => !set.done && set.isPrefilled === true)).toBe(true)
+  })
+
+  it('prefills the first set of an added exercise', async () => {
+    const exercise = makeExercise('Bench Press')
+    await db.exercises.add(exercise)
+    await finishedSessionWith(exercise, [{ weightKg: 60, reps: 8 }])
+    const session = await startSession(db, {})
+
+    const sessionExercise = await addExerciseToSession(db, session.id, exercise.id)
+
+    const [set] = await setsOf(sessionExercise.id)
+    expect([set.weightKg, set.reps, set.isPrefilled]).toEqual([60, 8, true])
+  })
+
+  it('prefills an added set from the previous session, then from the last current set', async () => {
+    const exercise = makeExercise('Bench Press')
+    await db.exercises.add(exercise)
+    await finishedSessionWith(exercise, [{ weightKg: 60, reps: 8 }])
+    const session = await startSession(db, {})
+    const sessionExercise = await addExerciseToSession(db, session.id, exercise.id)
+    const [firstSet] = await setsOf(sessionExercise.id)
+    await updateSet(db, firstSet.id, { weightKg: 65, reps: 5 })
+
+    const added = await addSet(db, sessionExercise.id)
+
+    expect([added.weightKg, added.reps]).toEqual([65, 5])
+  })
+
+  it('leaves sets empty and unflagged when there is no history', async () => {
+    const exercise = makeExercise('Bench Press')
+    await db.exercises.add(exercise)
+    const session = await startSession(db, {})
+
+    const sessionExercise = await addExerciseToSession(db, session.id, exercise.id)
+
+    const [set] = await setsOf(sessionExercise.id)
+    expect(set.isPrefilled).toBeUndefined()
+    expect(set.weightKg).toBeUndefined()
+  })
+
+  describe('finishing with prefilled sets', () => {
+    async function startWithPrefilledSet() {
+      const exercise = makeExercise('Bench Press')
+      await db.exercises.add(exercise)
+      await finishedSessionWith(exercise, [{ weightKg: 60, reps: 8 }])
+      const session = await startSession(db, {})
+      const sessionExercise = await addExerciseToSession(db, session.id, exercise.id)
+      const [set] = await setsOf(sessionExercise.id)
+      return { session, sessionExercise, set }
+    }
+
+    it('drops an untouched prefilled set', async () => {
+      const { session, sessionExercise } = await startWithPrefilledSet()
+      await finishSession(db, session.id)
+      expect(await setsOf(sessionExercise.id)).toEqual([])
+      expect(await db.sessionExercises.get(sessionExercise.id)).toBeUndefined()
+    })
+
+    it('keeps a prefilled set the user edited without ticking', async () => {
+      const { session, sessionExercise, set } = await startWithPrefilledSet()
+      await updateSet(db, set.id, { reps: 9 })
+      await finishSession(db, session.id)
+      const [kept] = await setsOf(sessionExercise.id)
+      expect([kept.weightKg, kept.reps, kept.isPrefilled]).toEqual([60, 9, undefined])
+    })
+
+    it('keeps a prefilled set ticked done', async () => {
+      const { session, sessionExercise, set } = await startWithPrefilledSet()
+      await toggleSetDone(db, set.id)
+      await finishSession(db, session.id)
+      const [kept] = await setsOf(sessionExercise.id)
+      expect([kept.done, kept.weightKg, kept.isPrefilled]).toEqual([true, 60, undefined])
+    })
+  })
+
+  it('keeps an exercise with a note when all its sets were dropped', async () => {
+    const exercise = makeExercise('Bench Press')
+    await db.exercises.add(exercise)
+    const session = await startSession(db, {})
+    const sessionExercise = await addExerciseToSession(db, session.id, exercise.id)
+    await db.sessionExercises.update(sessionExercise.id, { note: '  felt strong  ' })
+
+    await finishSession(db, session.id)
+
+    expect(await setsOf(sessionExercise.id)).toEqual([])
+    expect(await db.sessionExercises.get(sessionExercise.id)).toBeDefined()
+  })
+
+  it('drops an exercise whose note is only whitespace', async () => {
+    const exercise = makeExercise('Bench Press')
+    await db.exercises.add(exercise)
+    const session = await startSession(db, {})
+    const sessionExercise = await addExerciseToSession(db, session.id, exercise.id)
+    await db.sessionExercises.update(sessionExercise.id, { note: '   ' })
+
+    await finishSession(db, session.id)
+
+    expect(await db.sessionExercises.get(sessionExercise.id)).toBeUndefined()
+  })
+})
