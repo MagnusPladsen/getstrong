@@ -1,4 +1,5 @@
-import { DEFAULT_THEME, THEMES } from './themes'
+import { DEFAULT_THEME, THEMES, isThemeName } from './themes'
+import { readStoredTheme } from './use-theme'
 import { applyTheme } from './apply-theme'
 
 test('has the ten themes with Volt as default', () => {
@@ -27,4 +28,17 @@ test('applyTheme sets color-scheme from the theme brightness', () => {
   expect(document.documentElement.style.colorScheme).toBe('light')
   applyTheme('volt', document.documentElement)
   expect(document.documentElement.style.colorScheme).toBe('dark')
+})
+
+test('isThemeName rejects inherited object keys', () => {
+  expect(isThemeName('toString')).toBe(false)
+  expect(isThemeName('constructor')).toBe(false)
+  expect(isThemeName('__proto__')).toBe(false)
+  expect(isThemeName('ember')).toBe(true)
+})
+
+test('readStoredTheme falls back to Volt for a junk stored value', () => {
+  localStorage.setItem('gs-theme', 'toString')
+  expect(readStoredTheme()).toBe('volt')
+  localStorage.removeItem('gs-theme')
 })

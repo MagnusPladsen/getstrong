@@ -83,5 +83,5 @@ export const THEMES: Record<ThemeName, Theme> = {
 }
 
 export function isThemeName(value: unknown): value is ThemeName {
-  return typeof value === 'string' && value in THEMES
+  return typeof value === 'string' && Object.hasOwn(THEMES, value)
 }
