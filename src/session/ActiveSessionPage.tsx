@@ -16,6 +16,7 @@ import { getStickyNote, setSessionComment } from './notes-repo'
 import { getPreviousSets } from './prefill'
 import {
   addExerciseToSession,
+  calculateVolumeKg,
   discardSession,
   finishSession,
   getActiveSession,
@@ -44,14 +45,6 @@ async function loadActiveWorkout(): Promise<ActiveWorkout | null> {
     stickyNotesByExercise: new Map(exerciseIds.map((id, index) => [id, stickyNotes[index]])),
     unit: await getSetting<WeightUnit>(db, 'unit', 'kg'),
   }
-}
-
-function calculateVolumeKg(detail: SessionDetail): number {
-  return detail.exercises
-    .filter((entry) => entry.exercise.setType === 'weight_reps')
-    .flatMap((entry) => entry.sets)
-    .filter((set) => set.done)
-    .reduce((total, set) => total + (set.weightKg ?? 0) * (set.reps ?? 0), 0)
 }
 
 function formatSessionDate(timestamp: number): string {
@@ -100,7 +93,7 @@ function StartWorkoutPanel() {
   )
 }
 
-function SessionCommentField({ session }: { session: Session }) {
+export function SessionCommentField({ session }: { session: Session }) {
   const [draft, setDraft] = useDraft(session.comment)
 
   function handleBlur() {
@@ -205,7 +198,7 @@ function ActiveWorkoutView({ workout, onSetCompleted }: ActiveWorkoutViewProps) 
           Finish
         </button>
       </header>
-      <WorkoutSummary startedAt={session.startedAt} volumeKg={calculateVolumeKg(detail)} unit={unit} />
+      <WorkoutSummary startedAt={session.startedAt} volumeKg={calculateVolumeKg(detail.exercises)} unit={unit} />
       {detail.exercises.map((entry) => (
         <ExerciseCard
           key={entry.sessionExercise.id}

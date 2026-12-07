@@ -3,10 +3,12 @@ import type { Exercise, Template } from '@/db/types'
 import {
   addExerciseToSession,
   addSet,
+  deleteSession,
   discardSession,
   finishSession,
   getActiveSession,
   getSessionDetail,
+  listFinishedSessions,
   moveExercise,
   moveSet,
   removeExerciseFromSession,
@@ -464,5 +466,45 @@ describe('prefill from the previous session', () => {
     await finishSession(db, session.id)
 
     expect(await db.sessionExercises.get(sessionExercise.id)).toBeUndefined()
+  })
+})
+
+describe('history', () => {
+  async function seedFinishedSession(name: string, startedAt: number, exercises: Exercise[]) {
+    await db.exercises.bulkPut(exercises)
+    const session = await startSession(db, { now: startedAt })
+    await db.sessions.update(session.id, { name })
+    for (const exercise of exercises) await addExerciseToSession(db, session.id, exercise.id)
+    const detail = await getSessionDetail(db, session.id)
+    for (const set of detail.exercises.flatMap((entry) => entry.sets)) {
+      await updateSet(db, set.id, { weightKg: 100, reps: 5 })
+      await toggleSetDone(db, set.id)
+    }
+    await finishSession(db, session.id, startedAt + 60_000)
+    return session
+  }
+
+  test('listFinishedSessions returns newest first with duration, exercise count and done weight_reps volume', async () => {
+    const bench = makeExercise('Bench')
+    const plank = makeExercise('Plank', { setType: 'time' })
+    await seedFinishedSession('Old', 1000, [bench])
+    await seedFinishedSession('New', 5000, [bench, plank])
+    await startSession(db, { now: 9000 })
+
+    const list = await listFinishedSessions(db)
+    expect(list.map((item) => item.session.name)).toEqual(['New', 'Old'])
+    expect(list[0]).toMatchObject({ durationMs: 60_000, exerciseCount: 2, volumeKg: 500 })
+    expect(list[1]).toMatchObject({ exerciseCount: 1, volumeKg: 500 })
+  })
+
+  test('deleteSession removes the session, its exercises and its sets only', async () => {
+    const bench = makeExercise('Bench')
+    const kept = await seedFinishedSession('Kept', 1000, [bench])
+    const removed = await seedFinishedSession('Removed', 5000, [bench])
+    await deleteSession(db, removed.id)
+    expect(await db.sessions.get(removed.id)).toBeUndefined()
+    expect(await db.sessionExercises.where('sessionId').equals(removed.id).count()).toBe(0)
+    expect(await db.sets.where('sessionId').equals(removed.id).count()).toBe(0)
+    expect(await db.sessionExercises.where('sessionId').equals(kept.id).count()).toBe(1)
   })
 })

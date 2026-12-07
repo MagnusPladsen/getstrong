@@ -283,3 +283,55 @@ export function getSessionDetail(db: GetStrongDb, sessionId: string): Promise<Se
     }
   })
 }
+
+export function deleteSession(db: GetStrongDb, sessionId: string): Promise<void> {
+  return discardSession(db, sessionId)
+}
+
+export function calculateVolumeKg(entries: { exercise: Exercise; sets: SetEntry[] }[]): number {
+  return entries
+    .filter((entry) => entry.exercise.setType === 'weight_reps')
+    .flatMap((entry) => entry.sets)
+    .filter((set) => set.done)
+    .reduce((total, set) => total + (set.weightKg ?? 0) * (set.reps ?? 0), 0)
+}
+
+export interface FinishedSessionSummary {
+  session: Session
+  durationMs: number
+  exerciseCount: number
+  volumeKg: number
+}
+
+function groupBySessionId<Row extends { sessionId: string }>(rows: Row[]): Map<string, Row[]> {
+  const groups = new Map<string, Row[]>()
+  for (const row of rows) groups.set(row.sessionId, [...(groups.get(row.sessionId) ?? []), row])
+  return groups
+}
+
+export function listFinishedSessions(db: GetStrongDb): Promise<FinishedSessionSummary[]> {
+  return db.transaction('r', [db.sessions, db.sessionExercises, db.sets, db.exercises], async () => {
+    const finished = (await db.sessions.toArray()).filter((session) => session.endedAt !== undefined)
+    const sessionIds = finished.map((session) => session.id)
+    const sessionExercisesById = groupBySessionId(await db.sessionExercises.where('sessionId').anyOf(sessionIds).toArray())
+    const setsById = groupBySessionId(await db.sets.where('sessionId').anyOf(sessionIds).toArray())
+    const exercises = new Map((await db.exercises.toArray()).map((exercise) => [exercise.id, exercise]))
+    return finished
+      .sort((first, second) => second.startedAt - first.startedAt)
+      .map((session) => {
+        const sessionExercises = sessionExercisesById.get(session.id) ?? []
+        const sets = setsById.get(session.id) ?? []
+        const entries = sessionExercises.flatMap((sessionExercise) => {
+          const exercise = exercises.get(sessionExercise.exerciseId)
+          if (!exercise) return []
+          return [{ exercise, sets: sets.filter((set) => set.sessionExerciseId === sessionExercise.id) }]
+        })
+        return {
+          session,
+          durationMs: (session.endedAt ?? session.startedAt) - session.startedAt,
+          exerciseCount: sessionExercises.length,
+          volumeKg: calculateVolumeKg(entries),
+        }
+      })
+  })
+}

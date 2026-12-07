@@ -1,3 +1,80 @@
+import { useLiveQuery } from 'dexie-react-hooks'
+import { Link, useNavigate, useParams } from 'react-router'
+import { db } from '@/db/db'
+import type { WeightUnit } from '@/lib/units'
+import { SessionCommentField } from '@/session/ActiveSessionPage'
+import ExerciseCard from '@/session/ExerciseCard'
+import { calculateVolumeKg, deleteSession, getSessionDetail, type SessionDetail } from '@/session/session-repo'
+import { getSetting } from '@/settings/settings-repo'
+import { formatDurationMinutes, formatSessionDay, formatVolume } from './format-session'
+
+type LoadedSession =
+  | { status: 'missing' }
+  | { status: 'active' }
+  | { status: 'finished'; detail: SessionDetail; unit: WeightUnit }
+
+async function loadSession(sessionId: string): Promise<LoadedSession> {
+  const session = await db.sessions.get(sessionId)
+  if (!session) return { status: 'missing' }
+  if (session.endedAt === undefined) return { status: 'active' }
+  return {
+    status: 'finished',
+    detail: await getSessionDetail(db, sessionId),
+    unit: await getSetting<WeightUnit>(db, 'unit', 'kg'),
+  }
+}
+
+function NotFound({ isActive }: { isActive: boolean }) {
+  return (
+    <main className="mx-auto flex max-w-xl flex-col gap-3 p-4">
+      <h1 className="text-2xl font-bold">Workout not found</h1>
+      {isActive && <p className="text-muted-foreground">This workout is still in progress.</p>}
+      <Link to={isActive ? '/workout' : '/history'} className="flex min-h-11 items-center underline">
+        {isActive ? 'Go to workout' : 'Back to history'}
+      </Link>
+    </main>
+  )
+}
+
 export default function SessionDetailPage() {
-  return <h1>Session</h1>
+  const { sessionId = '' } = useParams()
+  const navigate = useNavigate()
+  const loaded = useLiveQuery(() => loadSession(sessionId), [sessionId])
+  if (loaded === undefined) return null
+  if (loaded.status !== 'finished') return <NotFound isActive={loaded.status === 'active'} />
+  const { detail, unit } = loaded
+  const { session } = detail
+
+  async function handleDelete() {
+    if (!window.confirm("Delete this workout? This can't be undone.")) return
+    await deleteSession(db, session.id)
+    navigate('/history')
+  }
+
+  return (
+    <main className="mx-auto flex max-w-xl flex-col gap-4 p-4">
+      <header className="flex flex-col gap-1">
+        <h1 className="text-2xl font-bold">{session.name}</h1>
+        <p className="text-sm text-muted-foreground">
+          {formatSessionDay(session.startedAt)} · {formatDurationMinutes((session.endedAt ?? session.startedAt) - session.startedAt)} ·{' '}
+          {formatVolume(calculateVolumeKg(detail.exercises), unit)}
+        </p>
+      </header>
+      {detail.exercises.map((entry) => (
+        <ExerciseCard
+          key={entry.sessionExercise.id}
+          sessionExercise={entry.sessionExercise}
+          exercise={entry.exercise}
+          sets={entry.sets}
+          previousSets={[]}
+          stickyNote=""
+          unit={unit}
+        />
+      ))}
+      <SessionCommentField session={session} />
+      <button type="button" onClick={() => void handleDelete()} className="min-h-11 self-center text-sm text-destructive underline">
+        Delete workout
+      </button>
+    </main>
+  )
 }

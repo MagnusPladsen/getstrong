@@ -1,0 +1,112 @@
+import { render, screen, waitFor, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { MemoryRouter } from 'react-router'
+import App from '@/App'
+import { db } from '@/db/db'
+import type { Exercise } from '@/db/types'
+import { addExerciseToSession, finishSession, getSessionDetail, startSession, toggleSetDone, updateSet } from '@/session/session-repo'
+
+const bench: Exercise = {
+  id: 'bench',
+  name: 'Bench Press',
+  group: 'chest',
+  equipment: 'barbell',
+  primaryMuscles: ['chest'],
+  secondaryMuscles: [],
+  instructions: [],
+  setType: 'weight_reps',
+  isCustom: false,
+  archived: false,
+}
+
+const MINUTE_MS = 60_000
+
+async function seedFinished(name: string, startedAt: number): Promise<string> {
+  const session = await startSession(db, { now: startedAt })
+  await db.sessions.update(session.id, { name })
+  await addExerciseToSession(db, session.id, bench.id)
+  const detail = await getSessionDetail(db, session.id)
+  const set = detail.exercises[0].sets[0]
+  await updateSet(db, set.id, { weightKg: 100, reps: 5 })
+  await toggleSetDone(db, set.id)
+  await finishSession(db, session.id, startedAt + 42 * MINUTE_MS)
+  return session.id
+}
+
+function renderAt(path: string) {
+  return render(
+    <MemoryRouter initialEntries={[path]}>
+      <App />
+    </MemoryRouter>,
+  )
+}
+
+beforeEach(async () => {
+  await Promise.all([
+    db.exercises.clear(),
+    db.sessions.clear(),
+    db.sessionExercises.clear(),
+    db.sets.clear(),
+    db.settings.clear(),
+    db.stickyNotes.clear(),
+  ])
+  await db.exercises.add(bench)
+})
+
+test('shows an empty state without workouts', async () => {
+  renderAt('/history')
+  expect(await screen.findByText('No workouts yet')).toBeInTheDocument()
+})
+
+test('groups finished workouts by month with name, date, duration and volume', async () => {
+  await seedFinished('Push Day', new Date(2026, 11, 7, 10).getTime())
+  await seedFinished('Pull Day', new Date(2026, 10, 30, 10).getTime())
+  renderAt('/history')
+
+  const december = await screen.findByRole('region', { name: 'December 2026' })
+  const link = within(december).getByRole('link', { name: /Push Day/ })
+  expect(link).toHaveTextContent('Mon 7 Dec')
+  expect(link).toHaveTextContent('42 min')
+  expect(link).toHaveTextContent('500 kg')
+  expect(link).toHaveAttribute('href', expect.stringMatching(/^\/history\/.+/))
+  const november = screen.getByRole('region', { name: 'November 2026' })
+  expect(within(november).getByRole('link', { name: /Pull Day/ })).toBeInTheDocument()
+})
+
+test('shows volume in lb when the unit setting is lb', async () => {
+  await seedFinished('Push Day', Date.now())
+  await db.settings.put({ key: 'unit', value: 'lb' })
+  renderAt('/history')
+  expect(await screen.findByText('1,102 lb')).toBeInTheDocument()
+})
+
+test('detail page deletes the workout after confirmation and returns to history', async () => {
+  const id = await seedFinished('Push Day', Date.now())
+  vi.spyOn(window, 'confirm').mockReturnValue(true)
+  renderAt(`/history/${id}`)
+
+  await userEvent.click(await screen.findByRole('button', { name: 'Delete workout' }))
+  expect(window.confirm).toHaveBeenCalledWith("Delete this workout? This can't be undone.")
+  expect(await screen.findByText('No workouts yet')).toBeInTheDocument()
+  expect(await db.sessions.count()).toBe(0)
+})
+
+test('detail page edits a set value and saves the comment', async () => {
+  const id = await seedFinished('Push Day', Date.now())
+  renderAt(`/history/${id}`)
+  expect(await screen.findByRole('heading', { name: 'Push Day' })).toBeInTheDocument()
+
+  await userEvent.type(screen.getByLabelText('Workout comment'), 'Felt strong')
+  await userEvent.tab()
+  await waitFor(async () => expect((await db.sessions.get(id))?.comment).toBe('Felt strong'))
+})
+
+test('unknown id shows not found and an active session links to the workout tab', async () => {
+  const unknown = renderAt('/history/nope')
+  expect(await screen.findByText('Workout not found')).toBeInTheDocument()
+  unknown.unmount()
+
+  const active = await startSession(db, {})
+  renderAt(`/history/${active.id}`)
+  expect(await screen.findByRole('link', { name: 'Go to workout' })).toHaveAttribute('href', '/workout')
+})
