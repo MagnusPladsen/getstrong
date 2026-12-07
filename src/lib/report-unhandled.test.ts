@@ -1,0 +1,30 @@
+import { createUnhandledRejectionReporter } from './report-unhandled'
+
+function rejection(reason: unknown): PromiseRejectionEvent {
+  return { reason } as PromiseRejectionEvent
+}
+
+beforeEach(() => {
+  vi.spyOn(window, 'alert').mockImplementation(() => {})
+  vi.spyOn(console, 'error').mockImplementation(() => {})
+})
+
+test('alerts once for a burst and logs every error', () => {
+  let time = 1000
+  const report = createUnhandledRejectionReporter(() => time)
+  report(rejection(new Error('first')))
+  time += 500
+  report(rejection(new Error('second')))
+  expect(window.alert).toHaveBeenCalledTimes(1)
+  expect(window.alert).toHaveBeenCalledWith("Couldn't save — please try again.")
+  expect(console.error).toHaveBeenCalledTimes(2)
+})
+
+test('alerts again once the throttle window has passed', () => {
+  let time = 1000
+  const report = createUnhandledRejectionReporter(() => time)
+  report(rejection(new Error('first')))
+  time += 3000
+  report(rejection(new Error('second')))
+  expect(window.alert).toHaveBeenCalledTimes(2)
+})

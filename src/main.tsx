@@ -12,9 +12,11 @@ import { seedIfEmpty } from './db/seed'
 import { registerServiceWorker } from './pwa/register-sw'
 import { requestPersistentStorage } from './db/storage-persist'
 import './index.css'
+import { reportUnhandledRejections } from './lib/report-unhandled'
 import { applyTheme } from './theme/apply-theme'
 import { readStoredTheme } from './theme/use-theme'
 
+reportUnhandledRejections()
 registerServiceWorker()
 applyTheme(readStoredTheme())
 requestPersistentStorage()
