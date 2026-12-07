@@ -3,16 +3,15 @@ import { Plus } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { db } from '@/db/db'
-import type { Exercise, Session, SetEntry } from '@/db/types'
+import type { Exercise, SetEntry } from '@/db/types'
 import { kgToDisplay, type WeightUnit } from '@/lib/units'
-import { useDraft } from '@/lib/use-draft'
 import { useRestTimerControls } from '@/rest-timer/RestTimerProvider'
 import { getSetting } from '@/settings/settings-repo'
 import { listTemplates } from '@/templates/template-repo'
 import ElapsedTimer from './ElapsedTimer'
 import ExerciseCard from './ExerciseCard'
 import ExercisePicker from './ExercisePicker'
-import { getStickyNote, setSessionComment } from './notes-repo'
+import { getStickyNote } from './notes-repo'
 import { getPreviousSets } from './prefill'
 import {
   addExerciseToSession,
@@ -25,6 +24,7 @@ import {
   startSession,
   type SessionDetail,
 } from './session-repo'
+import SessionCommentField from './SessionCommentField'
 
 interface ActiveWorkout {
   detail: SessionDetail
@@ -91,27 +91,6 @@ function StartWorkoutPanel() {
         </ul>
       </section>
     </main>
-  )
-}
-
-export function SessionCommentField({ session }: { session: Session }) {
-  const [draft, setDraft] = useDraft(session.comment)
-
-  function handleBlur() {
-    if (draft !== session.comment) void setSessionComment(db, session.id, draft)
-  }
-
-  return (
-    <label className="flex flex-col gap-1">
-      <span className="text-sm font-medium">Workout comment</span>
-      <textarea
-        value={draft}
-        rows={3}
-        onChange={(event) => setDraft(event.target.value)}
-        onBlur={handleBlur}
-        className="min-h-11 rounded-lg border border-border bg-card p-3"
-      />
-    </label>
   )
 }
 
