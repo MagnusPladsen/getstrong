@@ -6,11 +6,15 @@ import { startRest } from './rest-timer'
 
 const START = 1_000_000
 
+afterEach(() => vi.useRealTimers())
+
 test('shows the remaining time and the three controls', async () => {
   const user = userEvent.setup()
   const onAdjust = vi.fn()
   const onSkip = vi.fn()
-  render(<RestTimerBanner state={startRest(90, START)} now={START + 6_000} onAdjust={onAdjust} onSkip={onSkip} />)
+  vi.useFakeTimers({ toFake: ['Date'] })
+  vi.setSystemTime(START + 6_000)
+  render(<RestTimerBanner state={startRest(90, START)} onAdjust={onAdjust} onSkip={onSkip} />)
 
   expect(screen.getByText('1:24')).toBeInTheDocument()
   expect(screen.getByRole('progressbar', { name: 'Rest remaining' })).toHaveAttribute('aria-valuenow', '84')

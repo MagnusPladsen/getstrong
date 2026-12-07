@@ -3,6 +3,16 @@ import { REST_FINISHED_EVENT } from './rest-alert'
 import { remainingSec, type RestTimerState } from './rest-timer'
 
 const FLASH_DURATION_MS = 600
+const TICK_INTERVAL_MS = 250
+
+function useNow(): number {
+  const [now, setNow] = useState(() => Date.now())
+  useEffect(() => {
+    const intervalId = setInterval(() => setNow(Date.now()), TICK_INTERVAL_MS)
+    return () => clearInterval(intervalId)
+  }, [])
+  return now
+}
 
 function formatClock(totalSeconds: number): string {
   const minutes = Math.floor(totalSeconds / 60)
@@ -12,7 +22,6 @@ function formatClock(totalSeconds: number): string {
 
 interface RestTimerBannerProps {
   state: RestTimerState
-  now: number
   onAdjust: (deltaSec: number) => void
   onSkip: () => void
 }
@@ -20,7 +29,8 @@ interface RestTimerBannerProps {
 const BANNER_BUTTON_CLASS =
   'flex min-h-11 min-w-11 items-center justify-center rounded-full border border-current px-3 text-sm font-bold'
 
-export default function RestTimerBanner({ state, now, onAdjust, onSkip }: RestTimerBannerProps) {
+export default function RestTimerBanner({ state, onAdjust, onSkip }: RestTimerBannerProps) {
+  const now = useNow()
   const remaining = remainingSec(state, now)
   const progressPercent = state.durationSec > 0 ? Math.min(100, (remaining / state.durationSec) * 100) : 0
 

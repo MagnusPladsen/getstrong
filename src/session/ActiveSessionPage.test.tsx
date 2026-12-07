@@ -4,7 +4,9 @@ import { MemoryRouter } from 'react-router'
 import App from '@/App'
 import { db } from '@/db/db'
 import type { Exercise } from '@/db/types'
-import { playRestAlert } from '@/rest-timer/rest-alert'
+import { playRestAlert, unlockRestAudio } from '@/rest-timer/rest-alert'
+import RestTimerProvider from '@/rest-timer/RestTimerProvider'
+import { claimRestFinish } from '@/rest-timer/use-rest-timer'
 import ActiveSessionPage from './ActiveSessionPage'
 import { addExerciseToSession, addSet, startSession } from './session-repo'
 
@@ -24,6 +26,7 @@ const bench: Exercise = {
 vi.mock('@/rest-timer/rest-alert', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/rest-timer/rest-alert')>()),
   playRestAlert: vi.fn(),
+  unlockRestAudio: vi.fn(),
 }))
 
 beforeEach(async () => {
@@ -42,6 +45,7 @@ beforeEach(async () => {
 afterEach(() => {
   vi.restoreAllMocks()
   vi.mocked(playRestAlert).mockClear()
+  vi.mocked(unlockRestAudio).mockClear()
 })
 
 function renderWorkout() {
@@ -90,7 +94,9 @@ test('shows the exercise card, adds a set and reports completed sets', async () 
   const onSetCompleted = vi.fn()
   render(
     <MemoryRouter>
-      <ActiveSessionPage onSetCompleted={onSetCompleted} />
+      <RestTimerProvider>
+        <ActiveSessionPage onSetCompleted={onSetCompleted} />
+      </RestTimerProvider>
     </MemoryRouter>,
   )
   const card = await screen.findByRole('region', { name: 'Bench Press' })
@@ -225,4 +231,37 @@ test('hiding the page saves a value that is still being typed', async () => {
     const [set] = await db.sets.where('sessionExerciseId').equals(sessionExercise.id).toArray()
     expect(set.weightKg).toBe(77)
   })
+})
+
+test('marking a set done unlocks audio inside the tap', async () => {
+  await completeFirstSet()
+  await screen.findByRole('region', { name: 'Rest timer' })
+  expect(unlockRestAudio).toHaveBeenCalled()
+})
+
+test('a rest that finishes after navigating to another tab still alerts', async () => {
+  const user = userEvent.setup()
+  await startWithBench()
+  const startedAt = Date.now()
+  await db.settings.put({ key: 'activeRest', value: { startedAt, endsAt: startedAt + 800, durationSec: 1 } })
+  renderWorkout()
+  await screen.findByRole('region', { name: 'Rest timer' })
+  await user.click(screen.getByRole('link', { name: /History/ }))
+  expect(screen.queryByRole('button', { name: 'Finish' })).not.toBeInTheDocument()
+  await waitFor(() => expect(playRestAlert).toHaveBeenCalledTimes(1), { timeout: 3000 })
+})
+
+test('two concurrent claims of the same finish yield one winner', async () => {
+  await db.settings.put({ key: 'activeRest', value: { startedAt: 1, endsAt: 5, durationSec: 1 } })
+  const results = await Promise.all([claimRestFinish(5), claimRestFinish(5)])
+  expect(results.filter(Boolean)).toHaveLength(1)
+})
+
+test('finishing the workout clears an active rest', async () => {
+  const user = userEvent.setup()
+  vi.spyOn(window, 'confirm').mockReturnValue(true)
+  await completeFirstSet()
+  await screen.findByRole('region', { name: 'Rest timer' })
+  await user.click(screen.getByRole('button', { name: 'Finish' }))
+  await waitFor(async () => expect((await db.settings.get('activeRest'))?.value).toBeNull())
 })

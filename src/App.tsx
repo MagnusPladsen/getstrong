@@ -8,6 +8,7 @@ import HistoryPage from '@/history/HistoryPage'
 import SessionDetailPage from '@/history/SessionDetailPage'
 import HomePage from '@/home/HomePage'
 import ProfilePage from '@/profile/ProfilePage'
+import RestTimerProvider from '@/rest-timer/RestTimerProvider'
 import ActiveSessionPage from '@/session/ActiveSessionPage'
 import SettingsPage from '@/settings/SettingsPage'
 import TemplateEditorPage from '@/templates/TemplateEditorPage'
@@ -15,22 +16,24 @@ import TemplatesPage from '@/templates/TemplatesPage'
 
 export default function App() {
   return (
-    <div className="min-h-dvh bg-background pb-[calc(72px+env(safe-area-inset-bottom))] text-foreground">
-      <Routes>
-        <Route path="/" element={<HomePage />} />
-        <Route path="/history" element={<HistoryPage />} />
-        <Route path="/history/:sessionId" element={<SessionDetailPage />} />
-        <Route path="/workout" element={<ActiveSessionPage />} />
-        <Route path="/exercises" element={<ExerciseListPage />} />
-        <Route path="/exercises/new" element={<NewExercisePage />} />
-        <Route path="/exercises/:exerciseId" element={<ExerciseDetailPage />} />
-        <Route path="/exercises/:exerciseId/edit" element={<EditExercisePage />} />
-        <Route path="/templates" element={<TemplatesPage />} />
-        <Route path="/templates/:templateId" element={<TemplateEditorPage />} />
-        <Route path="/profile" element={<ProfilePage />} />
-        <Route path="/settings" element={<SettingsPage />} />
-      </Routes>
-      <TabBar />
-    </div>
+    <RestTimerProvider>
+      <div className="min-h-dvh bg-background pb-[calc(72px+env(safe-area-inset-bottom))] text-foreground">
+        <Routes>
+          <Route path="/" element={<HomePage />} />
+          <Route path="/history" element={<HistoryPage />} />
+          <Route path="/history/:sessionId" element={<SessionDetailPage />} />
+          <Route path="/workout" element={<ActiveSessionPage />} />
+          <Route path="/exercises" element={<ExerciseListPage />} />
+          <Route path="/exercises/new" element={<NewExercisePage />} />
+          <Route path="/exercises/:exerciseId" element={<ExerciseDetailPage />} />
+          <Route path="/exercises/:exerciseId/edit" element={<EditExercisePage />} />
+          <Route path="/templates" element={<TemplatesPage />} />
+          <Route path="/templates/:templateId" element={<TemplateEditorPage />} />
+          <Route path="/profile" element={<ProfilePage />} />
+          <Route path="/settings" element={<SettingsPage />} />
+        </Routes>
+        <TabBar />
+      </div>
+    </RestTimerProvider>
   )
 }

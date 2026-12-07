@@ -6,8 +6,8 @@ import { db } from '@/db/db'
 import type { Exercise, Session, SetEntry } from '@/db/types'
 import { kgToDisplay, type WeightUnit } from '@/lib/units'
 import { useDraft } from '@/lib/use-draft'
-import RestTimerBanner, { RestFlash } from '@/rest-timer/RestTimerBanner'
-import { useRestTimer } from '@/rest-timer/use-rest-timer'
+import { unlockRestAudio } from '@/rest-timer/rest-alert'
+import { useRestTimerControls } from '@/rest-timer/RestTimerProvider'
 import { getSetting } from '@/settings/settings-repo'
 import { listTemplates } from '@/templates/template-repo'
 import ElapsedTimer from './ElapsedTimer'
@@ -162,24 +162,29 @@ interface ActiveWorkoutViewProps {
 function ActiveWorkoutView({ workout, onSetCompleted }: ActiveWorkoutViewProps) {
   const navigate = useNavigate()
   const [isPickerOpen, setIsPickerOpen] = useState(false)
-  const restTimer = useRestTimer()
+  const restTimer = useRestTimerControls()
   const { detail, unit } = workout
   const { session } = detail
   useSaveTypedValueBeforeSuspend()
 
   function handleSetCompleted(set: SetEntry) {
+    unlockRestAudio()
     restTimer.start()
     onSetCompleted?.(set)
   }
 
   async function handleFinish() {
     if (!window.confirm('Finish workout?')) return
+    restTimer.skip()
     await finishSession(db, session.id)
     navigate(`/history/${session.id}`)
   }
 
   function handleDiscard() {
-    if (window.confirm('Discard this workout? This cannot be undone.')) void discardSession(db, session.id)
+    if (window.confirm('Discard this workout? This cannot be undone.')) {
+      restTimer.skip()
+      void discardSession(db, session.id)
+    }
   }
 
   function handlePick(exercise: Exercise) {
@@ -228,10 +233,6 @@ function ActiveWorkoutView({ workout, onSetCompleted }: ActiveWorkoutViewProps) 
         Discard workout
       </button>
       {isPickerOpen && <ExercisePicker onPick={handlePick} onClose={() => setIsPickerOpen(false)} />}
-      {restTimer.state && (
-        <RestTimerBanner state={restTimer.state} now={restTimer.now} onAdjust={restTimer.adjust} onSkip={restTimer.skip} />
-      )}
-      <RestFlash />
     </main>
   )
 }

@@ -11,6 +11,23 @@ function getAudioContext(): AudioContext {
   return audioContext
 }
 
+function resumeContext(context: AudioContext) {
+  void context.resume().catch(() => undefined)
+}
+
+export function unlockRestAudio(): void {
+  try {
+    const context = getAudioContext()
+    resumeContext(context)
+    const source = context.createBufferSource()
+    source.buffer = context.createBuffer(1, 1, context.sampleRate)
+    source.connect(context.destination)
+    source.start()
+  } catch {
+    // Audio is unavailable; the alert falls back to vibration and flash.
+  }
+}
+
 function playBeep(context: AudioContext, startTime: number) {
   const oscillator = context.createOscillator()
   oscillator.frequency.value = BEEP_FREQUENCY_HZ
@@ -22,7 +39,7 @@ function playBeep(context: AudioContext, startTime: number) {
 function playTones() {
   try {
     const context = getAudioContext()
-    void context.resume()
+    resumeContext(context)
     playBeep(context, context.currentTime)
     playBeep(context, context.currentTime + BEEP_DURATION_SEC + BEEP_GAP_SEC)
   } catch {
