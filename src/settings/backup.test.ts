@@ -1,0 +1,122 @@
+import { createDb, type GetStrongDb } from '@/db/db'
+import type { Exercise } from '@/db/types'
+import { downloadBackup, exportData, importData } from './backup'
+
+const customExercise: Exercise = {
+  id: 'custom-1',
+  name: 'Cable Fly',
+  group: 'chest',
+  equipment: 'cable',
+  primaryMuscles: ['chest'],
+  secondaryMuscles: [],
+  instructions: [],
+  setType: 'weight_reps',
+  isCustom: true,
+  archived: false,
+}
+
+const NOT_A_BACKUP = 'This is not a GetStrong backup'
+const NEWER_VERSION = 'This backup is from a newer version of GetStrong'
+
+let source: GetStrongDb
+let target: GetStrongDb
+let counter = 0
+
+async function seed(database: GetStrongDb): Promise<void> {
+  await database.exercises.add(customExercise)
+  await database.templates.add({ id: 't1', name: 'Push', exercises: [], isDefault: false, archived: false } as never)
+  await database.sessions.add({ id: 's1', name: 'Push', startedAt: 1, endedAt: 2 } as never)
+  await database.sessionExercises.add({ id: 'se1', sessionId: 's1', exerciseId: 'custom-1', order: 0 } as never)
+  await database.sets.add({ id: 'set1', sessionId: 's1', sessionExerciseId: 'se1', exerciseId: 'custom-1', order: 0 } as never)
+  await database.stickyNotes.add({ exerciseId: 'custom-1', text: 'Slow tempo', updatedAt: 3 })
+  await database.settings.bulkAdd([
+    { key: 'unit', value: 'lb' },
+    { key: 'activeRest', value: { endsAt: 5 } },
+  ])
+}
+
+beforeEach(() => {
+  counter += 1
+  source = createDb(`backup-source-${counter}`)
+  target = createDb(`backup-target-${counter}`)
+})
+
+afterEach(async () => {
+  await source.delete()
+  await target.delete()
+})
+
+function validBackup(overrides: Record<string, unknown> = {}): string {
+  const tables = Object.fromEntries(source.tables.map((table) => [table.name, [] as unknown[]]))
+  return JSON.stringify({ app: 'getstrong', schemaVersion: 1, exportedAt: 'now', tables, ...overrides })
+}
+
+describe('exportData', () => {
+  it('exports every table and leaves out the transient activeRest row', async () => {
+    await seed(source)
+    const file = await exportData(source)
+    expect(file.app).toBe('getstrong')
+    expect(file.schemaVersion).toBe(1)
+    expect(new Date(file.exportedAt).toISOString()).toBe(file.exportedAt)
+    expect(Object.keys(file.tables).sort()).toEqual(source.tables.map((table) => table.name).sort())
+    expect(file.tables.settings).toEqual([{ key: 'unit', value: 'lb' }])
+  })
+})
+
+describe('round trip', () => {
+  it('imports an export into an empty db with every table intact', async () => {
+    await seed(source)
+    const file = await exportData(source)
+    const counts = await importData(target, JSON.stringify(file))
+    expect(counts).toEqual({ sessions: 1, exercises: 1 })
+    for (const table of source.tables) {
+      const expected = (await table.toArray()).filter((row) => !(table.name === 'settings' && row.key === 'activeRest'))
+      expect(await target.table(table.name).toArray()).toEqual(expected)
+    }
+  })
+})
+
+describe('invalid imports leave existing rows unchanged', () => {
+  const cases: [string, () => string, string][] = [
+    ['invalid JSON', () => 'not json{', NOT_A_BACKUP],
+    ['wrong app', () => validBackup({ app: 'other' }), NOT_A_BACKUP],
+    ['tables not an object', () => validBackup({ tables: 'x' }), NOT_A_BACKUP],
+    ['a missing table', () => validBackup({ tables: { exercises: [] } }), NOT_A_BACKUP],
+    ['schemaVersion not a number', () => validBackup({ schemaVersion: '1' }), NOT_A_BACKUP],
+    ['schemaVersion 2', () => validBackup({ schemaVersion: 2 }), NEWER_VERSION],
+  ]
+  it.each(cases)('%s', async (_name, buildJson, message) => {
+    await target.exercises.add(customExercise)
+    await expect(importData(target, buildJson())).rejects.toThrow(message)
+    expect(await target.exercises.toArray()).toEqual([customExercise])
+  })
+
+  it('rolls back when a row fails mid-import', async () => {
+    await target.exercises.add(customExercise)
+    const tables = Object.fromEntries(source.tables.map((table) => [table.name, [] as unknown[]]))
+    tables.exercises = [{ ...customExercise, id: 'new-1' }]
+    tables.sessions = [{ id: 'dup' }, { id: 'dup' }]
+    const json = JSON.stringify({ app: 'getstrong', schemaVersion: 1, exportedAt: 'now', tables })
+    await expect(importData(target, json)).rejects.toThrow()
+    expect(await target.exercises.toArray()).toEqual([customExercise])
+    expect(await target.sessions.count()).toBe(0)
+  })
+})
+
+describe('downloadBackup', () => {
+  it('clicks a temporary link named with the local date', async () => {
+    const createObjectURL = vi.fn(() => 'blob:test')
+    const revokeObjectURL = vi.fn()
+    Object.assign(URL, { createObjectURL, revokeObjectURL })
+    const clicked: string[] = []
+    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (this: HTMLAnchorElement) {
+      clicked.push(this.download)
+    })
+    downloadBackup(await exportData(source))
+    const now = new Date()
+    const pad = (value: number) => String(value).padStart(2, '0')
+    expect(clicked).toEqual([`getstrong-backup-${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}.json`])
+    expect(revokeObjectURL).toHaveBeenCalledWith('blob:test')
+    click.mockRestore()
+  })
+})

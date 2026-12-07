@@ -1,3 +1,86 @@
+import { useLiveQuery } from 'dexie-react-hooks'
+import { Link, useNavigate } from 'react-router'
+import { db } from '@/db/db'
+import { formatSessionDay } from '@/history/format-session'
+import { getActiveSession, listFinishedSessions, startSession } from '@/session/session-repo'
+import { listTemplates } from '@/templates/template-repo'
+
+const RECENT_WORKOUT_COUNT = 3
+
+async function loadHome() {
+  return {
+    activeSession: (await getActiveSession(db)) ?? null,
+    templates: await listTemplates(db),
+    recentSessions: (await listFinishedSessions(db)).slice(0, RECENT_WORKOUT_COUNT),
+  }
+}
+
 export default function HomePage() {
-  return <h1>Home</h1>
+  const navigate = useNavigate()
+  const home = useLiveQuery(loadHome, [])
+  if (home === undefined) return null
+
+  async function handleStartTemplate(templateId: string) {
+    await startSession(db, { templateId })
+    navigate('/workout')
+  }
+
+  return (
+    <main className="mx-auto flex max-w-xl flex-col gap-6 p-4">
+      <h1 className="text-2xl font-bold">Home</h1>
+      {home.activeSession ? (
+        <Link
+          to="/workout"
+          className="flex min-h-14 items-center justify-center rounded-xl bg-primary px-4 font-semibold text-primary-foreground"
+        >
+          Workout in progress
+        </Link>
+      ) : (
+        <button
+          type="button"
+          onClick={() => navigate('/workout')}
+          className="min-h-14 rounded-xl bg-primary px-4 font-semibold text-primary-foreground"
+        >
+          Start workout
+        </button>
+      )}
+      {!home.activeSession && home.templates.length > 0 && (
+        <section aria-label="Templates" className="flex flex-col gap-2">
+          <h2 className="text-lg font-semibold">Templates</h2>
+          <ul className="flex flex-col gap-2">
+            {home.templates.map((template) => (
+              <li key={template.id}>
+                <button
+                  type="button"
+                  onClick={() => void handleStartTemplate(template.id)}
+                  className="flex min-h-14 w-full items-center justify-between rounded-xl border border-border bg-card px-4 text-left"
+                >
+                  <span className="font-medium">{template.name}</span>
+                  <span className="text-sm text-muted-foreground">Start</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+      {home.recentSessions.length > 0 && (
+        <section aria-label="Recent workouts" className="flex flex-col gap-2">
+          <h2 className="text-lg font-semibold">Recent workouts</h2>
+          <ul className="flex flex-col gap-2">
+            {home.recentSessions.map(({ session }) => (
+              <li key={session.id}>
+                <Link
+                  to={`/history/${session.id}`}
+                  className="flex min-h-14 flex-col justify-center rounded-xl border border-border bg-card px-4"
+                >
+                  <span className="font-medium">{session.name}</span>
+                  <span className="text-sm text-muted-foreground">{formatSessionDay(session.startedAt)}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </main>
+  )
 }
