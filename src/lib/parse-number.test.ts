@@ -1,4 +1,4 @@
-import { formatElapsed, parseDuration, parseNumberInput } from './parse-number'
+import { formatElapsed, parseDuration, parseNumberInput, parseWholeNumberInput } from './parse-number'
 
 test.each([
   ['82,5', 82.5],
@@ -8,7 +8,22 @@ test.each([
   ['abc', undefined],
   ['1.2.3', undefined],
   ['-5', undefined],
+  ['82.', 82],
+  ['82,', 82],
+  ['.5', 0.5],
+  [',5', 0.5],
+  ['.', undefined],
+  [',', undefined],
 ])('parseNumberInput(%j) -> %j', (raw, out) => expect(parseNumberInput(raw)).toBe(out))
+
+test.each([
+  ['8', 8],
+  [' 12 ', 12],
+  ['8.', 8],
+  ['8.5', undefined],
+  ['8,5', undefined],
+  ['abc', undefined],
+])('parseWholeNumberInput(%j) -> %j', (raw, out) => expect(parseWholeNumberInput(raw)).toBe(out))
 
 test('parseDuration', () => {
   expect(parseDuration('90')).toBe(90)

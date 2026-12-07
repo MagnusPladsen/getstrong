@@ -2,7 +2,7 @@ import { Check } from 'lucide-react'
 import type { KeyboardEvent } from 'react'
 import { OverflowMenu } from '@/components/OverflowMenu'
 import type { SetEntry, SetType } from '@/db/types'
-import { formatDuration, parseDuration, parseNumberInput } from '@/lib/parse-number'
+import { formatDuration, parseDuration, parseNumberInput, parseWholeNumberInput } from '@/lib/parse-number'
 import { useDraft } from '@/lib/use-draft'
 import { displayToKg, kgToDisplay, type WeightUnit } from '@/lib/units'
 import { cn } from '@/lib/utils'
@@ -50,7 +50,7 @@ const REPS_FIELD: FieldDefinition = {
   label: 'Reps',
   inputMode: 'numeric',
   format: (set) => formatOptional(set.reps),
-  parse: parseInto('reps', parseNumberInput, Math.round),
+  parse: parseInto('reps', parseWholeNumberInput),
   clear: { reps: undefined },
 }
 
@@ -99,9 +99,10 @@ function SetFieldInput({ field, set, setNumber, onSave }: SetFieldInputProps) {
   const [draft, setDraft] = useDraft(storedText)
 
   function handleBlur() {
-    if (draft === storedText) return
-    if (draft.trim() === '') return onSave(field.clear)
-    const patch = field.parse(draft)
+    const trimmedDraft = draft.trim()
+    if (trimmedDraft === storedText) return
+    if (trimmedDraft === '') return onSave(field.clear)
+    const patch = field.parse(trimmedDraft)
     if (patch) onSave(patch)
     else setDraft(storedText)
   }

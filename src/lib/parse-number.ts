@@ -1,4 +1,4 @@
-const DECIMAL_PATTERN = /^\d+(?:[.,]\d+)?$/
+const DECIMAL_PATTERN = /^(?:\d+[.,]?\d*|[.,]\d+)$/
 const DURATION_PART_PATTERN = /^\d+$/
 const SECONDS_PER_MINUTE = 60
 const MAX_DURATION_PARTS = 3
@@ -7,6 +7,11 @@ export function parseNumberInput(raw: string): number | undefined {
   const trimmed = raw.trim()
   if (!DECIMAL_PATTERN.test(trimmed)) return undefined
   return Number(trimmed.replace(',', '.'))
+}
+
+export function parseWholeNumberInput(raw: string): number | undefined {
+  const value = parseNumberInput(raw)
+  return value !== undefined && Number.isInteger(value) ? value : undefined
 }
 
 export function parseDuration(raw: string): number | undefined {

@@ -119,7 +119,7 @@ describe('formatPrevious', () => {
   })
 
   it('converts weight to lb', () => {
-    expect(formatPrevious(makeSet('s', 0, { weightKg: 80, reps: 8 }), 'weight_reps', 'lb')).toBe('176.4 × 8')
+    expect(formatPrevious(makeSet('s', 0, { weightKg: 80, reps: 8 }), 'weight_reps', 'lb')).toBe('176.37 × 8')
   })
 
   it('formats bodyweight with and without added weight', () => {

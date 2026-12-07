@@ -68,8 +68,8 @@ test('shows stored values converted to the display unit and the previous set', (
       </tbody>
     </table>,
   )
-  expect(screen.getByRole('textbox', { name: 'Set 1 lb' })).toHaveValue('220.5')
-  expect(screen.getByText('220.5 × 3')).toBeInTheDocument()
+  expect(screen.getByRole('textbox', { name: 'Set 1 lb' })).toHaveValue('220.46')
+  expect(screen.getByText('220.46 × 3')).toBeInTheDocument()
 })
 
 test('Enter saves the parsed value, unparseable input resets, empty input clears', async () => {
@@ -132,4 +132,54 @@ test('done button reflects state and the set menu offers move and remove', async
   await user.click(screen.getByRole('button', { name: 'Set 1 options' }))
   await user.click(screen.getByRole('menuitem', { name: 'Remove set' }))
   expect(onRemove).toHaveBeenCalled()
+})
+
+test('whitespace-only edits and unchanged lb entries do not save', async () => {
+  const user = userEvent.setup()
+  const onSave = vi.fn()
+  renderRow('weight_reps', { weightKg: 80, isPrefilled: true }, { onSave })
+  const field = screen.getByRole('textbox', { name: 'Set 1 kg' })
+  await user.type(field, '  ')
+  await user.tab()
+  expect(onSave).not.toHaveBeenCalled()
+  expect(field).toHaveValue('80  ')
+})
+
+test('lb entry that is not edited does not save', async () => {
+  const user = userEvent.setup()
+  const onSave = vi.fn()
+  render(
+    <table>
+      <tbody>
+        <SetRow
+          set={{ ...baseSet, weightKg: 100 }}
+          setType="weight_reps"
+          unit="lb"
+          onSave={onSave}
+          onToggleDone={() => {}}
+          onMove={() => {}}
+          onRemove={() => {}}
+        />
+      </tbody>
+    </table>,
+  )
+  await user.click(screen.getByRole('textbox', { name: 'Set 1 lb' }))
+  await user.tab()
+  expect(onSave).not.toHaveBeenCalled()
+})
+
+test('trailing separators are accepted and fractional reps are rejected', async () => {
+  const user = userEvent.setup()
+  const onSave = vi.fn()
+  renderRow('weight_reps', { weightKg: 80, reps: 5 }, { onSave })
+  const weight = screen.getByRole('textbox', { name: 'Set 1 kg' })
+  await user.clear(weight)
+  await user.type(weight, '82,{Enter}')
+  expect(onSave).toHaveBeenLastCalledWith({ weightKg: 82 })
+
+  const reps = screen.getByRole('textbox', { name: 'Set 1 Reps' })
+  await user.clear(reps)
+  await user.type(reps, '8.5{Enter}')
+  expect(onSave).toHaveBeenCalledTimes(1)
+  expect(reps).toHaveValue('5')
 })
