@@ -12,7 +12,7 @@ type TemplateEntry = Template['exercises'][number]
 const MIN_SETS = 1
 const MAX_SETS = 10
 const DEFAULT_SETS = 3
-const ICON_BUTTON = 'flex size-11 items-center justify-center rounded-full border border-border disabled:opacity-40'
+const ICON_BUTTON = 'flex size-11 shrink-0 items-center justify-center rounded-full border border-border disabled:opacity-40'
 
 function moveEntry(entries: TemplateEntry[], index: number, offset: number): TemplateEntry[] {
   const target = index + offset
@@ -41,10 +41,11 @@ function EntryRow({ entry, name, index, count, onChange }: EntryRowProps) {
           <Minus aria-hidden="true" />
         </button>
         <span aria-label="Sets" className="min-w-16 text-center">{entry.sets} sets</span>
+      </div>
+      <div className="flex items-center gap-2">
         <button type="button" aria-label="More sets" disabled={entry.sets >= MAX_SETS} onClick={() => setSets(entry.sets + 1)} className={ICON_BUTTON}>
           <Plus aria-hidden="true" />
         </button>
-        <span className="flex-1" />
         <button type="button" aria-label="Move up" disabled={index === 0} onClick={() => onChange((entries) => moveEntry(entries, index, -1))} className={ICON_BUTTON}>
           <ArrowUp aria-hidden="true" />
         </button>
@@ -98,7 +99,7 @@ function TemplateEditor({ template }: EditorProps) {
 
   return (
     <main className="mx-auto flex max-w-xl flex-col gap-3 p-4">
-      <Link to="/templates" className="text-sm text-muted-foreground">Templates</Link>
+      <Link to="/templates" className="inline-flex min-h-11 items-center text-sm text-muted-foreground">Templates</Link>
       <input aria-label="Template name" value={name} onChange={(event) => setName(event.target.value)} onBlur={saveName} className="min-h-11 rounded-lg border border-border bg-card px-3 text-xl font-bold" />
       <ul className="flex flex-col">
         {template.exercises.map((entry, index) => (
@@ -122,7 +123,7 @@ export default function TemplateEditorPage() {
     return (
       <main className="mx-auto flex max-w-xl flex-col gap-3 p-4">
         <p>Template not found</p>
-        <Link to="/templates" className="underline">Back to templates</Link>
+        <Link to="/templates" className="inline-flex min-h-11 items-center underline">Back to templates</Link>
       </main>
     )
   }
