@@ -1,7 +1,9 @@
 import { useLiveQuery } from 'dexie-react-hooks'
+import { PartyPopper } from 'lucide-react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import { db } from '@/db/db'
 import type { WeightUnit } from '@/lib/units'
+import { pickFunFact } from '@/motivation/fun-facts'
 import { QuoteCard } from '@/motivation/QuoteCard'
 import { loadSessionRecords, type ExerciseRecords } from '@/progress/personal-records'
 import { PersonalRecordsSection } from '@/progress/PersonalRecordsSection'
@@ -54,6 +56,8 @@ export default function SessionDetailPage() {
   if (loaded.status !== 'finished') return <NotFound isActive={loaded.status === 'active'} />
   const { detail, unit, showRpe, records } = loaded
   const { session } = detail
+  const volumeKg = calculateVolumeKg(detail.exercises)
+  const funFact = pickFunFact(session.id, volumeKg, ((session.endedAt ?? session.startedAt) - session.startedAt) / 60_000)
   const supersetLabels = buildSupersetLabels(detail.exercises.map((entry) => entry.sessionExercise))
 
   async function handleDelete() {
@@ -69,12 +73,18 @@ export default function SessionDetailPage() {
         <h1 className="text-2xl font-bold">{session.name}</h1>
         <p className="text-sm text-muted-foreground">
           {formatSessionDay(session.startedAt)} · {formatDurationMinutes((session.endedAt ?? session.startedAt) - session.startedAt)} ·{' '}
-          {formatVolume(calculateVolumeKg(detail.exercises), unit)}
+          {formatVolume(volumeKg, unit)}
         </p>
       </header>
       {isJustFinished && (
         <section aria-label="Workout complete" className="flex flex-col gap-2">
           <h2 className="text-lg font-semibold text-primary">Workout complete</h2>
+          {funFact && (
+            <p className="flex items-start gap-3 rounded-xl bg-primary p-4 font-display text-lg font-bold text-primary-foreground">
+              <PartyPopper aria-hidden="true" className="mt-0.5 size-6 shrink-0" />
+              {funFact}
+            </p>
+          )}
           <QuoteCard seed={`${session.id}-done`} />
         </section>
       )}
