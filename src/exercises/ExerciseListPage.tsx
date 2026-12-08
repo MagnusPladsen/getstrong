@@ -5,17 +5,16 @@ import { Link } from 'react-router'
 import { db } from '@/db/db'
 import type { MuscleGroup } from '@/db/types'
 import GroupChips from './GroupChips'
-import { listEquipment, searchExercises } from './exercise-repo'
+import { ExerciseSectionList, ExerciseSortSelect } from './ExerciseSectionList'
+import { listEquipment } from './exercise-repo'
 import { formatMuscleLabel } from './muscles'
+import { useArrangedExercises } from './use-arranged-exercises'
 
 export default function ExerciseListPage() {
   const [query, setQuery] = useState('')
   const [group, setGroup] = useState<MuscleGroup | undefined>()
   const [equipment, setEquipment] = useState('')
-  const exercises = useLiveQuery(
-    () => searchExercises(db, query, { group, equipment: equipment || undefined }),
-    [query, group, equipment],
-  )
+  const arranged = useArrangedExercises(query, { group, equipment: equipment || undefined })
   const equipmentOptions = useLiveQuery(() => listEquipment(db), [], [])
 
   return (
@@ -39,35 +38,36 @@ export default function ExerciseListPage() {
         className="min-h-11 rounded-lg border border-border bg-card px-3"
       />
       <GroupChips selected={group} onSelect={setGroup} />
-      <select
-        aria-label="Equipment"
-        value={equipment}
-        onChange={(event) => setEquipment(event.target.value)}
-        className="min-h-11 rounded-lg border border-border bg-card px-3"
-      >
-        <option value="">All equipment</option>
-        {equipmentOptions.map((option) => (
-          <option key={option} value={option}>
-            {option}
-          </option>
-        ))}
-      </select>
-      {exercises?.length === 0 && <p className="py-8 text-center">No exercises found</p>}
-      <ul className="flex flex-col lg:grid lg:grid-cols-2 lg:gap-x-8">
-        {exercises?.map((exercise) => (
-          <li key={exercise.id}>
-            <Link
-              to={`/exercises/${exercise.id}`}
-              className="flex min-h-14 flex-col justify-center border-b border-border py-2"
-            >
+      <div className="grid grid-cols-2 gap-2">
+        <select
+          aria-label="Equipment"
+          value={equipment}
+          onChange={(event) => setEquipment(event.target.value)}
+          className="min-h-11 rounded-lg border border-border bg-card px-3"
+        >
+          <option value="">All equipment</option>
+          {equipmentOptions.map((option) => (
+            <option key={option} value={option}>
+              {option}
+            </option>
+          ))}
+        </select>
+        {arranged && <ExerciseSortSelect sort={arranged.sort} />}
+      </div>
+      {arranged && (
+        <ExerciseSectionList
+          arranged={arranged}
+          listClassName="lg:grid lg:grid-cols-2 lg:gap-x-8"
+          renderExercise={(exercise) => (
+            <Link to={`/exercises/${exercise.id}`} className="flex min-h-14 flex-col justify-center py-2">
               <span className="font-medium">{exercise.name}</span>
               <span className="text-sm text-muted-foreground">
                 {formatMuscleLabel(exercise.group)} · {exercise.equipment}
               </span>
             </Link>
-          </li>
-        ))}
-      </ul>
+          )}
+        />
+      )}
     </main>
   )
 }

@@ -1,0 +1,67 @@
+import type { Exercise } from '@/db/types'
+
+export const EXERCISE_SORTS = ['name', 'mostUsed', 'lastUsed'] as const
+export type ExerciseSort = (typeof EXERCISE_SORTS)[number]
+
+export const EXERCISE_SORT_LABELS: Record<ExerciseSort, string> = {
+  name: 'A–Z',
+  mostUsed: 'Most used',
+  lastUsed: 'Last used',
+}
+
+export const RECENT_LIMIT = 6
+
+export interface ExerciseUsage {
+  sessionCount: number
+  lastDate: number
+}
+
+export interface ExerciseSection {
+  key: 'favorites' | 'recent' | 'all'
+  title: string
+  exercises: Exercise[]
+}
+
+interface ArrangeOptions {
+  favoriteIds: ReadonlySet<string>
+  usage: ReadonlyMap<string, ExerciseUsage>
+  sort: ExerciseSort
+  isSearching: boolean
+}
+
+function byName(first: Exercise, second: Exercise): number {
+  return first.name.localeCompare(second.name)
+}
+
+function compareBy(usage: ReadonlyMap<string, ExerciseUsage>, field: keyof ExerciseUsage) {
+  return (first: Exercise, second: Exercise) =>
+    (usage.get(second.id)?.[field] ?? 0) - (usage.get(first.id)?.[field] ?? 0) || byName(first, second)
+}
+
+function sortRest(exercises: Exercise[], { usage, sort, isSearching }: ArrangeOptions): Exercise[] {
+  if (sort === 'lastUsed') return [...exercises].sort(compareBy(usage, 'lastDate'))
+  if (sort === 'mostUsed' || isSearching) return [...exercises].sort(compareBy(usage, 'sessionCount'))
+  return [...exercises].sort(byName)
+}
+
+export function arrangeExercises(exercises: Exercise[], options: ArrangeOptions): ExerciseSection[] {
+  const favorites = exercises.filter((exercise) => options.favoriteIds.has(exercise.id)).sort(byName)
+  const others = exercises.filter((exercise) => !options.favoriteIds.has(exercise.id))
+  const recent = options.isSearching
+    ? []
+    : others
+        .filter((exercise) => options.usage.has(exercise.id))
+        .sort(compareBy(options.usage, 'lastDate'))
+        .slice(0, RECENT_LIMIT)
+  const recentIds = new Set(recent.map((exercise) => exercise.id))
+  const rest = sortRest(
+    others.filter((exercise) => !recentIds.has(exercise.id)),
+    options,
+  )
+  const sections: ExerciseSection[] = [
+    { key: 'favorites', title: 'Favourites', exercises: favorites },
+    { key: 'recent', title: 'Recent', exercises: recent },
+    { key: 'all', title: favorites.length + recent.length > 0 ? 'All exercises' : '', exercises: rest },
+  ]
+  return sections.filter((section) => section.exercises.length > 0)
+}

@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, useNavigate } from 'react-router'
 import App from '@/App'
@@ -40,6 +40,7 @@ function renderAt(path: string) {
 beforeEach(async () => {
   await db.exercises.clear()
   await db.exercises.bulkAdd([pushPress, curl])
+  await db.settings.clear()
 })
 
 test('list filters by search text and shows an empty state', async () => {
@@ -54,7 +55,7 @@ test('list filters by search text and shows an empty state', async () => {
   await user.clear(screen.getByRole('searchbox', { name: 'Search exercises' }))
   await user.click(screen.getByRole('button', { name: 'Arms' }))
   expect(await screen.findByRole('link', { name: /Cable Curl/ })).toBeInTheDocument()
-  expect(screen.queryByRole('link', { name: /Push Press/ })).not.toBeInTheDocument()
+  await waitFor(() => expect(screen.queryByRole('link', { name: /Push Press/ })).not.toBeInTheDocument())
 })
 
 test('detail omits "How to" when there are no instructions and hides Edit for seeded exercises', async () => {
@@ -107,4 +108,12 @@ test('a sticky note draft does not carry over to the next exercise', async () =>
   await user.click(screen.getByRole('button', { name: 'Go to curl' }))
   expect(await screen.findByRole('heading', { name: 'Cable Curl' })).toBeInTheDocument()
   expect(await screen.findByRole('textbox', { name: 'Sticky note' })).toHaveValue('')
+})
+
+test('should move a starred exercise into the favourites section', async () => {
+  const user = userEvent.setup()
+  renderAt('/exercises')
+  await user.click(await screen.findByRole('button', { name: 'Favourite Push Press' }))
+  const favourites = await screen.findByRole('region', { name: 'Favourites' })
+  expect(within(favourites).getByRole('link', { name: /Push Press/ })).toBeInTheDocument()
 })

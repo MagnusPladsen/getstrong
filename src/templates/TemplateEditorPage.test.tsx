@@ -48,7 +48,7 @@ test('adds an exercise through the picker, changes sets and reorders', async () 
 
   await user.click(screen.getByRole('button', { name: 'Add exercise' }))
   const picker = screen.getByRole('dialog')
-  await user.click(await within(picker).findByRole('button', { name: /Back Squat/ }))
+  await user.click(await within(picker).findByRole('button', { name: /^Back Squat/ }))
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
 
   await screen.findByText('Back Squat')
