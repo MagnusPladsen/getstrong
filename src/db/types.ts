@@ -79,6 +79,7 @@ export interface SessionExercise {
   exerciseId: string
   order: number
   note: string
+  supersetId?: string
 }
 
 export const SET_KINDS = ['warmup', 'normal', 'drop', 'failure'] as const
@@ -98,6 +99,7 @@ export interface SetEntry {
   completedAt?: number
   isPrefilled?: boolean
   kind?: SetKind
+  rpe?: number
 }
 
 export interface StickyNote {

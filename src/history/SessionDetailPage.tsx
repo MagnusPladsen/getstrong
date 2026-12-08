@@ -8,13 +8,14 @@ import { PersonalRecordsSection } from '@/progress/PersonalRecordsSection'
 import SessionCommentField from '@/session/SessionCommentField'
 import ExerciseCard from '@/session/ExerciseCard'
 import { calculateVolumeKg, deleteSession, getSessionDetail, type SessionDetail } from '@/session/session-repo'
+import { buildSupersetLabels } from '@/session/superset'
 import { getSetting } from '@/settings/settings-repo'
 import { formatDurationMinutes, formatSessionDay, formatVolume } from './format-session'
 
 type LoadedSession =
   | { status: 'missing' }
   | { status: 'active' }
-  | { status: 'finished'; detail: SessionDetail; unit: WeightUnit; records: ExerciseRecords[] }
+  | { status: 'finished'; detail: SessionDetail; unit: WeightUnit; showRpe: boolean; records: ExerciseRecords[] }
 
 async function loadSession(sessionId: string): Promise<LoadedSession> {
   const session = await db.sessions.get(sessionId)
@@ -25,6 +26,7 @@ async function loadSession(sessionId: string): Promise<LoadedSession> {
     status: 'finished',
     detail,
     unit: await getSetting<WeightUnit>(db, 'unit', 'kg'),
+    showRpe: await getSetting<boolean>(db, 'showRpe', false),
     records: await loadSessionRecords(db, session, detail.exercises.map((entry) => entry.exercise)),
   }
 }
@@ -49,8 +51,9 @@ export default function SessionDetailPage() {
   const loaded = useLiveQuery(() => loadSession(sessionId), [sessionId])
   if (loaded === undefined) return null
   if (loaded.status !== 'finished') return <NotFound isActive={loaded.status === 'active'} />
-  const { detail, unit, records } = loaded
+  const { detail, unit, showRpe, records } = loaded
   const { session } = detail
+  const supersetLabels = buildSupersetLabels(detail.exercises.map((entry) => entry.sessionExercise))
 
   async function handleDelete() {
     if (!window.confirm("Delete this workout? This can't be undone.")) return
@@ -83,6 +86,8 @@ export default function SessionDetailPage() {
           previousSets={[]}
           stickyNote=""
           unit={unit}
+          showRpe={showRpe}
+          supersetLabel={supersetLabels.get(entry.sessionExercise.id)}
         />
       ))}
       <SessionCommentField session={session} />

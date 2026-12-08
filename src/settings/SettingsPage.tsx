@@ -180,6 +180,7 @@ export default function SettingsPage() {
   const preferences = useLiveQuery(async () => ({
     unit: await getSetting<WeightUnit>(db, 'unit', 'kg'),
     restSeconds: await getSetting<number>(db, 'restDefaultSec', DEFAULT_REST_SEC),
+    showRpe: await getSetting<boolean>(db, 'showRpe', false),
   }), [])
   if (preferences === undefined) return null
 
@@ -194,6 +195,20 @@ export default function SettingsPage() {
       </Section>
       <Section title="Units">
         <UnitToggle unit={preferences.unit} />
+      </Section>
+      <Section title="Workout">
+        <label className="flex min-h-11 items-center justify-between gap-3">
+          <span className="flex flex-col">
+            Track RPE
+            <span className="text-sm text-muted-foreground">How hard each set felt, from 6 to 10</span>
+          </span>
+          <input
+            type="checkbox"
+            checked={preferences.showRpe}
+            onChange={(event) => void setSetting(db, 'showRpe', event.target.checked)}
+            className="size-6 accent-primary"
+          />
+        </label>
       </Section>
       <Section title="Rest timer">
         <RestDefaultSelect seconds={preferences.restSeconds} />

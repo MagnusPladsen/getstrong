@@ -283,6 +283,48 @@ export function applyTargetWeight(db: GetStrongDb, sessionExerciseId: string, we
   })
 }
 
+export function setSetRpe(db: GetStrongDb, setId: string, rpe: number | undefined): Promise<void> {
+  return db.transaction('rw', db.sets, async () => {
+    const updated: SetEntry = { ...(await requireSet(db, setId)) }
+    if (rpe === undefined) delete updated.rpe
+    else updated.rpe = rpe
+    await db.sets.put(updated)
+  })
+}
+
+export function linkSupersetWithNext(db: GetStrongDb, sessionExerciseId: string): Promise<void> {
+  return db.transaction('rw', db.sessionExercises, async () => {
+    const current = await db.sessionExercises.get(sessionExerciseId)
+    if (!current) return
+    const siblings = await listSessionExercises(db, current.sessionId)
+    const next = siblings[siblings.findIndex((row) => row.id === sessionExerciseId) + 1]
+    if (!next) return
+    const supersetId = current.supersetId ?? next.supersetId ?? newId()
+    await db.sessionExercises.bulkPut([
+      { ...current, supersetId },
+      { ...next, supersetId },
+    ])
+  })
+}
+
+export function leaveSuperset(db: GetStrongDb, sessionExerciseId: string): Promise<void> {
+  return db.transaction('rw', db.sessionExercises, async () => {
+    const current = await db.sessionExercises.get(sessionExerciseId)
+    if (!current?.supersetId) return
+    const remaining = (await listSessionExercises(db, current.sessionId)).filter(
+      (row) => row.supersetId === current.supersetId && row.id !== sessionExerciseId,
+    )
+    const leaving = [current, ...(remaining.length === 1 ? remaining : [])]
+    await db.sessionExercises.bulkPut(
+      leaving.map((row) => {
+        const updated = { ...row }
+        delete updated.supersetId
+        return updated
+      }),
+    )
+  })
+}
+
 export function removeSet(db: GetStrongDb, setId: string): Promise<void> {
   return db.transaction('rw', db.sets, async () => {
     const set = await db.sets.get(setId)

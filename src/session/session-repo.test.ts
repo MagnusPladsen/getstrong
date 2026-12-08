@@ -10,11 +10,14 @@ import {
   finishSession,
   getActiveSession,
   getSessionDetail,
+  leaveSuperset,
+  linkSupersetWithNext,
   listFinishedSessions,
   moveExercise,
   moveSet,
   removeExerciseFromSession,
   removeSet,
+  setSetRpe,
   startSession,
   toggleSetDone,
   updateSet,
@@ -634,5 +637,48 @@ describe('set plans', () => {
     await toggleSetDone(db, first.id)
     await applyTargetWeight(db, added.id, 25, 8)
     expect((await db.sets.get(first.id))?.weightKg).toBe(20)
+  })
+})
+
+describe('supersets and RPE', () => {
+  async function startWithExercises(count: number) {
+    const session = await startSession(db, {})
+    const added = []
+    for (let index = 0; index < count; index += 1) {
+      const exercise = makeExercise(`Exercise ${index}`)
+      await db.exercises.add(exercise)
+      added.push(await addExerciseToSession(db, session.id, exercise.id, SINGLE_SET))
+    }
+    return added
+  }
+
+  it('should put an exercise and the next one in the same superset', async () => {
+    const [first, second] = await startWithExercises(2)
+    await linkSupersetWithNext(db, first.id)
+    const rows = await db.sessionExercises.bulkGet([first.id, second.id])
+    expect(rows[0]?.supersetId).toBe(rows[1]?.supersetId)
+  })
+
+  it('should extend an existing superset to a third exercise', async () => {
+    const [first, second, third] = await startWithExercises(3)
+    await linkSupersetWithNext(db, first.id)
+    await linkSupersetWithNext(db, second.id)
+    const rows = await db.sessionExercises.bulkGet([first.id, third.id])
+    expect(rows[1]?.supersetId).toBe(rows[0]?.supersetId)
+  })
+
+  it('should dissolve a two-exercise superset when one leaves', async () => {
+    const [first, second] = await startWithExercises(2)
+    await linkSupersetWithNext(db, first.id)
+    await leaveSuperset(db, first.id)
+    expect((await db.sessionExercises.get(second.id))?.supersetId).toBeUndefined()
+  })
+
+  it('should store and clear the RPE of a set', async () => {
+    const [first] = await startWithExercises(1)
+    const [set] = await db.sets.where('sessionExerciseId').equals(first.id).toArray()
+    await setSetRpe(db, set.id, 8.5)
+    await setSetRpe(db, set.id, undefined)
+    expect((await db.sets.get(set.id))?.rpe).toBeUndefined()
   })
 })

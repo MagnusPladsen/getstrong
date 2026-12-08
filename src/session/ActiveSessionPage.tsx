@@ -11,6 +11,7 @@ import { listTemplates } from '@/templates/template-repo'
 import { QuoteCard } from '@/motivation/QuoteCard'
 import ElapsedTimer from './ElapsedTimer'
 import ExerciseCard from './ExerciseCard'
+import { buildSupersetLabels, canLinkWithNext, isLastInSuperset } from './superset'
 import ExercisePicker from './ExercisePicker'
 import { getStickyNote } from './notes-repo'
 import { getPreviousSets } from './prefill'
@@ -35,6 +36,7 @@ interface ActiveWorkout {
   stickyNotesByExercise: Map<string, string>
   suggestionsByExercise: Map<string, Suggestion | undefined>
   unit: WeightUnit
+  showRpe: boolean
 }
 
 async function loadActiveWorkout(): Promise<ActiveWorkout | null> {
@@ -57,6 +59,7 @@ async function loadActiveWorkout(): Promise<ActiveWorkout | null> {
       }),
     ),
     unit: await getSetting<WeightUnit>(db, 'unit', 'kg'),
+    showRpe: await getSetting<boolean>(db, 'showRpe', false),
   }
 }
 
@@ -159,8 +162,11 @@ function ActiveWorkoutView({ workout, onSetCompleted }: ActiveWorkoutViewProps) 
   const { session } = detail
   useSaveTypedValueBeforeSuspend()
 
+  const sessionExercises = detail.exercises.map((entry) => entry.sessionExercise)
+  const supersetLabels = buildSupersetLabels(sessionExercises)
+
   function handleSetCompleted(set: SetEntry) {
-    restTimer.start()
+    if (isLastInSuperset(sessionExercises, set.sessionExerciseId)) restTimer.start()
     onSetCompleted?.(set)
   }
 
@@ -211,6 +217,9 @@ function ActiveWorkoutView({ workout, onSetCompleted }: ActiveWorkoutViewProps) 
           stickyNote={workout.stickyNotesByExercise.get(entry.exercise.id) ?? ''}
           suggestion={workout.suggestionsByExercise.get(entry.exercise.id)}
           unit={unit}
+          showRpe={workout.showRpe}
+          supersetLabel={supersetLabels.get(entry.sessionExercise.id)}
+          canLinkNext={canLinkWithNext(sessionExercises, entry.sessionExercise.id)}
           onSetCompleted={handleSetCompleted}
         />
       ))}

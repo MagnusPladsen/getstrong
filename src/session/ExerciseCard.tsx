@@ -7,6 +7,7 @@ import { formatMuscleLabel } from '@/exercises/muscles'
 import { kgToDisplay, type WeightUnit } from '@/lib/units'
 import PlateSheet from '@/plates/PlateSheet'
 import { useDraft } from '@/lib/use-draft'
+import { cn } from '@/lib/utils'
 import { unlockRestAudio } from '@/rest-timer/rest-alert'
 import { setExerciseNote } from './notes-repo'
 import type { Suggestion } from './progression'
@@ -17,7 +18,10 @@ import {
   moveSet,
   removeExerciseFromSession,
   removeSet,
+  leaveSuperset,
+  linkSupersetWithNext,
   setSetKind,
+  setSetRpe,
   toggleSetDone,
   updateSet,
 } from './session-repo'
@@ -32,6 +36,9 @@ interface ExerciseCardProps {
   stickyNote: string
   suggestion?: Suggestion
   unit: WeightUnit
+  showRpe?: boolean
+  supersetLabel?: string
+  canLinkNext?: boolean
   onSetCompleted?: (set: SetEntry) => void
 }
 
@@ -90,6 +97,9 @@ export default function ExerciseCard({
   stickyNote,
   suggestion,
   unit,
+  showRpe = false,
+  supersetLabel,
+  canLinkNext = false,
   onSetCompleted,
 }: ExerciseCardProps) {
   const [isEditingNote, setIsEditingNote] = useState(false)
@@ -106,9 +116,18 @@ export default function ExerciseCard({
   }
 
   return (
-    <section aria-labelledby={headingId} className="flex flex-col gap-3 rounded-xl border border-border bg-card p-3">
+    <section
+      aria-labelledby={headingId}
+      className={cn(
+        'flex flex-col gap-3 rounded-xl border border-border bg-card p-3',
+        supersetLabel && 'border-l-4 border-l-primary',
+      )}
+    >
       <header className="flex items-start justify-between gap-2">
         <div className="flex flex-col gap-2">
+          {supersetLabel && (
+            <p className="text-xs font-bold uppercase tracking-wide text-primary">{supersetLabel}</p>
+          )}
           <h2 id={headingId} className="text-lg font-bold text-primary">{exercise.name}</h2>
           <ul className="flex flex-wrap gap-1">
             {exercise.primaryMuscles.map((muscle) => (
@@ -135,6 +154,12 @@ export default function ExerciseCard({
               { label: 'Move up', onSelect: () => void moveExercise(db, sessionExercise.id, 'up') },
               { label: 'Move down', onSelect: () => void moveExercise(db, sessionExercise.id, 'down') },
               { label: 'Edit note', onSelect: () => setIsEditingNote(true) },
+              ...(canLinkNext
+                ? [{ label: 'Superset with next', onSelect: () => void linkSupersetWithNext(db, sessionExercise.id) }]
+                : []),
+              ...(supersetLabel
+                ? [{ label: 'Remove from superset', onSelect: () => void leaveSuperset(db, sessionExercise.id) }]
+                : []),
               { label: 'Remove exercise', onSelect: () => confirmRemoveExercise(exercise, sessionExercise.id) },
             ]}
           />
@@ -153,7 +178,7 @@ export default function ExerciseCard({
       )}
       {isNoteVisible && <ExerciseNoteField sessionExercise={sessionExercise} exerciseName={exercise.name} />}
       <table className="w-full table-fixed border-collapse">
-        <SetTableHeader setType={exercise.setType} unit={unit} />
+        <SetTableHeader setType={exercise.setType} unit={unit} showRpe={showRpe} />
         <tbody>
           {sets.map((set, index) => (
             <SetRow
@@ -168,6 +193,8 @@ export default function ExerciseCard({
               onMove={(direction) => void moveSet(db, set.id, direction)}
               onRemove={() => void removeSet(db, set.id)}
               onKindChange={(kind) => void setSetKind(db, set.id, kind)}
+              showRpe={showRpe}
+              onRpeChange={(rpe) => void setSetRpe(db, set.id, rpe)}
             />
           ))}
         </tbody>

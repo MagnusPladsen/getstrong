@@ -135,17 +135,21 @@ function SetFieldInput({ field, set, setNumber, onSave }: SetFieldInputProps) {
 interface SetTableHeaderProps {
   setType: SetType
   unit: WeightUnit
+  showRpe?: boolean
 }
 
-export function SetTableHeader({ setType, unit }: SetTableHeaderProps) {
+const RPE_OPTIONS = [6, 6.5, 7, 7.5, 8, 8.5, 9, 9.5, 10]
+
+export function SetTableHeader({ setType, unit, showRpe = false }: SetTableHeaderProps) {
   return (
     <thead className="text-xs uppercase text-muted-foreground">
       <tr>
         <th scope="col" className="w-8 py-1 font-medium">Set</th>
-        <th scope="col" className="px-1 py-1 text-left font-medium">Previous</th>
+        <th scope="col" className="truncate px-1 py-1 text-left font-medium">{showRpe ? 'Prev' : 'Previous'}</th>
         {getSetFields(setType, unit).map((field) => (
-          <th key={field.label} scope="col" className="w-16 px-1 py-1 font-medium">{field.label}</th>
+          <th key={field.label} scope="col" className={cn('px-1 py-1 font-medium', showRpe ? 'w-14' : 'w-16')}>{field.label}</th>
         ))}
+        {showRpe && <th scope="col" className="w-11 px-0.5 py-1 font-medium">RPE</th>}
         <th scope="col" className="w-11 py-1 font-medium"><span className="sr-only">Done</span></th>
         <th scope="col" className="w-11 py-1 font-medium"><span className="sr-only">Options</span></th>
       </tr>
@@ -190,6 +194,30 @@ function SetKindSelect({ set, setNumber, badge, onChange }: SetKindSelectProps) 
   )
 }
 
+interface RpeSelectProps {
+  set: SetEntry
+  setNumber: number
+  onChange: (rpe: number | undefined) => void
+}
+
+function RpeSelect({ set, setNumber, onChange }: RpeSelectProps) {
+  return (
+    <select
+      aria-label={`Set ${setNumber} RPE`}
+      value={set.rpe ?? ''}
+      onChange={(event) => onChange(event.target.value === '' ? undefined : Number(event.target.value))}
+      className="h-11 w-full min-w-0 appearance-none rounded-md border border-border bg-background text-center tabular-nums"
+    >
+      <option value="">–</option>
+      {RPE_OPTIONS.map((option) => (
+        <option key={option} value={option}>
+          {option}
+        </option>
+      ))}
+    </select>
+  )
+}
+
 interface SetRowProps {
   set: SetEntry
   badge: string
@@ -201,6 +229,8 @@ interface SetRowProps {
   onMove: (direction: MoveDirection) => void
   onRemove: () => void
   onKindChange: (kind: SetKind) => void
+  showRpe?: boolean
+  onRpeChange?: (rpe: number | undefined) => void
 }
 
 export default function SetRow({
@@ -214,6 +244,8 @@ export default function SetRow({
   onMove,
   onRemove,
   onKindChange,
+  showRpe = false,
+  onRpeChange,
 }: SetRowProps) {
   const setNumber = set.order + 1
   return (
@@ -227,6 +259,11 @@ export default function SetRow({
           <SetFieldInput field={field} set={set} setNumber={setNumber} onSave={onSave} />
         </td>
       ))}
+      {showRpe && (
+        <td className="px-0.5 py-1">
+          <RpeSelect set={set} setNumber={setNumber} onChange={(rpe) => onRpeChange?.(rpe)} />
+        </td>
+      )}
       <td className="py-1">
         <button
           type="button"
