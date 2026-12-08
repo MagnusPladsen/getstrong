@@ -122,6 +122,7 @@ test('shows the exercise card, adds a set and reports completed sets', async () 
 
   await user.click(within(card).getByRole('button', { name: 'Add set' }))
   expect(await within(card).findByRole('textbox', { name: 'Set 2 kg' })).toBeInTheDocument()
+  expect(within(card).getByRole('textbox', { name: 'Set 1 kg' })).toHaveAccessibleDescription('Bench Press sets')
 
   await user.type(within(card).getByRole('textbox', { name: 'Set 1 kg' }), '100')
   await user.type(within(card).getByRole('textbox', { name: 'Set 1 Reps' }), '5')

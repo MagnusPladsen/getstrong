@@ -98,6 +98,7 @@ interface SetFieldInputProps {
   field: FieldDefinition
   set: SetEntry
   setNumber: number
+  describedBy?: string
   onSave: (patch: SetPatch) => void
 }
 
@@ -105,7 +106,7 @@ function blurOnEnter(event: KeyboardEvent<HTMLInputElement>) {
   if (event.key === 'Enter') event.currentTarget.blur()
 }
 
-function SetFieldInput({ field, set, setNumber, onSave }: SetFieldInputProps) {
+function SetFieldInput({ field, set, setNumber, describedBy, onSave }: SetFieldInputProps) {
   const storedText = field.format(set)
   const [draft, setDraft] = useDraft(storedText)
 
@@ -123,6 +124,7 @@ function SetFieldInput({ field, set, setNumber, onSave }: SetFieldInputProps) {
       type="text"
       inputMode={field.inputMode}
       aria-label={`Set ${setNumber} ${field.label}`}
+      aria-describedby={describedBy}
       value={draft}
       onChange={(event) => setDraft(event.target.value)}
       onBlur={handleBlur}
@@ -161,10 +163,11 @@ interface SetKindSelectProps {
   set: SetEntry
   setNumber: number
   badge: string
+  describedBy?: string
   onChange: (kind: SetKind) => void
 }
 
-function SetKindSelect({ set, setNumber, badge, onChange }: SetKindSelectProps) {
+function SetKindSelect({ set, setNumber, badge, describedBy, onChange }: SetKindSelectProps) {
   const kind = getSetKind(set)
   return (
     <label className="relative flex h-11 items-center justify-center">
@@ -180,6 +183,7 @@ function SetKindSelect({ set, setNumber, badge, onChange }: SetKindSelectProps) 
       </span>
       <select
         aria-label={`Set ${setNumber} type`}
+        aria-describedby={describedBy}
         value={kind}
         onChange={(event) => onChange(event.target.value as SetKind)}
         className="absolute inset-0 cursor-pointer opacity-0"
@@ -197,13 +201,15 @@ function SetKindSelect({ set, setNumber, badge, onChange }: SetKindSelectProps) 
 interface RpeSelectProps {
   set: SetEntry
   setNumber: number
+  describedBy?: string
   onChange: (rpe: number | undefined) => void
 }
 
-function RpeSelect({ set, setNumber, onChange }: RpeSelectProps) {
+function RpeSelect({ set, setNumber, describedBy, onChange }: RpeSelectProps) {
   return (
     <select
       aria-label={`Set ${setNumber} RPE`}
+      aria-describedby={describedBy}
       value={set.rpe ?? ''}
       onChange={(event) => onChange(event.target.value === '' ? undefined : Number(event.target.value))}
       className="h-11 w-full min-w-0 appearance-none rounded-md border border-border bg-background text-center tabular-nums"
@@ -231,6 +237,8 @@ interface SetRowProps {
   onKindChange: (kind: SetKind) => void
   showRpe?: boolean
   onRpeChange?: (rpe: number | undefined) => void
+  /** Id of the element naming the exercise, so screen readers can tell cards apart. */
+  describedBy?: string
 }
 
 export default function SetRow({
@@ -246,22 +254,23 @@ export default function SetRow({
   onKindChange,
   showRpe = false,
   onRpeChange,
+  describedBy,
 }: SetRowProps) {
   const setNumber = set.order + 1
   return (
     <tr className={cn('transition-colors', set.done && 'bg-[var(--gs-done-tint)]')}>
       <td className="py-1">
-        <SetKindSelect set={set} setNumber={setNumber} badge={badge} onChange={onKindChange} />
+        <SetKindSelect set={set} setNumber={setNumber} badge={badge} describedBy={describedBy} onChange={onKindChange} />
       </td>
       <td className="truncate px-1 py-1 text-sm text-muted-foreground">{formatPrevious(previous, setType, unit)}</td>
       {getSetFields(setType, unit).map((field) => (
         <td key={field.label} className="px-1 py-1">
-          <SetFieldInput field={field} set={set} setNumber={setNumber} onSave={onSave} />
+          <SetFieldInput field={field} set={set} setNumber={setNumber} describedBy={describedBy} onSave={onSave} />
         </td>
       ))}
       {showRpe && (
         <td className="px-0.5 py-1">
-          <RpeSelect set={set} setNumber={setNumber} onChange={(rpe) => onRpeChange?.(rpe)} />
+          <RpeSelect set={set} setNumber={setNumber} describedBy={describedBy} onChange={(rpe) => onRpeChange?.(rpe)} />
         </td>
       )}
       <td className="py-1">
@@ -269,6 +278,7 @@ export default function SetRow({
           type="button"
           aria-label={set.done ? `Mark set ${setNumber} not done` : `Mark set ${setNumber} done`}
           aria-pressed={set.done}
+          aria-describedby={describedBy}
           onClick={onToggleDone}
           className={cn(
             'flex size-11 items-center justify-center rounded-lg border border-border',

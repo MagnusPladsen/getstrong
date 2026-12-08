@@ -1,5 +1,5 @@
 import { Disc3, Pin, Plus } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useEffect, useId, useState } from 'react'
 import { OverflowMenu } from '@/components/OverflowMenu'
 import { db } from '@/db/db'
 import type { Exercise, SessionExercise, SetEntry } from '@/db/types'
@@ -119,6 +119,7 @@ export default function ExerciseCard({
   const [isEditingNote, setIsEditingNote] = useState(false)
   const [isPlateSheetOpen, setIsPlateSheetOpen] = useState(false)
   const [removedSet, setRemovedSet] = useUndoableRemoval()
+  const captionId = useId()
   const hasPlates = exercise.equipment === 'barbell' && exercise.setType === 'weight_reps'
   const headingId = `exercise-${sessionExercise.id}`
   const isNoteVisible = isEditingNote || sessionExercise.note.trim() !== ''
@@ -194,7 +195,7 @@ export default function ExerciseCard({
       )}
       {isNoteVisible && <ExerciseNoteField sessionExercise={sessionExercise} exerciseName={exercise.name} />}
       <table className="w-full table-fixed border-collapse">
-        <caption className="sr-only">{exercise.name} sets</caption>
+        <caption id={captionId} className="sr-only">{exercise.name} sets</caption>
         <SetTableHeader setType={exercise.setType} unit={unit} showRpe={showRpe} />
         <tbody>
           {sets.map((set, index) => (
@@ -212,6 +213,7 @@ export default function ExerciseCard({
               onKindChange={(kind) => void setSetKind(db, set.id, kind)}
               showRpe={showRpe}
               onRpeChange={(rpe) => void setSetRpe(db, set.id, rpe)}
+              describedBy={captionId}
             />
           ))}
         </tbody>
