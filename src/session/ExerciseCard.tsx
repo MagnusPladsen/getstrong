@@ -1,10 +1,11 @@
-import { Pin, Plus } from 'lucide-react'
+import { Disc3, Pin, Plus } from 'lucide-react'
 import { useState } from 'react'
 import { OverflowMenu } from '@/components/OverflowMenu'
 import { db } from '@/db/db'
 import type { Exercise, SessionExercise, SetEntry } from '@/db/types'
 import { formatMuscleLabel } from '@/exercises/muscles'
-import type { WeightUnit } from '@/lib/units'
+import { kgToDisplay, type WeightUnit } from '@/lib/units'
+import PlateSheet from '@/plates/PlateSheet'
 import { useDraft } from '@/lib/use-draft'
 import { unlockRestAudio } from '@/rest-timer/rest-alert'
 import { setExerciseNote } from './notes-repo'
@@ -69,6 +70,12 @@ function ExerciseNoteField({ sessionExercise, exerciseName }: ExerciseNoteFieldP
   )
 }
 
+function findPlateWeightKg(sets: SetEntry[]): number {
+  const working = sets.filter((set) => set.kind !== 'warmup' && set.weightKg !== undefined)
+  const next = working.find((set) => !set.done) ?? working.at(-1)
+  return next?.weightKg ?? 0
+}
+
 function confirmRemoveExercise(exercise: Exercise, sessionExerciseId: string) {
   if (window.confirm(`Remove ${exercise.name} from this workout?`)) {
     void removeExerciseFromSession(db, sessionExerciseId)
@@ -86,6 +93,8 @@ export default function ExerciseCard({
   onSetCompleted,
 }: ExerciseCardProps) {
   const [isEditingNote, setIsEditingNote] = useState(false)
+  const [isPlateSheetOpen, setIsPlateSheetOpen] = useState(false)
+  const hasPlates = exercise.equipment === 'barbell' && exercise.setType === 'weight_reps'
   const headingId = `exercise-${sessionExercise.id}`
   const isNoteVisible = isEditingNote || sessionExercise.note.trim() !== ''
   const badges = buildSetBadges(sets)
@@ -109,16 +118,35 @@ export default function ExerciseCard({
             ))}
           </ul>
         </div>
-        <OverflowMenu
-          label={`${exercise.name} options`}
-          items={[
-            { label: 'Move up', onSelect: () => void moveExercise(db, sessionExercise.id, 'up') },
-            { label: 'Move down', onSelect: () => void moveExercise(db, sessionExercise.id, 'down') },
-            { label: 'Edit note', onSelect: () => setIsEditingNote(true) },
-            { label: 'Remove exercise', onSelect: () => confirmRemoveExercise(exercise, sessionExercise.id) },
-          ]}
-        />
+        <div className="flex items-center">
+          {hasPlates && (
+            <button
+              type="button"
+              aria-label={`Plates for ${exercise.name}`}
+              onClick={() => setIsPlateSheetOpen(true)}
+              className="flex size-11 items-center justify-center rounded-full text-muted-foreground"
+            >
+              <Disc3 aria-hidden="true" className="size-5" />
+            </button>
+          )}
+          <OverflowMenu
+            label={`${exercise.name} options`}
+            items={[
+              { label: 'Move up', onSelect: () => void moveExercise(db, sessionExercise.id, 'up') },
+              { label: 'Move down', onSelect: () => void moveExercise(db, sessionExercise.id, 'down') },
+              { label: 'Edit note', onSelect: () => setIsEditingNote(true) },
+              { label: 'Remove exercise', onSelect: () => confirmRemoveExercise(exercise, sessionExercise.id) },
+            ]}
+          />
+        </div>
       </header>
+      {isPlateSheetOpen && (
+        <PlateSheet
+          initialWeight={kgToDisplay(findPlateWeightKg(sets), unit)}
+          unit={unit}
+          onClose={() => setIsPlateSheetOpen(false)}
+        />
+      )}
       {stickyNote.trim() !== '' && <StickyNoteBanner text={stickyNote} />}
       {suggestion && (
         <ProgressionHint suggestion={suggestion} exercise={exercise} sessionExerciseId={sessionExercise.id} unit={unit} />
