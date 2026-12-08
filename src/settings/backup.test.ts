@@ -1,3 +1,4 @@
+import { EXERCISE_SEED_VERSION } from '@/db/exercise-sync'
 import { createDb, type GetStrongDb } from '@/db/db'
 import type { Exercise } from '@/db/types'
 import { exportData, importData, saveBackup } from './backup'
@@ -32,7 +33,7 @@ async function seed(database: GetStrongDb): Promise<void> {
   await database.settings.bulkAdd([
     { key: 'unit', value: 'lb' },
     { key: 'activeRest', value: { endsAt: 5 } },
-    { key: 'exerciseSeedVersion', value: 2 },
+    { key: 'exerciseSeedVersion', value: EXERCISE_SEED_VERSION },
   ])
 }
 
@@ -65,7 +66,7 @@ describe('exportData', () => {
     expect(new Date(file.exportedAt).toISOString()).toBe(file.exportedAt)
     expect(Object.keys(file.tables).sort()).toEqual(source.tables.map((table) => table.name).sort())
     expect(file.tables.settings).toEqual([
-      { key: 'exerciseSeedVersion', value: 2 },
+      { key: 'exerciseSeedVersion', value: EXERCISE_SEED_VERSION },
       { key: 'unit', value: 'lb' },
     ])
   })

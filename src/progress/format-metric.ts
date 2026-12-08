@@ -10,6 +10,7 @@ export const METRIC_LABELS: Record<ProgressMetric, string> = {
   totalReps: 'Total reps',
   longestTime: 'Longest time',
   totalDistance: 'Distance',
+  leastAssistance: 'Least assistance',
 }
 
 function formatDistance(meters: number): string {
@@ -20,6 +21,7 @@ export function formatMetricValue(metric: ProgressMetric, value: number, unit: W
   switch (metric) {
     case 'topWeight':
     case 'estimatedOneRepMax':
+    case 'leastAssistance':
       return `${kgToDisplay(value, unit)} ${unit}`
     case 'volume':
       return `${Math.round(kgToDisplay(value, unit)).toLocaleString('en-US')} ${unit}`

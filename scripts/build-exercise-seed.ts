@@ -50,6 +50,10 @@ const RENAMES: Record<string, string> = {
   'One-Arm Kettlebell Swings': 'Kettlebell Swing',
   'Leverage Iso Row': 'Machine Row',
   'Straight-Arm Dumbbell Pullover': 'Dumbbell Pullover',
+  'Air Bike': 'Bicycle Crunch',
+  'Push-Up Wide': 'Wide Push-Up',
+  'Running, Treadmill': 'Treadmill Jog / Run',
+  'Wide-Grip Lat Pulldown': 'Lat Pulldown',
 }
 
 const SET_TYPE_OVERRIDES: Record<string, SetType> = {
@@ -62,6 +66,7 @@ const SET_TYPE_OVERRIDES: Record<string, SetType> = {
   'Knee/Hip Raise On Parallel Bars': 'bodyweight_reps',
   'Ab Roller': 'bodyweight_reps',
   'Dips - Triceps Version': 'bodyweight_reps',
+  "Farmer's Walk": 'weight_distance',
 }
 
 const GROUP_OVERRIDES: Record<string, MuscleGroup> = {

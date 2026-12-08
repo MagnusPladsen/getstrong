@@ -42,6 +42,7 @@ test.each<[SetType, string[]]>([
   ['bodyweight_reps', ['Set 1 +kg', 'Set 1 Reps']],
   ['time', ['Set 1 Time']],
   ['distance_time', ['Set 1 km', 'Set 1 Time']],
+  ['weight_distance', ['Set 1 kg', 'Set 1 m']],
 ])('SetRow shows the right inputs for %s', (setType, names) => {
   renderRow(setType)
   expect(inputNames()).toEqual(names)

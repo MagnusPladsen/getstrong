@@ -4,7 +4,8 @@ import { db } from '@/db/db'
 import { formatSessionDay } from '@/history/format-session'
 import { useToday } from '@/lib/use-today'
 import { QuoteCard } from '@/motivation/QuoteCard'
-import { getActiveSession, listFinishedSessions, startSession } from '@/session/session-repo'
+import { getActiveSession, listFinishedSessions } from '@/session/session-repo'
+import { useStartWorkout } from '@/session/use-start-workout'
 import { listTemplates } from '@/templates/template-repo'
 
 const RECENT_WORKOUT_COUNT = 3
@@ -26,12 +27,8 @@ export default function HomePage() {
   const navigate = useNavigate()
   const home = useLiveQuery(loadHome, [])
   const today = useToday()
+  const { requestStart, dialog } = useStartWorkout(() => navigate('/workout'))
   if (home === undefined) return null
-
-  async function handleStartTemplate(templateId: string) {
-    await startSession(db, { templateId })
-    navigate('/workout')
-  }
 
   return (
     <main className="mx-auto flex max-w-xl flex-col gap-6 p-4 lg:max-w-3xl">
@@ -61,7 +58,7 @@ export default function HomePage() {
               <li key={template.id}>
                 <button
                   type="button"
-                  onClick={() => void handleStartTemplate(template.id)}
+                  onClick={() => requestStart(template.id)}
                   className="flex min-h-14 w-full items-center justify-between rounded-xl border border-border bg-card px-4 text-left"
                 >
                   <span className="font-medium">{template.name}</span>
@@ -101,6 +98,7 @@ export default function HomePage() {
           </ul>
         </section>
       )}
+      {dialog}
     </main>
   )
 }

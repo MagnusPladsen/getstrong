@@ -9,6 +9,7 @@ export type ProgressMetric =
   | 'totalReps'
   | 'longestTime'
   | 'totalDistance'
+  | 'leastAssistance'
 
 export interface ProgressPoint {
   date: number
@@ -25,10 +26,23 @@ const METRICS_BY_SET_TYPE: Record<SetType, ProgressMetric[]> = {
   bodyweight_reps: ['maxReps', 'totalReps'],
   time: ['longestTime'],
   distance_time: ['totalDistance', 'longestTime'],
+  weight_distance: ['topWeight', 'totalDistance'],
 }
+
+const ASSISTED_METRICS: ProgressMetric[] = ['leastAssistance', 'maxReps', 'totalReps']
+
+export const LOWER_IS_BETTER: ReadonlySet<ProgressMetric> = new Set(['leastAssistance'])
 
 export function metricsForSetType(setType: SetType): ProgressMetric[] {
   return METRICS_BY_SET_TYPE[setType]
+}
+
+export function metricsForExercise(exercise: { setType: SetType; isAssisted?: boolean }): ProgressMetric[] {
+  return exercise.isAssisted ? ASSISTED_METRICS : metricsForSetType(exercise.setType)
+}
+
+function minOf(values: number[]): number {
+  return values.length === 0 ? 0 : Math.min(...values)
 }
 
 export function estimateOneRepMax(weightKg: number, reps: number): number {
@@ -72,6 +86,8 @@ export function metricValue(sets: SetEntry[], metric: ProgressMetric): number {
       return maxOf(sets.map((set) => set.durationSec ?? 0))
     case 'totalDistance':
       return sumOf(sets.map((set) => set.distanceM ?? 0))
+    case 'leastAssistance':
+      return minOf(sets.filter((set) => (set.reps ?? 0) > 0).map((set) => set.weightKg ?? 0))
   }
 }
 

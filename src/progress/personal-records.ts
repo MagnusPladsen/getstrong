@@ -2,7 +2,8 @@ import type { GetStrongDb } from '@/db/db'
 import type { Exercise, JournalEntry, Session } from '@/db/types'
 import {
   loadExerciseHistory,
-  metricsForSetType,
+  LOWER_IS_BETTER,
+  metricsForExercise,
   metricValue,
   type ProgressMetric,
   type ProgressPoint,
@@ -23,8 +24,12 @@ export function findPersonalRecords(
   if (earlier.length === 0) return []
   return metrics.flatMap((metric) => {
     const value = metricValue(current.sets, metric)
-    const previousBest = Math.max(...earlier.map((session) => metricValue(session.sets, metric)))
-    return value > previousBest ? [{ metric, value }] : []
+    const previousValues = earlier.map((session) => metricValue(session.sets, metric))
+    if (LOWER_IS_BETTER.has(metric)) {
+      const previousBest = Math.min(...previousValues.filter((previous) => previous > 0))
+      return value > 0 && value < previousBest ? [{ metric, value }] : []
+    }
+    return value > Math.max(...previousValues) ? [{ metric, value }] : []
   })
 }
 
@@ -43,7 +48,7 @@ export async function loadSessionRecords(
     uniqueExercises.map(async (exercise) => {
       const history = await loadExerciseHistory(db, exercise.id)
       const current = history.find((entry) => entry.date === session.startedAt)
-      const records = current ? findPersonalRecords(history, current, metricsForSetType(exercise.setType)) : []
+      const records = current ? findPersonalRecords(history, current, metricsForExercise(exercise)) : []
       return { exercise, records }
     }),
   )

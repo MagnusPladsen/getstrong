@@ -46,6 +46,22 @@ describe('findPersonalRecords', () => {
   })
 })
 
+describe('assisted exercises', () => {
+  it('should count less assistance as a record', () => {
+    const earlier = { date: 50, sets: [makeSet({ weightKg: 30, reps: 8 })] }
+    const current = { date: 100, sets: [makeSet({ weightKg: 25, reps: 8 })] }
+    expect(findPersonalRecords([earlier, current], current, ['leastAssistance'])).toEqual([
+      { metric: 'leastAssistance', value: 25 },
+    ])
+  })
+
+  it('should not count more assistance as a record', () => {
+    const earlier = { date: 50, sets: [makeSet({ weightKg: 25, reps: 8 })] }
+    const current = { date: 100, sets: [makeSet({ weightKg: 30, reps: 8 })] }
+    expect(findPersonalRecords([earlier, current], current, ['leastAssistance'])).toEqual([])
+  })
+})
+
 describe('buildBodyweightSeries', () => {
   it('should return entries with a bodyweight in date order', () => {
     const entries = [

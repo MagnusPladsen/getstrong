@@ -22,7 +22,7 @@ describe('seed data', () => {
   test('default templates only reference seeded exercise names', () => {
     const names = new Set(seed.map((exercise) => exercise.name))
     for (const template of DEFAULT_TEMPLATES) {
-      for (const exerciseName of template.exerciseNames) expect(names.has(exerciseName)).toBe(true)
+      for (const { name } of template.exercises) expect(names.has(name)).toBe(true)
     }
   })
 })
@@ -33,20 +33,25 @@ describe('seedIfEmpty', () => {
     await seedIfEmpty(db)
     expect(await db.exercises.count()).toBe(seed.length)
     const templates = await db.templates.toArray()
-    expect(templates.map((template) => template.name).sort()).toEqual([
-      'Leg Day',
-      'Pull Day',
-      'Push Day',
-    ])
+    expect(templates.map((template) => template.name).sort()).toEqual(
+      DEFAULT_TEMPLATES.map((template) => template.name).sort(),
+    )
     expect(templates.every((template) => template.isDefault && !template.archived)).toBe(true)
   })
 
-  test('resolves template exercise names to seeded ids with 3 sets each', async () => {
+  test('should start every default template with a 10 minute jog warm-up', async () => {
     await seedIfEmpty(db)
-    const push = await db.templates.where('name').equals('Push Day').first()
+    const templates = await db.templates.toArray()
+    expect(templates.map((template) => template.exercises[0])).toEqual(
+      templates.map(() => ({ exerciseId: 'Running_Treadmill', sets: 1, warmupSets: 1, durationSec: 600 })),
+    )
+  })
+
+  test('should resolve template exercise names to seeded ids with a warm-up set', async () => {
+    await seedIfEmpty(db)
+    const push = await db.templates.where('name').equals('Push Day (Experienced)').first()
     const bench = await db.exercises.where('name').equals('Barbell Bench Press').first()
-    expect(push?.exercises).toHaveLength(3)
-    expect(push?.exercises[0]).toEqual({ exerciseId: bench?.id, sets: 3 })
+    expect(push?.exercises[2]).toEqual({ exerciseId: bench?.id, sets: 4, warmupSets: 1 })
   })
 
   test('does nothing when exercises already exist', async () => {

@@ -1,8 +1,9 @@
 import { FAVORITES_SETTING } from '@/exercises/favorites-repo'
 import type { GetStrongDb } from './db'
-import type { Exercise } from './types'
+import { buildDefaultTemplates } from './seed'
+import type { Exercise, Template } from './types'
 
-export const EXERCISE_SEED_VERSION = 2
+export const EXERCISE_SEED_VERSION = 3
 export const SEED_VERSION_SETTING = 'exerciseSeedVersion'
 
 export const EXERCISE_MERGES: Readonly<Record<string, string>> = {
@@ -61,6 +62,31 @@ export async function applyExerciseMerges(db: GetStrongDb): Promise<void> {
   await db.exercises.bulkDelete(fromIds)
 }
 
+const LEGACY_DEFAULT_TEMPLATES: Readonly<Record<string, string[]>> = {
+  'Push Day': ['Barbell_Bench_Press_-_Medium_Grip', 'Standing_Military_Press', 'Triceps_Pushdown'],
+  'Pull Day': ['Wide-Grip_Lat_Pulldown', 'Seated_Cable_Rows', 'Dumbbell_Bicep_Curl'],
+  'Leg Day': ['Barbell_Squat', 'Leg_Press', 'Barbell_Deadlift'],
+}
+const LEGACY_SET_COUNT = 3
+
+function isUnchangedLegacyDefault(template: Template): boolean {
+  const legacyIds = LEGACY_DEFAULT_TEMPLATES[template.name]
+  if (!template.isDefault || !legacyIds) return false
+  const ids = template.exercises.map((entry) => entry.exerciseId)
+  const isSameExercises = ids.length === legacyIds.length && ids.every((id, index) => id === legacyIds[index])
+  return isSameExercises && template.exercises.every((entry) => entry.sets === LEGACY_SET_COUNT)
+}
+
+export async function refreshDefaultTemplates(db: GetStrongDb, seed: Exercise[]): Promise<void> {
+  const templates = await db.templates.toArray()
+  const legacyIds = templates.filter(isUnchangedLegacyDefault).map((template) => template.id)
+  await db.templates.where('id').anyOf(legacyIds).modify({ archived: true })
+  const activeNames = new Set(
+    templates.filter((template) => !template.archived && !legacyIds.includes(template.id)).map((template) => template.name),
+  )
+  await db.templates.bulkAdd(buildDefaultTemplates(seed).filter((template) => !activeNames.has(template.name)))
+}
+
 async function loadSeedExercises(): Promise<Exercise[]> {
   return (await import('@/exercises/exercise-seed.json')).default as Exercise[]
 }
@@ -74,6 +100,7 @@ export async function syncBuiltInExercises(db: GetStrongDb): Promise<void> {
     if ((await db.exercises.count()) > 0) {
       await applyExerciseMerges(db)
       await db.exercises.bulkPut(seed)
+      await refreshDefaultTemplates(db, seed)
     }
     await db.settings.put({ key: SEED_VERSION_SETTING, value: EXERCISE_SEED_VERSION })
   })

@@ -1,5 +1,6 @@
 import { newId, type GetStrongDb } from '@/db/db'
 import type { Exercise, Session, SessionExercise, SetEntry, SetKind, TemplateExercise } from '@/db/types'
+import { JOG_WARMUP_SECONDS } from '@/exercises/default-templates'
 import { buildPrefilledSet, defaultSetPlan, getPreviousSets, planSets, type SetPlan } from './prefill'
 
 type Direction = 'up' | 'down'
@@ -34,8 +35,13 @@ function createPrefilledSet(
   return set
 }
 
-function createPlannedSets(sessionExercise: SessionExercise, plan: SetPlan, previous: SetEntry[]): SetEntry[] {
-  return planSets(plan, previous).map(({ kind, values }, order) => {
+function createPlannedSets(
+  sessionExercise: SessionExercise,
+  plan: SetPlan,
+  previous: SetEntry[],
+  isAssisted = false,
+): SetEntry[] {
+  return planSets(plan, previous, isAssisted).map(({ kind, values }, order) => {
     const set: SetEntry = {
       id: newId(),
       sessionId: sessionExercise.sessionId,
@@ -104,17 +110,25 @@ async function loadTemplateExercises(db: GetStrongDb, templateId: string) {
   const template = await db.templates.get(templateId)
   if (!template || template.archived) throw new Error('Template not found')
   const exercises = await db.exercises.bulkGet(template.exercises.map((entry) => entry.exerciseId))
-  const entries = template.exercises.filter((_, index) => exercises[index] !== undefined)
+  const entries = template.exercises.flatMap((entry, index) => {
+    const exercise = exercises[index]
+    return exercise ? [{ ...entry, isAssisted: exercise.isAssisted === true }] : []
+  })
   return { template, entries }
 }
 
-async function addTemplateExercises(db: GetStrongDb, sessionId: string, entries: TemplateExercise[]): Promise<void> {
+async function addTemplateExercises(
+  db: GetStrongDb,
+  sessionId: string,
+  entries: (TemplateExercise & { isAssisted: boolean })[],
+): Promise<void> {
   const sessionExercises = entries.map((entry, order) => createSessionExercise(sessionId, entry.exerciseId, order))
   const sets: SetEntry[] = []
   for (const [index, sessionExercise] of sessionExercises.entries()) {
     const previous = await getPreviousSets(db, sessionExercise.exerciseId, sessionId)
-    const plan = { sets: entries[index].sets, warmupSets: entries[index].warmupSets ?? 0 }
-    sets.push(...createPlannedSets(sessionExercise, plan, previous))
+    const { sets: setCount, warmupSets = 0, durationSec } = entries[index]
+    const plan = { sets: setCount, warmupSets, durationSec }
+    sets.push(...createPlannedSets(sessionExercise, plan, previous, entries[index].isAssisted))
   }
   await db.sessionExercises.bulkAdd(sessionExercises)
   await db.sets.bulkAdd(sets)
@@ -124,7 +138,30 @@ export function getActiveSession(db: GetStrongDb): Promise<Session | undefined> 
   return db.sessions.filter((session) => session.endedAt === undefined).first()
 }
 
-export function startSession(db: GetStrongDb, opts: { templateId?: string; now?: number }): Promise<Session> {
+const WARMUP_PLAN: SetPlan = { sets: 1, warmupSets: 1, durationSec: JOG_WARMUP_SECONDS }
+
+async function insertWarmupExercise(db: GetStrongDb, sessionId: string, exerciseId: string): Promise<void> {
+  const existing = await listSessionExercises(db, sessionId)
+  await db.sessionExercises.bulkPut(existing.map((row) => ({ ...row, order: row.order + 1 })))
+  const sessionExercise = createSessionExercise(sessionId, exerciseId, 0)
+  await db.sessionExercises.add(sessionExercise)
+  const previous = await getPreviousSets(db, exerciseId, sessionId)
+  await db.sets.bulkAdd(createPlannedSets(sessionExercise, WARMUP_PLAN, previous))
+}
+
+export async function templateStartsWithCardio(db: GetStrongDb, templateId: string): Promise<boolean> {
+  const firstExerciseId = (await db.templates.get(templateId))?.exercises[0]?.exerciseId
+  const firstExercise = firstExerciseId ? await db.exercises.get(firstExerciseId) : undefined
+  return firstExercise?.group === 'cardio'
+}
+
+interface StartSessionOptions {
+  templateId?: string
+  warmupExerciseId?: string
+  now?: number
+}
+
+export function startSession(db: GetStrongDb, opts: StartSessionOptions): Promise<Session> {
   return db.transaction('rw', [db.sessions, db.sessionExercises, db.sets, db.templates, db.exercises], async () => {
     if (await getActiveSession(db)) throw new Error('A workout is already in progress')
     const loaded = opts.templateId ? await loadTemplateExercises(db, opts.templateId) : undefined
@@ -137,6 +174,7 @@ export function startSession(db: GetStrongDb, opts: { templateId?: string; now?:
     }
     await db.sessions.add(session)
     if (loaded) await addTemplateExercises(db, session.id, loaded.entries)
+    if (opts.warmupExerciseId) await insertWarmupExercise(db, session.id, opts.warmupExerciseId)
     return session
   })
 }
@@ -159,7 +197,7 @@ export function addExerciseToSession(
     const exercise = await db.exercises.get(exerciseId)
     const previous = await getPreviousSets(db, exerciseId, sessionId)
     const setPlan = plan ?? defaultSetPlan(exercise?.setType ?? 'weight_reps')
-    await db.sets.bulkAdd(createPlannedSets(sessionExercise, setPlan, previous))
+    await db.sets.bulkAdd(createPlannedSets(sessionExercise, setPlan, previous, exercise?.isAssisted))
     return sessionExercise
   })
 }

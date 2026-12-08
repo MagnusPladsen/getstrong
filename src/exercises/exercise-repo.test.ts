@@ -43,7 +43,7 @@ describe('searchExercises', () => {
   test('finds Lat Pulldown from "lat pull"', async () => {
     await seedIfEmpty(db)
     const names = (await searchExercises(db, 'lat pull')).map((exercise) => exercise.name)
-    expect(names).toContain('Wide-Grip Lat Pulldown')
+    expect(names).toContain('Lat Pulldown')
   })
 
   test('filters by group and equipment and hides archived', async () => {

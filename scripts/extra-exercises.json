@@ -4,8 +4,13 @@
     "name": "Bulgarian Split Squat",
     "group": "legs",
     "equipment": "dumbbell",
-    "primaryMuscles": ["quadriceps"],
-    "secondaryMuscles": ["glutes", "hamstrings"],
+    "primaryMuscles": [
+      "quadriceps"
+    ],
+    "secondaryMuscles": [
+      "glutes",
+      "hamstrings"
+    ],
     "instructions": [
       "Stand about two steps in front of a bench, holding a dumbbell in each hand, and rest the top of your back foot on the bench.",
       "Keep your chest up and lower straight down until your front thigh is about parallel to the floor and your back knee nearly touches it.",
@@ -21,8 +26,13 @@
     "name": "Assisted Pull-Up (Machine)",
     "group": "back",
     "equipment": "machine",
-    "primaryMuscles": ["lats"],
-    "secondaryMuscles": ["biceps", "middle_back"],
+    "primaryMuscles": [
+      "lats"
+    ],
+    "secondaryMuscles": [
+      "biceps",
+      "middle_back"
+    ],
     "instructions": [
       "Set the assistance weight; more weight makes the pull-up easier. Kneel or stand on the platform and grip the handles slightly wider than your shoulders.",
       "Pull your chest towards the handles by driving your elbows down and back until your chin is above your hands.",
@@ -31,15 +41,20 @@
     ],
     "setType": "weight_reps",
     "isCustom": false,
-    "archived": false
+    "archived": false,
+    "isAssisted": true
   },
   {
     "id": "gs_Machine_Lateral_Raise",
     "name": "Machine Lateral Raise",
     "group": "shoulders",
     "equipment": "machine",
-    "primaryMuscles": ["shoulders"],
-    "secondaryMuscles": ["traps"],
+    "primaryMuscles": [
+      "shoulders"
+    ],
+    "secondaryMuscles": [
+      "traps"
+    ],
     "instructions": [
       "Adjust the seat so your shoulders line up with the machine's pivot, and place your arms against the pads.",
       "Raise your arms out to the sides until they are about level with your shoulders.",

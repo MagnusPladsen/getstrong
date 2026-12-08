@@ -1,5 +1,6 @@
 import seed from '@/exercises/exercise-seed.json'
 import { createDb, newId, type GetStrongDb } from './db'
+import { DEFAULT_TEMPLATES } from '@/exercises/default-templates'
 import { EXERCISE_MERGES, EXERCISE_SEED_VERSION, SEED_VERSION_SETTING, syncBuiltInExercises } from './exercise-sync'
 import type { Exercise, SetEntry } from './types'
 
@@ -106,5 +107,33 @@ describe('syncBuiltInExercises', () => {
     await db.settings.put({ key: SEED_VERSION_SETTING, value: EXERCISE_SEED_VERSION })
     await syncBuiltInExercises(db)
     expect(await db.exercises.get('Barbell_Full_Squat')).toBeDefined()
+  })
+})
+
+describe('default templates', () => {
+  function legacyPushDay(sets: number) {
+    return {
+      id: 'legacy-push',
+      name: 'Push Day',
+      isDefault: true,
+      archived: false,
+      exercises: ['Barbell_Bench_Press_-_Medium_Grip', 'Standing_Military_Press', 'Triceps_Pushdown'].map(
+        (exerciseId) => ({ exerciseId, sets }),
+      ),
+      updatedAt: 0,
+    }
+  }
+
+  it('should archive an unchanged old default and add the new ones', async () => {
+    await db.templates.add(legacyPushDay(3))
+    await syncBuiltInExercises(db)
+    const active = (await db.templates.toArray()).filter((template) => !template.archived)
+    expect(active.map((template) => template.name).sort()).toEqual(DEFAULT_TEMPLATES.map((template) => template.name).sort())
+  })
+
+  it('should keep an old default the user changed', async () => {
+    await db.templates.add(legacyPushDay(5))
+    await syncBuiltInExercises(db)
+    expect((await db.templates.get('legacy-push'))?.archived).toBe(false)
   })
 })

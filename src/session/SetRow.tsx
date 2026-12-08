@@ -71,6 +71,14 @@ const DISTANCE_FIELD: FieldDefinition = {
   clear: { distanceM: undefined },
 }
 
+const METRES_FIELD: FieldDefinition = {
+  label: 'm',
+  inputMode: 'decimal',
+  format: (set) => formatOptional(set.distanceM),
+  parse: parseInto('distanceM', parseNumberInput, (metres) => Math.round(metres)),
+  clear: { distanceM: undefined },
+}
+
 function getSetFields(setType: SetType, unit: WeightUnit): FieldDefinition[] {
   switch (setType) {
     case 'weight_reps':
@@ -81,6 +89,8 @@ function getSetFields(setType: SetType, unit: WeightUnit): FieldDefinition[] {
       return [TIME_FIELD]
     case 'distance_time':
       return [DISTANCE_FIELD, TIME_FIELD]
+    case 'weight_distance':
+      return [weightField(unit, unit), METRES_FIELD]
   }
 }
 

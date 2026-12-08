@@ -1,4 +1,4 @@
-export const SET_TYPES = ['weight_reps', 'bodyweight_reps', 'time', 'distance_time'] as const
+export const SET_TYPES = ['weight_reps', 'bodyweight_reps', 'time', 'distance_time', 'weight_distance'] as const
 export type SetType = (typeof SET_TYPES)[number]
 
 export const MUSCLE_GROUPS = [
@@ -45,12 +45,14 @@ export interface Exercise {
   setType: SetType
   isCustom: boolean
   archived: boolean
+  isAssisted?: boolean
 }
 
 export interface TemplateExercise {
   exerciseId: string
   sets: number
   warmupSets?: number
+  durationSec?: number
 }
 
 export interface Template {

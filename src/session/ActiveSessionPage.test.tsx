@@ -75,8 +75,20 @@ test('Workout tab starts an empty workout', async () => {
   expect(screen.getByRole('link', { name: 'Edit templates' })).toHaveAttribute('href', '/templates')
 
   await user.click(screen.getByRole('button', { name: 'Start empty workout' }))
+  await user.click(await screen.findByRole('button', { name: 'Skip warm-up' }))
   expect(await screen.findByRole('button', { name: 'Finish' })).toBeInTheDocument()
   expect(await db.sessions.count()).toBe(1)
+})
+
+test('should add a 10 minute jog when that warm-up is chosen', async () => {
+  const user = userEvent.setup()
+  await db.exercises.add({ ...bench, id: 'Running_Treadmill', name: 'Treadmill Jog / Run', group: 'cardio', setType: 'distance_time' })
+  renderWorkout()
+  await user.click(await screen.findByRole('button', { name: 'Start empty workout' }))
+  await user.click(await screen.findByRole('button', { name: /min jog/ }))
+  expect(await screen.findByRole('region', { name: 'Treadmill Jog / Run' })).toBeInTheDocument()
+  const [jogSet] = await db.sets.toArray()
+  expect([jogSet.kind, jogSet.durationSec]).toEqual(['warmup', 600])
 })
 
 test('typing 82,5 and blurring saves 82.5 kg', async () => {

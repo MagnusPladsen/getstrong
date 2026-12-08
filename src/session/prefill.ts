@@ -36,6 +36,7 @@ export function buildPrefilledSet(previous: SetEntry[], current: SetEntry[], ind
 export interface SetPlan {
   sets: number
   warmupSets: number
+  durationSec?: number
 }
 
 export interface PlannedSet {
@@ -48,6 +49,7 @@ const DEFAULT_SET_PLANS: Record<SetType, SetPlan> = {
   bodyweight_reps: { sets: 4, warmupSets: 1 },
   time: { sets: 3, warmupSets: 0 },
   distance_time: { sets: 1, warmupSets: 0 },
+  weight_distance: { sets: 3, warmupSets: 0 },
 }
 
 const WARMUP_RAMPS: { percent: number; reps: number }[][] = [
@@ -82,7 +84,7 @@ export function buildWarmupValues(workingWeightKg: number | undefined, index: nu
   return { weightKg, reps: step.reps }
 }
 
-export function planSets(plan: SetPlan, previous: SetEntry[]): PlannedSet[] {
+export function planSets(plan: SetPlan, previous: SetEntry[], isAssisted = false): PlannedSet[] {
   const previousWarmups = previous.filter((set) => set.kind === 'warmup')
   const previousWorking = previous.filter((set) => set.kind !== 'warmup')
   const warmupCount = Math.min(plan.warmupSets, plan.sets)
@@ -90,13 +92,17 @@ export function planSets(plan: SetPlan, previous: SetEntry[]): PlannedSet[] {
     kind: 'warmup' as const,
     values: previousWarmups[index]
       ? pickValues(previousWarmups[index])
-      : buildWarmupValues(previousWorking[0]?.weightKg, index, warmupCount),
+      : isAssisted
+        ? {}
+        : buildWarmupValues(previousWorking[0]?.weightKg, index, warmupCount),
   }))
   const working = Array.from({ length: plan.sets - warmupCount }, (_, index) => ({
     kind: previousWorking[index]?.kind,
     values: pickValues(previousWorking[index] ?? previousWorking[previousWorking.length - 1]),
   }))
-  return [...warmups, ...working]
+  const planned = [...warmups, ...working]
+  if (plan.durationSec === undefined || previous.length > 0) return planned
+  return planned.map((set) => ({ ...set, values: { ...set.values, durationSec: plan.durationSec } }))
 }
 
 function formatNumber(value: number): string {
@@ -127,6 +133,13 @@ function formatDistanceTime(set: SetEntry): string {
   return parts.length === 0 ? NO_PREVIOUS : parts.join(` ${SEPARATOR} `)
 }
 
+function formatWeightDistance(set: SetEntry, unit: WeightUnit): string {
+  const parts: string[] = []
+  if (set.weightKg !== undefined) parts.push(formatWeight(set.weightKg, unit))
+  if (set.distanceM !== undefined) parts.push(`${set.distanceM} m`)
+  return parts.length === 0 ? NO_PREVIOUS : parts.join(` ${TIMES} `)
+}
+
 export function formatPrevious(set: SetEntry | undefined, setType: SetType, unit: WeightUnit): string {
   if (!set) return NO_PREVIOUS
   switch (setType) {
@@ -138,5 +151,7 @@ export function formatPrevious(set: SetEntry | undefined, setType: SetType, unit
       return set.durationSec === undefined ? NO_PREVIOUS : formatDuration(set.durationSec)
     case 'distance_time':
       return formatDistanceTime(set)
+    case 'weight_distance':
+      return formatWeightDistance(set, unit)
   }
 }

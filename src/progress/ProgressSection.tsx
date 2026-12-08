@@ -7,10 +7,10 @@ import { cn } from '@/lib/utils'
 import { getSetting } from '@/settings/settings-repo'
 import { formatMetricValue, METRIC_LABELS } from './format-metric'
 import { LineChart } from './LineChart'
-import { buildProgressSeries, loadExerciseHistory, metricsForSetType } from './progress-data'
+import { buildProgressSeries, loadExerciseHistory, LOWER_IS_BETTER, metricsForExercise } from './progress-data'
 
 export function ProgressSection({ exercise }: { exercise: Exercise }) {
-  const metrics = metricsForSetType(exercise.setType)
+  const metrics = metricsForExercise(exercise)
   const [metric, setMetric] = useState(metrics[0])
   const data = useLiveQuery(
     async () => ({
@@ -46,7 +46,12 @@ export function ProgressSection({ exercise }: { exercise: Exercise }) {
         </div>
       )}
       {points.length >= 2 ? (
-        <LineChart points={points} label={METRIC_LABELS[metric]} formatValue={formatValue} />
+        <LineChart
+          points={points}
+          label={METRIC_LABELS[metric]}
+          formatValue={formatValue}
+          highLabel={LOWER_IS_BETTER.has(metric) ? 'High' : 'Best'}
+        />
       ) : (
         <p className="text-sm text-muted-foreground">
           {points.length === 1

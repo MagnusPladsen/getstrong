@@ -8,6 +8,7 @@ const SET_TYPE_LABELS: Record<SetType, string> = {
   bodyweight_reps: 'Bodyweight reps',
   time: 'Time',
   distance_time: 'Distance + time',
+  weight_distance: 'Weight + distance',
 }
 
 const DEFAULT_EQUIPMENT = 'other'

@@ -22,10 +22,10 @@ import {
   finishSession,
   getActiveSession,
   getSessionDetail,
-  startSession,
   type SessionDetail,
 } from './session-repo'
 import SessionCommentField from './SessionCommentField'
+import { useStartWorkout } from './use-start-workout'
 
 interface ActiveWorkout {
   detail: SessionDetail
@@ -55,13 +55,14 @@ function formatSessionDate(timestamp: number): string {
 
 function StartWorkoutPanel() {
   const templates = useLiveQuery(() => listTemplates(db), [])
+  const { requestStart, dialog } = useStartWorkout()
 
   return (
     <main className="mx-auto flex max-w-xl flex-col gap-4 p-4 lg:max-w-2xl">
       <h1 className="text-2xl font-bold">Workout</h1>
       <button
         type="button"
-        onClick={() => void startSession(db, {})}
+        onClick={() => requestStart()}
         className="flex min-h-12 items-center justify-center rounded-xl bg-primary font-bold text-primary-foreground"
       >
         Start empty workout
@@ -79,7 +80,7 @@ function StartWorkoutPanel() {
             <li key={template.id}>
               <button
                 type="button"
-                onClick={() => void startSession(db, { templateId: template.id })}
+                onClick={() => requestStart(template.id)}
                 className="flex min-h-14 w-full flex-col justify-center rounded-xl border border-border bg-card px-4 py-2 text-left"
               >
                 <span className="font-medium">{template.name}</span>
@@ -91,6 +92,7 @@ function StartWorkoutPanel() {
           ))}
         </ul>
       </section>
+      {dialog}
     </main>
   )
 }
