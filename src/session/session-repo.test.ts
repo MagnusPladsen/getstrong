@@ -17,6 +17,7 @@ import {
   moveSet,
   removeExerciseFromSession,
   removeSet,
+  restoreSet,
   setSetRpe,
   startSession,
   toggleSetDone,
@@ -696,5 +697,19 @@ describe('template supersets', () => {
     const session = await startSession(db, { templateId: template.id })
     const rows = await db.sessionExercises.where('sessionId').equals(session.id).sortBy('order')
     expect(rows[0].supersetId !== undefined && rows[0].supersetId === rows[1].supersetId).toBe(true)
+  })
+})
+
+describe('restoreSet', () => {
+  it('should put a removed set back in its old place', async () => {
+    const exercise = makeExercise('Bench')
+    await db.exercises.add(exercise)
+    const session = await startSession(db, {})
+    const added = await addExerciseToSession(db, session.id, exercise.id, { sets: 3, warmupSets: 0 })
+    const before = await db.sets.where('sessionExerciseId').equals(added.id).sortBy('order')
+    const removed = await removeSet(db, before[1].id)
+    await restoreSet(db, removed!)
+    const after = await db.sets.where('sessionExerciseId').equals(added.id).sortBy('order')
+    expect(after.map((set) => set.id)).toEqual(before.map((set) => set.id))
   })
 })

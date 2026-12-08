@@ -12,6 +12,9 @@ export interface BackupFile {
 const NOT_A_BACKUP = 'This is not a GetStrong backup'
 const NEWER_VERSION = 'This backup is from a newer version of GetStrong'
 const DAMAGED_BACKUP = 'This backup is damaged and was not imported.'
+const STORAGE_FULL = 'There is not enough storage on this device to import this backup.'
+const IMPORT_FAILED = "Couldn't import the backup — please try again."
+const DAMAGED_ERROR_NAMES = new Set(['DataError', 'ConstraintError', 'BulkError'])
 const SCHEMA_VERSION = 2
 const TABLE_ADDED_IN_VERSION: Record<string, number> = { journal: 2 }
 const TRANSIENT_SETTING_KEYS = ['activeRest']
@@ -68,12 +71,18 @@ function replaceAllTables(db: GetStrongDb, tables: Record<string, unknown[]>): P
   })
 }
 
+function describeImportFailure(error: unknown): string {
+  const name = error instanceof Error || error instanceof DOMException ? error.name : ''
+  if (DAMAGED_ERROR_NAMES.has(name)) return DAMAGED_BACKUP
+  return name === 'QuotaExceededError' ? STORAGE_FULL : IMPORT_FAILED
+}
+
 export async function importData(db: GetStrongDb, json: string): Promise<{ sessions: number; exercises: number }> {
   const tables = parseBackup(db, json)
   try {
     await replaceAllTables(db, tables)
-  } catch {
-    throw new Error(DAMAGED_BACKUP)
+  } catch (error) {
+    throw new Error(describeImportFailure(error))
   }
   await syncBuiltInExercises(db)
   return { sessions: tables.sessions.length, exercises: tables.exercises.length }

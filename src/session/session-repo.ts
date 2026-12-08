@@ -333,11 +333,22 @@ export function leaveSuperset(db: GetStrongDb, sessionExerciseId: string): Promi
   })
 }
 
-export function removeSet(db: GetStrongDb, setId: string): Promise<void> {
+export function removeSet(db: GetStrongDb, setId: string): Promise<SetEntry | undefined> {
   return db.transaction('rw', db.sets, async () => {
     const set = await db.sets.get(setId)
-    if (!set) return
+    if (!set) return undefined
     await db.sets.delete(setId)
+    await renumberSets(db, set.sessionExerciseId)
+    return set
+  })
+}
+
+export function restoreSet(db: GetStrongDb, set: SetEntry): Promise<void> {
+  return db.transaction('rw', [db.sessionExercises, db.sets], async () => {
+    if (!(await db.sessionExercises.get(set.sessionExerciseId))) return
+    const siblings = await listSets(db, set.sessionExerciseId)
+    await db.sets.bulkPut(siblings.map((row) => (row.order >= set.order ? { ...row, order: row.order + 1 } : row)))
+    await db.sets.add(set)
     await renumberSets(db, set.sessionExerciseId)
   })
 }

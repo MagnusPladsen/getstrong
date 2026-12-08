@@ -1,5 +1,5 @@
 import { Disc3, Pin, Plus } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { OverflowMenu } from '@/components/OverflowMenu'
 import { db } from '@/db/db'
 import type { Exercise, SessionExercise, SetEntry } from '@/db/types'
@@ -18,6 +18,7 @@ import {
   moveSet,
   removeExerciseFromSession,
   removeSet,
+  restoreSet,
   leaveSuperset,
   linkSupersetWithNext,
   setSetKind,
@@ -78,6 +79,18 @@ function ExerciseNoteField({ sessionExercise, exerciseName }: ExerciseNoteFieldP
   )
 }
 
+const UNDO_WINDOW_MS = 6000
+
+function useUndoableRemoval() {
+  const [removedSet, setRemovedSet] = useState<SetEntry | undefined>()
+  useEffect(() => {
+    if (!removedSet) return
+    const timeout = setTimeout(() => setRemovedSet(undefined), UNDO_WINDOW_MS)
+    return () => clearTimeout(timeout)
+  }, [removedSet])
+  return [removedSet, setRemovedSet] as const
+}
+
 function findPlateWeightKg(sets: SetEntry[]): number {
   const working = sets.filter((set) => set.kind !== 'warmup' && set.weightKg !== undefined)
   const next = working.find((set) => !set.done) ?? working.at(-1)
@@ -105,6 +118,7 @@ export default function ExerciseCard({
 }: ExerciseCardProps) {
   const [isEditingNote, setIsEditingNote] = useState(false)
   const [isPlateSheetOpen, setIsPlateSheetOpen] = useState(false)
+  const [removedSet, setRemovedSet] = useUndoableRemoval()
   const hasPlates = exercise.equipment === 'barbell' && exercise.setType === 'weight_reps'
   const headingId = `exercise-${sessionExercise.id}`
   const isNoteVisible = isEditingNote || sessionExercise.note.trim() !== ''
@@ -180,6 +194,7 @@ export default function ExerciseCard({
       )}
       {isNoteVisible && <ExerciseNoteField sessionExercise={sessionExercise} exerciseName={exercise.name} />}
       <table className="w-full table-fixed border-collapse">
+        <caption className="sr-only">{exercise.name} sets</caption>
         <SetTableHeader setType={exercise.setType} unit={unit} showRpe={showRpe} />
         <tbody>
           {sets.map((set, index) => (
@@ -193,7 +208,7 @@ export default function ExerciseCard({
               onSave={(patch) => void updateSet(db, set.id, patch)}
               onToggleDone={() => void handleToggleDone(set.id)}
               onMove={(direction) => void moveSet(db, set.id, direction)}
-              onRemove={() => void removeSet(db, set.id)}
+              onRemove={() => void removeSet(db, set.id).then(setRemovedSet)}
               onKindChange={(kind) => void setSetKind(db, set.id, kind)}
               showRpe={showRpe}
               onRpeChange={(rpe) => void setSetRpe(db, set.id, rpe)}
@@ -201,6 +216,21 @@ export default function ExerciseCard({
           ))}
         </tbody>
       </table>
+      {removedSet && (
+        <div role="status" className="flex min-h-11 items-center justify-between rounded-lg bg-muted px-3 text-sm">
+          Set {removedSet.order + 1} removed
+          <button
+            type="button"
+            onClick={() => {
+              void restoreSet(db, removedSet)
+              setRemovedSet(undefined)
+            }}
+            className="min-h-11 px-2 font-semibold text-primary"
+          >
+            Undo
+          </button>
+        </div>
+      )}
       <button
         type="button"
         onClick={() => void addSet(db, sessionExercise.id)}

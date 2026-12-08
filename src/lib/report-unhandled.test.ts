@@ -1,4 +1,4 @@
-import { createUnhandledRejectionReporter } from './report-unhandled'
+import { createUnhandledRejectionReporter, describeFailure } from './report-unhandled'
 
 function rejection(reason: unknown): PromiseRejectionEvent {
   return { reason } as PromiseRejectionEvent
@@ -16,7 +16,7 @@ test('alerts once for a burst and logs every error', () => {
   time += 500
   report(rejection(new Error('second')))
   expect(window.alert).toHaveBeenCalledTimes(1)
-  expect(window.alert).toHaveBeenCalledWith("Couldn't save — please try again.")
+  expect(window.alert).toHaveBeenCalledWith('Something went wrong and your last change may not be saved. Please try again.')
   expect(console.error).toHaveBeenCalledTimes(2)
 })
 
@@ -27,4 +27,8 @@ test('alerts again once the throttle window has passed', () => {
   time += 3000
   report(rejection(new Error('second')))
   expect(window.alert).toHaveBeenCalledTimes(2)
+})
+
+test('says storage is full for a quota error', () => {
+  expect(describeFailure(new DOMException('full', 'QuotaExceededError'))).toMatch(/out of storage/)
 })
