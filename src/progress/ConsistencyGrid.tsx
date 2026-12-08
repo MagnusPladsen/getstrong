@@ -1,0 +1,34 @@
+import { cn } from '@/lib/utils'
+import { buildConsistencyWeeks, CONSISTENCY_WEEKS, countWeekStreak, localDayKey } from './stats'
+
+interface ConsistencyGridProps {
+  trainedDays: Set<string>
+  now: number
+}
+
+export function ConsistencyGrid({ trainedDays, now }: ConsistencyGridProps) {
+  const weeks = buildConsistencyWeeks(now)
+  const daysTrained = weeks.flat().filter((day) => trainedDays.has(localDayKey(day))).length
+  return (
+    <div className="flex flex-col gap-2">
+      <div role="img" aria-label={`${daysTrained} training days in the last ${CONSISTENCY_WEEKS} weeks`} className="flex gap-1">
+        {weeks.map((week) => (
+          <div key={week[0]} className="flex flex-1 flex-col gap-1">
+            {week.map((day) => (
+              <span
+                key={day}
+                className={cn(
+                  'aspect-square rounded-sm',
+                  day > now ? 'bg-transparent' : trainedDays.has(localDayKey(day)) ? 'bg-primary' : 'bg-muted',
+                )}
+              />
+            ))}
+          </div>
+        ))}
+      </div>
+      <p className="text-sm text-muted-foreground">
+        {daysTrained} training days in {CONSISTENCY_WEEKS} weeks · {countWeekStreak(trainedDays, now)} week streak
+      </p>
+    </div>
+  )
+}

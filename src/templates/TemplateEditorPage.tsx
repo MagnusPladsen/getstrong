@@ -7,7 +7,7 @@ import type { Exercise, Template } from '@/db/types'
 import ExercisePicker from '@/session/ExercisePicker'
 import { defaultSetPlan } from '@/session/prefill'
 import { dropLoneSupersets, labelSupersets, leaveEntrySuperset, linkEntryWithNext } from '@/session/superset'
-import { archiveTemplate, duplicateTemplate, updateTemplate } from './template-repo'
+import { archiveTemplate, changeTemplateExercises, duplicateTemplate, updateTemplate } from './template-repo'
 import { BackButton } from '@/components/BackButton'
 import { ExerciseThumb } from '@/exercises/ExerciseThumb'
 import { cn } from '@/lib/utils'
@@ -118,7 +118,7 @@ function TemplateEditor({ template }: EditorProps) {
     else setName(template.name)
   }
   const saveEntries = (change: (entries: TemplateEntry[]) => TemplateEntry[]) =>
-    updateTemplate(db, template.id, { exercises: dropLoneSupersets(change(template.exercises)) })
+    void changeTemplateExercises(db, template.id, (exercises) => dropLoneSupersets(change(exercises)))
   const addExercise = (exercise: Exercise) => {
     saveEntries((entries) => [...entries, { exerciseId: exercise.id, ...defaultSetPlan(exercise.setType) }])
     setIsPickerOpen(false)

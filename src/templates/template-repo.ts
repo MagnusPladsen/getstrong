@@ -40,6 +40,18 @@ export async function updateTemplate(
   await db.templates.update(id, changes)
 }
 
+export function changeTemplateExercises(
+  db: GetStrongDb,
+  id: string,
+  change: (exercises: Template['exercises']) => Template['exercises'],
+): Promise<void> {
+  return db.transaction('rw', db.templates, async () => {
+    const template = await db.templates.get(id)
+    if (!template) return
+    await db.templates.update(id, { exercises: change(template.exercises), updatedAt: Date.now() })
+  })
+}
+
 export async function duplicateTemplate(db: GetStrongDb, id: string): Promise<Template> {
   const source = await db.templates.get(id)
   if (!source) throw new Error('Template not found')

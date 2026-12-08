@@ -20,7 +20,7 @@ test('unit toggle persists and a theme swatch applies the theme', async () => {
 
   await user.click(await screen.findByRole('button', { name: 'lb' }))
   await waitFor(async () => expect(await getSetting(db, 'unit', 'kg')).toBe('lb'))
-  expect(screen.getByRole('button', { name: 'lb' })).toHaveAttribute('aria-pressed', 'true')
+  await waitFor(() => expect(screen.getByRole('button', { name: 'lb' })).toHaveAttribute('aria-pressed', 'true'))
 
   const ember = screen.getByRole('button', { name: 'Ember' })
   await user.click(ember)
