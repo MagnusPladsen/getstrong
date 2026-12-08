@@ -1,0 +1,42 @@
+# GetStrong
+
+A free, offline-first workout tracker that installs like an app. No account, no subscription, no template limits. Your data stays on your device.
+
+**Live:** https://getstrong.pladsen.dev
+
+## Features
+
+- **Exercise library:** about 150 common exercises with how-to steps and a muscle diagram. Search and filter by muscle group or equipment, and add your own exercises.
+- **Templates:** workout days with no limit on how many you make. A few defaults are included.
+- **Live workout:**
+  - an elapsed timer;
+  - sets prefilled from your last session;
+  - weight × reps, bodyweight, time or distance sets;
+  - per-exercise notes and sticky notes;
+  - a rest timer with sound and vibration.
+- **History and progress:** edit past workouts, and see per-exercise charts for top weight, estimated 1RM and volume.
+- **Journal:** log mood, energy, sleep, bodyweight and notes each day.
+- **Help:** why training matters, low motivation, getting back after a break, body image. The mental-health pages have helplines.
+- **Themes:** 10 colour themes, and kg/lb units.
+- **Backup:** JSON export and import.
+
+## Install on your phone
+
+- **iPhone:** open the site in Safari, tap Share, then **Add to Home Screen**.
+- **Android:** open it in Chrome and tap **Install app**, either in Settings or in the browser menu.
+
+## Development
+
+Requires [Bun](https://bun.sh).
+
+```bash
+bun install
+bun run dev      # dev server
+bun run test     # Vitest
+bun run build    # type-check and production build
+bun run lint     # oxlint
+```
+
+**Stack:** React 18, Vite, TypeScript, Tailwind CSS v4, shadcn/ui, Dexie (IndexedDB), React Router, vite-plugin-pwa.
+
+Exercise data is adapted from [free-exercise-db](https://github.com/yuhonas/free-exercise-db), which is public domain.
