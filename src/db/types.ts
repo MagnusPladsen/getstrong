@@ -113,12 +113,17 @@ export interface StickyNote {
 
 export type JournalScore = 1 | 2 | 3 | 4 | 5
 
+export const BODY_MEASUREMENTS = ['neck', 'chest', 'waist', 'hips', 'arm', 'thigh'] as const
+export type BodyMeasurement = (typeof BODY_MEASUREMENTS)[number]
+
 export interface JournalEntry {
   date: string
   mood?: JournalScore
   energy?: JournalScore
   sleepHours?: number
   bodyweightKg?: number
+  bodyFatPercent?: number
+  measurementsCm?: Partial<Record<BodyMeasurement, number>>
   notes: string
   updatedAt: number
 }

@@ -60,9 +60,15 @@ function dateKeyToTime(dateKey: string): number {
   return new Date(year, month - 1, day).getTime()
 }
 
-export function buildBodyweightSeries(entries: JournalEntry[]): ProgressPoint[] {
+export function buildJournalSeries(entries: JournalEntry[], valueOf: (entry: JournalEntry) => number | undefined): ProgressPoint[] {
   return entries
-    .filter((entry) => entry.bodyweightKg !== undefined)
-    .map((entry) => ({ date: dateKeyToTime(entry.date), value: entry.bodyweightKg ?? 0 }))
+    .flatMap((entry) => {
+      const value = valueOf(entry)
+      return value === undefined ? [] : [{ date: dateKeyToTime(entry.date), value }]
+    })
     .sort((first, second) => first.date - second.date)
+}
+
+export function buildBodyweightSeries(entries: JournalEntry[]): ProgressPoint[] {
+  return buildJournalSeries(entries, (entry) => entry.bodyweightKg)
 }

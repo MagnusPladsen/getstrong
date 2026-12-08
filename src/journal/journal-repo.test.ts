@@ -43,6 +43,17 @@ describe('saveJournalEntry', () => {
     await saveJournalEntry(db, { date: '2026-12-08', notes: '   ' })
     expect(await getJournalEntry(db, '2026-12-08')).toBeUndefined()
   })
+
+  it('should keep only the measurements that have a value', async () => {
+    await saveJournalEntry(db, { date: '2026-12-08', measurementsCm: { waist: 82, arm: undefined }, notes: '' }, 10)
+    expect(await getJournalEntry(db, '2026-12-08')).toEqual({ date: '2026-12-08', measurementsCm: { waist: 82 }, notes: '', updatedAt: 10 })
+  })
+
+  it('should treat an entry with only empty measurements as empty', async () => {
+    await saveJournalEntry(db, { date: '2026-12-08', bodyFatPercent: 18, notes: '' })
+    await saveJournalEntry(db, { date: '2026-12-08', measurementsCm: { waist: undefined }, notes: '' })
+    expect(await getJournalEntry(db, '2026-12-08')).toBeUndefined()
+  })
 })
 
 describe('listJournalEntries', () => {

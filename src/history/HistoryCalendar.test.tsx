@@ -1,0 +1,36 @@
+import { render, screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { MemoryRouter } from 'react-router'
+import type { FinishedSessionSummary } from '@/session/session-repo'
+import { HistoryCalendar } from './HistoryCalendar'
+
+function summary(id: string, name: string, startedAt: number): FinishedSessionSummary {
+  return { session: { id, name, startedAt, endedAt: startedAt + 1, comment: '' }, durationMs: 1, exerciseCount: 1, volumeKg: 0 }
+}
+
+const NOW = new Date(2026, 11, 8, 12).getTime()
+
+function renderCalendar(sessions: FinishedSessionSummary[]) {
+  render(
+    <MemoryRouter>
+      <HistoryCalendar sessions={sessions} now={NOW} />
+    </MemoryRouter>,
+  )
+  return screen.getByRole('region', { name: 'Calendar' })
+}
+
+test('should link training days to their workout and leave other days plain', () => {
+  const calendar = renderCalendar([summary('push', 'Push Day', new Date(2026, 11, 3, 18).getTime())])
+  const link = within(calendar).getByRole('link', { name: 'Thursday 3 December: Push Day' })
+  expect(link).toHaveAttribute('href', '/history/push')
+  expect(within(calendar).getAllByRole('link')).toHaveLength(1)
+})
+
+test('should page back to the first trained month and no further', async () => {
+  const calendar = renderCalendar([summary('legs', 'Leg Day', new Date(2026, 10, 20, 18).getTime())])
+  expect(within(calendar).getByRole('button', { name: 'Next month' })).toBeDisabled()
+  await userEvent.click(within(calendar).getByRole('button', { name: 'Previous month' }))
+  expect(within(calendar).getByRole('heading', { name: 'November 2026' })).toBeInTheDocument()
+  expect(within(calendar).getByRole('link', { name: /Leg Day/ })).toBeInTheDocument()
+  expect(within(calendar).getByRole('button', { name: 'Previous month' })).toBeDisabled()
+})

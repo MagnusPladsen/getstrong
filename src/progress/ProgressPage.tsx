@@ -4,6 +4,7 @@ import { Link } from 'react-router'
 import { db } from '@/db/db'
 import { formatSessionDay } from '@/history/format-session'
 import { BodyweightSection } from './BodyweightSection'
+import { MeasurementsSection } from './MeasurementsSection'
 import { StatsSection } from './StatsSection'
 import { WeeklyMusclesSection } from './WeeklyMusclesSection'
 import { listTrainedExercises } from './progress-data'
@@ -31,6 +32,7 @@ export default function ProgressPage() {
       <StatsSection />
       <WeeklyMusclesSection />
       <BodyweightSection />
+      <MeasurementsSection />
       <h2 className="text-lg font-semibold">Exercises</h2>
       {entries.length === 0 ? (
         <p className="text-muted-foreground">Finish a workout to see your progress per exercise here.</p>

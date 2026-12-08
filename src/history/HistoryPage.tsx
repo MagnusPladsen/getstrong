@@ -5,15 +5,21 @@ import { db } from '@/db/db'
 import type { WeightUnit } from '@/lib/units'
 import { listFinishedSessions, type FinishedSessionSummary } from '@/session/session-repo'
 import { getSetting } from '@/settings/settings-repo'
+import { HistoryCalendar } from './HistoryCalendar'
 import { formatDurationMinutes, formatMonthHeading, formatSessionDay, formatVolume } from './format-session'
 
 interface HistoryData {
   sessions: FinishedSessionSummary[]
   unit: WeightUnit
+  now: number
 }
 
 async function loadHistory(): Promise<HistoryData> {
-  return { sessions: await listFinishedSessions(db), unit: await getSetting<WeightUnit>(db, 'unit', 'kg') }
+  return {
+    sessions: await listFinishedSessions(db),
+    unit: await getSetting<WeightUnit>(db, 'unit', 'kg'),
+    now: Date.now(),
+  }
 }
 
 function groupByMonth(sessions: FinishedSessionSummary[]): [string, FinishedSessionSummary[]][] {
@@ -63,6 +69,7 @@ export default function HistoryPage() {
           </Link>
         </div>
       )}
+      {history.sessions.length > 0 && <HistoryCalendar sessions={history.sessions} now={history.now} />}
       {groupByMonth(history.sessions).map(([heading, sessions]) => (
         <section key={heading} aria-label={heading} className="flex flex-col gap-2">
           <h2 className="text-lg font-semibold">{heading}</h2>

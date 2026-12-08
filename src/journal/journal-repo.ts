@@ -12,8 +12,15 @@ export function isDateKey(value: string): boolean {
   return toDateKey(new Date(year, month - 1, day)) === value
 }
 
+function withoutEmptyMeasurements(draft: JournalDraft): JournalDraft {
+  const { measurementsCm, ...rest } = draft
+  const entries = Object.entries(measurementsCm ?? {}).filter(([, value]) => value !== undefined)
+  return entries.length > 0 ? { ...rest, measurementsCm: Object.fromEntries(entries) } : rest
+}
+
 export function isEmptyDraft(draft: JournalDraft): boolean {
-  const hasValue = [draft.mood, draft.energy, draft.sleepHours, draft.bodyweightKg].some((value) => value !== undefined)
+  const values = [draft.mood, draft.energy, draft.sleepHours, draft.bodyweightKg, draft.bodyFatPercent]
+  const hasValue = values.some((value) => value !== undefined) || withoutEmptyMeasurements(draft).measurementsCm !== undefined
   return !hasValue && draft.notes.trim() === ''
 }
 
@@ -26,7 +33,7 @@ export async function saveJournalEntry(db: GetStrongDb, draft: JournalDraft, now
     await db.journal.delete(draft.date)
     return
   }
-  await db.journal.put({ ...draft, notes: draft.notes.trim(), updatedAt: now })
+  await db.journal.put({ ...withoutEmptyMeasurements(draft), notes: draft.notes.trim(), updatedAt: now })
 }
 
 export function deleteJournalEntry(db: GetStrongDb, date: string): Promise<void> {

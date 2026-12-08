@@ -36,3 +36,25 @@ test('should show not found for an invalid date', async () => {
   renderAt('/journal/not-a-date')
   expect(await screen.findByText('Journal entry not found')).toBeInTheDocument()
 })
+
+test('should save body measurements in inches as centimetres when the unit is lb', async () => {
+  await db.settings.put({ key: 'unit', value: 'lb' })
+  const user = userEvent.setup()
+  renderAt('/journal/2026-12-08')
+
+  await user.click(await screen.findByText('Body measurements'))
+  await user.type(screen.getByLabelText('Waist (in)'), '32')
+  await user.type(screen.getByLabelText('Body fat (%)'), '18')
+  await user.click(screen.getByRole('button', { name: 'Save' }))
+
+  await waitFor(async () =>
+    expect(await db.journal.get('2026-12-08')).toMatchObject({ bodyFatPercent: 18, measurementsCm: { waist: 81.28 } }),
+  )
+})
+
+test('should open the measurements section when the entry already has some', async () => {
+  await db.journal.put({ date: '2026-12-08', measurementsCm: { arm: 38 }, notes: '', updatedAt: 1 })
+  renderAt('/journal/2026-12-08')
+  expect(await screen.findByLabelText('Arm (cm)')).toBeVisible()
+  expect(screen.getByLabelText('Arm (cm)')).toHaveValue('38')
+})
