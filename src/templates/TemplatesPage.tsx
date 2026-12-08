@@ -3,6 +3,7 @@ import { Plus } from 'lucide-react'
 import { Link, useNavigate } from 'react-router'
 import { db } from '@/db/db'
 import { createTemplate, listTemplates } from './template-repo'
+import { BackButton } from '@/components/BackButton'
 
 export default function TemplatesPage() {
   const navigate = useNavigate()
@@ -15,6 +16,7 @@ export default function TemplatesPage() {
 
   return (
     <main className="mx-auto flex max-w-xl flex-col gap-3 p-4">
+      <BackButton fallback="/profile" label="Profile" />
       <header className="flex items-center justify-between">
         <h1 className="text-2xl font-bold">Templates</h1>
         <button

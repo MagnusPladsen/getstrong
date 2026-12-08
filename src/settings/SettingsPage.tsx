@@ -11,6 +11,7 @@ import InstallAppSection from './InstallAppSection'
 import RestPushSection from './RestPushSection'
 import { exportWorkoutCsv } from './csv-export'
 import { getSetting, setSetting } from './settings-repo'
+import { BackButton } from '@/components/BackButton'
 
 const REST_MIN_SEC = 30
 const REST_MAX_SEC = 300
@@ -198,6 +199,7 @@ export default function SettingsPage() {
 
   return (
     <main className="mx-auto flex max-w-xl flex-col gap-6 p-4 lg:max-w-2xl">
+      <BackButton fallback="/profile" label="Profile" />
       <h1 className="text-2xl font-bold">Settings</h1>
       <Section title="Install app">
         <InstallAppSection actionButtonClass={actionButtonClass} />

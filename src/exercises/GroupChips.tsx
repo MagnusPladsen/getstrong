@@ -31,7 +31,7 @@ interface GroupChipsProps {
 
 export default function GroupChips({ selected, onSelect }: GroupChipsProps) {
   return (
-    <div className="flex gap-2 overflow-x-auto pb-1">
+    <div className="scrollbar-none flex gap-2 overflow-x-auto pb-1">
       <GroupChip label="All" isSelected={selected === undefined} onSelect={() => onSelect(undefined)} />
       {MUSCLE_GROUPS.map((muscleGroup) => (
         <GroupChip

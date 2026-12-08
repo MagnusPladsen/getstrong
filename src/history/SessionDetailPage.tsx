@@ -11,6 +11,7 @@ import { calculateVolumeKg, deleteSession, getSessionDetail, type SessionDetail 
 import { buildSupersetLabels } from '@/session/superset'
 import { getSetting } from '@/settings/settings-repo'
 import { formatDurationMinutes, formatSessionDay, formatVolume } from './format-session'
+import { BackButton } from '@/components/BackButton'
 
 type LoadedSession =
   | { status: 'missing' }
@@ -63,6 +64,7 @@ export default function SessionDetailPage() {
 
   return (
     <main className="mx-auto flex max-w-xl flex-col gap-4 p-4 lg:max-w-2xl">
+      <BackButton fallback="/history" label="History" />
       <header className="flex flex-col gap-1">
         <h1 className="text-2xl font-bold">{session.name}</h1>
         <p className="text-sm text-muted-foreground">

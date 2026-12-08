@@ -1,4 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
+import { History as HistoryIcon } from 'lucide-react'
 import { Link } from 'react-router'
 import { db } from '@/db/db'
 import type { WeightUnit } from '@/lib/units'
@@ -52,7 +53,16 @@ export default function HistoryPage() {
   return (
     <main className="mx-auto flex max-w-xl flex-col gap-4 p-4">
       <h1 className="text-2xl font-bold">History</h1>
-      {history.sessions.length === 0 && <p className="text-muted-foreground">No workouts yet</p>}
+      {history.sessions.length === 0 && (
+        <div className="flex flex-col items-center gap-3 rounded-xl border border-dashed border-border px-4 py-10 text-center">
+          <HistoryIcon aria-hidden="true" className="size-8 text-muted-foreground" />
+          <p className="font-medium">No workouts yet</p>
+          <p className="text-sm text-muted-foreground">Finished workouts show up here with their sets, volume and records.</p>
+          <Link to="/workout" className="flex min-h-11 items-center rounded-full bg-primary px-5 font-semibold text-primary-foreground">
+            Start a workout
+          </Link>
+        </div>
+      )}
       {groupByMonth(history.sessions).map(([heading, sessions]) => (
         <section key={heading} aria-label={heading} className="flex flex-col gap-2">
           <h2 className="text-lg font-semibold">{heading}</h2>

@@ -6,6 +6,7 @@ import { formatSessionDay } from '@/history/format-session'
 import { BodyweightSection } from './BodyweightSection'
 import { WeeklyMusclesSection } from './WeeklyMusclesSection'
 import { listTrainedExercises } from './progress-data'
+import { BackButton } from '@/components/BackButton'
 
 async function loadProgressList() {
   const trained = await listTrainedExercises(db)
@@ -22,6 +23,7 @@ export default function ProgressPage() {
 
   return (
     <main className="mx-auto flex max-w-xl flex-col gap-3 p-4">
+      <BackButton fallback="/profile" label="Profile" />
       <h1 className="text-2xl font-bold">Progress</h1>
       <WeeklyMusclesSection />
       <BodyweightSection />

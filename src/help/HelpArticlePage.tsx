@@ -1,6 +1,7 @@
 import { Link, useParams } from 'react-router'
 import { findHelpArticle } from './help-content'
 import { HelplineList } from './HelplineList'
+import { BackButton } from '@/components/BackButton'
 
 const MEDICAL_DISCLAIMER =
   'This page is general information, not medical advice. If you are struggling, talk to a doctor or contact one of the helplines below.'
@@ -22,6 +23,7 @@ export default function HelpArticlePage() {
 
   return (
     <main className="mx-auto flex max-w-xl flex-col gap-5 p-4">
+      <BackButton fallback="/help" label="Help" />
       <h1 className="text-2xl font-bold">{article.title}</h1>
       {article.isMentalHealth && (
         <p role="note" className="rounded-xl border border-border bg-card p-3 text-sm">

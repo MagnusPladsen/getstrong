@@ -54,7 +54,7 @@ test('adds an exercise through the picker, changes sets and reorders', async () 
   await screen.findByText('Back Squat')
   await user.click(screen.getAllByRole('button', { name: 'More sets' })[1])
   expect(await screen.findByText('5 sets')).toBeInTheDocument()
-  await user.click(screen.getAllByRole('checkbox', { name: 'First set is a warm-up' })[1])
+  await user.click(screen.getAllByRole('checkbox', { name: 'Warm-up first' })[1])
   await user.click(screen.getAllByRole('button', { name: 'Move up' })[1])
 
   await waitFor(async () =>

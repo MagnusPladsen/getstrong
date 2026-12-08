@@ -7,6 +7,7 @@ import { getExercise } from './exercise-repo'
 import { MuscleDiagram } from './MuscleDiagram'
 import { formatMuscleLabel } from './muscles'
 import { StickyNoteEditor } from './StickyNoteEditor'
+import { BackButton } from '@/components/BackButton'
 
 function MuscleChips({ title, muscles }: { title: string; muscles: Muscle[] }) {
   if (muscles.length === 0) return null
@@ -36,6 +37,9 @@ export default function ExerciseDetailPage() {
 
   return (
     <main className="mx-auto flex max-w-xl flex-col gap-4 p-4 lg:grid lg:max-w-5xl lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-start lg:gap-x-10">
+      <div className="lg:col-span-2">
+        <BackButton fallback="/exercises" label="Exercises" />
+      </div>
       <header className="flex items-center justify-between gap-2 lg:col-span-2">
         <h1 className="text-2xl font-bold">{exercise.name}</h1>
         {exercise.isCustom && (

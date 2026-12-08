@@ -7,6 +7,7 @@ import { getSetting } from '@/settings/settings-repo'
 import { formatJournalDay, summarizeJournalEntry } from './format-journal'
 import { useToday } from '@/lib/use-today'
 import { listJournalEntries } from './journal-repo'
+import { BackButton } from '@/components/BackButton'
 
 async function loadJournal() {
   return {
@@ -24,6 +25,7 @@ export default function JournalPage() {
 
   return (
     <main className="mx-auto flex max-w-xl flex-col gap-4 p-4">
+      <BackButton fallback="/profile" label="Profile" />
       <h1 className="text-2xl font-bold">Journal</h1>
       <Link
         to={`/journal/${today}`}

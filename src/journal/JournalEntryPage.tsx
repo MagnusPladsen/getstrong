@@ -9,6 +9,7 @@ import { getSetting } from '@/settings/settings-repo'
 import { formatJournalDay } from './format-journal'
 import { deleteJournalEntry, getJournalEntry, isDateKey, saveJournalEntry } from './journal-repo'
 import { ScorePicker } from './ScorePicker'
+import { BackButton } from '@/components/BackButton'
 
 const inputClass = 'min-h-11 w-full rounded-lg border border-border bg-card px-3'
 
@@ -103,6 +104,7 @@ export default function JournalEntryPage() {
 
   return (
     <main className="mx-auto flex max-w-xl flex-col gap-4 p-4">
+      <BackButton fallback="/journal" label="Journal" />
       <h1 className="text-2xl font-bold">{formatJournalDay(date)}</h1>
       <JournalForm key={date} date={date} entry={data.entry} unit={data.unit} />
     </main>

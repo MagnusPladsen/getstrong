@@ -4,6 +4,7 @@ import { db } from '@/db/db'
 import { formatSessionDay } from '@/history/format-session'
 import { useToday } from '@/lib/use-today'
 import { QuoteCard } from '@/motivation/QuoteCard'
+import ElapsedTimer from '@/session/ElapsedTimer'
 import { getActiveSession, listFinishedSessions } from '@/session/session-repo'
 import { useStartWorkout } from '@/session/use-start-workout'
 import { listTemplates } from '@/templates/template-repo'
@@ -37,9 +38,16 @@ export default function HomePage() {
       {home.activeSession ? (
         <Link
           to="/workout"
-          className="flex min-h-14 items-center justify-center rounded-xl bg-primary px-4 font-semibold text-primary-foreground"
+          className="flex min-h-16 items-center justify-between gap-3 rounded-xl bg-primary px-4 py-3 text-primary-foreground"
         >
-          Workout in progress
+          <span className="flex min-w-0 flex-col">
+            <span className="text-sm font-medium opacity-80">Workout in progress</span>
+            <span className="truncate font-semibold">{home.activeSession.name}</span>
+          </span>
+          <ElapsedTimer
+            startedAt={home.activeSession.startedAt}
+            className="font-display text-2xl font-bold tabular-nums"
+          />
         </Link>
       ) : (
         <button

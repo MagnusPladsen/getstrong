@@ -3,6 +3,7 @@ import { useNavigate, useParams } from 'react-router'
 import { db } from '@/db/db'
 import ExerciseForm from './ExerciseForm'
 import { archiveExercise, getExercise, updateCustomExercise, type CustomExerciseInput } from './exercise-repo'
+import { BackButton } from '@/components/BackButton'
 
 export default function EditExercisePage() {
   const { exerciseId = '' } = useParams()
@@ -25,6 +26,7 @@ export default function EditExercisePage() {
 
   return (
     <main className="mx-auto flex max-w-xl flex-col gap-4 p-4">
+      <BackButton fallback="/exercises" label="Exercises" />
       <h1 className="text-2xl font-bold">Edit exercise</h1>
       <ExerciseForm initialValue={exercise} submitLabel="Save changes" onSubmit={handleSubmit} />
       <button type="button" onClick={handleArchive} className="min-h-11 rounded-lg border border-border px-4">

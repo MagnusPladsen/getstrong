@@ -5,9 +5,10 @@ const TICK_MS = 1000
 
 interface ElapsedTimerProps {
   startedAt: number
+  className?: string
 }
 
-export default function ElapsedTimer({ startedAt }: ElapsedTimerProps) {
+export default function ElapsedTimer({ startedAt, className = 'font-display text-5xl font-bold tabular-nums' }: ElapsedTimerProps) {
   const [now, setNow] = useState(() => Date.now())
 
   useEffect(() => {
@@ -19,7 +20,7 @@ export default function ElapsedTimer({ startedAt }: ElapsedTimerProps) {
     <time
       aria-label="Elapsed time"
       dateTime={`PT${Math.max(0, Math.floor((now - startedAt) / 1000))}S`}
-      className="font-display text-5xl font-bold tabular-nums"
+      className={className}
     >
       {formatElapsed(now - startedAt)}
     </time>

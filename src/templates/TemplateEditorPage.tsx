@@ -7,6 +7,7 @@ import type { Exercise, Template } from '@/db/types'
 import ExercisePicker from '@/session/ExercisePicker'
 import { defaultSetPlan } from '@/session/prefill'
 import { archiveTemplate, duplicateTemplate, updateTemplate } from './template-repo'
+import { BackButton } from '@/components/BackButton'
 
 type TemplateEntry = Template['exercises'][number]
 
@@ -37,26 +38,8 @@ function EntryRow({ entry, name, index, count, onChange }: EntryRowProps) {
     onChange((entries) => entries.map((item, at) => (at === index ? { ...item, warmupSets } : item)))
   return (
     <li className="flex flex-col gap-2 border-b border-border py-3">
-      <span className="font-medium">{name}</span>
-      <div className="flex items-center gap-2">
-        <button type="button" aria-label="Fewer sets" disabled={entry.sets <= MIN_SETS} onClick={() => setSets(entry.sets - 1)} className={ICON_BUTTON}>
-          <Minus aria-hidden="true" />
-        </button>
-        <span aria-label="Sets" className="min-w-16 text-center">{entry.sets} sets</span>
-        <label className="ml-auto flex min-h-11 items-center gap-2 text-sm">
-          <input
-            type="checkbox"
-            checked={(entry.warmupSets ?? 0) > 0}
-            onChange={(event) => setWarmup(event.target.checked ? 1 : 0)}
-            className="size-5 accent-[var(--gs-accent)]"
-          />
-          First set is a warm-up
-        </label>
-      </div>
-      <div className="flex items-center gap-2">
-        <button type="button" aria-label="More sets" disabled={entry.sets >= MAX_SETS} onClick={() => setSets(entry.sets + 1)} className={ICON_BUTTON}>
-          <Plus aria-hidden="true" />
-        </button>
+      <div className="flex items-center gap-1">
+        <span className="flex-1 font-medium">{name}</span>
         <button type="button" aria-label="Move up" disabled={index === 0} onClick={() => onChange((entries) => moveEntry(entries, index, -1))} className={ICON_BUTTON}>
           <ArrowUp aria-hidden="true" />
         </button>
@@ -66,6 +49,24 @@ function EntryRow({ entry, name, index, count, onChange }: EntryRowProps) {
         <button type="button" aria-label="Remove" onClick={() => onChange((entries) => entries.filter((_, at) => at !== index))} className={ICON_BUTTON}>
           <Trash2 aria-hidden="true" />
         </button>
+      </div>
+      <div className="flex items-center gap-2">
+        <button type="button" aria-label="Fewer sets" disabled={entry.sets <= MIN_SETS} onClick={() => setSets(entry.sets - 1)} className={ICON_BUTTON}>
+          <Minus aria-hidden="true" />
+        </button>
+        <span aria-label="Sets" className="min-w-14 text-center tabular-nums">{entry.sets} {entry.sets === 1 ? 'set' : 'sets'}</span>
+        <button type="button" aria-label="More sets" disabled={entry.sets >= MAX_SETS} onClick={() => setSets(entry.sets + 1)} className={ICON_BUTTON}>
+          <Plus aria-hidden="true" />
+        </button>
+        <label className="ml-auto flex min-h-11 items-center gap-2 text-sm">
+          <input
+            type="checkbox"
+            checked={(entry.warmupSets ?? 0) > 0}
+            onChange={(event) => setWarmup(event.target.checked ? 1 : 0)}
+            className="size-5 accent-[var(--gs-accent)]"
+          />
+          Warm-up first
+        </label>
       </div>
     </li>
   )
@@ -110,7 +111,7 @@ function TemplateEditor({ template }: EditorProps) {
 
   return (
     <main className="mx-auto flex max-w-xl flex-col gap-3 p-4">
-      <Link to="/templates" className="inline-flex min-h-11 items-center text-sm text-muted-foreground">Templates</Link>
+      <BackButton fallback="/templates" label="Templates" />
       <input aria-label="Template name" value={name} onChange={(event) => setName(event.target.value)} onBlur={saveName} className="min-h-11 rounded-lg border border-border bg-card px-3 text-xl font-bold" />
       <ul className="flex flex-col">
         {template.exercises.map((entry, index) => (

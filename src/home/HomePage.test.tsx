@@ -24,6 +24,6 @@ test('offers Start workout when nothing is running', async () => {
 test('shows the in-progress banner instead of Start when a session is active', async () => {
   await startSession(db, {})
   renderHome()
-  expect(await screen.findByRole('link', { name: 'Workout in progress' })).toHaveAttribute('href', '/workout')
+  expect(await screen.findByRole('link', { name: /Workout in progress/ })).toHaveAttribute('href', '/workout')
   expect(screen.queryByRole('button', { name: 'Start workout' })).not.toBeInTheDocument()
 })
