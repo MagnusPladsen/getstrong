@@ -2,6 +2,7 @@ import { Trophy } from 'lucide-react'
 import type { WeightUnit } from '@/lib/units'
 import { formatMetricValue, METRIC_LABELS } from './format-metric'
 import type { ExerciseRecords } from './personal-records'
+import { ExerciseThumb } from '@/exercises/ExerciseThumb'
 
 export function PersonalRecordsSection({ entries, unit }: { entries: ExerciseRecords[]; unit: WeightUnit }) {
   if (entries.length === 0) return null
@@ -13,12 +14,15 @@ export function PersonalRecordsSection({ entries, unit }: { entries: ExerciseRec
       </h2>
       <ul className="flex flex-col gap-2">
         {entries.map(({ exercise, records }) => (
-          <li key={exercise.id} className="flex flex-col">
-            <span className="font-medium">{exercise.name}</span>
-            <span className="text-sm text-muted-foreground">
-              {records
-                .map((record) => `${METRIC_LABELS[record.metric]} ${formatMetricValue(record.metric, record.value, unit)}`)
-                .join(' · ')}
+          <li key={exercise.id} className="flex items-center gap-3">
+            <ExerciseThumb exerciseId={exercise.id} name={exercise.name} />
+            <span className="flex min-w-0 flex-col">
+              <span className="font-medium">{exercise.name}</span>
+              <span className="text-sm text-muted-foreground">
+                {records
+                  .map((record) => `${METRIC_LABELS[record.metric]} ${formatMetricValue(record.metric, record.value, unit)}`)
+                  .join(' · ')}
+              </span>
             </span>
           </li>
         ))}

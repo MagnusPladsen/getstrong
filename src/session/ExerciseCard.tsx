@@ -27,6 +27,7 @@ import {
 } from './session-repo'
 import { buildSetBadges } from './set-kind'
 import SetRow, { SetTableHeader } from './SetRow'
+import { ExerciseThumb } from '@/exercises/ExerciseThumb'
 
 interface ExerciseCardProps {
   sessionExercise: SessionExercise
@@ -123,8 +124,9 @@ export default function ExerciseCard({
         supersetLabel && 'border-l-4 border-l-primary',
       )}
     >
-      <header className="flex items-start justify-between gap-2">
-        <div className="flex flex-col gap-2">
+      <header className="flex items-start gap-3">
+        <ExerciseThumb exerciseId={exercise.id} name={exercise.name} className="size-12" />
+        <div className="flex min-w-0 flex-1 flex-col gap-2">
           {supersetLabel && (
             <p className="text-xs font-bold uppercase tracking-wide text-primary">{supersetLabel}</p>
           )}

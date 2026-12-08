@@ -15,7 +15,7 @@ export default defineConfig({
       manifest,
       includeAssets: ['favicon.svg', 'favicon.ico', 'apple-touch-icon-180x180.png'],
       workbox: {
-        globPatterns: ['**/*.{js,css,html,svg,png,ico,woff,woff2,json}'],
+        globPatterns: ['**/*.{js,css,html,svg,png,jpg,ico,woff,woff2,json}'],
         navigateFallback: '/index.html',
         importScripts: ['push-sw.js'],
       },

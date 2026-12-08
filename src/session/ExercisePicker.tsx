@@ -1,9 +1,9 @@
+import { ExerciseSummary } from '@/exercises/ExerciseSummary'
 import { X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import type { Exercise, MuscleGroup } from '@/db/types'
 import { ExerciseSectionList, ExerciseSortSelect } from '@/exercises/ExerciseSectionList'
 import GroupChips from '@/exercises/GroupChips'
-import { formatMuscleLabel } from '@/exercises/muscles'
 import { useArrangedExercises } from '@/exercises/use-arranged-exercises'
 
 interface ExercisePickerProps {
@@ -62,12 +62,9 @@ export default function ExercisePicker({ onPick, onClose, title = 'Add exercise'
               <button
                 type="button"
                 onClick={() => onPick(exercise)}
-                className="flex min-h-14 w-full flex-col justify-center py-2 text-left"
+                className="flex min-h-16 w-full items-center gap-3 py-2 text-left"
               >
-                <span className="font-medium">{exercise.name}</span>
-                <span className="text-sm text-muted-foreground">
-                  {formatMuscleLabel(exercise.group)} · {exercise.equipment}
-                </span>
+                <ExerciseSummary exercise={exercise} />
               </button>
             )}
           />

@@ -4,10 +4,10 @@ import { useState } from 'react'
 import { Link } from 'react-router'
 import { db } from '@/db/db'
 import type { MuscleGroup } from '@/db/types'
+import { ExerciseSummary } from './ExerciseSummary'
 import GroupChips from './GroupChips'
 import { ExerciseSectionList, ExerciseSortSelect } from './ExerciseSectionList'
 import { listEquipment } from './exercise-repo'
-import { formatMuscleLabel } from './muscles'
 import { useArrangedExercises } from './use-arranged-exercises'
 
 export default function ExerciseListPage() {
@@ -59,11 +59,8 @@ export default function ExerciseListPage() {
           arranged={arranged}
           listClassName="lg:grid lg:grid-cols-2 lg:gap-x-8"
           renderExercise={(exercise) => (
-            <Link to={`/exercises/${exercise.id}`} className="flex min-h-14 flex-col justify-center py-2">
-              <span className="font-medium">{exercise.name}</span>
-              <span className="text-sm text-muted-foreground">
-                {formatMuscleLabel(exercise.group)} · {exercise.equipment}
-              </span>
+            <Link to={`/exercises/${exercise.id}`} className="flex min-h-16 items-center gap-3 py-2">
+              <ExerciseSummary exercise={exercise} />
             </Link>
           )}
         />

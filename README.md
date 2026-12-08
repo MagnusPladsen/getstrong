@@ -42,7 +42,7 @@ The push service lives in `push-worker/`: a Cloudflare Worker with one Durable O
 
 **Stack:** React 18, Vite, TypeScript, Tailwind CSS v4, shadcn/ui, Dexie (IndexedDB), React Router, vite-plugin-pwa.
 
-Exercise data is adapted from [free-exercise-db](https://github.com/yuhonas/free-exercise-db), which is public domain.
+Exercise data and thumbnail photos are adapted from [free-exercise-db](https://github.com/yuhonas/free-exercise-db), which is public domain. Rebuild thumbnails with `bun run thumbs:build`.
 
 ## License
 

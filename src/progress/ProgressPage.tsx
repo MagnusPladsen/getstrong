@@ -7,6 +7,7 @@ import { BodyweightSection } from './BodyweightSection'
 import { WeeklyMusclesSection } from './WeeklyMusclesSection'
 import { listTrainedExercises } from './progress-data'
 import { BackButton } from '@/components/BackButton'
+import { ExerciseThumb } from '@/exercises/ExerciseThumb'
 
 async function loadProgressList() {
   const trained = await listTrainedExercises(db)
@@ -36,9 +37,10 @@ export default function ProgressPage() {
             <li key={entry.exerciseId}>
               <Link
                 to={`/exercises/${entry.exerciseId}`}
-                className="flex min-h-14 items-center justify-between gap-3 border-b border-border py-2"
+                className="flex min-h-16 items-center gap-3 border-b border-border py-2"
               >
-                <span className="flex flex-col">
+                <ExerciseThumb exerciseId={entry.exerciseId} name={entry.name} />
+                <span className="flex flex-1 flex-col">
                   <span className="font-medium">{entry.name}</span>
                   <span className="text-sm text-muted-foreground">
                     {entry.sessionCount} {entry.sessionCount === 1 ? 'workout' : 'workouts'} · last{' '}

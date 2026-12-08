@@ -8,6 +8,7 @@
     "build": "tsc -b && vite build",
     "lint": "oxlint",
     "seed:build": "bun scripts/build-exercise-seed.ts",
+    "thumbs:build": "bun scripts/build-exercise-thumbs.ts",
     "test": "vitest run",
     "preview": "vite preview",
     "icons:build": "pwa-assets-generator"

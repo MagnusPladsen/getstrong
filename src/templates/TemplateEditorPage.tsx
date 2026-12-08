@@ -8,6 +8,7 @@ import ExercisePicker from '@/session/ExercisePicker'
 import { defaultSetPlan } from '@/session/prefill'
 import { archiveTemplate, duplicateTemplate, updateTemplate } from './template-repo'
 import { BackButton } from '@/components/BackButton'
+import { ExerciseThumb } from '@/exercises/ExerciseThumb'
 
 type TemplateEntry = Template['exercises'][number]
 
@@ -39,6 +40,7 @@ function EntryRow({ entry, name, index, count, onChange }: EntryRowProps) {
   return (
     <li className="flex flex-col gap-2 border-b border-border py-3">
       <div className="flex items-center gap-1">
+        <ExerciseThumb exerciseId={entry.exerciseId} name={name} className="mr-2" />
         <span className="flex-1 font-medium">{name}</span>
         <button type="button" aria-label="Move up" disabled={index === 0} onClick={() => onChange((entries) => moveEntry(entries, index, -1))} className={ICON_BUTTON}>
           <ArrowUp aria-hidden="true" />

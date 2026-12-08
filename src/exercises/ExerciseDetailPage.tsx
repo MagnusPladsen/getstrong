@@ -7,6 +7,7 @@ import { getExercise } from './exercise-repo'
 import { MuscleDiagram } from './MuscleDiagram'
 import { formatMuscleLabel } from './muscles'
 import { StickyNoteEditor } from './StickyNoteEditor'
+import { ExerciseThumb } from './ExerciseThumb'
 import { BackButton } from '@/components/BackButton'
 
 function MuscleChips({ title, muscles }: { title: string; muscles: Muscle[] }) {
@@ -40,8 +41,9 @@ export default function ExerciseDetailPage() {
       <div className="lg:col-span-2">
         <BackButton fallback="/exercises" label="Exercises" />
       </div>
-      <header className="flex items-center justify-between gap-2 lg:col-span-2">
-        <h1 className="text-2xl font-bold">{exercise.name}</h1>
+      <header className="flex items-center gap-3 lg:col-span-2">
+        <ExerciseThumb exerciseId={exercise.id} name={exercise.name} className="size-16 rounded-xl" />
+        <h1 className="flex-1 text-2xl font-bold">{exercise.name}</h1>
         {exercise.isCustom && (
           <Link
             to={`/exercises/${exercise.id}/edit`}
