@@ -1,6 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { Link, useParams } from 'react-router'
 import { db } from '@/db/db'
+import { ProgressSection } from '@/progress/ProgressSection'
 import type { Muscle } from '@/db/types'
 import { getExercise } from './exercise-repo'
 import { MuscleDiagram } from './MuscleDiagram'
@@ -50,6 +51,7 @@ export default function ExerciseDetailPage() {
       <MuscleChips title="Primary muscles" muscles={exercise.primaryMuscles} />
       <MuscleChips title="Secondary muscles" muscles={exercise.secondaryMuscles} />
       <StickyNoteEditor key={exercise.id} exerciseId={exercise.id} />
+      <ProgressSection key={`progress-${exercise.id}`} exercise={exercise} />
       {exercise.instructions.length > 0 && (
         <section aria-label="How to" className="flex flex-col gap-2">
           <h2 className="text-lg font-semibold">How to</h2>

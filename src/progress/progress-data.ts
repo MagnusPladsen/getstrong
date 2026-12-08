@@ -1,0 +1,106 @@
+import type { GetStrongDb } from '@/db/db'
+import type { SetEntry, SetType } from '@/db/types'
+
+export type ProgressMetric =
+  | 'topWeight'
+  | 'estimatedOneRepMax'
+  | 'volume'
+  | 'maxReps'
+  | 'totalReps'
+  | 'longestTime'
+  | 'totalDistance'
+
+export interface ProgressPoint {
+  date: number
+  value: number
+}
+
+export interface SessionSets {
+  date: number
+  sets: SetEntry[]
+}
+
+const METRICS_BY_SET_TYPE: Record<SetType, ProgressMetric[]> = {
+  weight_reps: ['topWeight', 'estimatedOneRepMax', 'volume'],
+  bodyweight_reps: ['maxReps', 'totalReps'],
+  time: ['longestTime'],
+  distance_time: ['totalDistance', 'longestTime'],
+}
+
+export function metricsForSetType(setType: SetType): ProgressMetric[] {
+  return METRICS_BY_SET_TYPE[setType]
+}
+
+export function estimateOneRepMax(weightKg: number, reps: number): number {
+  if (reps <= 0 || weightKg <= 0) return 0
+  if (reps === 1) return weightKg
+  return weightKg * (1 + reps / 30)
+}
+
+function groupBy<T>(items: T[], keyOf: (item: T) => string): Map<string, T[]> {
+  const groups = new Map<string, T[]>()
+  for (const item of items) groups.set(keyOf(item), [...(groups.get(keyOf(item)) ?? []), item])
+  return groups
+}
+
+function maxOf(values: number[]): number {
+  return values.reduce((best, value) => Math.max(best, value), 0)
+}
+
+function sumOf(values: number[]): number {
+  return values.reduce((total, value) => total + value, 0)
+}
+
+function metricValue(sets: SetEntry[], metric: ProgressMetric): number {
+  switch (metric) {
+    case 'topWeight':
+      return maxOf(sets.map((set) => set.weightKg ?? 0))
+    case 'estimatedOneRepMax':
+      return maxOf(sets.map((set) => estimateOneRepMax(set.weightKg ?? 0, set.reps ?? 0)))
+    case 'volume':
+      return sumOf(sets.map((set) => (set.weightKg ?? 0) * (set.reps ?? 0)))
+    case 'maxReps':
+      return maxOf(sets.map((set) => set.reps ?? 0))
+    case 'totalReps':
+      return sumOf(sets.map((set) => set.reps ?? 0))
+    case 'longestTime':
+      return maxOf(sets.map((set) => set.durationSec ?? 0))
+    case 'totalDistance':
+      return sumOf(sets.map((set) => set.distanceM ?? 0))
+  }
+}
+
+export function buildProgressSeries(history: SessionSets[], metric: ProgressMetric): ProgressPoint[] {
+  return history
+    .map(({ date, sets }) => ({ date, value: metricValue(sets, metric) }))
+    .filter((point) => point.value > 0)
+}
+
+export async function loadExerciseHistory(db: GetStrongDb, exerciseId: string): Promise<SessionSets[]> {
+  const doneSets = await db.sets.where('exerciseId').equals(exerciseId).filter((set) => set.done).toArray()
+  const setsBySession = groupBy(doneSets, (set) => set.sessionId)
+  const sessions = await db.sessions.bulkGet([...setsBySession.keys()])
+  return sessions
+    .filter((session) => session !== undefined && session.endedAt !== undefined)
+    .map((session) => ({ date: session!.startedAt, sets: setsBySession.get(session!.id) ?? [] }))
+    .sort((first, second) => first.date - second.date)
+}
+
+export interface TrainedExercise {
+  exerciseId: string
+  sessionCount: number
+  lastDate: number
+}
+
+export async function listTrainedExercises(db: GetStrongDb): Promise<TrainedExercise[]> {
+  const finished = await db.sessions.filter((session) => session.endedAt !== undefined).toArray()
+  const dateBySession = new Map(finished.map((session) => [session.id, session.startedAt]))
+  const doneSets = await db.sets.filter((set) => set.done && dateBySession.has(set.sessionId)).toArray()
+  const byExercise = groupBy(doneSets, (set) => set.exerciseId)
+  return [...byExercise.entries()]
+    .map(([exerciseId, sets]) => {
+      const dates = new Set(sets.map((set) => dateBySession.get(set.sessionId)!))
+      return { exerciseId, sessionCount: dates.size, lastDate: Math.max(...dates) }
+    })
+    .sort((first, second) => second.lastDate - first.lastDate)
+}

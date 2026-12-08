@@ -8,6 +8,7 @@ import HistoryPage from '@/history/HistoryPage'
 import SessionDetailPage from '@/history/SessionDetailPage'
 import HomePage from '@/home/HomePage'
 import ProfilePage from '@/profile/ProfilePage'
+import ProgressPage from '@/progress/ProgressPage'
 import RestTimerProvider from '@/rest-timer/RestTimerProvider'
 import ActiveSessionPage from '@/session/ActiveSessionPage'
 import SettingsPage from '@/settings/SettingsPage'
@@ -29,6 +30,7 @@ export default function App() {
           <Route path="/exercises/:exerciseId/edit" element={<EditExercisePage />} />
           <Route path="/templates" element={<TemplatesPage />} />
           <Route path="/templates/:templateId" element={<TemplateEditorPage />} />
+          <Route path="/progress" element={<ProgressPage />} />
           <Route path="/profile" element={<ProfilePage />} />
           <Route path="/settings" element={<SettingsPage />} />
         </Routes>
