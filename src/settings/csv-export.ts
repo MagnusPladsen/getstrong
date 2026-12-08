@@ -1,7 +1,8 @@
 import type { GetStrongDb } from '@/db/db'
 import type { Exercise, Session, SessionExercise, SetEntry } from '@/db/types'
 import { kgToDisplay, type WeightUnit } from '@/lib/units'
-import { localDateStamp, saveFile } from '@/lib/save-file'
+import { toDateKey } from '@/lib/dates'
+import { saveFile } from '@/lib/save-file'
 
 const HEADERS = [
   'Date',
@@ -37,7 +38,7 @@ function escapeCell(value: string | number | undefined): string {
 function formatTimestamp(timestamp: number): string {
   const date = new Date(timestamp)
   const time = `${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`
-  return `${localDateStamp(date)} ${time}`
+  return `${toDateKey(date)} ${time}`
 }
 
 function buildSetRow(set: SetEntry, session: Session, entry: SessionExercise, exercise: Exercise | undefined, unit: WeightUnit) {
@@ -83,5 +84,5 @@ export async function exportWorkoutCsv(db: GetStrongDb, unit: WeightUnit): Promi
     exercises: await db.exercises.toArray(),
   }
   const blob = new Blob([buildWorkoutCsv(source, unit)], { type: 'text/csv' })
-  await saveFile(blob, `getstrong-workouts-${localDateStamp(new Date())}.csv`)
+  await saveFile(blob, `getstrong-workouts-${toDateKey(new Date())}.csv`)
 }

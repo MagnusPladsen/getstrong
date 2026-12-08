@@ -12,6 +12,7 @@ import RestPushSection from './RestPushSection'
 import { exportWorkoutCsv } from './csv-export'
 import { getSetting, setSetting } from './settings-repo'
 import { BackButton } from '@/components/BackButton'
+import { formatDuration } from '@/lib/parse-number'
 
 const REST_MIN_SEC = 30
 const REST_MAX_SEC = 300
@@ -26,10 +27,6 @@ const STORAGE_MESSAGES: Record<PersistenceStatus, string> = {
   granted: "Storage is persistent — your data won't be cleared automatically.",
   'not-granted': 'Storage is not persistent yet. The browser may clear data if space runs low.',
   unsupported: "This browser doesn't report storage persistence.",
-}
-
-function formatRest(totalSeconds: number): string {
-  return `${Math.floor(totalSeconds / 60)}:${String(totalSeconds % 60).padStart(2, '0')}`
 }
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
@@ -105,7 +102,7 @@ function RestDefaultSelect({ seconds }: { seconds: number }) {
       >
         {REST_OPTIONS.map((option) => (
           <option key={option} value={option}>
-            {formatRest(option)}
+            {formatDuration(option)}
           </option>
         ))}
       </select>

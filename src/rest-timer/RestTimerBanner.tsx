@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { REST_FINISHED_EVENT } from './rest-alert'
 import { remainingSec, type RestTimerState } from './rest-timer'
+import { formatDuration } from '@/lib/parse-number'
 
 const BANNER_HEIGHT_VARIABLE = '--gs-rest-banner-height'
 const FLASH_DURATION_MS = 600
@@ -30,12 +31,6 @@ function usePublishBannerHeight() {
     }
   }, [])
   return bannerRef
-}
-
-function formatClock(totalSeconds: number): string {
-  const minutes = Math.floor(totalSeconds / 60)
-  const seconds = String(totalSeconds % 60).padStart(2, '0')
-  return `${minutes}:${seconds}`
 }
 
 interface RestTimerBannerProps {
@@ -76,7 +71,7 @@ export default function RestTimerBanner({ state, onAdjust, onSkip }: RestTimerBa
       </div>
       <div className="flex items-center justify-between gap-2">
         <span className="font-display text-3xl font-bold tabular-nums" aria-live="off">
-          {formatClock(remaining)}
+          {formatDuration(remaining)}
         </span>
         <div className="flex gap-2">
           <button type="button" onClick={() => onAdjust(-15)} className={BANNER_BUTTON_CLASS}>

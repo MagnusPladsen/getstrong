@@ -1,6 +1,7 @@
 import { syncBuiltInExercises } from '@/db/exercise-sync'
 import type { GetStrongDb } from '@/db/db'
-import { localDateStamp, saveFile } from '@/lib/save-file'
+import { toDateKey } from '@/lib/dates'
+import { saveFile } from '@/lib/save-file'
 
 export interface BackupFile {
   app: 'getstrong'
@@ -33,7 +34,7 @@ export async function exportData(db: GetStrongDb): Promise<BackupFile> {
 }
 
 function backupFileName(): string {
-  return `getstrong-backup-${localDateStamp(new Date())}.json`
+  return `getstrong-backup-${toDateKey(new Date())}.json`
 }
 
 export async function saveBackup(backup: BackupFile): Promise<void> {

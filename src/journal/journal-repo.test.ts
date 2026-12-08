@@ -4,8 +4,8 @@ import {
   isDateKey,
   listJournalEntries,
   saveJournalEntry,
-  toDateKey,
 } from './journal-repo'
+import { toDateKey } from '@/lib/dates'
 
 let db: GetStrongDb
 

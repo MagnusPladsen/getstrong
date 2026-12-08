@@ -1,9 +1,7 @@
 import type { GetStrongDb } from '@/db/db'
-import type { SetEntry, SetKind, SetType } from '@/db/types'
+import type { SetEntry, SetKind, SetType, SetValues } from '@/db/types'
 import { formatDuration } from '@/lib/parse-number'
 import { kgToDisplay, type WeightUnit } from '@/lib/units'
-
-export type PrefilledValues = Pick<SetEntry, 'weightKg' | 'reps' | 'durationSec' | 'distanceM'>
 
 const NO_PREVIOUS = '—'
 const TIMES = '×'
@@ -26,7 +24,7 @@ export async function getPreviousSets(
   return doneSets.filter((set) => set.sessionId === latest.id).sort((first, second) => first.order - second.order)
 }
 
-export function buildPrefilledSet(previous: SetEntry[], current: SetEntry[], index: number): PrefilledValues {
+export function buildPrefilledSet(previous: SetEntry[], current: SetEntry[], index: number): SetValues {
   const source = previous[index] ?? current[current.length - 1]
   if (!source) return {}
   const { weightKg, reps, durationSec, distanceM } = source
@@ -41,7 +39,7 @@ export interface SetPlan {
 
 export interface PlannedSet {
   kind?: SetKind
-  values: PrefilledValues
+  values: SetValues
 }
 
 const DEFAULT_SET_PLANS: Record<SetType, SetPlan> = {
@@ -70,13 +68,13 @@ export function defaultSetPlan(setType: SetType): SetPlan {
   return DEFAULT_SET_PLANS[setType]
 }
 
-function pickValues(set: SetEntry | undefined): PrefilledValues {
+function pickValues(set: SetEntry | undefined): SetValues {
   if (!set) return {}
   const { weightKg, reps, durationSec, distanceM } = set
   return { weightKg, reps, durationSec, distanceM }
 }
 
-export function buildWarmupValues(workingWeightKg: number | undefined, index: number, count: number): PrefilledValues {
+export function buildWarmupValues(workingWeightKg: number | undefined, index: number, count: number): SetValues {
   const ramp = WARMUP_RAMPS[Math.min(count, WARMUP_RAMPS.length) - 1]
   const step = ramp?.[Math.min(index, ramp.length - 1)]
   if (!step || workingWeightKg === undefined || workingWeightKg <= 0) return {}

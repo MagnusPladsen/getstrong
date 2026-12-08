@@ -1,14 +1,10 @@
 import type { GetStrongDb } from '@/db/db'
 import type { JournalEntry } from '@/db/types'
+import { toDateKey } from '@/lib/dates'
 
 export type JournalDraft = Omit<JournalEntry, 'updatedAt'>
 
 const DATE_KEY_PATTERN = /^\d{4}-\d{2}-\d{2}$/
-
-export function toDateKey(date: Date): string {
-  const pad = (value: number) => String(value).padStart(2, '0')
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
-}
 
 export function isDateKey(value: string): boolean {
   if (!DATE_KEY_PATTERN.test(value)) return false

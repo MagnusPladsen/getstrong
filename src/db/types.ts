@@ -103,6 +103,8 @@ export interface SetEntry {
   rpe?: number
 }
 
+export type SetValues = Pick<SetEntry, 'weightKg' | 'reps' | 'durationSec' | 'distanceM'>
+
 export interface StickyNote {
   exerciseId: string
   text: string

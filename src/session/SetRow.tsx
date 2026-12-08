@@ -1,7 +1,7 @@
 import { Check } from 'lucide-react'
 import type { KeyboardEvent } from 'react'
 import { OverflowMenu } from '@/components/OverflowMenu'
-import { SET_KINDS, type SetEntry, type SetKind, type SetType } from '@/db/types'
+import { SET_KINDS, type SetEntry, type SetKind, type SetType, type SetValues } from '@/db/types'
 import { formatDuration, parseDuration, parseNumberInput, parseWholeNumberInput } from '@/lib/parse-number'
 import { useDraft } from '@/lib/use-draft'
 import { displayToKg, kgToDisplay, type WeightUnit } from '@/lib/units'
@@ -9,7 +9,7 @@ import { cn } from '@/lib/utils'
 import { formatPrevious } from './prefill'
 import { getSetKind, SET_KIND_LABELS } from './set-kind'
 
-export type SetPatch = Partial<Pick<SetEntry, 'weightKg' | 'reps' | 'durationSec' | 'distanceM'>>
+type SetPatch = Partial<SetValues>
 export type MoveDirection = 'up' | 'down'
 
 interface FieldDefinition {

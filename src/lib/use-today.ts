@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { toDateKey } from '@/journal/journal-repo'
+import { toDateKey } from '@/lib/dates'
 
 export function useToday(): string {
   const [today, setToday] = useState(() => toDateKey(new Date()))

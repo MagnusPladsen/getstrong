@@ -1,10 +1,9 @@
 import { newId, type GetStrongDb } from '@/db/db'
-import type { Exercise, Session, SessionExercise, SetEntry, SetKind, TemplateExercise } from '@/db/types'
+import type { Exercise, Session, SessionExercise, SetEntry, SetKind, SetValues, TemplateExercise } from '@/db/types'
 import { JOG_WARMUP_SECONDS } from '@/exercises/default-templates'
 import { buildPrefilledSet, buildWarmupValues, defaultSetPlan, getPreviousSets, planSets, type SetPlan } from './prefill'
 
 type Direction = 'up' | 'down'
-type SetValues = Pick<SetEntry, 'weightKg' | 'reps' | 'durationSec' | 'distanceM'>
 
 const SET_VALUE_FIELDS = ['weightKg', 'reps', 'durationSec', 'distanceM'] as const
 
