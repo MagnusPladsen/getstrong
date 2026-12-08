@@ -56,7 +56,7 @@ function sumOf(values: number[]): number {
   return values.reduce((total, value) => total + value, 0)
 }
 
-function metricValue(sets: SetEntry[], metric: ProgressMetric): number {
+export function metricValue(sets: SetEntry[], metric: ProgressMetric): number {
   switch (metric) {
     case 'topWeight':
       return maxOf(sets.map((set) => set.weightKg ?? 0))

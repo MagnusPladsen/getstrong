@@ -3,6 +3,8 @@ import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import { db } from '@/db/db'
 import type { WeightUnit } from '@/lib/units'
 import { QuoteCard } from '@/motivation/QuoteCard'
+import { loadSessionRecords, type ExerciseRecords } from '@/progress/personal-records'
+import { PersonalRecordsSection } from '@/progress/PersonalRecordsSection'
 import SessionCommentField from '@/session/SessionCommentField'
 import ExerciseCard from '@/session/ExerciseCard'
 import { calculateVolumeKg, deleteSession, getSessionDetail, type SessionDetail } from '@/session/session-repo'
@@ -12,16 +14,18 @@ import { formatDurationMinutes, formatSessionDay, formatVolume } from './format-
 type LoadedSession =
   | { status: 'missing' }
   | { status: 'active' }
-  | { status: 'finished'; detail: SessionDetail; unit: WeightUnit }
+  | { status: 'finished'; detail: SessionDetail; unit: WeightUnit; records: ExerciseRecords[] }
 
 async function loadSession(sessionId: string): Promise<LoadedSession> {
   const session = await db.sessions.get(sessionId)
   if (!session) return { status: 'missing' }
   if (session.endedAt === undefined) return { status: 'active' }
+  const detail = await getSessionDetail(db, sessionId)
   return {
     status: 'finished',
-    detail: await getSessionDetail(db, sessionId),
+    detail,
     unit: await getSetting<WeightUnit>(db, 'unit', 'kg'),
+    records: await loadSessionRecords(db, session, detail.exercises.map((entry) => entry.exercise)),
   }
 }
 
@@ -45,7 +49,7 @@ export default function SessionDetailPage() {
   const loaded = useLiveQuery(() => loadSession(sessionId), [sessionId])
   if (loaded === undefined) return null
   if (loaded.status !== 'finished') return <NotFound isActive={loaded.status === 'active'} />
-  const { detail, unit } = loaded
+  const { detail, unit, records } = loaded
   const { session } = detail
 
   async function handleDelete() {
@@ -69,6 +73,7 @@ export default function SessionDetailPage() {
           <QuoteCard seed={`${session.id}-done`} />
         </section>
       )}
+      <PersonalRecordsSection entries={records} unit={unit} />
       {detail.exercises.map((entry) => (
         <ExerciseCard
           key={entry.sessionExercise.id}

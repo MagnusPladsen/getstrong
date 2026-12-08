@@ -3,6 +3,7 @@ import { ChevronRight } from 'lucide-react'
 import { Link } from 'react-router'
 import { db } from '@/db/db'
 import { formatSessionDay } from '@/history/format-session'
+import { BodyweightSection } from './BodyweightSection'
 import { listTrainedExercises } from './progress-data'
 
 async function loadProgressList() {
@@ -21,6 +22,8 @@ export default function ProgressPage() {
   return (
     <main className="mx-auto flex max-w-xl flex-col gap-3 p-4">
       <h1 className="text-2xl font-bold">Progress</h1>
+      <BodyweightSection />
+      <h2 className="text-lg font-semibold">Exercises</h2>
       {entries.length === 0 ? (
         <p className="text-muted-foreground">Finish a workout to see your progress per exercise here.</p>
       ) : (

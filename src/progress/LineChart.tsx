@@ -4,6 +4,7 @@ interface LineChartProps {
   points: ProgressPoint[]
   label: string
   formatValue: (value: number) => string
+  highLabel?: string
 }
 
 const WIDTH = 320
@@ -18,7 +19,7 @@ function scale(value: number, min: number, max: number, from: number, to: number
   return from + ((value - min) / (max - min)) * (to - from)
 }
 
-export function LineChart({ points, label, formatValue }: LineChartProps) {
+export function LineChart({ points, label, formatValue, highLabel = 'Best' }: LineChartProps) {
   const values = points.map((point) => point.value)
   const minValue = Math.min(...values)
   const maxValue = Math.max(...values)
@@ -55,7 +56,9 @@ export function LineChart({ points, label, formatValue }: LineChartProps) {
       </svg>
       <figcaption className="flex justify-between text-sm text-muted-foreground">
         <span>Low {formatValue(minValue)}</span>
-        <span>Best {formatValue(maxValue)}</span>
+        <span>
+          {highLabel} {formatValue(maxValue)}
+        </span>
       </figcaption>
     </figure>
   )
