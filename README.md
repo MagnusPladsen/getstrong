@@ -40,3 +40,7 @@ bun run lint     # oxlint
 **Stack:** React 18, Vite, TypeScript, Tailwind CSS v4, shadcn/ui, Dexie (IndexedDB), React Router, vite-plugin-pwa.
 
 Exercise data is adapted from [free-exercise-db](https://github.com/yuhonas/free-exercise-db), which is public domain.
+
+## License
+
+[MIT](LICENSE)
