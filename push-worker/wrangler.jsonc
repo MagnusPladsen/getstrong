@@ -1,0 +1,19 @@
+{
+  "$schema": "../node_modules/wrangler/config-schema.json",
+  "name": "getstrong-push",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{ "pattern": "push.pladsen.dev", "custom_domain": true }],
+  "durable_objects": {
+    "bindings": [{ "name": "REST_ALARMS", "class_name": "RestAlarm" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["RestAlarm"] }],
+  "vars": {
+    "VAPID_PUBLIC_KEY": "BPqcK_YRxJXOkxyyBBq9wGRiu4FyPRn4NeiaJDc04I0fk383Y4NaLYV7YL4rgvkoSPodLrJBNKTqF8au0bhfvys",
+    "VAPID_SUBJECT": "https://getstrong.pladsen.dev",
+    "ALLOWED_ORIGINS": "https://getstrong.pladsen.dev,http://localhost:5179"
+  },
+  "observability": { "enabled": true }
+}

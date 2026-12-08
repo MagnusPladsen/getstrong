@@ -8,6 +8,7 @@ import { THEMES, type ThemeName } from '@/theme/themes'
 import { useTheme } from '@/theme/use-theme'
 import { exportData, importData, saveBackup } from './backup'
 import InstallAppSection from './InstallAppSection'
+import RestPushSection from './RestPushSection'
 import { getSetting, setSetting } from './settings-repo'
 
 const REST_MIN_SEC = 30
@@ -196,6 +197,7 @@ export default function SettingsPage() {
       </Section>
       <Section title="Rest timer">
         <RestDefaultSelect seconds={preferences.restSeconds} />
+        <RestPushSection actionButtonClass={actionButtonClass} />
       </Section>
       <BackupSection />
       <StorageSection />

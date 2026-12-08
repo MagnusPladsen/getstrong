@@ -11,6 +11,7 @@ import { db } from './db/db'
 import { seedIfEmpty } from './db/seed'
 import { captureInstallPrompt } from './pwa/install-prompt-store'
 import { registerServiceWorker } from './pwa/register-sw'
+import { watchRestPush } from './rest-timer/rest-push'
 import { requestPersistentStorage } from './db/storage-persist'
 import './index.css'
 import { reportUnhandledRejections } from './lib/report-unhandled'
@@ -20,6 +21,7 @@ import { readStoredTheme } from './theme/use-theme'
 reportUnhandledRejections()
 captureInstallPrompt()
 registerServiceWorker()
+watchRestPush()
 applyTheme(readStoredTheme())
 requestPersistentStorage()
   .catch(() => undefined)
