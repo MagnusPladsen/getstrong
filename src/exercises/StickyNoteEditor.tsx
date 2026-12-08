@@ -1,6 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { useEffect, useState } from 'react'
 import { db } from '@/db/db'
+import { useDraft } from '@/lib/use-draft'
 import { getStickyNote, setStickyNote } from '@/session/notes-repo'
 
 interface StickyNoteEditorProps {
@@ -9,13 +9,12 @@ interface StickyNoteEditorProps {
 
 export function StickyNoteEditor({ exerciseId }: StickyNoteEditorProps) {
   const savedText = useLiveQuery(() => getStickyNote(db, exerciseId), [exerciseId])
-  const [draft, setDraft] = useState('')
-
-  useEffect(() => {
-    if (savedText !== undefined) setDraft(savedText)
-  }, [savedText])
-
   if (savedText === undefined) return null
+  return <StickyNoteField exerciseId={exerciseId} savedText={savedText} />
+}
+
+function StickyNoteField({ exerciseId, savedText }: StickyNoteEditorProps & { savedText: string }) {
+  const [draft, setDraft] = useDraft(savedText)
 
   return (
     <section data-slot="sticky-note" className="flex flex-col gap-1">

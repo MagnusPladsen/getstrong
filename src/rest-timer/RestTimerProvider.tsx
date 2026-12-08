@@ -1,15 +1,8 @@
-import { createContext, useContext, useEffect, useMemo, type ReactNode } from 'react'
+import { useEffect, useMemo, type ReactNode } from 'react'
 import RestTimerBanner, { RestFlash } from './RestTimerBanner'
 import { unlockRestAudio } from './rest-alert'
-import { useRestTimer, type RestTimerControls } from './use-rest-timer'
-
-const RestTimerControlsContext = createContext<RestTimerControls | undefined>(undefined)
-
-export function useRestTimerControls(): RestTimerControls {
-  const controls = useContext(RestTimerControlsContext)
-  if (!controls) throw new Error('useRestTimerControls must be used inside RestTimerProvider')
-  return controls
-}
+import { RestTimerControlsContext } from './rest-timer-context'
+import { useRestTimer } from './use-rest-timer'
 
 export default function RestTimerProvider({ children }: { children: ReactNode }) {
   const { state, start, adjust, skip } = useRestTimer()
