@@ -24,6 +24,8 @@ function renderRow(setType: SetType, set: Partial<SetEntry> = {}, handlers: Part
           onToggleDone={() => {}}
           onMove={() => {}}
           onRemove={() => {}}
+          badge="1"
+          onKindChange={() => {}}
           {...handlers}
         />
       </tbody>
@@ -64,6 +66,8 @@ test('shows stored values converted to the display unit and the previous set', (
           onToggleDone={() => {}}
           onMove={() => {}}
           onRemove={() => {}}
+          badge="1"
+          onKindChange={() => {}}
         />
       </tbody>
     </table>,
@@ -159,6 +163,8 @@ test('lb entry that is not edited does not save', async () => {
           onToggleDone={() => {}}
           onMove={() => {}}
           onRemove={() => {}}
+          badge="1"
+          onKindChange={() => {}}
         />
       </tbody>
     </table>,
@@ -182,4 +188,12 @@ test('trailing separators are accepted and fractional reps are rejected', async 
   await user.type(reps, '8.5{Enter}')
   expect(onSave).toHaveBeenCalledTimes(1)
   expect(reps).toHaveValue('5')
+})
+
+test('should change the set type from the set number dropdown', async () => {
+  const user = userEvent.setup()
+  const onKindChange = vi.fn()
+  renderRow('weight_reps', {}, { onKindChange })
+  await user.selectOptions(screen.getByRole('combobox', { name: 'Set 1 type' }), 'Warm-up')
+  expect(onKindChange).toHaveBeenCalledWith('warmup')
 })

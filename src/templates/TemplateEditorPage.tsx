@@ -5,13 +5,13 @@ import { Link, useNavigate, useParams } from 'react-router'
 import { db } from '@/db/db'
 import type { Exercise, Template } from '@/db/types'
 import ExercisePicker from '@/session/ExercisePicker'
+import { defaultSetPlan } from '@/session/prefill'
 import { archiveTemplate, duplicateTemplate, updateTemplate } from './template-repo'
 
 type TemplateEntry = Template['exercises'][number]
 
 const MIN_SETS = 1
 const MAX_SETS = 10
-const DEFAULT_SETS = 3
 const ICON_BUTTON = 'flex size-11 shrink-0 items-center justify-center rounded-full border border-border disabled:opacity-40'
 
 function moveEntry(entries: TemplateEntry[], index: number, offset: number): TemplateEntry[] {
@@ -33,6 +33,8 @@ interface EntryRowProps {
 function EntryRow({ entry, name, index, count, onChange }: EntryRowProps) {
   const setSets = (sets: number) =>
     onChange((entries) => entries.map((item, at) => (at === index ? { ...item, sets } : item)))
+  const setWarmup = (warmupSets: number) =>
+    onChange((entries) => entries.map((item, at) => (at === index ? { ...item, warmupSets } : item)))
   return (
     <li className="flex flex-col gap-2 border-b border-border py-3">
       <span className="font-medium">{name}</span>
@@ -41,6 +43,15 @@ function EntryRow({ entry, name, index, count, onChange }: EntryRowProps) {
           <Minus aria-hidden="true" />
         </button>
         <span aria-label="Sets" className="min-w-16 text-center">{entry.sets} sets</span>
+        <label className="ml-auto flex min-h-11 items-center gap-2 text-sm">
+          <input
+            type="checkbox"
+            checked={(entry.warmupSets ?? 0) > 0}
+            onChange={(event) => setWarmup(event.target.checked ? 1 : 0)}
+            className="size-5 accent-[var(--gs-accent)]"
+          />
+          First set is a warm-up
+        </label>
       </div>
       <div className="flex items-center gap-2">
         <button type="button" aria-label="More sets" disabled={entry.sets >= MAX_SETS} onClick={() => setSets(entry.sets + 1)} className={ICON_BUTTON}>
@@ -87,7 +98,7 @@ function TemplateEditor({ template }: EditorProps) {
   const saveEntries = (change: (entries: TemplateEntry[]) => TemplateEntry[]) =>
     updateTemplate(db, template.id, { exercises: change(template.exercises) })
   const addExercise = (exercise: Exercise) => {
-    saveEntries((entries) => [...entries, { exerciseId: exercise.id, sets: DEFAULT_SETS }])
+    saveEntries((entries) => [...entries, { exerciseId: exercise.id, ...defaultSetPlan(exercise.setType) }])
     setIsPickerOpen(false)
   }
   const duplicate = async () => navigate(`/templates/${(await duplicateTemplate(db, template.id)).id}`)

@@ -14,9 +14,11 @@ import {
   moveSet,
   removeExerciseFromSession,
   removeSet,
+  setSetKind,
   toggleSetDone,
   updateSet,
 } from './session-repo'
+import { buildSetBadges } from './set-kind'
 import SetRow, { SetTableHeader } from './SetRow'
 
 interface ExerciseCardProps {
@@ -82,6 +84,7 @@ export default function ExerciseCard({
   const [isEditingNote, setIsEditingNote] = useState(false)
   const headingId = `exercise-${sessionExercise.id}`
   const isNoteVisible = isEditingNote || sessionExercise.note.trim() !== ''
+  const badges = buildSetBadges(sets)
 
   async function handleToggleDone(setId: string) {
     unlockRestAudio()
@@ -121,6 +124,7 @@ export default function ExerciseCard({
             <SetRow
               key={set.id}
               set={set}
+              badge={badges[index]}
               setType={exercise.setType}
               unit={unit}
               previous={previousSets[index]}
@@ -128,6 +132,7 @@ export default function ExerciseCard({
               onToggleDone={() => void handleToggleDone(set.id)}
               onMove={(direction) => void moveSet(db, set.id, direction)}
               onRemove={() => void removeSet(db, set.id)}
+              onKindChange={(kind) => void setSetKind(db, set.id, kind)}
             />
           ))}
         </tbody>

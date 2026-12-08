@@ -63,7 +63,7 @@ function renderWorkout() {
 
 async function startWithBench() {
   const session = await startSession(db, {})
-  const sessionExercise = await addExerciseToSession(db, session.id, bench.id)
+  const sessionExercise = await addExerciseToSession(db, session.id, bench.id, { sets: 1, warmupSets: 0 })
   return { session, sessionExercise }
 }
 

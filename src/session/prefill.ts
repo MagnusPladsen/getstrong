@@ -1,5 +1,5 @@
 import type { GetStrongDb } from '@/db/db'
-import type { SetEntry, SetType } from '@/db/types'
+import type { SetEntry, SetKind, SetType } from '@/db/types'
 import { formatDuration } from '@/lib/parse-number'
 import { kgToDisplay, type WeightUnit } from '@/lib/units'
 
@@ -31,6 +31,72 @@ export function buildPrefilledSet(previous: SetEntry[], current: SetEntry[], ind
   if (!source) return {}
   const { weightKg, reps, durationSec, distanceM } = source
   return { weightKg, reps, durationSec, distanceM }
+}
+
+export interface SetPlan {
+  sets: number
+  warmupSets: number
+}
+
+export interface PlannedSet {
+  kind?: SetKind
+  values: PrefilledValues
+}
+
+const DEFAULT_SET_PLANS: Record<SetType, SetPlan> = {
+  weight_reps: { sets: 4, warmupSets: 1 },
+  bodyweight_reps: { sets: 4, warmupSets: 1 },
+  time: { sets: 3, warmupSets: 0 },
+  distance_time: { sets: 1, warmupSets: 0 },
+}
+
+const WARMUP_RAMPS: { percent: number; reps: number }[][] = [
+  [{ percent: 0.5, reps: 10 }],
+  [
+    { percent: 0.5, reps: 10 },
+    { percent: 0.75, reps: 5 },
+  ],
+  [
+    { percent: 0.4, reps: 10 },
+    { percent: 0.6, reps: 6 },
+    { percent: 0.8, reps: 3 },
+  ],
+]
+const WARMUP_ROUNDING_KG = 2.5
+
+export function defaultSetPlan(setType: SetType): SetPlan {
+  return DEFAULT_SET_PLANS[setType]
+}
+
+function pickValues(set: SetEntry | undefined): PrefilledValues {
+  if (!set) return {}
+  const { weightKg, reps, durationSec, distanceM } = set
+  return { weightKg, reps, durationSec, distanceM }
+}
+
+export function buildWarmupValues(workingWeightKg: number | undefined, index: number, count: number): PrefilledValues {
+  const ramp = WARMUP_RAMPS[Math.min(count, WARMUP_RAMPS.length) - 1]
+  const step = ramp?.[Math.min(index, ramp.length - 1)]
+  if (!step || workingWeightKg === undefined || workingWeightKg <= 0) return {}
+  const weightKg = Math.round((workingWeightKg * step.percent) / WARMUP_ROUNDING_KG) * WARMUP_ROUNDING_KG
+  return { weightKg, reps: step.reps }
+}
+
+export function planSets(plan: SetPlan, previous: SetEntry[]): PlannedSet[] {
+  const previousWarmups = previous.filter((set) => set.kind === 'warmup')
+  const previousWorking = previous.filter((set) => set.kind !== 'warmup')
+  const warmupCount = Math.min(plan.warmupSets, plan.sets)
+  const warmups = Array.from({ length: warmupCount }, (_, index) => ({
+    kind: 'warmup' as const,
+    values: previousWarmups[index]
+      ? pickValues(previousWarmups[index])
+      : buildWarmupValues(previousWorking[0]?.weightKg, index, warmupCount),
+  }))
+  const working = Array.from({ length: plan.sets - warmupCount }, (_, index) => ({
+    kind: previousWorking[index]?.kind,
+    values: pickValues(previousWorking[index] ?? previousWorking[previousWorking.length - 1]),
+  }))
+  return [...warmups, ...working]
 }
 
 function formatNumber(value: number): string {

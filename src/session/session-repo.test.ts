@@ -21,6 +21,8 @@ import {
 
 let db: GetStrongDb
 
+const SINGLE_SET = { sets: 1, warmupSets: 0 }
+
 function makeExercise(name: string, overrides: Partial<Exercise> = {}): Exercise {
   return {
     id: newId(),
@@ -133,7 +135,7 @@ test('getActiveSession ignores finished sessions', async () => {
   expect(await getActiveSession(db)).toBeUndefined()
 })
 
-test('addExerciseToSession appends an exercise with one empty set', async () => {
+test('addExerciseToSession appends an exercise with four sets, the first a warm-up', async () => {
   const bench = makeExercise('Bench')
   const fly = makeExercise('Fly')
   await db.exercises.bulkAdd([bench, fly])
@@ -143,8 +145,7 @@ test('addExerciseToSession appends an exercise with one empty set', async () => 
   expect(added).toMatchObject({ sessionId: session.id, exerciseId: fly.id, order: 1, note: '' })
   const detail = await getSessionDetail(db, session.id)
   expect(detail.exercises.map((entry) => entry.exercise.id)).toEqual([bench.id, fly.id])
-  expect(detail.exercises[1].sets).toHaveLength(1)
-  expect(detail.exercises[1].sets[0]).toMatchObject({ done: false, order: 0 })
+  expect(detail.exercises[1].sets.map((set) => set.kind)).toEqual(['warmup', undefined, undefined, undefined])
 })
 
 test('removeExerciseFromSession deletes its sets and renumbers the rest', async () => {
@@ -337,7 +338,7 @@ test('logged sets survive reopening the database', async () => {
 describe('prefill from the previous session', () => {
   async function finishedSessionWith(exercise: Exercise, values: { weightKg: number; reps: number }[]) {
     const session = await startSession(db, { now: 1000 })
-    const sessionExercise = await addExerciseToSession(db, session.id, exercise.id)
+    const sessionExercise = await addExerciseToSession(db, session.id, exercise.id, SINGLE_SET)
     const [firstSet] = await db.sets.where('sessionExerciseId').equals(sessionExercise.id).toArray()
     for (const [index, value] of values.entries()) {
       const set = index === 0 ? firstSet : await addSet(db, sessionExercise.id)
@@ -377,7 +378,7 @@ describe('prefill from the previous session', () => {
     await finishedSessionWith(exercise, [{ weightKg: 60, reps: 8 }])
     const session = await startSession(db, {})
 
-    const sessionExercise = await addExerciseToSession(db, session.id, exercise.id)
+    const sessionExercise = await addExerciseToSession(db, session.id, exercise.id, SINGLE_SET)
 
     const [set] = await setsOf(sessionExercise.id)
     expect([set.weightKg, set.reps, set.isPrefilled]).toEqual([60, 8, true])
@@ -388,7 +389,7 @@ describe('prefill from the previous session', () => {
     await db.exercises.add(exercise)
     await finishedSessionWith(exercise, [{ weightKg: 60, reps: 8 }])
     const session = await startSession(db, {})
-    const sessionExercise = await addExerciseToSession(db, session.id, exercise.id)
+    const sessionExercise = await addExerciseToSession(db, session.id, exercise.id, SINGLE_SET)
     const [firstSet] = await setsOf(sessionExercise.id)
     await updateSet(db, firstSet.id, { weightKg: 65, reps: 5 })
 
@@ -402,7 +403,7 @@ describe('prefill from the previous session', () => {
     await db.exercises.add(exercise)
     const session = await startSession(db, {})
 
-    const sessionExercise = await addExerciseToSession(db, session.id, exercise.id)
+    const sessionExercise = await addExerciseToSession(db, session.id, exercise.id, SINGLE_SET)
 
     const [set] = await setsOf(sessionExercise.id)
     expect(set.isPrefilled).toBeUndefined()
@@ -415,7 +416,7 @@ describe('prefill from the previous session', () => {
       await db.exercises.add(exercise)
       await finishedSessionWith(exercise, [{ weightKg: 60, reps: 8 }])
       const session = await startSession(db, {})
-      const sessionExercise = await addExerciseToSession(db, session.id, exercise.id)
+      const sessionExercise = await addExerciseToSession(db, session.id, exercise.id, SINGLE_SET)
       const [set] = await setsOf(sessionExercise.id)
       return { session, sessionExercise, set }
     }
@@ -448,7 +449,7 @@ describe('prefill from the previous session', () => {
     const exercise = makeExercise('Bench Press')
     await db.exercises.add(exercise)
     const session = await startSession(db, {})
-    const sessionExercise = await addExerciseToSession(db, session.id, exercise.id)
+    const sessionExercise = await addExerciseToSession(db, session.id, exercise.id, SINGLE_SET)
     await db.sessionExercises.update(sessionExercise.id, { note: '  felt strong  ' })
 
     await finishSession(db, session.id)
@@ -461,7 +462,7 @@ describe('prefill from the previous session', () => {
     const exercise = makeExercise('Bench Press')
     await db.exercises.add(exercise)
     const session = await startSession(db, {})
-    const sessionExercise = await addExerciseToSession(db, session.id, exercise.id)
+    const sessionExercise = await addExerciseToSession(db, session.id, exercise.id, SINGLE_SET)
     await db.sessionExercises.update(sessionExercise.id, { note: '   ' })
 
     await finishSession(db, session.id)
@@ -475,7 +476,7 @@ describe('history', () => {
     await db.exercises.bulkPut(exercises)
     const session = await startSession(db, { now: startedAt })
     await db.sessions.update(session.id, { name })
-    for (const exercise of exercises) await addExerciseToSession(db, session.id, exercise.id)
+    for (const exercise of exercises) await addExerciseToSession(db, session.id, exercise.id, SINGLE_SET)
     const detail = await getSessionDetail(db, session.id)
     for (const set of detail.exercises.flatMap((entry) => entry.sets)) {
       await updateSet(db, set.id, { weightKg: 100, reps: 5 })
@@ -555,12 +556,57 @@ describe('countSetsToDrop', () => {
     const exercise = makeExercise('Bench')
     await db.exercises.add(exercise)
     const session = await startSession(db, {})
-    const sessionExercise = await addExerciseToSession(db, session.id, exercise.id)
+    const sessionExercise = await addExerciseToSession(db, session.id, exercise.id, SINGLE_SET)
     await addSet(db, sessionExercise.id)
     await addSet(db, sessionExercise.id)
     await updateSet(db, (await db.sets.toArray())[0].id, { weightKg: 50 })
     const before = await db.sets.toArray()
     await finishSession(db, session.id)
     expect(countSetsToDrop(before)).toBe(before.length - (await db.sets.count()))
+  })
+})
+
+describe('set plans', () => {
+  it('should prefill a warm-up at half the last working weight', async () => {
+    const exercise = makeExercise('Bench Press')
+    await db.exercises.add(exercise)
+    const first = await startSession(db, {})
+    const firstExercise = await addExerciseToSession(db, first.id, exercise.id, SINGLE_SET)
+    const [set] = await db.sets.where('sessionExerciseId').equals(firstExercise.id).toArray()
+    await updateSet(db, set.id, { weightKg: 80, reps: 8 })
+    await toggleSetDone(db, set.id)
+    await finishSession(db, first.id, 2000)
+
+    const second = await startSession(db, {})
+    const added = await addExerciseToSession(db, second.id, exercise.id)
+    const sets = await db.sets.where('sessionExerciseId').equals(added.id).sortBy('order')
+
+    expect(sets.map((row) => [row.kind, row.weightKg, row.reps])).toEqual([
+      ['warmup', 40, 10],
+      [undefined, 80, 8],
+      [undefined, 80, 8],
+      [undefined, 80, 8],
+    ])
+  })
+
+  it('should start a template exercise with its warm-up sets', async () => {
+    const exercise = makeExercise('Row')
+    const template = await seedTemplate([exercise], { exercises: [{ exerciseId: exercise.id, sets: 4, warmupSets: 1 }] })
+    const session = await startSession(db, { templateId: template.id })
+    const detail = await getSessionDetail(db, session.id)
+    expect(detail.exercises[0].sets.map((set) => set.kind ?? 'normal')).toEqual(['warmup', 'normal', 'normal', 'normal'])
+  })
+
+  it('should leave warm-ups out of the workout volume', async () => {
+    const exercise = makeExercise('Squat')
+    await db.exercises.add(exercise)
+    const session = await startSession(db, { now: 1000 })
+    const added = await addExerciseToSession(db, session.id, exercise.id, { sets: 2, warmupSets: 1 })
+    for (const set of await db.sets.where('sessionExerciseId').equals(added.id).toArray()) {
+      await updateSet(db, set.id, { weightKg: 100, reps: 5 })
+      await toggleSetDone(db, set.id)
+    }
+    await finishSession(db, session.id, 2000)
+    expect((await listFinishedSessions(db))[0].volumeKg).toBe(500)
   })
 })

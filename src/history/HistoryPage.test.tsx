@@ -24,7 +24,7 @@ const MINUTE_MS = 60_000
 async function seedFinished(name: string, startedAt: number): Promise<string> {
   const session = await startSession(db, { now: startedAt })
   await db.sessions.update(session.id, { name })
-  await addExerciseToSession(db, session.id, bench.id)
+  await addExerciseToSession(db, session.id, bench.id, { sets: 1, warmupSets: 0 })
   const detail = await getSessionDetail(db, session.id)
   const set = detail.exercises[0].sets[0]
   await updateSet(db, set.id, { weightKg: 100, reps: 5 })

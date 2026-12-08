@@ -53,12 +53,13 @@ test('adds an exercise through the picker, changes sets and reorders', async () 
 
   await screen.findByText('Back Squat')
   await user.click(screen.getAllByRole('button', { name: 'More sets' })[1])
-  expect(await screen.findByText('4 sets')).toBeInTheDocument()
+  expect(await screen.findByText('5 sets')).toBeInTheDocument()
+  await user.click(screen.getAllByRole('checkbox', { name: 'First set is a warm-up' })[1])
   await user.click(screen.getAllByRole('button', { name: 'Move up' })[1])
 
   await waitFor(async () =>
     expect((await db.templates.get('upper'))?.exercises).toEqual([
-      { exerciseId: 'squat', sets: 4 },
+      { exerciseId: 'squat', sets: 5, warmupSets: 0 },
       { exerciseId: 'press', sets: 3 },
     ]),
   )

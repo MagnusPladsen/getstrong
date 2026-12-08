@@ -82,7 +82,11 @@ export function buildProgressSeries(history: SessionSets[], metric: ProgressMetr
 }
 
 export async function loadExerciseHistory(db: GetStrongDb, exerciseId: string): Promise<SessionSets[]> {
-  const doneSets = await db.sets.where('exerciseId').equals(exerciseId).filter((set) => set.done).toArray()
+  const doneSets = await db.sets
+    .where('exerciseId')
+    .equals(exerciseId)
+    .filter((set) => set.done && set.kind !== 'warmup')
+    .toArray()
   const setsBySession = groupBy(doneSets, (set) => set.sessionId)
   const sessions = await db.sessions.bulkGet([...setsBySession.keys()])
   return sessions

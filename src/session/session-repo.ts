@@ -1,6 +1,6 @@
 import { newId, type GetStrongDb } from '@/db/db'
-import type { Exercise, Session, SessionExercise, SetEntry } from '@/db/types'
-import { buildPrefilledSet, getPreviousSets } from './prefill'
+import type { Exercise, Session, SessionExercise, SetEntry, SetKind, TemplateExercise } from '@/db/types'
+import { buildPrefilledSet, defaultSetPlan, getPreviousSets, planSets, type SetPlan } from './prefill'
 
 type Direction = 'up' | 'down'
 type SetValues = Pick<SetEntry, 'weightKg' | 'reps' | 'durationSec' | 'distanceM'>
@@ -32,6 +32,25 @@ function createPrefilledSet(
   }
   if (hasAnyValue(set)) set.isPrefilled = true
   return set
+}
+
+function createPlannedSets(sessionExercise: SessionExercise, plan: SetPlan, previous: SetEntry[]): SetEntry[] {
+  return planSets(plan, previous).map(({ kind, values }, order) => {
+    const set: SetEntry = {
+      id: newId(),
+      sessionId: sessionExercise.sessionId,
+      sessionExerciseId: sessionExercise.id,
+      exerciseId: sessionExercise.exerciseId,
+      order,
+      done: false,
+    }
+    for (const field of SET_VALUE_FIELDS) {
+      if (values[field] !== undefined) set[field] = values[field]
+    }
+    if (kind && kind !== 'normal') set.kind = kind
+    if (hasAnyValue(set)) set.isPrefilled = true
+    return set
+  })
 }
 
 function createSessionExercise(sessionId: string, exerciseId: string, order: number): SessionExercise {
@@ -89,22 +108,13 @@ async function loadTemplateExercises(db: GetStrongDb, templateId: string) {
   return { template, entries }
 }
 
-async function addTemplateExercises(
-  db: GetStrongDb,
-  sessionId: string,
-  entries: { exerciseId: string; sets: number }[],
-): Promise<void> {
-  const sessionExercises = entries.map((entry, order) =>
-    createSessionExercise(sessionId, entry.exerciseId, order),
-  )
+async function addTemplateExercises(db: GetStrongDb, sessionId: string, entries: TemplateExercise[]): Promise<void> {
+  const sessionExercises = entries.map((entry, order) => createSessionExercise(sessionId, entry.exerciseId, order))
   const sets: SetEntry[] = []
   for (const [index, sessionExercise] of sessionExercises.entries()) {
     const previous = await getPreviousSets(db, sessionExercise.exerciseId, sessionId)
-    const created: SetEntry[] = []
-    for (let order = 0; order < entries[index].sets; order++) {
-      created.push(createPrefilledSet(sessionExercise, order, previous, created))
-    }
-    sets.push(...created)
+    const plan = { sets: entries[index].sets, warmupSets: entries[index].warmupSets ?? 0 }
+    sets.push(...createPlannedSets(sessionExercise, plan, previous))
   }
   await db.sessionExercises.bulkAdd(sessionExercises)
   await db.sets.bulkAdd(sets)
@@ -135,14 +145,21 @@ export function addExerciseToSession(
   db: GetStrongDb,
   sessionId: string,
   exerciseId: string,
+  plan?: SetPlan,
 ): Promise<SessionExercise> {
-  return db.transaction('rw', [db.sessions, db.sessionExercises, db.sets], async () => {
+  return db.transaction('rw', [db.sessions, db.sessionExercises, db.sets, db.exercises], async () => {
     const order = await db.sessionExercises.where('sessionId').equals(sessionId).count()
     const sessionExercise = createSessionExercise(sessionId, exerciseId, order)
     await db.sessionExercises.add(sessionExercise)
     const isFinished = (await db.sessions.get(sessionId))?.endedAt !== undefined
-    const previous = isFinished ? [] : await getPreviousSets(db, exerciseId, sessionId)
-    await db.sets.add(createPrefilledSet(sessionExercise, 0, previous, []))
+    if (isFinished) {
+      await db.sets.add(createPrefilledSet(sessionExercise, 0, [], []))
+      return sessionExercise
+    }
+    const exercise = await db.exercises.get(exerciseId)
+    const previous = await getPreviousSets(db, exerciseId, sessionId)
+    const setPlan = plan ?? defaultSetPlan(exercise?.setType ?? 'weight_reps')
+    await db.sets.bulkAdd(createPlannedSets(sessionExercise, setPlan, previous))
     return sessionExercise
   })
 }
@@ -198,6 +215,19 @@ export function updateSet(db: GetStrongDb, setId: string, patch: Partial<SetValu
     }
     await db.sets.put(updated)
   })
+}
+
+export function setSetKind(db: GetStrongDb, setId: string, kind: SetKind): Promise<void> {
+  return db.transaction('rw', db.sets, async () => {
+    const updated: SetEntry = { ...(await requireSet(db, setId)) }
+    if (kind === 'normal') delete updated.kind
+    else updated.kind = kind
+    await db.sets.put(updated)
+  })
+}
+
+export function isWorkingSet(set: SetEntry): boolean {
+  return set.kind !== 'warmup'
 }
 
 export function removeSet(db: GetStrongDb, setId: string): Promise<void> {
@@ -298,7 +328,7 @@ export function calculateVolumeKg(entries: { exercise: Exercise; sets: SetEntry[
   return entries
     .filter((entry) => entry.exercise.setType === 'weight_reps')
     .flatMap((entry) => entry.sets)
-    .filter((set) => set.done)
+    .filter((set) => set.done && isWorkingSet(set))
     .reduce((total, set) => total + (set.weightKg ?? 0) * (set.reps ?? 0), 0)
 }
 

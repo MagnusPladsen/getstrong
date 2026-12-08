@@ -1,12 +1,13 @@
 import { Check } from 'lucide-react'
 import type { KeyboardEvent } from 'react'
 import { OverflowMenu } from '@/components/OverflowMenu'
-import type { SetEntry, SetType } from '@/db/types'
+import { SET_KINDS, type SetEntry, type SetKind, type SetType } from '@/db/types'
 import { formatDuration, parseDuration, parseNumberInput, parseWholeNumberInput } from '@/lib/parse-number'
 import { useDraft } from '@/lib/use-draft'
 import { displayToKg, kgToDisplay, type WeightUnit } from '@/lib/units'
 import { cn } from '@/lib/utils'
 import { formatPrevious } from './prefill'
+import { getSetKind, SET_KIND_LABELS } from './set-kind'
 
 export type SetPatch = Partial<Pick<SetEntry, 'weightKg' | 'reps' | 'durationSec' | 'distanceM'>>
 export type MoveDirection = 'up' | 'down'
@@ -142,8 +143,46 @@ export function SetTableHeader({ setType, unit }: SetTableHeaderProps) {
   )
 }
 
+interface SetKindSelectProps {
+  set: SetEntry
+  setNumber: number
+  badge: string
+  onChange: (kind: SetKind) => void
+}
+
+function SetKindSelect({ set, setNumber, badge, onChange }: SetKindSelectProps) {
+  const kind = getSetKind(set)
+  return (
+    <label className="relative flex h-11 items-center justify-center">
+      <span
+        aria-hidden="true"
+        className={cn(
+          'flex size-8 items-center justify-center rounded-md font-medium tabular-nums',
+          kind === 'warmup' && 'bg-muted text-muted-foreground',
+          (kind === 'drop' || kind === 'failure') && 'text-primary',
+        )}
+      >
+        {badge}
+      </span>
+      <select
+        aria-label={`Set ${setNumber} type`}
+        value={kind}
+        onChange={(event) => onChange(event.target.value as SetKind)}
+        className="absolute inset-0 cursor-pointer opacity-0"
+      >
+        {SET_KINDS.map((option) => (
+          <option key={option} value={option}>
+            {SET_KIND_LABELS[option]}
+          </option>
+        ))}
+      </select>
+    </label>
+  )
+}
+
 interface SetRowProps {
   set: SetEntry
+  badge: string
   setType: SetType
   unit: WeightUnit
   previous?: SetEntry
@@ -151,13 +190,27 @@ interface SetRowProps {
   onToggleDone: () => void
   onMove: (direction: MoveDirection) => void
   onRemove: () => void
+  onKindChange: (kind: SetKind) => void
 }
 
-export default function SetRow({ set, setType, unit, previous, onSave, onToggleDone, onMove, onRemove }: SetRowProps) {
+export default function SetRow({
+  set,
+  badge,
+  setType,
+  unit,
+  previous,
+  onSave,
+  onToggleDone,
+  onMove,
+  onRemove,
+  onKindChange,
+}: SetRowProps) {
   const setNumber = set.order + 1
   return (
     <tr className={cn('transition-colors', set.done && 'bg-[var(--gs-done-tint)]')}>
-      <td className="py-1 text-center font-medium tabular-nums">{setNumber}</td>
+      <td className="py-1">
+        <SetKindSelect set={set} setNumber={setNumber} badge={badge} onChange={onKindChange} />
+      </td>
       <td className="truncate px-1 py-1 text-sm text-muted-foreground">{formatPrevious(previous, setType, unit)}</td>
       {getSetFields(setType, unit).map((field) => (
         <td key={field.label} className="px-1 py-1">

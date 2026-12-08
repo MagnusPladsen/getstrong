@@ -47,12 +47,18 @@ export interface Exercise {
   archived: boolean
 }
 
+export interface TemplateExercise {
+  exerciseId: string
+  sets: number
+  warmupSets?: number
+}
+
 export interface Template {
   id: string
   name: string
   isDefault: boolean
   archived: boolean
-  exercises: { exerciseId: string; sets: number }[]
+  exercises: TemplateExercise[]
   updatedAt: number
 }
 
@@ -73,6 +79,9 @@ export interface SessionExercise {
   note: string
 }
 
+export const SET_KINDS = ['warmup', 'normal', 'drop', 'failure'] as const
+export type SetKind = (typeof SET_KINDS)[number]
+
 export interface SetEntry {
   id: string
   sessionId: string
@@ -86,6 +95,7 @@ export interface SetEntry {
   done: boolean
   completedAt?: number
   isPrefilled?: boolean
+  kind?: SetKind
 }
 
 export interface StickyNote {
