@@ -1,10 +1,8 @@
 import Model, { type IExerciseData, type Muscle as DiagramMuscle } from 'react-body-highlighter'
 import type { Muscle } from '@/db/types'
-import { formatMuscleLabel, MUSCLE_TO_DIAGRAM } from './muscles'
+import { DIAGRAM_COLORS, formatMuscleLabel, MUSCLE_TO_DIAGRAM } from './muscles'
 
-const SECONDARY_COLOR = 'rgba(239, 68, 68, 0.5)'
-const PRIMARY_COLOR = '#EF4444'
-const HIGHLIGHT_COLORS = [SECONDARY_COLOR, PRIMARY_COLOR]
+const HIGHLIGHT_COLORS = [DIAGRAM_COLORS.medium, DIAGRAM_COLORS.full]
 
 interface MuscleDiagramProps {
   primary: Muscle[]

@@ -1,5 +1,6 @@
 import { syncBuiltInExercises } from '@/db/exercise-sync'
 import type { GetStrongDb } from '@/db/db'
+import { localDateStamp, saveFile } from '@/lib/save-file'
 
 export interface BackupFile {
   app: 'getstrong'
@@ -13,7 +14,6 @@ const NEWER_VERSION = 'This backup is from a newer version of GetStrong'
 const DAMAGED_BACKUP = 'This backup is damaged and was not imported.'
 const SCHEMA_VERSION = 2
 const TABLE_ADDED_IN_VERSION: Record<string, number> = { journal: 2 }
-const OBJECT_URL_LIFETIME_MS = 40_000
 const TRANSIENT_SETTING_KEYS = ['activeRest']
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -29,43 +29,12 @@ export async function exportData(db: GetStrongDb): Promise<BackupFile> {
   return { app: 'getstrong', schemaVersion: SCHEMA_VERSION, exportedAt: new Date().toISOString(), tables }
 }
 
-function localDateStamp(date: Date): string {
-  const pad = (value: number) => String(value).padStart(2, '0')
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
-}
-
 function backupFileName(): string {
   return `getstrong-backup-${localDateStamp(new Date())}.json`
 }
 
-function downloadBlob(blob: Blob, fileName: string): void {
-  const url = URL.createObjectURL(blob)
-  const link = document.createElement('a')
-  link.href = url
-  link.download = fileName
-  link.click()
-  setTimeout(() => URL.revokeObjectURL(url), OBJECT_URL_LIFETIME_MS)
-}
-
-function isAbortError(error: unknown): boolean {
-  return error instanceof DOMException && error.name === 'AbortError'
-}
-
-async function shareFile(file: File): Promise<boolean> {
-  if (!navigator.canShare?.({ files: [file] })) return false
-  try {
-    await navigator.share({ files: [file] })
-    return true
-  } catch (error) {
-    return isAbortError(error)
-  }
-}
-
 export async function saveBackup(backup: BackupFile): Promise<void> {
-  const fileName = backupFileName()
-  const blob = new Blob([JSON.stringify(backup)], { type: 'application/json' })
-  const wasShared = await shareFile(new File([blob], fileName, { type: 'application/json' }))
-  if (!wasShared) downloadBlob(blob, fileName)
+  await saveFile(new Blob([JSON.stringify(backup)], { type: 'application/json' }), backupFileName())
 }
 
 function parseBackup(db: GetStrongDb, json: string): Record<string, unknown[]> {

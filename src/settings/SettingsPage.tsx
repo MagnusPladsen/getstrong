@@ -9,6 +9,7 @@ import { useTheme } from '@/theme/use-theme'
 import { exportData, importData, saveBackup } from './backup'
 import InstallAppSection from './InstallAppSection'
 import RestPushSection from './RestPushSection'
+import { exportWorkoutCsv } from './csv-export'
 import { getSetting, setSetting } from './settings-repo'
 
 const REST_MIN_SEC = 30
@@ -137,11 +138,22 @@ function BackupSection() {
     }
   }
 
+  async function handleCsvExport() {
+    try {
+      await exportWorkoutCsv(db, await getSetting<WeightUnit>(db, 'unit', 'kg'))
+    } catch {
+      setMessage({ text: "Couldn't export the CSV — please try again.", isError: true })
+    }
+  }
+
   return (
     <Section title="Backup">
       <p className="text-sm text-muted-foreground">Back up regularly — data lives only on this device.</p>
       <button type="button" className={actionButtonClass} onClick={handleExport}>
         Export backup
+      </button>
+      <button type="button" className={actionButtonClass} onClick={handleCsvExport}>
+        Export workouts as CSV
       </button>
       <label className={cn(actionButtonClass, 'cursor-pointer')}>
         Import backup

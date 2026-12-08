@@ -20,6 +20,12 @@ export const MUSCLE_TO_DIAGRAM: Record<Muscle, string[]> = {
   triceps: ['triceps'],
 }
 
+export const DIAGRAM_COLORS = {
+  light: 'rgba(239, 68, 68, 0.3)',
+  medium: 'rgba(239, 68, 68, 0.5)',
+  full: '#EF4444',
+}
+
 function capitalize(text: string): string {
   return text.charAt(0).toUpperCase() + text.slice(1)
 }
