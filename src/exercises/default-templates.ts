@@ -8,7 +8,7 @@ export const DEFAULT_TEMPLATES: DefaultTemplate[] = [
   {
     name: 'Push Day',
     exerciseNames: [
-      'Barbell Bench Press - Medium Grip',
+      'Barbell Bench Press',
       'Standing Military Press',
       'Triceps Pushdown',
     ],

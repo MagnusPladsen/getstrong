@@ -1,3 +1,4 @@
+import { syncBuiltInExercises } from '@/db/exercise-sync'
 import type { GetStrongDb } from '@/db/db'
 
 export interface BackupFile {
@@ -105,5 +106,6 @@ export async function importData(db: GetStrongDb, json: string): Promise<{ sessi
   } catch {
     throw new Error(DAMAGED_BACKUP)
   }
+  await syncBuiltInExercises(db)
   return { sessions: tables.sessions.length, exercises: tables.exercises.length }
 }

@@ -44,7 +44,7 @@ describe('seedIfEmpty', () => {
   test('resolves template exercise names to seeded ids with 3 sets each', async () => {
     await seedIfEmpty(db)
     const push = await db.templates.where('name').equals('Push Day').first()
-    const bench = await db.exercises.where('name').equals('Barbell Bench Press - Medium Grip').first()
+    const bench = await db.exercises.where('name').equals('Barbell Bench Press').first()
     expect(push?.exercises).toHaveLength(3)
     expect(push?.exercises[0]).toEqual({ exerciseId: bench?.id, sets: 3 })
   })

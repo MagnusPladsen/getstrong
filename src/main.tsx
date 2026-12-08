@@ -8,6 +8,7 @@ import { createRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router'
 import App from './App'
 import { db } from './db/db'
+import { syncBuiltInExercises } from './db/exercise-sync'
 import { seedIfEmpty } from './db/seed'
 import { captureInstallPrompt } from './pwa/install-prompt-store'
 import { registerServiceWorker } from './pwa/register-sw'
@@ -26,6 +27,7 @@ applyTheme(readStoredTheme())
 requestPersistentStorage()
   .catch(() => undefined)
   .then(() => seedIfEmpty(db))
+  .then(() => syncBuiltInExercises(db))
   .catch((error: unknown) => console.error('Seeding failed', error))
 
 createRoot(document.getElementById('root')!).render(

@@ -32,6 +32,7 @@ async function seed(database: GetStrongDb): Promise<void> {
   await database.settings.bulkAdd([
     { key: 'unit', value: 'lb' },
     { key: 'activeRest', value: { endsAt: 5 } },
+    { key: 'exerciseSeedVersion', value: 2 },
   ])
 }
 
@@ -63,7 +64,10 @@ describe('exportData', () => {
     expect(file.schemaVersion).toBe(2)
     expect(new Date(file.exportedAt).toISOString()).toBe(file.exportedAt)
     expect(Object.keys(file.tables).sort()).toEqual(source.tables.map((table) => table.name).sort())
-    expect(file.tables.settings).toEqual([{ key: 'unit', value: 'lb' }])
+    expect(file.tables.settings).toEqual([
+      { key: 'exerciseSeedVersion', value: 2 },
+      { key: 'unit', value: 'lb' },
+    ])
   })
 })
 
@@ -90,6 +94,16 @@ describe('older backups', () => {
     await target.journal.add({ date: '2026-12-08', notes: 'keep me', updatedAt: 1 })
     await importData(target, validBackup({ schemaVersion: 1, tables: emptyTablesWithout('journal') }))
     expect(await target.journal.count()).toBe(1)
+  })
+})
+
+describe('backups from before the exercise cleanup', () => {
+  it('should move sets of merged exercises onto the kept exercise', async () => {
+    const tables = Object.fromEntries(source.tables.map((table) => [table.name, [] as unknown[]]))
+    tables.exercises = [{ ...customExercise, id: 'Barbell_Full_Squat', name: 'Barbell Full Squat', isCustom: false }]
+    tables.sets = [{ id: 'set1', sessionId: 's1', sessionExerciseId: 'se1', exerciseId: 'Barbell_Full_Squat', order: 0, done: true }]
+    await importData(target, validBackup({ tables }))
+    expect((await target.sets.get('set1'))?.exerciseId).toBe('Barbell_Squat')
   })
 })
 
