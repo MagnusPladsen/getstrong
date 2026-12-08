@@ -11,7 +11,13 @@ function HelplineItem({ helpline }: { helpline: Helpline }) {
             Call {helpline.phone}
           </a>
         )}
-        <a href={helpline.url} target="_blank" rel="noopener noreferrer" className="flex min-h-11 items-center underline">
+        <a
+          href={helpline.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={`${helpline.name} website`}
+          className="flex min-h-11 items-center underline"
+        >
           Website
         </a>
       </span>

@@ -85,6 +85,12 @@ describe('older backups', () => {
     const json = validBackup({ schemaVersion: 1, tables: emptyTablesWithout('journal') })
     await expect(importData(target, json)).resolves.toEqual({ sessions: 0, exercises: 0 })
   })
+
+  it('should keep existing journal entries when restoring a version-1 backup', async () => {
+    await target.journal.add({ date: '2026-12-08', notes: 'keep me', updatedAt: 1 })
+    await importData(target, validBackup({ schemaVersion: 1, tables: emptyTablesWithout('journal') }))
+    expect(await target.journal.count()).toBe(1)
+  })
 })
 
 describe('invalid imports leave existing rows unchanged', () => {

@@ -11,7 +11,9 @@ export function toDateKey(date: Date): string {
 }
 
 export function isDateKey(value: string): boolean {
-  return DATE_KEY_PATTERN.test(value) && !Number.isNaN(Date.parse(value))
+  if (!DATE_KEY_PATTERN.test(value)) return false
+  const [year, month, day] = value.split('-').map(Number)
+  return toDateKey(new Date(year, month - 1, day)) === value
 }
 
 export function isEmptyDraft(draft: JournalDraft): boolean {

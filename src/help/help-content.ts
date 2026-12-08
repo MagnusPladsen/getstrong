@@ -123,14 +123,14 @@ export const HELP_ARTICLES: HelpArticle[] = [
       {
         heading: 'Start lighter than you think',
         paragraphs: [
-          'Strength comes back faster than it was first built, but your joints and tendons need time too. For your first sessions, use roughly 60–70% of your old working weights and fewer sets.',
+          'Strength comes back faster than it was first built, but your joints and tendons need time too. For your first sessions, use clearly lighter weights than before and fewer sets, and let the first week feel easy.',
           'Expect some muscle soreness in the first week. It fades quickly as you train regularly again.',
         ],
       },
       {
         heading: 'Build back over a few weeks',
         paragraphs: [
-          'Add weight or a set each session as long as your form stays good. Most people are close to their old numbers within a few weeks.',
+          'Add weight or a set each session as long as your form stays good. How quickly your old numbers come back depends on how long the break was — after a short one it can be a few weeks, after a long one expect longer.',
           'A break is not lost progress. Coming back is the habit that matters most over a lifetime of training.',
         ],
       },

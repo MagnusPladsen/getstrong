@@ -31,7 +31,8 @@ export default function InstallAppSection({ actionButtonClass }: InstallAppSecti
   }
   return (
     <p className="text-sm text-muted-foreground">
-      Open the browser menu (⋮) and choose “Install app” or “Add to Home screen”.
+      Use your browser’s menu and choose “Install app” or “Add to Home screen”. In Chrome or Edge it may be the
+      install icon in the address bar. Some desktop browsers can’t install web apps.
     </p>
   )
 }

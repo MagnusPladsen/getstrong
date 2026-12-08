@@ -22,8 +22,10 @@ export function LineChart({ points, label, formatValue }: LineChartProps) {
   const values = points.map((point) => point.value)
   const minValue = Math.min(...values)
   const maxValue = Math.max(...values)
-  const coordinates = points.map((point, index) => ({
-    x: scale(index, 0, points.length - 1, PAD_X, WIDTH - PAD_X),
+  const firstDate = points[0].date
+  const lastDate = points[points.length - 1].date
+  const coordinates = points.map((point) => ({
+    x: scale(point.date, firstDate, lastDate, PAD_X, WIDTH - PAD_X),
     y: scale(point.value, minValue, maxValue, HEIGHT - PAD_BOTTOM, PAD_TOP),
   }))
   const path = coordinates.map(({ x, y }, index) => `${index === 0 ? 'M' : 'L'}${x},${y}`).join(' ')
@@ -42,7 +44,7 @@ export function LineChart({ points, label, formatValue }: LineChartProps) {
         <line x1={PAD_X} x2={WIDTH - PAD_X} y1={HEIGHT - PAD_BOTTOM} y2={HEIGHT - PAD_BOTTOM} className="stroke-border" />
         <path d={path} fill="none" className="stroke-primary" strokeWidth={2.5} strokeLinejoin="round" strokeLinecap="round" />
         {coordinates.map(({ x, y }, index) => (
-          <circle key={points[index].date} cx={x} cy={y} r={3.5} className="fill-primary" />
+          <circle key={`${points[index].date}-${index}`} cx={x} cy={y} r={3.5} className="fill-primary" />
         ))}
         <text x={PAD_X} y={HEIGHT - 4} className="fill-muted-foreground text-[10px]">
           {DATE_FORMAT.format(first.date)}

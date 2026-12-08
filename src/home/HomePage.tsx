@@ -2,7 +2,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { Link, useNavigate } from 'react-router'
 import { db } from '@/db/db'
 import { formatSessionDay } from '@/history/format-session'
-import { toDateKey } from '@/journal/journal-repo'
+import { useToday } from '@/lib/use-today'
 import { QuoteCard } from '@/motivation/QuoteCard'
 import { getActiveSession, listFinishedSessions, startSession } from '@/session/session-repo'
 import { listTemplates } from '@/templates/template-repo'
@@ -19,13 +19,13 @@ async function loadHome() {
     activeSession: (await getActiveSession(db)) ?? null,
     templates: await listTemplates(db),
     recentSessions: (await listFinishedSessions(db)).slice(0, RECENT_WORKOUT_COUNT),
-    today: toDateKey(new Date()),
   }
 }
 
 export default function HomePage() {
   const navigate = useNavigate()
   const home = useLiveQuery(loadHome, [])
+  const today = useToday()
   if (home === undefined) return null
 
   async function handleStartTemplate(templateId: string) {
@@ -36,7 +36,7 @@ export default function HomePage() {
   return (
     <main className="mx-auto flex max-w-xl flex-col gap-6 p-4">
       <h1 className="text-2xl font-bold">Home</h1>
-      <QuoteCard seed={home.today} />
+      <QuoteCard seed={today} />
       {home.activeSession ? (
         <Link
           to="/workout"

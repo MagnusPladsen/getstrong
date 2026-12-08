@@ -23,7 +23,12 @@ describe('toDateKey', () => {
 
 describe('isDateKey', () => {
   it('should accept a real date and reject garbage', () => {
-    expect([isDateKey('2026-12-08'), isDateKey('2026-13-45'), isDateKey('today')]).toEqual([true, false, false])
+    expect([isDateKey('2026-12-08'), isDateKey('2026-13-45'), isDateKey('today'), isDateKey('2026-02-31')]).toEqual([
+      true,
+      false,
+      false,
+      false,
+    ])
   })
 })
 

@@ -83,8 +83,7 @@ function parseBackup(db: GetStrongDb, json: string): Record<string, unknown[]> {
     const rows = parsed.tables[name]
     const isNewerThanBackup = (TABLE_ADDED_IN_VERSION[name] ?? 1) > backupVersion
     if (Array.isArray(rows)) tables[name] = rows
-    else if (isNewerThanBackup && rows === undefined) tables[name] = []
-    else throw new Error(NOT_A_BACKUP)
+    else if (!(isNewerThanBackup && rows === undefined)) throw new Error(NOT_A_BACKUP)
   }
   return tables
 }
@@ -92,6 +91,7 @@ function parseBackup(db: GetStrongDb, json: string): Record<string, unknown[]> {
 function replaceAllTables(db: GetStrongDb, tables: Record<string, unknown[]>): Promise<void> {
   return db.transaction('rw', db.tables, async () => {
     for (const table of db.tables) {
+      if (!(table.name in tables)) continue
       await table.clear()
       await table.bulkAdd(tables[table.name])
     }

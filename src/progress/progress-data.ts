@@ -39,7 +39,12 @@ export function estimateOneRepMax(weightKg: number, reps: number): number {
 
 function groupBy<T>(items: T[], keyOf: (item: T) => string): Map<string, T[]> {
   const groups = new Map<string, T[]>()
-  for (const item of items) groups.set(keyOf(item), [...(groups.get(keyOf(item)) ?? []), item])
+  for (const item of items) {
+    const key = keyOf(item)
+    const group = groups.get(key)
+    if (group) group.push(item)
+    else groups.set(key, [item])
+  }
   return groups
 }
 
@@ -99,8 +104,9 @@ export async function listTrainedExercises(db: GetStrongDb): Promise<TrainedExer
   const byExercise = groupBy(doneSets, (set) => set.exerciseId)
   return [...byExercise.entries()]
     .map(([exerciseId, sets]) => {
-      const dates = new Set(sets.map((set) => dateBySession.get(set.sessionId)!))
-      return { exerciseId, sessionCount: dates.size, lastDate: Math.max(...dates) }
+      const sessionIds = new Set(sets.map((set) => set.sessionId))
+      const lastDate = Math.max(...[...sessionIds].map((sessionId) => dateBySession.get(sessionId) ?? 0))
+      return { exerciseId, sessionCount: sessionIds.size, lastDate }
     })
     .sort((first, second) => second.lastDate - first.lastDate)
 }

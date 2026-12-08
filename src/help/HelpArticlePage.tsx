@@ -44,7 +44,7 @@ export default function HelpArticlePage() {
           <ol className="flex list-decimal flex-col gap-1 pl-5 text-sm text-muted-foreground">
             {article.sources.map((source) => (
               <li key={source.url}>
-                <a href={source.url} target="_blank" rel="noopener noreferrer" className="underline">
+                <a href={source.url} target="_blank" rel="noopener noreferrer" className="inline-block py-2 underline">
                   {source.label}
                 </a>
               </li>

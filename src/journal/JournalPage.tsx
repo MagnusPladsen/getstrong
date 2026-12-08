@@ -5,21 +5,21 @@ import { db } from '@/db/db'
 import type { WeightUnit } from '@/lib/units'
 import { getSetting } from '@/settings/settings-repo'
 import { formatJournalDay, summarizeJournalEntry } from './format-journal'
-import { listJournalEntries, toDateKey } from './journal-repo'
+import { useToday } from '@/lib/use-today'
+import { listJournalEntries } from './journal-repo'
 
 async function loadJournal() {
   return {
     entries: await listJournalEntries(db),
     unit: await getSetting<WeightUnit>(db, 'unit', 'kg'),
-    today: toDateKey(new Date()),
   }
 }
 
 export default function JournalPage() {
   const journal = useLiveQuery(loadJournal, [])
+  const today = useToday()
   if (journal === undefined) return null
 
-  const { today } = journal
   const hasToday = journal.entries.some((entry) => entry.date === today)
 
   return (
