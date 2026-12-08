@@ -19,6 +19,7 @@ A free, offline-first workout tracker that installs like an app. No account, no 
 - **Help:** why training matters, low motivation, getting back after a break, body image. The mental-health pages have helplines.
 - **Themes:** 10 colour themes, and kg/lb units.
 - **Backup:** JSON export and import.
+- **Lock-screen rest alerts:** an optional Web Push alert when your rest ends. It sends only an anonymous push address and the end time.
 
 ## Install on your phone
 
@@ -36,6 +37,8 @@ bun run test     # Vitest
 bun run build    # type-check and production build
 bun run lint     # oxlint
 ```
+
+The push service lives in `push-worker/`: a Cloudflare Worker with one Durable Object per device. Deploy it with `cd push-worker && bunx wrangler deploy`.
 
 **Stack:** React 18, Vite, TypeScript, Tailwind CSS v4, shadcn/ui, Dexie (IndexedDB), React Router, vite-plugin-pwa.
 
