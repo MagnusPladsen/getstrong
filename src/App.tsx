@@ -4,6 +4,8 @@ import EditExercisePage from '@/exercises/EditExercisePage'
 import ExerciseDetailPage from '@/exercises/ExerciseDetailPage'
 import ExerciseListPage from '@/exercises/ExerciseListPage'
 import NewExercisePage from '@/exercises/NewExercisePage'
+import HelpArticlePage from '@/help/HelpArticlePage'
+import HelpPage from '@/help/HelpPage'
 import HistoryPage from '@/history/HistoryPage'
 import SessionDetailPage from '@/history/SessionDetailPage'
 import HomePage from '@/home/HomePage'
@@ -32,6 +34,8 @@ export default function App() {
           <Route path="/exercises/:exerciseId/edit" element={<EditExercisePage />} />
           <Route path="/templates" element={<TemplatesPage />} />
           <Route path="/templates/:templateId" element={<TemplateEditorPage />} />
+          <Route path="/help" element={<HelpPage />} />
+          <Route path="/help/:slug" element={<HelpArticlePage />} />
           <Route path="/journal" element={<JournalPage />} />
           <Route path="/journal/:date" element={<JournalEntryPage />} />
           <Route path="/progress" element={<ProgressPage />} />

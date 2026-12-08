@@ -8,6 +8,7 @@ import { kgToDisplay, type WeightUnit } from '@/lib/units'
 import { useRestTimerControls } from '@/rest-timer/RestTimerProvider'
 import { getSetting } from '@/settings/settings-repo'
 import { listTemplates } from '@/templates/template-repo'
+import { QuoteCard } from '@/motivation/QuoteCard'
 import ElapsedTimer from './ElapsedTimer'
 import ExerciseCard from './ExerciseCard'
 import ExercisePicker from './ExercisePicker'
@@ -155,7 +156,7 @@ function ActiveWorkoutView({ workout, onSetCompleted }: ActiveWorkoutViewProps) 
     if (!window.confirm(buildFinishPrompt(droppedCount))) return
     restTimer.skip()
     await finishSession(db, session.id)
-    navigate(`/history/${session.id}`)
+    navigate(`/history/${session.id}`, { state: { isJustFinished: true } })
   }
 
   function handleDiscard() {
@@ -186,6 +187,7 @@ function ActiveWorkoutView({ workout, onSetCompleted }: ActiveWorkoutViewProps) 
         </button>
       </header>
       <WorkoutSummary startedAt={session.startedAt} volumeKg={calculateVolumeKg(detail.exercises)} unit={unit} />
+      <QuoteCard seed={session.id} />
       {detail.exercises.map((entry) => (
         <ExerciseCard
           key={entry.sessionExercise.id}

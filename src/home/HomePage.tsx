@@ -2,16 +2,24 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { Link, useNavigate } from 'react-router'
 import { db } from '@/db/db'
 import { formatSessionDay } from '@/history/format-session'
+import { toDateKey } from '@/journal/journal-repo'
+import { QuoteCard } from '@/motivation/QuoteCard'
 import { getActiveSession, listFinishedSessions, startSession } from '@/session/session-repo'
 import { listTemplates } from '@/templates/template-repo'
 
 const RECENT_WORKOUT_COUNT = 3
+const SHORTCUTS = [
+  { to: '/progress', label: 'Progress' },
+  { to: '/journal', label: 'Journal' },
+  { to: '/help', label: 'Help' },
+]
 
 async function loadHome() {
   return {
     activeSession: (await getActiveSession(db)) ?? null,
     templates: await listTemplates(db),
     recentSessions: (await listFinishedSessions(db)).slice(0, RECENT_WORKOUT_COUNT),
+    today: toDateKey(new Date()),
   }
 }
 
@@ -28,6 +36,7 @@ export default function HomePage() {
   return (
     <main className="mx-auto flex max-w-xl flex-col gap-6 p-4">
       <h1 className="text-2xl font-bold">Home</h1>
+      <QuoteCard seed={home.today} />
       {home.activeSession ? (
         <Link
           to="/workout"
@@ -63,6 +72,17 @@ export default function HomePage() {
           </ul>
         </section>
       )}
+      <nav aria-label="Shortcuts" className="grid grid-cols-3 gap-2">
+        {SHORTCUTS.map(({ to, label }) => (
+          <Link
+            key={to}
+            to={to}
+            className="flex min-h-12 items-center justify-center rounded-xl border border-border bg-card px-2 text-sm font-medium"
+          >
+            {label}
+          </Link>
+        ))}
+      </nav>
       {home.recentSessions.length > 0 && (
         <section aria-label="Recent workouts" className="flex flex-col gap-2">
           <h2 className="text-lg font-semibold">Recent workouts</h2>

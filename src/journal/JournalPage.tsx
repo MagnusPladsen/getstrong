@@ -11,6 +11,7 @@ async function loadJournal() {
   return {
     entries: await listJournalEntries(db),
     unit: await getSetting<WeightUnit>(db, 'unit', 'kg'),
+    today: toDateKey(new Date()),
   }
 }
 
@@ -18,7 +19,7 @@ export default function JournalPage() {
   const journal = useLiveQuery(loadJournal, [])
   if (journal === undefined) return null
 
-  const today = toDateKey(new Date())
+  const { today } = journal
   const hasToday = journal.entries.some((entry) => entry.date === today)
 
   return (

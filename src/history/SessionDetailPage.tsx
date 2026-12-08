@@ -1,7 +1,8 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { Link, useNavigate, useParams } from 'react-router'
+import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import { db } from '@/db/db'
 import type { WeightUnit } from '@/lib/units'
+import { QuoteCard } from '@/motivation/QuoteCard'
 import SessionCommentField from '@/session/SessionCommentField'
 import ExerciseCard from '@/session/ExerciseCard'
 import { calculateVolumeKg, deleteSession, getSessionDetail, type SessionDetail } from '@/session/session-repo'
@@ -39,6 +40,8 @@ function NotFound({ isActive }: { isActive: boolean }) {
 export default function SessionDetailPage() {
   const { sessionId = '' } = useParams()
   const navigate = useNavigate()
+  const location = useLocation()
+  const isJustFinished = (location.state as { isJustFinished?: boolean } | null)?.isJustFinished === true
   const loaded = useLiveQuery(() => loadSession(sessionId), [sessionId])
   if (loaded === undefined) return null
   if (loaded.status !== 'finished') return <NotFound isActive={loaded.status === 'active'} />
@@ -60,6 +63,12 @@ export default function SessionDetailPage() {
           {formatVolume(calculateVolumeKg(detail.exercises), unit)}
         </p>
       </header>
+      {isJustFinished && (
+        <section aria-label="Workout complete" className="flex flex-col gap-2">
+          <h2 className="text-lg font-semibold text-primary">Workout complete</h2>
+          <QuoteCard seed={`${session.id}-done`} />
+        </section>
+      )}
       {detail.exercises.map((entry) => (
         <ExerciseCard
           key={entry.sessionExercise.id}

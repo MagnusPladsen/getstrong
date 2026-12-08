@@ -4,6 +4,7 @@ import { Link } from 'react-router'
 const LINKS = [
   { to: '/progress', label: 'Progress' },
   { to: '/journal', label: 'Journal' },
+  { to: '/help', label: 'Help' },
   { to: '/settings', label: 'Settings' },
   { to: '/templates', label: 'Templates' },
 ]
