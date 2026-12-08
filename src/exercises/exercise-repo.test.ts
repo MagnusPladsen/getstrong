@@ -166,3 +166,18 @@ describe('custom exercises', () => {
     expect((await getExercise(db, created.id))?.name).toBe('Sled Push')
   })
 })
+
+describe('set type lock', () => {
+  it('should refuse a new set type once the exercise has logged sets', async () => {
+    const exercise = await createCustomExercise(db, {
+      name: 'Sled Push',
+      group: 'legs',
+      equipment: 'other',
+      setType: 'weight_reps',
+      primaryMuscles: [],
+      secondaryMuscles: [],
+    })
+    await db.sets.add({ id: 's1', sessionId: 'x', sessionExerciseId: 'y', exerciseId: exercise.id, order: 0, done: true })
+    await expect(updateCustomExercise(db, exercise.id, { setType: 'time' })).rejects.toThrow("can't change")
+  })
+})

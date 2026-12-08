@@ -66,6 +66,10 @@ export async function createCustomExercise(db: GetStrongDb, input: CustomExercis
   return exercise
 }
 
+export async function hasLoggedSets(db: GetStrongDb, exerciseId: string): Promise<boolean> {
+  return (await db.sets.where('exerciseId').equals(exerciseId).count()) > 0
+}
+
 export async function updateCustomExercise(
   db: GetStrongDb,
   id: string,
@@ -74,6 +78,9 @@ export async function updateCustomExercise(
   const exercise = await db.exercises.get(id)
   if (!exercise?.isCustom) throw new Error('Only custom exercises can be edited')
   const changes = { ...patch }
+  if (patch.setType !== undefined && patch.setType !== exercise.setType && (await hasLoggedSets(db, id))) {
+    throw new Error("The set type can't change once the exercise has been logged")
+  }
   if (patch.name !== undefined) {
     changes.name = patch.name.trim()
     await assertNameIsAvailable(db, changes.name, id)

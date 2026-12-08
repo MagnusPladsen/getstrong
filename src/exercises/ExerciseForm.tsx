@@ -16,6 +16,7 @@ const DEFAULT_EQUIPMENT = 'other'
 export interface ExerciseFormProps {
   initialValue?: CustomExerciseInput
   submitLabel: string
+  isSetTypeLocked?: boolean
   onSubmit: (input: CustomExerciseInput) => Promise<void>
 }
 
@@ -48,7 +49,7 @@ function MuscleChips({ title, selected, onToggle }: MuscleChipsProps) {
 
 const FIELD_CLASS = 'min-h-11 rounded-lg border border-border bg-card px-3'
 
-export default function ExerciseForm({ initialValue, submitLabel, onSubmit }: ExerciseFormProps) {
+export default function ExerciseForm({ initialValue, submitLabel, isSetTypeLocked = false, onSubmit }: ExerciseFormProps) {
   const [name, setName] = useState(initialValue?.name ?? '')
   const [group, setGroup] = useState<MuscleGroup>(initialValue?.group ?? MUSCLE_GROUPS[0])
   const [equipment, setEquipment] = useState(initialValue?.equipment ?? '')
@@ -120,6 +121,8 @@ export default function ExerciseForm({ initialValue, submitLabel, onSubmit }: Ex
         Set type
         <select
           value={setType}
+          disabled={isSetTypeLocked}
+          aria-describedby={isSetTypeLocked ? 'set-type-locked' : undefined}
           onChange={(event) => setSetType(event.target.value as SetType)}
           className={FIELD_CLASS}
         >
@@ -129,6 +132,11 @@ export default function ExerciseForm({ initialValue, submitLabel, onSubmit }: Ex
             </option>
           ))}
         </select>
+        {isSetTypeLocked && (
+          <span id="set-type-locked" className="text-sm text-muted-foreground">
+            Locked because this exercise has logged sets. Create a new exercise to track it differently.
+          </span>
+        )}
       </label>
       <MuscleChips title="Primary muscles" selected={primaryMuscles} onToggle={togglePrimary} />
       <MuscleChips title="Secondary muscles" selected={secondaryMuscles} onToggle={toggleSecondary} />

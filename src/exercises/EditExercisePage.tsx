@@ -2,15 +2,16 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { useNavigate, useParams } from 'react-router'
 import { db } from '@/db/db'
 import ExerciseForm from './ExerciseForm'
-import { archiveExercise, getExercise, updateCustomExercise, type CustomExerciseInput } from './exercise-repo'
+import { archiveExercise, getExercise, hasLoggedSets, updateCustomExercise, type CustomExerciseInput } from './exercise-repo'
 import { BackButton } from '@/components/BackButton'
 
 export default function EditExercisePage() {
   const { exerciseId = '' } = useParams()
   const navigate = useNavigate()
   const exercise = useLiveQuery(async () => (await getExercise(db, exerciseId)) ?? null, [exerciseId])
+  const isSetTypeLocked = useLiveQuery(() => hasLoggedSets(db, exerciseId), [exerciseId])
 
-  if (exercise === undefined) return null
+  if (exercise === undefined || isSetTypeLocked === undefined) return null
   if (exercise === null || !exercise.isCustom) return <p className="p-4">Exercise not found</p>
 
   async function handleSubmit(input: CustomExerciseInput) {
@@ -28,7 +29,7 @@ export default function EditExercisePage() {
     <main className="mx-auto flex max-w-xl flex-col gap-4 p-4">
       <BackButton fallback="/exercises" label="Exercises" />
       <h1 className="text-2xl font-bold">Edit exercise</h1>
-      <ExerciseForm initialValue={exercise} submitLabel="Save changes" onSubmit={handleSubmit} />
+      <ExerciseForm initialValue={exercise} submitLabel="Save changes" isSetTypeLocked={isSetTypeLocked} onSubmit={handleSubmit} />
       <button type="button" onClick={handleArchive} className="min-h-11 rounded-lg border border-border px-4">
         Archive exercise
       </button>
