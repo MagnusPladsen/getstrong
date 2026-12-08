@@ -54,3 +54,12 @@ test('readStoredTheme falls back to Volt for a junk stored value', () => {
   expect(readStoredTheme()).toBe('volt')
   localStorage.removeItem('gs-theme')
 })
+
+test('should use the default iOS status bar style when the theme is light', () => {
+  const meta = document.createElement('meta')
+  meta.name = 'apple-mobile-web-app-status-bar-style'
+  document.head.append(meta)
+  applyTheme('sage-light', document.documentElement)
+  expect(meta.content).toBe('default')
+  meta.remove()
+})

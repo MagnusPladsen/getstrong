@@ -82,5 +82,7 @@ export async function updateCustomExercise(
 }
 
 export async function archiveExercise(db: GetStrongDb, id: string): Promise<void> {
+  const exercise = await db.exercises.get(id)
+  if (!exercise?.isCustom) throw new Error('Only custom exercises can be archived')
   await db.exercises.update(id, { archived: true })
 }

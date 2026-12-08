@@ -18,6 +18,7 @@ export default function ElapsedTimer({ startedAt }: ElapsedTimerProps) {
   return (
     <time
       aria-label="Elapsed time"
+      dateTime={`PT${Math.max(0, Math.floor((now - startedAt) / 1000))}S`}
       className="font-display text-5xl font-bold tabular-nums"
     >
       {formatElapsed(now - startedAt)}

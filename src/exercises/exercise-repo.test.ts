@@ -128,6 +128,11 @@ describe('custom exercises', () => {
     expect(await getExercise(db, created.id)).toMatchObject({ name: 'Sled Push', equipment: 'prowler' })
   })
 
+  test('should refuse to archive a built-in exercise', async () => {
+    await db.exercises.add(makeExercise({ id: 'bench', name: 'Bench Press' }))
+    await expect(archiveExercise(db, 'bench')).rejects.toThrow('Only custom exercises can be archived')
+  })
+
   test('update applies name rules and refuses built-in exercises', async () => {
     const created = await createCustomExercise(db, customInput)
     await createCustomExercise(db, { ...customInput, name: 'Sled Pull' })

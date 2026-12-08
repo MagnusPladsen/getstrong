@@ -19,8 +19,13 @@ function usePublishBannerHeight() {
   const bannerRef = useRef<HTMLElement>(null)
   useEffect(() => {
     const root = document.documentElement
-    root.style.setProperty(BANNER_HEIGHT_VARIABLE, `${bannerRef.current?.offsetHeight ?? 0}px`)
+    const banner = bannerRef.current
+    const publishHeight = () => root.style.setProperty(BANNER_HEIGHT_VARIABLE, `${banner?.offsetHeight ?? 0}px`)
+    publishHeight()
+    const observer = typeof ResizeObserver === 'undefined' || !banner ? undefined : new ResizeObserver(publishHeight)
+    if (banner) observer?.observe(banner)
     return () => {
+      observer?.disconnect()
       root.style.removeProperty(BANNER_HEIGHT_VARIABLE)
     }
   }, [])

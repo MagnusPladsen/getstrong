@@ -10,7 +10,7 @@ export default function EditExercisePage() {
   const exercise = useLiveQuery(async () => (await getExercise(db, exerciseId)) ?? null, [exerciseId])
 
   if (exercise === undefined) return null
-  if (exercise === null) return <p className="p-4">Exercise not found</p>
+  if (exercise === null || !exercise.isCustom) return <p className="p-4">Exercise not found</p>
 
   async function handleSubmit(input: CustomExerciseInput) {
     await updateCustomExercise(db, exerciseId, input)

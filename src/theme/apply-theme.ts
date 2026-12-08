@@ -25,4 +25,7 @@ export function applyTheme(name: ThemeName, root: HTMLElement = document.documen
   document
     .querySelector('meta[name="theme-color"]')
     ?.setAttribute('content', colors.bg)
+  document
+    .querySelector('meta[name="apple-mobile-web-app-status-bar-style"]')
+    ?.setAttribute('content', isLight ? 'default' : 'black-translucent')
 }
