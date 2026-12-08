@@ -2,7 +2,7 @@ import type { GetStrongDb } from '@/db/db'
 
 export interface BackupFile {
   app: 'getstrong'
-  schemaVersion: 1
+  schemaVersion: number
   exportedAt: string
   tables: Record<string, unknown[]>
 }
@@ -10,7 +10,8 @@ export interface BackupFile {
 const NOT_A_BACKUP = 'This is not a GetStrong backup'
 const NEWER_VERSION = 'This backup is from a newer version of GetStrong'
 const DAMAGED_BACKUP = 'This backup is damaged and was not imported.'
-const SCHEMA_VERSION = 1
+const SCHEMA_VERSION = 2
+const TABLE_ADDED_IN_VERSION: Record<string, number> = { journal: 2 }
 const OBJECT_URL_LIFETIME_MS = 40_000
 const TRANSIENT_SETTING_KEYS = ['activeRest']
 
@@ -74,11 +75,18 @@ function parseBackup(db: GetStrongDb, json: string): Record<string, unknown[]> {
     throw new Error(NOT_A_BACKUP)
   }
   if (!isRecord(parsed) || parsed.app !== 'getstrong' || !isRecord(parsed.tables)) throw new Error(NOT_A_BACKUP)
-  const tables = parsed.tables
-  if (db.tables.some((table) => !Array.isArray(tables[table.name]))) throw new Error(NOT_A_BACKUP)
-  if (typeof parsed.schemaVersion !== 'number') throw new Error(NOT_A_BACKUP)
-  if (parsed.schemaVersion > SCHEMA_VERSION) throw new Error(NEWER_VERSION)
-  return tables as Record<string, unknown[]>
+  const backupVersion = parsed.schemaVersion
+  if (typeof backupVersion !== 'number') throw new Error(NOT_A_BACKUP)
+  if (backupVersion > SCHEMA_VERSION) throw new Error(NEWER_VERSION)
+  const tables: Record<string, unknown[]> = {}
+  for (const { name } of db.tables) {
+    const rows = parsed.tables[name]
+    const isNewerThanBackup = (TABLE_ADDED_IN_VERSION[name] ?? 1) > backupVersion
+    if (Array.isArray(rows)) tables[name] = rows
+    else if (isNewerThanBackup && rows === undefined) tables[name] = []
+    else throw new Error(NOT_A_BACKUP)
+  }
+  return tables
 }
 
 function replaceAllTables(db: GetStrongDb, tables: Record<string, unknown[]>): Promise<void> {

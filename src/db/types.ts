@@ -94,6 +94,18 @@ export interface StickyNote {
   updatedAt: number
 }
 
+export type JournalScore = 1 | 2 | 3 | 4 | 5
+
+export interface JournalEntry {
+  date: string
+  mood?: JournalScore
+  energy?: JournalScore
+  sleepHours?: number
+  bodyweightKg?: number
+  notes: string
+  updatedAt: number
+}
+
 export interface Setting {
   key: string
   value: unknown

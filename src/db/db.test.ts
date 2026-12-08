@@ -14,11 +14,12 @@ afterEach(async () => {
 })
 
 describe('createDb', () => {
-  it('opens with all seven tables', async () => {
+  it('opens with all eight tables', async () => {
     openDb = createDb('db-test-tables')
     await openDb.open()
     expect(openDb.tables.map((table) => table.name).sort()).toEqual([
       'exercises',
+      'journal',
       'sessionExercises',
       'sessions',
       'settings',

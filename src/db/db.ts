@@ -1,6 +1,7 @@
 import Dexie, { type EntityTable } from 'dexie'
 import type {
   Exercise,
+  JournalEntry,
   Session,
   SessionExercise,
   SetEntry,
@@ -17,6 +18,7 @@ export class GetStrongDb extends Dexie {
   sets!: EntityTable<SetEntry, 'id'>
   stickyNotes!: EntityTable<StickyNote, 'exerciseId'>
   settings!: EntityTable<Setting, 'key'>
+  journal!: EntityTable<JournalEntry, 'date'>
 
   constructor(name: string) {
     super(name)
@@ -29,6 +31,7 @@ export class GetStrongDb extends Dexie {
       stickyNotes: 'exerciseId',
       settings: 'key',
     })
+    this.version(2).stores({ journal: 'date' })
   }
 }
 

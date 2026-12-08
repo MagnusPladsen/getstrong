@@ -46,9 +46,13 @@ afterEach(async () => {
   await target.delete()
 })
 
+function emptyTablesWithout(skipped: string): Record<string, unknown[]> {
+  return Object.fromEntries(source.tables.filter((table) => table.name !== skipped).map((table) => [table.name, []]))
+}
+
 function validBackup(overrides: Record<string, unknown> = {}): string {
   const tables = Object.fromEntries(source.tables.map((table) => [table.name, [] as unknown[]]))
-  return JSON.stringify({ app: 'getstrong', schemaVersion: 1, exportedAt: 'now', tables, ...overrides })
+  return JSON.stringify({ app: 'getstrong', schemaVersion: 2, exportedAt: 'now', tables, ...overrides })
 }
 
 describe('exportData', () => {
@@ -56,7 +60,7 @@ describe('exportData', () => {
     await seed(source)
     const file = await exportData(source)
     expect(file.app).toBe('getstrong')
-    expect(file.schemaVersion).toBe(1)
+    expect(file.schemaVersion).toBe(2)
     expect(new Date(file.exportedAt).toISOString()).toBe(file.exportedAt)
     expect(Object.keys(file.tables).sort()).toEqual(source.tables.map((table) => table.name).sort())
     expect(file.tables.settings).toEqual([{ key: 'unit', value: 'lb' }])
@@ -76,6 +80,13 @@ describe('round trip', () => {
   })
 })
 
+describe('older backups', () => {
+  it('should import a version-1 backup that has no journal table', async () => {
+    const json = validBackup({ schemaVersion: 1, tables: emptyTablesWithout('journal') })
+    await expect(importData(target, json)).resolves.toEqual({ sessions: 0, exercises: 0 })
+  })
+})
+
 describe('invalid imports leave existing rows unchanged', () => {
   const cases: [string, () => string, string][] = [
     ['invalid JSON', () => 'not json{', NOT_A_BACKUP],
@@ -83,7 +94,8 @@ describe('invalid imports leave existing rows unchanged', () => {
     ['tables not an object', () => validBackup({ tables: 'x' }), NOT_A_BACKUP],
     ['a missing table', () => validBackup({ tables: { exercises: [] } }), NOT_A_BACKUP],
     ['schemaVersion not a number', () => validBackup({ schemaVersion: '1' }), NOT_A_BACKUP],
-    ['schemaVersion 2', () => validBackup({ schemaVersion: 2 }), NEWER_VERSION],
+    ['schemaVersion 3', () => validBackup({ schemaVersion: 3 }), NEWER_VERSION],
+    ['a version-2 backup without the journal table', () => validBackup({ tables: { ...emptyTablesWithout('journal') } }), NOT_A_BACKUP],
   ]
   it.each(cases)('%s', async (_name, buildJson, message) => {
     await target.exercises.add(customExercise)
@@ -95,7 +107,7 @@ describe('invalid imports leave existing rows unchanged', () => {
     await target.exercises.add(customExercise)
     const tables = Object.fromEntries(source.tables.map((table) => [table.name, [] as unknown[]]))
     tables.exercises = [{ name: 'no primary key' }]
-    const json = JSON.stringify({ app: 'getstrong', schemaVersion: 1, exportedAt: 'now', tables })
+    const json = JSON.stringify({ app: 'getstrong', schemaVersion: 2, exportedAt: 'now', tables })
     await expect(importData(target, json)).rejects.toThrow('This backup is damaged and was not imported.')
     expect(await target.exercises.toArray()).toEqual([customExercise])
   })
@@ -105,7 +117,7 @@ describe('invalid imports leave existing rows unchanged', () => {
     const tables = Object.fromEntries(source.tables.map((table) => [table.name, [] as unknown[]]))
     tables.exercises = [{ ...customExercise, id: 'new-1' }]
     tables.sessions = [{ id: 'dup' }, { id: 'dup' }]
-    const json = JSON.stringify({ app: 'getstrong', schemaVersion: 1, exportedAt: 'now', tables })
+    const json = JSON.stringify({ app: 'getstrong', schemaVersion: 2, exportedAt: 'now', tables })
     await expect(importData(target, json)).rejects.toThrow('This backup is damaged and was not imported.')
     expect(await target.exercises.toArray()).toEqual([customExercise])
     expect(await target.sessions.count()).toBe(0)
