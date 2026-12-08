@@ -8,6 +8,8 @@ import type { WeightUnit } from '@/lib/units'
 import { useDraft } from '@/lib/use-draft'
 import { unlockRestAudio } from '@/rest-timer/rest-alert'
 import { setExerciseNote } from './notes-repo'
+import type { Suggestion } from './progression'
+import { ProgressionHint } from './ProgressionHint'
 import {
   addSet,
   moveExercise,
@@ -27,6 +29,7 @@ interface ExerciseCardProps {
   sets: SetEntry[]
   previousSets: SetEntry[]
   stickyNote: string
+  suggestion?: Suggestion
   unit: WeightUnit
   onSetCompleted?: (set: SetEntry) => void
 }
@@ -78,6 +81,7 @@ export default function ExerciseCard({
   sets,
   previousSets,
   stickyNote,
+  suggestion,
   unit,
   onSetCompleted,
 }: ExerciseCardProps) {
@@ -116,6 +120,9 @@ export default function ExerciseCard({
         />
       </header>
       {stickyNote.trim() !== '' && <StickyNoteBanner text={stickyNote} />}
+      {suggestion && (
+        <ProgressionHint suggestion={suggestion} exercise={exercise} sessionExerciseId={sessionExercise.id} unit={unit} />
+      )}
       {isNoteVisible && <ExerciseNoteField sessionExercise={sessionExercise} exerciseName={exercise.name} />}
       <table className="w-full table-fixed border-collapse">
         <SetTableHeader setType={exercise.setType} unit={unit} />

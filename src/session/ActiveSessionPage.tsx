@@ -14,6 +14,8 @@ import ExerciseCard from './ExerciseCard'
 import ExercisePicker from './ExercisePicker'
 import { getStickyNote } from './notes-repo'
 import { getPreviousSets } from './prefill'
+import { suggestProgression, type Suggestion } from './progression'
+import { loadExerciseHistory } from '@/progress/progress-data'
 import {
   addExerciseToSession,
   calculateVolumeKg,
@@ -31,6 +33,7 @@ interface ActiveWorkout {
   detail: SessionDetail
   previousSetsByExercise: Map<string, SetEntry[]>
   stickyNotesByExercise: Map<string, string>
+  suggestionsByExercise: Map<string, Suggestion | undefined>
   unit: WeightUnit
 }
 
@@ -41,10 +44,18 @@ async function loadActiveWorkout(): Promise<ActiveWorkout | null> {
   const exerciseIds = [...new Set(detail.exercises.map((entry) => entry.exercise.id))]
   const previousSets = await Promise.all(exerciseIds.map((id) => getPreviousSets(db, id, session.id)))
   const stickyNotes = await Promise.all(exerciseIds.map((id) => getStickyNote(db, id)))
+  const histories = await Promise.all(exerciseIds.map((id) => loadExerciseHistory(db, id)))
+  const exerciseById = new Map(detail.exercises.map((entry) => [entry.exercise.id, entry.exercise]))
   return {
     detail,
     previousSetsByExercise: new Map(exerciseIds.map((id, index) => [id, previousSets[index]])),
     stickyNotesByExercise: new Map(exerciseIds.map((id, index) => [id, stickyNotes[index]])),
+    suggestionsByExercise: new Map(
+      exerciseIds.map((id, index) => {
+        const exercise = exerciseById.get(id)
+        return [id, exercise ? suggestProgression(exercise, histories[index]) : undefined]
+      }),
+    ),
     unit: await getSetting<WeightUnit>(db, 'unit', 'kg'),
   }
 }
@@ -198,6 +209,7 @@ function ActiveWorkoutView({ workout, onSetCompleted }: ActiveWorkoutViewProps) 
           sets={entry.sets}
           previousSets={workout.previousSetsByExercise.get(entry.exercise.id) ?? []}
           stickyNote={workout.stickyNotesByExercise.get(entry.exercise.id) ?? ''}
+          suggestion={workout.suggestionsByExercise.get(entry.exercise.id)}
           unit={unit}
           onSetCompleted={handleSetCompleted}
         />

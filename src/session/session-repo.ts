@@ -1,7 +1,7 @@
 import { newId, type GetStrongDb } from '@/db/db'
 import type { Exercise, Session, SessionExercise, SetEntry, SetKind, TemplateExercise } from '@/db/types'
 import { JOG_WARMUP_SECONDS } from '@/exercises/default-templates'
-import { buildPrefilledSet, defaultSetPlan, getPreviousSets, planSets, type SetPlan } from './prefill'
+import { buildPrefilledSet, buildWarmupValues, defaultSetPlan, getPreviousSets, planSets, type SetPlan } from './prefill'
 
 type Direction = 'up' | 'down'
 type SetValues = Pick<SetEntry, 'weightKg' | 'reps' | 'durationSec' | 'distanceM'>
@@ -266,6 +266,21 @@ export function setSetKind(db: GetStrongDb, setId: string, kind: SetKind): Promi
 
 export function isWorkingSet(set: SetEntry): boolean {
   return set.kind !== 'warmup'
+}
+
+export function applyTargetWeight(db: GetStrongDb, sessionExerciseId: string, weightKg: number, reps: number): Promise<void> {
+  return db.transaction('rw', [db.sets, db.exercises], async () => {
+    const sets = (await listSets(db, sessionExerciseId)).filter((set) => !set.done)
+    const exercise = sets[0] ? await db.exercises.get(sets[0].exerciseId) : undefined
+    const warmups = sets.filter((set) => set.kind === 'warmup')
+    const changed = sets.map((set): SetEntry => {
+      if (set.kind !== 'warmup') return { ...set, weightKg, reps, isPrefilled: true }
+      if (exercise?.isAssisted) return set
+      const values = buildWarmupValues(weightKg, warmups.indexOf(set), warmups.length)
+      return { ...set, ...values, isPrefilled: true }
+    })
+    await db.sets.bulkPut(changed)
+  })
 }
 
 export function removeSet(db: GetStrongDb, setId: string): Promise<void> {

@@ -3,6 +3,7 @@ import type { Exercise, SetEntry, Template } from '@/db/types'
 import {
   addExerciseToSession,
   addSet,
+  applyTargetWeight,
   countSetsToDrop,
   deleteSession,
   discardSession,
@@ -608,5 +609,30 @@ describe('set plans', () => {
     }
     await finishSession(db, session.id, 2000)
     expect((await listFinishedSessions(db))[0].volumeKg).toBe(500)
+  })
+
+  it('should set working sets to the target weight and rescale warm-ups when applying a suggestion', async () => {
+    const exercise = makeExercise('Press')
+    await db.exercises.add(exercise)
+    const session = await startSession(db, {})
+    const added = await addExerciseToSession(db, session.id, exercise.id, { sets: 2, warmupSets: 1 })
+    await applyTargetWeight(db, added.id, 60, 8)
+    const sets = await db.sets.where('sessionExerciseId').equals(added.id).sortBy('order')
+    expect(sets.map((row) => [row.kind ?? 'normal', row.weightKg, row.reps])).toEqual([
+      ['warmup', 30, 10],
+      ['normal', 60, 8],
+    ])
+  })
+
+  it('should leave done sets alone when applying a suggestion', async () => {
+    const exercise = makeExercise('Curl')
+    await db.exercises.add(exercise)
+    const session = await startSession(db, {})
+    const added = await addExerciseToSession(db, session.id, exercise.id, { sets: 2, warmupSets: 0 })
+    const [first] = await db.sets.where('sessionExerciseId').equals(added.id).sortBy('order')
+    await updateSet(db, first.id, { weightKg: 20, reps: 10 })
+    await toggleSetDone(db, first.id)
+    await applyTargetWeight(db, added.id, 25, 8)
+    expect((await db.sets.get(first.id))?.weightKg).toBe(20)
   })
 })
