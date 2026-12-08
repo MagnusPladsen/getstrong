@@ -7,6 +7,7 @@ import { cn } from '@/lib/utils'
 import { THEMES, type ThemeName } from '@/theme/themes'
 import { useTheme } from '@/theme/use-theme'
 import { exportData, importData, saveBackup } from './backup'
+import InstallAppSection from './InstallAppSection'
 import { getSetting, setSetting } from './settings-repo'
 
 const REST_MIN_SEC = 30
@@ -184,6 +185,9 @@ export default function SettingsPage() {
   return (
     <main className="mx-auto flex max-w-xl flex-col gap-6 p-4">
       <h1 className="text-2xl font-bold">Settings</h1>
+      <Section title="Install app">
+        <InstallAppSection actionButtonClass={actionButtonClass} />
+      </Section>
       <Section title="Theme">
         <ThemePicker />
       </Section>
