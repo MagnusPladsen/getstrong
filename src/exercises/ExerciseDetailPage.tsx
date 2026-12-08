@@ -2,6 +2,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { Link, useParams } from 'react-router'
 import { db } from '@/db/db'
 import { ProgressSection } from '@/progress/ProgressSection'
+import { RepMaxSection } from '@/progress/RepMaxSection'
 import type { Muscle } from '@/db/types'
 import { getExercise } from './exercise-repo'
 import { MuscleDiagram } from './MuscleDiagram'
@@ -62,6 +63,7 @@ export default function ExerciseDetailPage() {
       <div className="flex flex-col gap-4">
         <StickyNoteEditor key={exercise.id} exerciseId={exercise.id} />
         <ProgressSection key={`progress-${exercise.id}`} exercise={exercise} />
+        <RepMaxSection key={`rep-max-${exercise.id}`} exercise={exercise} />
         <ExerciseHistorySection key={`history-${exercise.id}`} exercise={exercise} />
         {exercise.instructions.length > 0 && (
           <section aria-label="How to" className="flex flex-col gap-2">

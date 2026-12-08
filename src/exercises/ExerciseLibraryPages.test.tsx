@@ -146,3 +146,14 @@ test('should list past workouts newest first and reveal older ones on request', 
   await userEvent.click(within(history).getByRole('button', { name: 'Show 1 older workout' }))
   expect(within(history).getAllByRole('link')).toHaveLength(6)
 })
+
+test('should show rep maxes estimated from the best logged set', async () => {
+  await Promise.all([db.sessions.clear(), db.sets.clear()])
+  await db.sessions.add({ id: 's1', name: 'Push', startedAt: 1, endedAt: 2, comment: '' })
+  await db.sets.add({ id: 'set1', sessionId: 's1', sessionExerciseId: 'row1', exerciseId: 'push-press', order: 0, weightKg: 90, reps: 10, done: true })
+  renderAt('/exercises/push-press')
+
+  const section = await screen.findByRole('region', { name: 'Rep maxes' })
+  expect(within(section).getByText('1 rep').nextSibling).toHaveTextContent('120')
+  expect(within(section).getByText('10 reps').nextSibling).toHaveTextContent('90')
+})

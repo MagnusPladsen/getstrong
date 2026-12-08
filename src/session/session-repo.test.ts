@@ -141,6 +141,34 @@ test('getActiveSession ignores finished sessions', async () => {
   expect(await getActiveSession(db)).toBeUndefined()
 })
 
+test('should copy exercises, set counts and supersets when repeating a workout', async () => {
+  const bench = makeExercise('Bench')
+  const fly = makeExercise('Fly')
+  const curl = makeExercise('Curl')
+  await db.exercises.bulkAdd([bench, fly, curl])
+  const earlier = await startSession(db, { now: 1 })
+  await db.sessions.update(earlier.id, { name: 'Push Day' })
+  await addExerciseToSession(db, earlier.id, bench.id, { sets: 3, warmupSets: 1 })
+  const flyRow = await addExerciseToSession(db, earlier.id, fly.id, SINGLE_SET)
+  await addExerciseToSession(db, earlier.id, curl.id, SINGLE_SET)
+  await linkSupersetWithNext(db, flyRow.id)
+  for (const set of await db.sets.where('sessionId').equals(earlier.id).toArray()) await toggleSetDone(db, set.id)
+  await finishSession(db, earlier.id, 2)
+
+  const repeated = await startSession(db, { repeatSessionId: earlier.id, now: 3 })
+  const detail = await getSessionDetail(db, repeated.id)
+  expect(repeated.name).toBe('Push Day')
+  expect(detail.exercises.map((entry) => [entry.exercise.id, entry.sets.length])).toEqual([
+    [bench.id, 3],
+    [fly.id, 1],
+    [curl.id, 1],
+  ])
+  expect(detail.exercises[0].sets[0].kind).toBe('warmup')
+  const [, flyEntry, curlEntry] = detail.exercises.map((entry) => entry.sessionExercise.supersetId)
+  expect(flyEntry).toBeDefined()
+  expect(curlEntry).toBe(flyEntry)
+})
+
 test('addExerciseToSession appends an exercise with four sets, the first a warm-up', async () => {
   const bench = makeExercise('Bench')
   const fly = makeExercise('Fly')

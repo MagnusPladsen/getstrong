@@ -1,5 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { CopyPlus, PartyPopper } from 'lucide-react'
+import { CopyPlus, PartyPopper, RotateCcw } from 'lucide-react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import { db } from '@/db/db'
 import type { WeightUnit } from '@/lib/units'
@@ -9,7 +9,14 @@ import { loadSessionRecords, type ExerciseRecords } from '@/progress/personal-re
 import { PersonalRecordsSection } from '@/progress/PersonalRecordsSection'
 import SessionCommentField from '@/session/SessionCommentField'
 import ExerciseCard from '@/session/ExerciseCard'
-import { calculateVolumeKg, deleteSession, getSessionDetail, type SessionDetail } from '@/session/session-repo'
+import {
+  calculateVolumeKg,
+  deleteSession,
+  getActiveSession,
+  getSessionDetail,
+  startSession,
+  type SessionDetail,
+} from '@/session/session-repo'
 import { buildSupersetLabels } from '@/session/superset'
 import { getSetting } from '@/settings/settings-repo'
 import { createTemplateFromSession } from '@/templates/template-repo'
@@ -67,6 +74,15 @@ export default function SessionDetailPage() {
     navigate('/history')
   }
 
+  async function handleRepeat() {
+    if (await getActiveSession(db)) {
+      window.alert('Finish or discard the workout in progress first.')
+      return
+    }
+    await startSession(db, { repeatSessionId: session.id })
+    navigate('/workout')
+  }
+
   async function handleSaveAsTemplate() {
     const template = await createTemplateFromSession(db, session.id)
     navigate(`/templates/${template.id}`)
@@ -109,14 +125,24 @@ export default function SessionDetailPage() {
         />
       ))}
       <SessionCommentField session={session} />
-      <button
-        type="button"
-        onClick={() => void handleSaveAsTemplate()}
-        className="flex min-h-12 items-center justify-center gap-2 rounded-xl border border-border bg-card px-4 font-medium"
-      >
-        <CopyPlus aria-hidden="true" className="size-5" />
-        Save as template
-      </button>
+      <div className="grid grid-cols-2 gap-2">
+        <button
+          type="button"
+          onClick={() => void handleRepeat()}
+          className="flex min-h-12 items-center justify-center gap-2 rounded-xl border border-border bg-card px-3 text-sm font-medium"
+        >
+          <RotateCcw aria-hidden="true" className="size-5" />
+          Repeat workout
+        </button>
+        <button
+          type="button"
+          onClick={() => void handleSaveAsTemplate()}
+          className="flex min-h-12 items-center justify-center gap-2 rounded-xl border border-border bg-card px-3 text-sm font-medium"
+        >
+          <CopyPlus aria-hidden="true" className="size-5" />
+          Save as template
+        </button>
+      </div>
       <button type="button" onClick={() => void handleDelete()} className="min-h-11 self-center text-sm text-destructive underline">
         Delete workout
       </button>

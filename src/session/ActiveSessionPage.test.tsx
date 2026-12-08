@@ -197,15 +197,41 @@ async function completeFirstSet() {
 
 test('completing a set starts a 90 s rest by default', async () => {
   await completeFirstSet()
-  expect(await screen.findByRole('region', { name: 'Rest timer' })).toBeInTheDocument()
-  expect(screen.getByText(/^1:(29|30)$/)).toBeInTheDocument()
+  const banner = await screen.findByRole('region', { name: 'Rest timer' })
+  expect(within(banner).getByText(/^1:(29|30)$/)).toBeInTheDocument()
   expect((await db.settings.get('activeRest'))?.value).toMatchObject({ durationSec: 90 })
 })
 
 test('completing a set uses the restDefaultSec setting', async () => {
   await db.settings.put({ key: 'restDefaultSec', value: 120 })
   await completeFirstSet()
-  expect(await screen.findByText(/^(1:59|2:00)$/)).toBeInTheDocument()
+  const banner = await screen.findByRole('region', { name: 'Rest timer' })
+  expect(within(banner).getByText(/^(1:59|2:00)$/)).toBeInTheDocument()
+})
+
+test('should use the rest chosen for the exercise when a set is completed', async () => {
+  await db.settings.put({ key: 'restByExercise', value: { bench: 180 } })
+  await completeFirstSet()
+  await waitFor(async () => expect((await db.settings.get('activeRest'))?.value).toMatchObject({ durationSec: 180 }))
+})
+
+test('should not start a rest when the exercise has its rest turned off', async () => {
+  await db.settings.put({ key: 'restByExercise', value: { bench: 0 } })
+  await completeFirstSet()
+  await waitFor(async () => expect((await db.sets.toArray())[0].done).toBe(true))
+  expect(screen.queryByRole('region', { name: 'Rest timer' })).not.toBeInTheDocument()
+})
+
+test('should save a rest time chosen on the exercise card', async () => {
+  const user = userEvent.setup()
+  await startWithBench()
+  renderWorkout()
+  const select = await screen.findByRole('combobox', { name: 'Rest after Bench Press' })
+  expect(select).toHaveDisplayValue('Default (1:30)')
+  await user.selectOptions(select, '2:00')
+  await waitFor(async () => expect((await db.settings.get('restByExercise'))?.value).toEqual({ bench: 120 }))
+  await user.selectOptions(select, 'Default (1:30)')
+  await waitFor(async () => expect((await db.settings.get('restByExercise'))?.value).toEqual({}))
 })
 
 test('skip clears the rest', async () => {

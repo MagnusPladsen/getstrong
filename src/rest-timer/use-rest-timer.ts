@@ -3,11 +3,10 @@ import { useCallback, useEffect, useMemo } from 'react'
 import { db } from '@/db/db'
 import { getSetting, setSetting } from '@/settings/settings-repo'
 import { playRestAlert } from './rest-alert'
+import { getDefaultRest } from './rest-options'
 import { adjustRest, isFinished, startRest, type RestTimerState } from './rest-timer'
 
 const ACTIVE_REST_KEY = 'activeRest'
-const DEFAULT_REST_KEY = 'restDefaultSec'
-const FALLBACK_REST_SEC = 90
 
 export interface RestTimerControls {
   start: (durationSec?: number) => void
@@ -40,7 +39,7 @@ function startDefaultRest(durationSec?: number) {
   return db.transaction('rw', db.sessions, db.settings, async () => {
     const hasActiveWorkout = (await db.sessions.filter((session) => session.endedAt === undefined).count()) > 0
     if (!hasActiveWorkout) return
-    const seconds = durationSec ?? (await getSetting<number>(db, DEFAULT_REST_KEY, FALLBACK_REST_SEC))
+    const seconds = durationSec ?? (await getDefaultRest(db))
     await setSetting(db, ACTIVE_REST_KEY, startRest(seconds, Date.now()))
   })
 }

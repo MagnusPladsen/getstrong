@@ -112,6 +112,27 @@ test('detail page saves the workout as a template and opens it in the editor', a
   expect(template.exercises).toEqual([{ exerciseId: 'bench', sets: 1 }])
 })
 
+test('detail page repeats the workout and opens it on the Workout tab', async () => {
+  const id = await seedFinished('Push Day', Date.now())
+  renderAt(`/history/${id}`)
+
+  await userEvent.click(await screen.findByRole('button', { name: 'Repeat workout' }))
+  expect(await screen.findByRole('button', { name: 'Finish' })).toBeInTheDocument()
+  expect(screen.getByRole('heading', { level: 1, name: 'Push Day' })).toBeInTheDocument()
+  expect(screen.getByRole('region', { name: 'Bench Press' })).toBeInTheDocument()
+})
+
+test('detail page refuses to repeat while another workout is active', async () => {
+  const id = await seedFinished('Push Day', Date.now() - 60 * MINUTE_MS)
+  await startSession(db, {})
+  vi.spyOn(window, 'alert').mockImplementation(() => {})
+  renderAt(`/history/${id}`)
+
+  await userEvent.click(await screen.findByRole('button', { name: 'Repeat workout' }))
+  expect(window.alert).toHaveBeenCalledWith('Finish or discard the workout in progress first.')
+  expect(await db.sessions.count()).toBe(2)
+})
+
 test('unknown id shows not found and an active session links to the workout tab', async () => {
   const unknown = renderAt('/history/nope')
   expect(await screen.findByText('Workout not found')).toBeInTheDocument()

@@ -5,6 +5,7 @@ import { Link, useNavigate } from 'react-router'
 import { db } from '@/db/db'
 import type { Exercise, SetEntry } from '@/db/types'
 import { kgToDisplay, type WeightUnit } from '@/lib/units'
+import { getDefaultRest, getExerciseRests, REST_OFF } from '@/rest-timer/rest-options'
 import { useRestTimerControls } from '@/rest-timer/rest-timer-context'
 import { getSetting } from '@/settings/settings-repo'
 import { listTemplates } from '@/templates/template-repo'
@@ -38,6 +39,8 @@ interface ActiveWorkout {
   suggestionsByExercise: Map<string, Suggestion | undefined>
   unit: WeightUnit
   showRpe: boolean
+  exerciseRests: Map<string, number>
+  defaultRestSec: number
 }
 
 async function loadActiveWorkout(): Promise<ActiveWorkout | null> {
@@ -61,6 +64,8 @@ async function loadActiveWorkout(): Promise<ActiveWorkout | null> {
     ),
     unit: await getSetting<WeightUnit>(db, 'unit', 'kg'),
     showRpe: await getSetting<boolean>(db, 'showRpe', false),
+    exerciseRests: await getExerciseRests(db),
+    defaultRestSec: await getDefaultRest(db),
   }
 }
 
@@ -168,7 +173,8 @@ function ActiveWorkoutView({ workout, onSetCompleted }: ActiveWorkoutViewProps) 
   const supersetLabels = buildSupersetLabels(sessionExercises)
 
   function handleSetCompleted(set: SetEntry) {
-    if (isLastInSuperset(sessionExercises, set.sessionExerciseId)) restTimer.start()
+    const restSec = workout.exerciseRests.get(set.exerciseId)
+    if (restSec !== REST_OFF && isLastInSuperset(sessionExercises, set.sessionExerciseId)) restTimer.start(restSec)
     onSetCompleted?.(set)
   }
 
@@ -234,6 +240,7 @@ function ActiveWorkoutView({ workout, onSetCompleted }: ActiveWorkoutViewProps) 
           supersetLabel={supersetLabels.get(entry.sessionExercise.id)}
           canLinkNext={canLinkWithNext(sessionExercises, entry.sessionExercise.id)}
           onSetCompleted={handleSetCompleted}
+          rest={{ customSec: workout.exerciseRests.get(entry.exercise.id), defaultSec: workout.defaultRestSec }}
           onReplace={() => handleReplace(entry.sessionExercise.id, entry.exercise, entry.sets)}
         />
       ))}

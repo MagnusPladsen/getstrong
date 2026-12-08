@@ -13,15 +13,7 @@ import { exportWorkoutCsv } from './csv-export'
 import { getSetting, setSetting } from './settings-repo'
 import { BackButton } from '@/components/BackButton'
 import { formatDuration } from '@/lib/parse-number'
-
-const REST_MIN_SEC = 30
-const REST_MAX_SEC = 300
-const REST_STEP_SEC = 15
-const DEFAULT_REST_SEC = 90
-const REST_OPTIONS = Array.from(
-  { length: (REST_MAX_SEC - REST_MIN_SEC) / REST_STEP_SEC + 1 },
-  (_, index) => REST_MIN_SEC + index * REST_STEP_SEC,
-)
+import { DEFAULT_REST_SETTING, getDefaultRest, REST_OPTIONS } from '@/rest-timer/rest-options'
 
 const STORAGE_MESSAGES: Record<PersistenceStatus, string> = {
   granted: "Storage is persistent — your data won't be cleared automatically.",
@@ -97,7 +89,7 @@ function RestDefaultSelect({ seconds }: { seconds: number }) {
       Rest timer default
       <select
         value={seconds}
-        onChange={(event) => void setSetting(db, 'restDefaultSec', Number(event.target.value))}
+        onChange={(event) => void setSetting(db, DEFAULT_REST_SETTING, Number(event.target.value))}
         className="min-h-11 rounded-lg border border-border bg-card px-3"
       >
         {REST_OPTIONS.map((option) => (
@@ -189,7 +181,7 @@ function StorageSection() {
 export default function SettingsPage() {
   const preferences = useLiveQuery(async () => ({
     unit: await getSetting<WeightUnit>(db, 'unit', 'kg'),
-    restSeconds: await getSetting<number>(db, 'restDefaultSec', DEFAULT_REST_SEC),
+    restSeconds: await getDefaultRest(db),
     showRpe: await getSetting<boolean>(db, 'showRpe', false),
   }), [])
   if (preferences === undefined) return null

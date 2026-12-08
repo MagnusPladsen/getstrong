@@ -5,6 +5,7 @@ import { db } from '@/db/db'
 import type { Exercise, SessionExercise, SetEntry } from '@/db/types'
 import { formatMuscleLabel } from '@/exercises/muscles'
 import { kgToDisplay, type WeightUnit } from '@/lib/units'
+import { ExerciseRestSelect } from '@/rest-timer/ExerciseRestSelect'
 import PlateSheet from '@/plates/PlateSheet'
 import { useDraft } from '@/lib/use-draft'
 import { cn } from '@/lib/utils'
@@ -43,6 +44,7 @@ interface ExerciseCardProps {
   canLinkNext?: boolean
   onSetCompleted?: (set: SetEntry) => void
   onReplace?: () => void
+  rest?: { customSec?: number; defaultSec: number }
 }
 
 function StickyNoteBanner({ text }: { text: string }) {
@@ -117,6 +119,7 @@ export default function ExerciseCard({
   canLinkNext = false,
   onSetCompleted,
   onReplace,
+  rest,
 }: ExerciseCardProps) {
   const [isEditingNote, setIsEditingNote] = useState(false)
   const [isPlateSheetOpen, setIsPlateSheetOpen] = useState(false)
@@ -148,13 +151,23 @@ export default function ExerciseCard({
             <p className="text-xs font-bold uppercase tracking-wide text-primary">{supersetLabel}</p>
           )}
           <h2 id={headingId} className="text-lg font-bold text-primary">{exercise.name}</h2>
-          <ul className="flex flex-wrap gap-1">
-            {exercise.primaryMuscles.map((muscle) => (
-              <li key={muscle} className="rounded-full bg-muted px-2 py-0.5 text-xs">
-                {formatMuscleLabel(muscle)}
-              </li>
-            ))}
-          </ul>
+          <div className="flex items-center justify-between gap-2">
+            <ul className="flex flex-wrap gap-1">
+              {exercise.primaryMuscles.map((muscle) => (
+                <li key={muscle} className="rounded-full bg-muted px-2 py-0.5 text-xs">
+                  {formatMuscleLabel(muscle)}
+                </li>
+              ))}
+            </ul>
+            {rest && (
+              <ExerciseRestSelect
+                exerciseId={exercise.id}
+                exerciseName={exercise.name}
+                customSec={rest.customSec}
+                defaultSec={rest.defaultSec}
+              />
+            )}
+          </div>
         </div>
         <div className="flex items-center">
           {hasPlates && (
