@@ -682,3 +682,19 @@ describe('supersets and RPE', () => {
     expect((await db.sets.get(set.id))?.rpe).toBeUndefined()
   })
 })
+
+describe('template supersets', () => {
+  it('should start linked template exercises as one superset', async () => {
+    const press = makeExercise('Press')
+    const row = makeExercise('Row')
+    const template = await seedTemplate([press, row], {
+      exercises: [
+        { exerciseId: press.id, sets: 1, supersetId: 'template-group' },
+        { exerciseId: row.id, sets: 1, supersetId: 'template-group' },
+      ],
+    })
+    const session = await startSession(db, { templateId: template.id })
+    const rows = await db.sessionExercises.where('sessionId').equals(session.id).sortBy('order')
+    expect(rows[0].supersetId !== undefined && rows[0].supersetId === rows[1].supersetId).toBe(true)
+  })
+})

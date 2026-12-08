@@ -122,7 +122,15 @@ async function addTemplateExercises(
   sessionId: string,
   entries: (TemplateExercise & { isAssisted: boolean })[],
 ): Promise<void> {
-  const sessionExercises = entries.map((entry, order) => createSessionExercise(sessionId, entry.exerciseId, order))
+  const sessionSupersetIds = new Map<string, string>()
+  const sessionExercises = entries.map((entry, order) => {
+    const sessionExercise = createSessionExercise(sessionId, entry.exerciseId, order)
+    if (entry.supersetId) {
+      if (!sessionSupersetIds.has(entry.supersetId)) sessionSupersetIds.set(entry.supersetId, newId())
+      sessionExercise.supersetId = sessionSupersetIds.get(entry.supersetId)
+    }
+    return sessionExercise
+  })
   const sets: SetEntry[] = []
   for (const [index, sessionExercise] of sessionExercises.entries()) {
     const previous = await getPreviousSets(db, sessionExercise.exerciseId, sessionId)

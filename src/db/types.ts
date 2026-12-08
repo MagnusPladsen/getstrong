@@ -53,6 +53,7 @@ export interface TemplateExercise {
   sets: number
   warmupSets?: number
   durationSec?: number
+  supersetId?: string
 }
 
 export interface Template {

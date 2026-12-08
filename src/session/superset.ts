@@ -14,13 +14,43 @@ export function canLinkWithNext(exercises: SessionExercise[], sessionExerciseId:
   return exercises[index].supersetId === undefined || exercises[index].supersetId !== next.supersetId
 }
 
-export function buildSupersetLabels(exercises: SessionExercise[]): Map<string, string> {
+interface SupersetMember {
+  supersetId?: string
+}
+
+export function labelSupersets(entries: SupersetMember[]): (string | undefined)[] {
   const letters = new Map<string, string>()
-  const labels = new Map<string, string>()
-  for (const row of exercises) {
-    if (!row.supersetId) continue
-    if (!letters.has(row.supersetId)) letters.set(row.supersetId, String.fromCharCode(65 + letters.size))
-    labels.set(row.id, `Superset ${letters.get(row.supersetId)}`)
-  }
-  return labels
+  return entries.map(({ supersetId }) => {
+    if (!supersetId) return undefined
+    if (!letters.has(supersetId)) letters.set(supersetId, String.fromCharCode(65 + letters.size))
+    return `Superset ${letters.get(supersetId)}`
+  })
+}
+
+export function buildSupersetLabels(exercises: SessionExercise[]): Map<string, string> {
+  const labels = labelSupersets(exercises)
+  return new Map(exercises.flatMap((row, index) => (labels[index] ? [[row.id, labels[index]] as const] : [])))
+}
+
+function withoutSuperset<Entry extends SupersetMember>(entry: Entry): Entry {
+  const copy = { ...entry }
+  delete copy.supersetId
+  return copy
+}
+
+export function dropLoneSupersets<Entry extends SupersetMember>(entries: Entry[]): Entry[] {
+  const counts = new Map<string, number>()
+  for (const { supersetId } of entries) if (supersetId) counts.set(supersetId, (counts.get(supersetId) ?? 0) + 1)
+  return entries.map((entry) => (entry.supersetId && counts.get(entry.supersetId) === 1 ? withoutSuperset(entry) : entry))
+}
+
+export function linkEntryWithNext<Entry extends SupersetMember>(entries: Entry[], index: number, newId: () => string): Entry[] {
+  const next = entries[index + 1]
+  if (!entries[index] || !next) return entries
+  const supersetId = entries[index].supersetId ?? next.supersetId ?? newId()
+  return entries.map((entry, at) => (at === index || at === index + 1 ? { ...entry, supersetId } : entry))
+}
+
+export function leaveEntrySuperset<Entry extends SupersetMember>(entries: Entry[], index: number): Entry[] {
+  return dropLoneSupersets(entries.map((entry, at) => (at === index ? withoutSuperset(entry) : entry)))
 }

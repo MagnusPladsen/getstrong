@@ -1,14 +1,16 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { ArrowDown, ArrowUp, Minus, Plus, Trash2 } from 'lucide-react'
+import { ArrowDown, ArrowUp, Link2, Minus, Plus, Trash2, Unlink } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
-import { db } from '@/db/db'
+import { db, newId } from '@/db/db'
 import type { Exercise, Template } from '@/db/types'
 import ExercisePicker from '@/session/ExercisePicker'
 import { defaultSetPlan } from '@/session/prefill'
+import { dropLoneSupersets, labelSupersets, leaveEntrySuperset, linkEntryWithNext } from '@/session/superset'
 import { archiveTemplate, duplicateTemplate, updateTemplate } from './template-repo'
 import { BackButton } from '@/components/BackButton'
 import { ExerciseThumb } from '@/exercises/ExerciseThumb'
+import { cn } from '@/lib/utils'
 
 type TemplateEntry = Template['exercises'][number]
 
@@ -29,16 +31,19 @@ interface EntryRowProps {
   name: string
   index: number
   count: number
+  supersetLabel?: string
+  isLinkedToNext: boolean
   onChange: (entries: (current: TemplateEntry[]) => TemplateEntry[]) => void
 }
 
-function EntryRow({ entry, name, index, count, onChange }: EntryRowProps) {
+function EntryRow({ entry, name, index, count, supersetLabel, isLinkedToNext, onChange }: EntryRowProps) {
   const setSets = (sets: number) =>
     onChange((entries) => entries.map((item, at) => (at === index ? { ...item, sets } : item)))
   const setWarmup = (warmupSets: number) =>
     onChange((entries) => entries.map((item, at) => (at === index ? { ...item, warmupSets } : item)))
   return (
-    <li className="flex flex-col gap-2 border-b border-border py-3">
+    <li className={cn('flex flex-col gap-2 border-b border-border py-3', supersetLabel && 'border-l-4 border-l-primary pl-3')}>
+      {supersetLabel && <p className="text-xs font-bold uppercase tracking-wide text-primary">{supersetLabel}</p>}
       <div className="flex items-center gap-1">
         <ExerciseThumb exerciseId={entry.exerciseId} name={name} className="mr-2" />
         <span className="flex-1 font-medium">{name}</span>
@@ -70,6 +75,19 @@ function EntryRow({ entry, name, index, count, onChange }: EntryRowProps) {
           Warm-up first
         </label>
       </div>
+      {index < count - 1 && (
+        <button
+          type="button"
+          aria-pressed={isLinkedToNext}
+          onClick={() =>
+            onChange((entries) => (isLinkedToNext ? leaveEntrySuperset(entries, index + 1) : linkEntryWithNext(entries, index, newId)))
+          }
+          className="flex min-h-11 items-center gap-2 self-start text-sm font-medium text-primary"
+        >
+          {isLinkedToNext ? <Unlink aria-hidden="true" className="size-4" /> : <Link2 aria-hidden="true" className="size-4" />}
+          {isLinkedToNext ? 'Unlink from next' : 'Superset with next'}
+        </button>
+      )}
     </li>
   )
 }
@@ -93,13 +111,14 @@ function TemplateEditor({ template }: EditorProps) {
   const [name, setName] = useState(template.name)
   const [isPickerOpen, setIsPickerOpen] = useState(false)
   const names = useExerciseNames(template.exercises)
+  const supersetLabels = labelSupersets(template.exercises)
 
   const saveName = () => {
     if (name.trim()) updateTemplate(db, template.id, { name })
     else setName(template.name)
   }
   const saveEntries = (change: (entries: TemplateEntry[]) => TemplateEntry[]) =>
-    updateTemplate(db, template.id, { exercises: change(template.exercises) })
+    updateTemplate(db, template.id, { exercises: dropLoneSupersets(change(template.exercises)) })
   const addExercise = (exercise: Exercise) => {
     saveEntries((entries) => [...entries, { exerciseId: exercise.id, ...defaultSetPlan(exercise.setType) }])
     setIsPickerOpen(false)
@@ -117,7 +136,16 @@ function TemplateEditor({ template }: EditorProps) {
       <input aria-label="Template name" value={name} onChange={(event) => setName(event.target.value)} onBlur={saveName} className="min-h-11 rounded-lg border border-border bg-card px-3 text-xl font-bold" />
       <ul className="flex flex-col">
         {template.exercises.map((entry, index) => (
-          <EntryRow key={`${entry.exerciseId}-${index}`} entry={entry} name={names.get(entry.exerciseId) ?? 'Unknown exercise'} index={index} count={template.exercises.length} onChange={saveEntries} />
+          <EntryRow
+            key={`${entry.exerciseId}-${index}`}
+            entry={entry}
+            name={names.get(entry.exerciseId) ?? 'Unknown exercise'}
+            index={index}
+            count={template.exercises.length}
+            supersetLabel={supersetLabels[index]}
+            isLinkedToNext={entry.supersetId !== undefined && entry.supersetId === template.exercises[index + 1]?.supersetId}
+            onChange={saveEntries}
+          />
         ))}
       </ul>
       <button type="button" onClick={() => setIsPickerOpen(true)} className="min-h-11 rounded-lg bg-primary px-4 font-medium text-primary-foreground">Add exercise</button>
