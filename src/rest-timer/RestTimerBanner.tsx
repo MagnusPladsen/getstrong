@@ -52,9 +52,9 @@ export default function RestTimerBanner({ state, onAdjust, onSkip }: RestTimerBa
     <section
       ref={bannerRef}
       aria-label="Rest timer"
-      className="fixed inset-x-0 z-40 mx-auto flex max-w-xl flex-col gap-2 rounded-t-2xl p-3 shadow-lg"
+      className="fixed inset-x-0 z-40 mx-auto flex max-w-xl flex-col gap-2 rounded-t-2xl p-3 shadow-lg lg:right-[var(--gs-floating-gap)] lg:left-auto lg:mx-0 lg:w-96 lg:rounded-2xl"
       style={{
-        bottom: 'calc(var(--gs-tab-bar-height) + env(safe-area-inset-bottom))',
+        bottom: 'calc(var(--gs-tab-bar-height) + env(safe-area-inset-bottom) + var(--gs-floating-gap))',
         background: 'var(--gs-accent)',
         color: 'var(--gs-on-accent)',
       }}

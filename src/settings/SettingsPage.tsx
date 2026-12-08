@@ -44,7 +44,7 @@ const actionButtonClass = 'flex min-h-11 items-center justify-center rounded-ful
 function ThemePicker() {
   const { theme, setTheme } = useTheme()
   return (
-    <div className="grid grid-cols-2 gap-2">
+    <div className="grid grid-cols-2 gap-2 lg:grid-cols-3">
       {(Object.keys(THEMES) as ThemeName[]).map((name) => {
         const { label, colors } = THEMES[name]
         return (
@@ -184,7 +184,7 @@ export default function SettingsPage() {
   if (preferences === undefined) return null
 
   return (
-    <main className="mx-auto flex max-w-xl flex-col gap-6 p-4">
+    <main className="mx-auto flex max-w-xl flex-col gap-6 p-4 lg:max-w-2xl">
       <h1 className="text-2xl font-bold">Settings</h1>
       <Section title="Install app">
         <InstallAppSection actionButtonClass={actionButtonClass} />

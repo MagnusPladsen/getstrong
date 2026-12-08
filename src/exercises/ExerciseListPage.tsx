@@ -19,7 +19,7 @@ export default function ExerciseListPage() {
   const equipmentOptions = useLiveQuery(() => listEquipment(db), [], [])
 
   return (
-    <main className="mx-auto flex max-w-xl flex-col gap-3 p-4">
+    <main className="mx-auto flex max-w-xl flex-col gap-3 p-4 lg:max-w-4xl">
       <header className="flex items-center justify-between">
         <h1 className="text-2xl font-bold">Exercises</h1>
         <Link
@@ -53,7 +53,7 @@ export default function ExerciseListPage() {
         ))}
       </select>
       {exercises?.length === 0 && <p className="py-8 text-center">No exercises found</p>}
-      <ul className="flex flex-col">
+      <ul className="flex flex-col lg:grid lg:grid-cols-2 lg:gap-x-8">
         {exercises?.map((exercise) => (
           <li key={exercise.id}>
             <Link

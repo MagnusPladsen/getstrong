@@ -34,7 +34,7 @@ export default function HomePage() {
   }
 
   return (
-    <main className="mx-auto flex max-w-xl flex-col gap-6 p-4">
+    <main className="mx-auto flex max-w-xl flex-col gap-6 p-4 lg:max-w-3xl">
       <h1 className="text-2xl font-bold">Home</h1>
       <QuoteCard seed={today} />
       {home.activeSession ? (
@@ -56,7 +56,7 @@ export default function HomePage() {
       {!home.activeSession && home.templates.length > 0 && (
         <section aria-label="Templates" className="flex flex-col gap-2">
           <h2 className="text-lg font-semibold">Templates</h2>
-          <ul className="flex flex-col gap-2">
+          <ul className="flex flex-col gap-2 lg:grid lg:grid-cols-2">
             {home.templates.map((template) => (
               <li key={template.id}>
                 <button
@@ -86,7 +86,7 @@ export default function HomePage() {
       {home.recentSessions.length > 0 && (
         <section aria-label="Recent workouts" className="flex flex-col gap-2">
           <h2 className="text-lg font-semibold">Recent workouts</h2>
-          <ul className="flex flex-col gap-2">
+          <ul className="flex flex-col gap-2 lg:grid lg:grid-cols-3">
             {home.recentSessions.map(({ session }) => (
               <li key={session.id}>
                 <Link

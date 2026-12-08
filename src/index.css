@@ -50,6 +50,8 @@
 
 :root {
     --gs-tab-bar-height: 72px;
+    --gs-sidebar-width: 0px;
+    --gs-floating-gap: 0px;
     --gs-bg: #0A0A0A;
     --gs-surface: #161616;
     --gs-surface-2: #222222;
@@ -107,5 +109,12 @@
     }
   h1, h2, h3, h4, h5, h6 {
     @apply font-heading;
+    }
+}
+@media (min-width: 1024px) {
+    :root {
+        --gs-tab-bar-height: 0px;
+        --gs-sidebar-width: 240px;
+        --gs-floating-gap: 24px;
     }
 }

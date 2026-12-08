@@ -57,7 +57,7 @@ function StartWorkoutPanel() {
   const templates = useLiveQuery(() => listTemplates(db), [])
 
   return (
-    <main className="mx-auto flex max-w-xl flex-col gap-4 p-4">
+    <main className="mx-auto flex max-w-xl flex-col gap-4 p-4 lg:max-w-2xl">
       <h1 className="text-2xl font-bold">Workout</h1>
       <button
         type="button"
@@ -172,7 +172,7 @@ function ActiveWorkoutView({ workout, onSetCompleted }: ActiveWorkoutViewProps) 
   }
 
   return (
-    <main className="mx-auto flex max-w-xl flex-col gap-4 p-4">
+    <main className="mx-auto flex max-w-xl flex-col gap-4 p-4 lg:max-w-2xl">
       <header className="flex items-start justify-between gap-3">
         <div className="flex flex-col">
           <h1 className="text-2xl font-bold">{session.name}</h1>

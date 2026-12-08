@@ -35,8 +35,8 @@ export default function ExerciseDetailPage() {
   if (exercise === null) return <p className="p-4">Exercise not found</p>
 
   return (
-    <main className="mx-auto flex max-w-xl flex-col gap-4 p-4">
-      <header className="flex items-center justify-between gap-2">
+    <main className="mx-auto flex max-w-xl flex-col gap-4 p-4 lg:grid lg:max-w-5xl lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-start lg:gap-x-10">
+      <header className="flex items-center justify-between gap-2 lg:col-span-2">
         <h1 className="text-2xl font-bold">{exercise.name}</h1>
         {exercise.isCustom && (
           <Link
@@ -47,21 +47,25 @@ export default function ExerciseDetailPage() {
           </Link>
         )}
       </header>
-      <MuscleDiagram primary={exercise.primaryMuscles} secondary={exercise.secondaryMuscles} />
-      <MuscleChips title="Primary muscles" muscles={exercise.primaryMuscles} />
-      <MuscleChips title="Secondary muscles" muscles={exercise.secondaryMuscles} />
-      <StickyNoteEditor key={exercise.id} exerciseId={exercise.id} />
-      <ProgressSection key={`progress-${exercise.id}`} exercise={exercise} />
-      {exercise.instructions.length > 0 && (
-        <section aria-label="How to" className="flex flex-col gap-2">
-          <h2 className="text-lg font-semibold">How to</h2>
-          <ol className="flex list-decimal flex-col gap-2 pl-5">
-            {exercise.instructions.map((step, index) => (
-              <li key={index}>{step}</li>
-            ))}
-          </ol>
-        </section>
-      )}
+      <div className="flex flex-col gap-4 lg:sticky lg:top-6">
+        <MuscleDiagram primary={exercise.primaryMuscles} secondary={exercise.secondaryMuscles} />
+        <MuscleChips title="Primary muscles" muscles={exercise.primaryMuscles} />
+        <MuscleChips title="Secondary muscles" muscles={exercise.secondaryMuscles} />
+      </div>
+      <div className="flex flex-col gap-4">
+        <StickyNoteEditor key={exercise.id} exerciseId={exercise.id} />
+        <ProgressSection key={`progress-${exercise.id}`} exercise={exercise} />
+        {exercise.instructions.length > 0 && (
+          <section aria-label="How to" className="flex flex-col gap-2">
+            <h2 className="text-lg font-semibold">How to</h2>
+            <ol className="flex list-decimal flex-col gap-2 pl-5">
+              {exercise.instructions.map((step, index) => (
+                <li key={index}>{step}</li>
+              ))}
+            </ol>
+          </section>
+        )}
+      </div>
     </main>
   )
 }

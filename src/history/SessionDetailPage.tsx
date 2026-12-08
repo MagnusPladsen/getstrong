@@ -55,7 +55,7 @@ export default function SessionDetailPage() {
   }
 
   return (
-    <main className="mx-auto flex max-w-xl flex-col gap-4 p-4">
+    <main className="mx-auto flex max-w-xl flex-col gap-4 p-4 lg:max-w-2xl">
       <header className="flex flex-col gap-1">
         <h1 className="text-2xl font-bold">{session.name}</h1>
         <p className="text-sm text-muted-foreground">
