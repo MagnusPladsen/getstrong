@@ -1,4 +1,5 @@
 import { DurableObject } from 'cloudflare:workers'
+import { readLimitedJson } from './read-limited-json'
 import { parseCancelRequest, parseScheduleRequest } from './validation'
 import { sendEmptyPush, type VapidKeys } from './vapid'
 
@@ -8,6 +9,7 @@ export interface Env {
   VAPID_PRIVATE_JWK: string
   VAPID_SUBJECT: string
   ALLOWED_ORIGINS: string
+  RATE_LIMITER: RateLimit
 }
 
 const MAX_BODY_BYTES = 4096
@@ -39,9 +41,13 @@ export class RestAlarm extends DurableObject<Env> {
   }
 }
 
+function isAllowedOrigin(request: Request, env: Env): boolean {
+  return env.ALLOWED_ORIGINS.split(',').includes(request.headers.get('Origin') ?? '')
+}
+
 function corsHeaders(request: Request, env: Env): Record<string, string> {
   const origin = request.headers.get('Origin') ?? ''
-  if (!env.ALLOWED_ORIGINS.split(',').includes(origin)) return {}
+  if (!isAllowedOrigin(request, env)) return {}
   return {
     'Access-Control-Allow-Origin': origin,
     'Access-Control-Allow-Methods': 'PUT, DELETE, OPTIONS',
@@ -51,22 +57,12 @@ function corsHeaders(request: Request, env: Env): Record<string, string> {
   }
 }
 
-async function readJson(request: Request): Promise<unknown> {
-  const text = await request.text()
-  if (text.length > MAX_BODY_BYTES) return undefined
-  try {
-    return JSON.parse(text)
-  } catch {
-    return undefined
-  }
-}
-
 function alarmFor(env: Env, endpoint: string): DurableObjectStub<RestAlarm> {
   return env.REST_ALARMS.get(env.REST_ALARMS.idFromName(endpoint))
 }
 
 async function handleRest(request: Request, env: Env): Promise<Response> {
-  const body = await readJson(request)
+  const body = await readLimitedJson(request, MAX_BODY_BYTES)
   if (request.method === 'PUT') {
     const parsed = parseScheduleRequest(body, Date.now())
     if (!parsed.ok) return new Response(parsed.error, { status: 400 })
@@ -87,6 +83,9 @@ export default {
     if (pathname !== '/rest' || !['PUT', 'DELETE'].includes(request.method)) {
       return new Response('Not found', { status: 404, headers: cors })
     }
+    if (!isAllowedOrigin(request, env)) return new Response('Forbidden', { status: 403 })
+    const { success } = await env.RATE_LIMITER.limit({ key: request.headers.get('CF-Connecting-IP') ?? 'unknown' })
+    if (!success) return new Response('Too many requests', { status: 429, headers: cors })
     const response = await handleRest(request, env)
     for (const [name, value] of Object.entries(cors)) response.headers.set(name, value)
     return response

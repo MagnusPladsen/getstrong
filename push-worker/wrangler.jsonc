@@ -9,6 +9,7 @@
   "durable_objects": {
     "bindings": [{ "name": "REST_ALARMS", "class_name": "RestAlarm" }]
   },
+  "ratelimits": [{ "name": "RATE_LIMITER", "namespace_id": "1001", "simple": { "limit": 30, "period": 60 } }],
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["RestAlarm"] }],
   "vars": {
     "VAPID_PUBLIC_KEY": "BPqcK_YRxJXOkxyyBBq9wGRiu4FyPRn4NeiaJDc04I0fk383Y4NaLYV7YL4rgvkoSPodLrJBNKTqF8au0bhfvys",
