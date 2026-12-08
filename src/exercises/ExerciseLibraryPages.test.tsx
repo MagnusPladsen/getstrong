@@ -117,3 +117,32 @@ test('should move a starred exercise into the favourites section', async () => {
   const favourites = await screen.findByRole('region', { name: 'Favourites' })
   expect(within(favourites).getByRole('link', { name: /Push Press/ })).toBeInTheDocument()
 })
+
+test('should list past workouts newest first and reveal older ones on request', async () => {
+  await Promise.all([db.sessions.clear(), db.sets.clear()])
+  const days = [1, 2, 3, 4, 5, 6]
+  await db.sessions.bulkAdd(
+    days.map((day) => ({ id: `s${day}`, name: `Workout ${day}`, startedAt: new Date(2026, 10, day).getTime(), endedAt: 1, comment: '' })),
+  )
+  await db.sets.bulkAdd(
+    days.map((day) => ({
+      id: `set${day}`,
+      sessionId: `s${day}`,
+      sessionExerciseId: `row${day}`,
+      exerciseId: 'push-press',
+      order: 0,
+      weightKg: 50 + day,
+      reps: 5,
+      done: true,
+    })),
+  )
+  renderAt('/exercises/push-press')
+
+  const history = await screen.findByRole('region', { name: 'History' })
+  const links = within(history).getAllByRole('link')
+  expect(links).toHaveLength(5)
+  expect(links[0]).toHaveTextContent('Workout 6')
+  expect(links[0]).toHaveTextContent('56 × 5')
+  await userEvent.click(within(history).getByRole('button', { name: 'Show 1 older workout' }))
+  expect(within(history).getAllByRole('link')).toHaveLength(6)
+})

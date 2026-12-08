@@ -1,5 +1,9 @@
 import { newId, type GetStrongDb } from '@/db/db'
-import type { Template } from '@/db/types'
+import { dropLoneSupersets } from '@/session/superset'
+import type { SessionExercise, SetEntry, Template, TemplateExercise } from '@/db/types'
+
+export const MIN_TEMPLATE_SETS = 1
+export const MAX_TEMPLATE_SETS = 10
 
 function requireName(name: string): string {
   const trimmed = name.trim()
@@ -69,4 +73,33 @@ export async function duplicateTemplate(db: GetStrongDb, id: string): Promise<Te
 
 export async function archiveTemplate(db: GetStrongDb, id: string): Promise<void> {
   await db.templates.update(id, { archived: true, updatedAt: Date.now() })
+}
+
+function toTemplateExercise(sessionExercise: SessionExercise, sets: SetEntry[], supersetIds: Map<string, string>): TemplateExercise {
+  const warmupSets = sets.filter((set) => set.kind === 'warmup').length
+  const setCount = Math.min(Math.max(sets.length, MIN_TEMPLATE_SETS), MAX_TEMPLATE_SETS)
+  const entry: TemplateExercise = { exerciseId: sessionExercise.exerciseId, sets: setCount }
+  if (warmupSets > 0) entry.warmupSets = warmupSets
+  if (sessionExercise.supersetId) {
+    if (!supersetIds.has(sessionExercise.supersetId)) supersetIds.set(sessionExercise.supersetId, newId())
+    entry.supersetId = supersetIds.get(sessionExercise.supersetId)
+  }
+  return entry
+}
+
+export function createTemplateFromSession(db: GetStrongDb, sessionId: string): Promise<Template> {
+  return db.transaction('rw', [db.sessions, db.sessionExercises, db.sets, db.templates], async () => {
+    const session = await db.sessions.get(sessionId)
+    if (!session) throw new Error('Workout not found')
+    const sessionExercises = await db.sessionExercises.where('sessionId').equals(sessionId).sortBy('order')
+    const sets = await db.sets.where('sessionId').equals(sessionId).toArray()
+    const supersetIds = new Map<string, string>()
+    const exercises = dropLoneSupersets(sessionExercises.flatMap((sessionExercise) => {
+      const exerciseSets = sets.filter((set) => set.sessionExerciseId === sessionExercise.id)
+      return exerciseSets.length > 0 ? [toTemplateExercise(sessionExercise, exerciseSets, supersetIds)] : []
+    }))
+    const template = await createTemplate(db, session.name)
+    await db.templates.update(template.id, { exercises })
+    return { ...template, exercises }
+  })
 }

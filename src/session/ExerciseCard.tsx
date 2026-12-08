@@ -42,6 +42,7 @@ interface ExerciseCardProps {
   supersetLabel?: string
   canLinkNext?: boolean
   onSetCompleted?: (set: SetEntry) => void
+  onReplace?: () => void
 }
 
 function StickyNoteBanner({ text }: { text: string }) {
@@ -115,6 +116,7 @@ export default function ExerciseCard({
   supersetLabel,
   canLinkNext = false,
   onSetCompleted,
+  onReplace,
 }: ExerciseCardProps) {
   const [isEditingNote, setIsEditingNote] = useState(false)
   const [isPlateSheetOpen, setIsPlateSheetOpen] = useState(false)
@@ -177,6 +179,7 @@ export default function ExerciseCard({
               ...(supersetLabel
                 ? [{ label: 'Remove from superset', onSelect: () => void leaveSuperset(db, sessionExercise.id) }]
                 : []),
+              ...(onReplace ? [{ label: 'Replace exercise', onSelect: onReplace }] : []),
               { label: 'Remove exercise', onSelect: () => confirmRemoveExercise(exercise, sessionExercise.id) },
             ]}
           />

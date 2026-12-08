@@ -1,5 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { PartyPopper } from 'lucide-react'
+import { CopyPlus, PartyPopper } from 'lucide-react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import { db } from '@/db/db'
 import type { WeightUnit } from '@/lib/units'
@@ -12,6 +12,7 @@ import ExerciseCard from '@/session/ExerciseCard'
 import { calculateVolumeKg, deleteSession, getSessionDetail, type SessionDetail } from '@/session/session-repo'
 import { buildSupersetLabels } from '@/session/superset'
 import { getSetting } from '@/settings/settings-repo'
+import { createTemplateFromSession } from '@/templates/template-repo'
 import { formatDurationMinutes, formatSessionDay, formatVolume } from './format-session'
 import { BackButton } from '@/components/BackButton'
 
@@ -66,6 +67,11 @@ export default function SessionDetailPage() {
     navigate('/history')
   }
 
+  async function handleSaveAsTemplate() {
+    const template = await createTemplateFromSession(db, session.id)
+    navigate(`/templates/${template.id}`)
+  }
+
   return (
     <main className="mx-auto flex max-w-xl flex-col gap-4 p-4 lg:max-w-2xl">
       <BackButton fallback="/history" label="History" />
@@ -103,6 +109,14 @@ export default function SessionDetailPage() {
         />
       ))}
       <SessionCommentField session={session} />
+      <button
+        type="button"
+        onClick={() => void handleSaveAsTemplate()}
+        className="flex min-h-12 items-center justify-center gap-2 rounded-xl border border-border bg-card px-4 font-medium"
+      >
+        <CopyPlus aria-hidden="true" className="size-5" />
+        Save as template
+      </button>
       <button type="button" onClick={() => void handleDelete()} className="min-h-11 self-center text-sm text-destructive underline">
         Delete workout
       </button>

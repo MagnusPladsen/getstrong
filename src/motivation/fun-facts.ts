@@ -70,22 +70,22 @@ function formatCount(count: number): string {
   return new Intl.NumberFormat(undefined, { maximumFractionDigits: count < 10 ? 1 : 0 }).format(count)
 }
 
-function pickLine<Item>(seed: string, items: readonly Item[], amountOf: (item: Item) => number, total: number) {
-  const fitting = items.filter((item) => {
-    const count = total / amountOf(item)
-    return count >= MIN_COUNT && count <= MAX_COUNT
-  })
-  const pool = fitting.length > 0 ? fitting : items
+function pickLine<Item extends { line: (count: string) => string }>(
+  seed: string,
+  items: readonly Item[],
+  amountOf: (item: Item) => number,
+  total: number,
+): string | undefined {
+  const countOf = (item: Item) => total / amountOf(item)
+  const fitting = items.filter((item) => countOf(item) >= MIN_COUNT && countOf(item) <= MAX_COUNT)
+  const pool = fitting.length > 0 ? fitting : items.filter((item) => countOf(item) >= MIN_COUNT)
+  if (pool.length === 0) return undefined
   const item = pool[hashString(seed) % pool.length]
-  return { item, count: formatCount(total / amountOf(item)) }
+  return item.line(formatCount(countOf(item)))
 }
 
 export function pickFunFact(seed: string, volumeKg: number, minutes: number): string | undefined {
-  if (volumeKg > 0) {
-    const { item, count } = pickLine(seed, WEIGHT_COMPARISONS, (comparison) => comparison.kg, volumeKg)
-    return item.line(count)
-  }
+  if (volumeKg > 0) return pickLine(seed, WEIGHT_COMPARISONS, (comparison) => comparison.kg, volumeKg)
   if (minutes <= 0) return undefined
-  const { item, count } = pickLine(seed, TIME_COMPARISONS, (comparison) => comparison.minutes, minutes)
-  return item.line(count)
+  return pickLine(seed, TIME_COMPARISONS, (comparison) => comparison.minutes, minutes)
 }

@@ -17,6 +17,7 @@ import {
   moveSet,
   removeExerciseFromSession,
   removeSet,
+  replaceExerciseInSession,
   restoreSet,
   setSetRpe,
   startSession,
@@ -151,6 +152,43 @@ test('addExerciseToSession appends an exercise with four sets, the first a warm-
   const detail = await getSessionDetail(db, session.id)
   expect(detail.exercises.map((entry) => entry.exercise.id)).toEqual([bench.id, fly.id])
   expect(detail.exercises[1].sets.map((set) => set.kind)).toEqual(['warmup', undefined, undefined, undefined])
+})
+
+test('should swap the exercise in place and keep its set count when replacing an exercise', async () => {
+  const bench = makeExercise('Bench')
+  const dumbbell = makeExercise('Dumbbell Press')
+  const fly = makeExercise('Fly')
+  await db.exercises.bulkAdd([bench, dumbbell, fly])
+  const session = await startSession(db, {})
+  const replaced = await addExerciseToSession(db, session.id, bench.id, { sets: 2, warmupSets: 1 })
+  await addExerciseToSession(db, session.id, fly.id)
+  await db.sessionExercises.update(replaced.id, { note: 'Elbows in', supersetId: 'pair' })
+  await replaceExerciseInSession(db, replaced.id, dumbbell.id)
+
+  const detail = await getSessionDetail(db, session.id)
+  expect(detail.exercises[0].sessionExercise).toMatchObject({ id: replaced.id, exerciseId: dumbbell.id, order: 0, note: '', supersetId: 'pair' })
+  expect(detail.exercises[0].sets.map((set) => [set.exerciseId, set.kind])).toEqual([
+    [dumbbell.id, 'warmup'],
+    [dumbbell.id, undefined],
+  ])
+})
+
+test('should prefill from history when replacing an exercise', async () => {
+  const bench = makeExercise('Bench')
+  const dumbbell = makeExercise('Dumbbell Press')
+  await db.exercises.bulkAdd([bench, dumbbell])
+  const earlier = await startSession(db, { now: 1 })
+  await addExerciseToSession(db, earlier.id, dumbbell.id, SINGLE_SET)
+  const [logged] = (await getSessionDetail(db, earlier.id)).exercises[0].sets
+  await updateSet(db, logged.id, { weightKg: 30, reps: 10 })
+  await toggleSetDone(db, logged.id)
+  await finishSession(db, earlier.id, 2)
+  const session = await startSession(db, { now: 3 })
+  const row = await addExerciseToSession(db, session.id, bench.id, SINGLE_SET)
+  await replaceExerciseInSession(db, row.id, dumbbell.id)
+
+  const [set] = (await getSessionDetail(db, session.id)).exercises[0].sets
+  expect(set).toMatchObject({ weightKg: 30, reps: 10, done: false })
 })
 
 test('removeExerciseFromSession deletes its sets and renumbers the rest', async () => {

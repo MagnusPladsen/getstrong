@@ -4,6 +4,7 @@ import {
   buildProgressSeries,
   estimateOneRepMax,
   listTrainedExercises,
+  listExerciseSessions,
   loadExerciseHistory,
   metricsForSetType,
 } from './progress-data'
@@ -88,6 +89,14 @@ describe('history queries', () => {
     expect(history.map(({ date, sets }) => [date, sets.length])).toEqual([
       [100, 1],
       [300, 1],
+    ])
+  })
+
+  it('should name each finished session when listing an exercise history', async () => {
+    const sessions = await listExerciseSessions(db, 'bench')
+    expect(sessions.map(({ sessionId, name, date }) => ({ sessionId, name, date }))).toEqual([
+      { sessionId: 'old', name: 'A', date: 100 },
+      { sessionId: 'new', name: 'B', date: 300 },
     ])
   })
 

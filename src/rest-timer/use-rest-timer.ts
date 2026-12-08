@@ -36,9 +36,13 @@ async function finishRest(endsAt: number) {
   if (await claimRestFinish(endsAt)) playRestAlert()
 }
 
-async function startDefaultRest(durationSec?: number) {
-  const seconds = durationSec ?? (await getSetting<number>(db, DEFAULT_REST_KEY, FALLBACK_REST_SEC))
-  await setSetting(db, ACTIVE_REST_KEY, startRest(seconds, Date.now()))
+function startDefaultRest(durationSec?: number) {
+  return db.transaction('rw', db.sessions, db.settings, async () => {
+    const hasActiveWorkout = (await db.sessions.filter((session) => session.endedAt === undefined).count()) > 0
+    if (!hasActiveWorkout) return
+    const seconds = durationSec ?? (await getSetting<number>(db, DEFAULT_REST_KEY, FALLBACK_REST_SEC))
+    await setSetting(db, ACTIVE_REST_KEY, startRest(seconds, Date.now()))
+  })
 }
 
 async function adjustActiveRest(deltaSec: number) {

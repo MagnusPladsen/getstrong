@@ -219,6 +219,27 @@ export function removeExerciseFromSession(db: GetStrongDb, sessionExerciseId: st
   })
 }
 
+function planFromSets(sets: SetEntry[]): SetPlan | undefined {
+  if (sets.length === 0) return undefined
+  const warmupSets = sets.filter((set) => set.kind === 'warmup').length
+  return { sets: sets.length, warmupSets }
+}
+
+export function replaceExerciseInSession(db: GetStrongDb, sessionExerciseId: string, exerciseId: string): Promise<void> {
+  return db.transaction('rw', [db.sessions, db.sessionExercises, db.sets, db.exercises], async () => {
+    const sessionExercise = await db.sessionExercises.get(sessionExerciseId)
+    const exercise = await db.exercises.get(exerciseId)
+    if (!sessionExercise || !exercise) return
+    const oldSets = await db.sets.where('sessionExerciseId').equals(sessionExerciseId).toArray()
+    const replaced: SessionExercise = { ...sessionExercise, exerciseId, note: '' }
+    const previous = await getPreviousSets(db, exerciseId, sessionExercise.sessionId)
+    const plan = planFromSets(oldSets) ?? defaultSetPlan(exercise.setType)
+    await db.sets.bulkDelete(oldSets.map((set) => set.id))
+    await db.sessionExercises.put(replaced)
+    await db.sets.bulkAdd(createPlannedSets(replaced, plan, previous, exercise.isAssisted))
+  })
+}
+
 export function moveExercise(db: GetStrongDb, sessionExerciseId: string, direction: Direction): Promise<void> {
   return db.transaction('rw', db.sessionExercises, async () => {
     const sessionExercise = await db.sessionExercises.get(sessionExerciseId)

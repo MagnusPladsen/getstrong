@@ -7,15 +7,20 @@ import type { Exercise, Template } from '@/db/types'
 import ExercisePicker from '@/session/ExercisePicker'
 import { defaultSetPlan } from '@/session/prefill'
 import { dropLoneSupersets, labelSupersets, leaveEntrySuperset, linkEntryWithNext } from '@/session/superset'
-import { archiveTemplate, changeTemplateExercises, duplicateTemplate, updateTemplate } from './template-repo'
+import {
+  archiveTemplate,
+  changeTemplateExercises,
+  duplicateTemplate,
+  MAX_TEMPLATE_SETS,
+  MIN_TEMPLATE_SETS,
+  updateTemplate,
+} from './template-repo'
 import { BackButton } from '@/components/BackButton'
 import { ExerciseThumb } from '@/exercises/ExerciseThumb'
 import { cn } from '@/lib/utils'
 
 type TemplateEntry = Template['exercises'][number]
 
-const MIN_SETS = 1
-const MAX_SETS = 10
 const ICON_BUTTON = 'flex size-11 shrink-0 items-center justify-center rounded-full border border-border disabled:opacity-40'
 
 function moveEntry(entries: TemplateEntry[], index: number, offset: number): TemplateEntry[] {
@@ -58,11 +63,11 @@ function EntryRow({ entry, name, index, count, supersetLabel, isLinkedToNext, on
         </button>
       </div>
       <div className="flex items-center gap-2">
-        <button type="button" aria-label="Fewer sets" disabled={entry.sets <= MIN_SETS} onClick={() => setSets(entry.sets - 1)} className={ICON_BUTTON}>
+        <button type="button" aria-label="Fewer sets" disabled={entry.sets <= MIN_TEMPLATE_SETS} onClick={() => setSets(entry.sets - 1)} className={ICON_BUTTON}>
           <Minus aria-hidden="true" />
         </button>
         <span aria-label="Sets" className="min-w-14 text-center tabular-nums">{entry.sets} {entry.sets === 1 ? 'set' : 'sets'}</span>
-        <button type="button" aria-label="More sets" disabled={entry.sets >= MAX_SETS} onClick={() => setSets(entry.sets + 1)} className={ICON_BUTTON}>
+        <button type="button" aria-label="More sets" disabled={entry.sets >= MAX_TEMPLATE_SETS} onClick={() => setSets(entry.sets + 1)} className={ICON_BUTTON}>
           <Plus aria-hidden="true" />
         </button>
         <label className="ml-auto flex min-h-11 items-center gap-2 text-sm">

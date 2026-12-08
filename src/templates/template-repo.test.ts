@@ -1,7 +1,9 @@
 import { createDb, type GetStrongDb } from '@/db/db'
+import type { SessionExercise, SetEntry, SetKind } from '@/db/types'
 import {
   archiveTemplate,
   createTemplate,
+  createTemplateFromSession,
   duplicateTemplate,
   listTemplates,
   updateTemplate,
@@ -92,4 +94,72 @@ test('listTemplates puts defaults first, then sorts by name', async () => {
     updatedAt: 1,
   })
   expect((await listTemplates(db)).map((template) => template.name)).toEqual(['Leg Day', 'Alpha', 'Zed'])
+})
+
+async function seedFinishedSession(rows: { exerciseId: string; kinds: SetKind[]; supersetId?: string }[]) {
+  await db.sessions.add({ id: 'session', name: 'Push Day', startedAt: 1, endedAt: 2, comment: '' })
+  const sessionExercises: SessionExercise[] = rows.map((row, order) => ({
+    id: `row-${order}`,
+    sessionId: 'session',
+    exerciseId: row.exerciseId,
+    order,
+    note: '',
+    supersetId: row.supersetId,
+  }))
+  const sets: SetEntry[] = rows.flatMap((row, order) =>
+    row.kinds.map((kind, setOrder) => ({
+      id: `set-${order}-${setOrder}`,
+      sessionId: 'session',
+      sessionExerciseId: `row-${order}`,
+      exerciseId: row.exerciseId,
+      order: setOrder,
+      done: true,
+      kind,
+    })),
+  )
+  await db.sessionExercises.bulkAdd(sessionExercises)
+  await db.sets.bulkAdd(sets)
+}
+
+test('should copy exercise order and set counts when saving a workout as a template', async () => {
+  await seedFinishedSession([
+    { exerciseId: 'bench', kinds: ['warmup', 'normal', 'normal', 'failure'] },
+    { exerciseId: 'fly', kinds: ['normal', 'drop'] },
+  ])
+  const template = await createTemplateFromSession(db, 'session')
+  expect(await db.templates.get(template.id)).toMatchObject({
+    name: 'Push Day',
+    isDefault: false,
+    exercises: [
+      { exerciseId: 'bench', sets: 4, warmupSets: 1 },
+      { exerciseId: 'fly', sets: 2 },
+    ],
+  })
+})
+
+test('should skip exercises without sets when saving a workout as a template', async () => {
+  await seedFinishedSession([
+    { exerciseId: 'bench', kinds: ['normal'] },
+    { exerciseId: 'stretch', kinds: [] },
+  ])
+  const template = await createTemplateFromSession(db, 'session')
+  expect(template.exercises.map((entry) => entry.exerciseId)).toEqual(['bench'])
+})
+
+test('should keep supersets with fresh ids and dissolve lone ones when saving a workout as a template', async () => {
+  await seedFinishedSession([
+    { exerciseId: 'curl', kinds: ['normal'], supersetId: 'pair' },
+    { exerciseId: 'pushdown', kinds: ['normal'], supersetId: 'pair' },
+    { exerciseId: 'raise', kinds: ['normal'], supersetId: 'lone' },
+    { exerciseId: 'shrug', kinds: [], supersetId: 'lone' },
+  ])
+  const { exercises } = await createTemplateFromSession(db, 'session')
+  expect(exercises[0].supersetId).toBeDefined()
+  expect(exercises[0].supersetId).not.toBe('pair')
+  expect(exercises[1].supersetId).toBe(exercises[0].supersetId)
+  expect(exercises[2].supersetId).toBeUndefined()
+})
+
+test('should reject saving a missing workout as a template', async () => {
+  await expect(createTemplateFromSession(db, 'missing')).rejects.toThrow('Workout not found')
 })

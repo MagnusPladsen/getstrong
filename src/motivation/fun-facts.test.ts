@@ -18,6 +18,14 @@ describe('pickFunFact', () => {
     expect(pickFunFact('session-1', 0, 44)).toBeDefined()
   })
 
+  it('should say nothing when the workout is too short to compare', () => {
+    expect(pickFunFact('seed', 0, 0.2)).toBeUndefined()
+  })
+
+  it('should say nothing when the volume is too small to compare', () => {
+    expect(pickFunFact('seed', 0.01, 30)).toBeUndefined()
+  })
+
   it('should say nothing for an empty workout', () => {
     expect(pickFunFact('session-1', 0, 0)).toBeUndefined()
   })

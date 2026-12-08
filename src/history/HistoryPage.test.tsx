@@ -49,6 +49,7 @@ beforeEach(async () => {
     db.sets.clear(),
     db.settings.clear(),
     db.stickyNotes.clear(),
+    db.templates.clear(),
   ])
   await db.exercises.add(bench)
 })
@@ -99,6 +100,16 @@ test('detail page edits a set value and saves the comment', async () => {
   await userEvent.type(screen.getByLabelText('Workout comment'), 'Felt strong')
   await userEvent.tab()
   await waitFor(async () => expect((await db.sessions.get(id))?.comment).toBe('Felt strong'))
+})
+
+test('detail page saves the workout as a template and opens it in the editor', async () => {
+  const id = await seedFinished('Push Day', Date.now())
+  renderAt(`/history/${id}`)
+
+  await userEvent.click(await screen.findByRole('button', { name: 'Save as template' }))
+  expect(await screen.findByRole('textbox', { name: 'Template name' })).toHaveValue('Push Day')
+  const [template] = await db.templates.toArray()
+  expect(template.exercises).toEqual([{ exerciseId: 'bench', sets: 1 }])
 })
 
 test('unknown id shows not found and an active session links to the workout tab', async () => {

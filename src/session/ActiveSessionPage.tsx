@@ -25,6 +25,7 @@ import {
   finishSession,
   getActiveSession,
   getSessionDetail,
+  replaceExerciseInSession,
   type SessionDetail,
 } from './session-repo'
 import SessionCommentField from './SessionCommentField'
@@ -157,6 +158,7 @@ interface ActiveWorkoutViewProps {
 function ActiveWorkoutView({ workout, onSetCompleted }: ActiveWorkoutViewProps) {
   const navigate = useNavigate()
   const [isPickerOpen, setIsPickerOpen] = useState(false)
+  const [replacing, setReplacing] = useState<{ sessionExerciseId: string; exercise: Exercise }>()
   const restTimer = useRestTimerControls()
   const { detail, unit } = workout
   const { session } = detail
@@ -173,8 +175,8 @@ function ActiveWorkoutView({ workout, onSetCompleted }: ActiveWorkoutViewProps) 
   async function handleFinish() {
     const droppedCount = countSetsToDrop(detail.exercises.flatMap((entry) => entry.sets))
     if (!window.confirm(buildFinishPrompt(droppedCount))) return
-    restTimer.skip()
     await finishSession(db, session.id)
+    restTimer.skip()
     navigate(`/history/${session.id}`, { state: { isJustFinished: true } })
   }
 
@@ -188,6 +190,17 @@ function ActiveWorkoutView({ workout, onSetCompleted }: ActiveWorkoutViewProps) 
   function handlePick(exercise: Exercise) {
     setIsPickerOpen(false)
     void addExerciseToSession(db, session.id, exercise.id)
+  }
+
+  function handleReplace(sessionExerciseId: string, exercise: Exercise, sets: SetEntry[]) {
+    const hasLoggedSets = sets.some((set) => set.done)
+    if (hasLoggedSets && !window.confirm(`Replace ${exercise.name}? Its logged sets will be removed.`)) return
+    setReplacing({ sessionExerciseId, exercise })
+  }
+
+  function handleReplacePick(exercise: Exercise) {
+    if (replacing) void replaceExerciseInSession(db, replacing.sessionExerciseId, exercise.id)
+    setReplacing(undefined)
   }
 
   return (
@@ -221,6 +234,7 @@ function ActiveWorkoutView({ workout, onSetCompleted }: ActiveWorkoutViewProps) 
           supersetLabel={supersetLabels.get(entry.sessionExercise.id)}
           canLinkNext={canLinkWithNext(sessionExercises, entry.sessionExercise.id)}
           onSetCompleted={handleSetCompleted}
+          onReplace={() => handleReplace(entry.sessionExercise.id, entry.exercise, entry.sets)}
         />
       ))}
       <button
@@ -236,6 +250,14 @@ function ActiveWorkoutView({ workout, onSetCompleted }: ActiveWorkoutViewProps) 
         Discard workout
       </button>
       {isPickerOpen && <ExercisePicker onPick={handlePick} onClose={() => setIsPickerOpen(false)} />}
+      {replacing && (
+        <ExercisePicker
+          title={`Replace ${replacing.exercise.name}`}
+          initialGroup={replacing.exercise.group}
+          onPick={handleReplacePick}
+          onClose={() => setReplacing(undefined)}
+        />
+      )}
     </main>
   )
 }

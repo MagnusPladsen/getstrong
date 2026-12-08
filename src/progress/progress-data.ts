@@ -97,7 +97,14 @@ export function buildProgressSeries(history: SessionSets[], metric: ProgressMetr
     .filter((point) => point.value > 0)
 }
 
-export async function loadExerciseHistory(db: GetStrongDb, exerciseId: string): Promise<SessionSets[]> {
+export interface ExerciseSession {
+  sessionId: string
+  name: string
+  date: number
+  sets: SetEntry[]
+}
+
+export async function listExerciseSessions(db: GetStrongDb, exerciseId: string): Promise<ExerciseSession[]> {
   const doneSets = await db.sets
     .where('exerciseId')
     .equals(exerciseId)
@@ -107,8 +114,18 @@ export async function loadExerciseHistory(db: GetStrongDb, exerciseId: string): 
   const sessions = await db.sessions.bulkGet([...setsBySession.keys()])
   return sessions
     .filter((session) => session !== undefined && session.endedAt !== undefined)
-    .map((session) => ({ date: session!.startedAt, sets: setsBySession.get(session!.id) ?? [] }))
+    .map((session) => ({
+      sessionId: session!.id,
+      name: session!.name,
+      date: session!.startedAt,
+      sets: (setsBySession.get(session!.id) ?? []).sort((first, second) => first.order - second.order),
+    }))
     .sort((first, second) => first.date - second.date)
+}
+
+export async function loadExerciseHistory(db: GetStrongDb, exerciseId: string): Promise<SessionSets[]> {
+  const sessions = await listExerciseSessions(db, exerciseId)
+  return sessions.map(({ date, sets }) => ({ date, sets }))
 }
 
 export interface TrainedExercise {

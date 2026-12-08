@@ -7,6 +7,7 @@ import { getExercise } from './exercise-repo'
 import { MuscleDiagram } from './MuscleDiagram'
 import { formatMuscleLabel } from './muscles'
 import { StickyNoteEditor } from './StickyNoteEditor'
+import { ExerciseHistorySection } from './ExerciseHistorySection'
 import { ExerciseThumb } from './ExerciseThumb'
 import { BackButton } from '@/components/BackButton'
 
@@ -61,6 +62,7 @@ export default function ExerciseDetailPage() {
       <div className="flex flex-col gap-4">
         <StickyNoteEditor key={exercise.id} exerciseId={exercise.id} />
         <ProgressSection key={`progress-${exercise.id}`} exercise={exercise} />
+        <ExerciseHistorySection key={`history-${exercise.id}`} exercise={exercise} />
         {exercise.instructions.length > 0 && (
           <section aria-label="How to" className="flex flex-col gap-2">
             <h2 className="text-lg font-semibold">How to</h2>
