@@ -1,52 +1,528 @@
 {
-  "Barbell_Bench_Press_-_Medium_Grip": { "spotter": true, "tips": ["Keep your feet flat and shoulder blades pulled together on the bench."] },
-  "Barbell_Incline_Bench_Press_-_Medium_Grip": { "spotter": true },
-  "Decline_Barbell_Bench_Press": { "spotter": true, "tips": ["Hook your legs in before you unrack, and rack the bar before you sit up."] },
-  "Close-Grip_Barbell_Bench_Press": { "spotter": true, "tips": ["Keep the elbows close to the body to spare the wrists and shoulders."] },
-  "Dumbbell_Bench_Press": { "tips": ["Kick the dumbbells up from your knees to start, and lower them to your chest before dropping them."] },
-  "Incline_Dumbbell_Press": { "tips": ["Kick the dumbbells up from your knees to start, and lower them to your chest before dropping them."] },
-  "Decline_Dumbbell_Bench_Press": { "spotter": true },
-  "Lying_Triceps_Press": { "spotter": true, "tips": ["The bar travels over your face: start light and keep the elbows still."] },
-  "EZ-Bar_Skullcrusher": { "spotter": true, "tips": ["The bar travels over your face: start light and keep the elbows still."] },
-  "Barbell_Squat": { "spotter": true, "tips": ["Set the safety bars just below your lowest point.", "Keep your back neutral and knees tracking over your toes."] },
-  "Front_Barbell_Squat": { "spotter": true, "advanced": true, "tips": ["Set the safety bars just below your lowest point.", "Needs good wrist and ankle mobility to keep the elbows up."] },
-  "Box_Squat": { "spotter": true, "tips": ["Sit back onto the box with control; never drop onto it."] },
-  "Barbell_Lunge": { "advanced": true, "tips": ["Balance is hard with a bar on your back: master dumbbell lunges first."] },
-  "Barbell_Deadlift": { "tips": ["Keep your back flat and the bar close to your legs the whole way.", "Learn the movement with light weight before adding load."] },
-  "Sumo_Deadlift": { "tips": ["Keep your back flat and push your knees out over your toes."] },
-  "Romanian_Deadlift": { "tips": ["Stop when your back starts to round; how low you go depends on your hamstrings."] },
-  "Stiff-Legged_Barbell_Deadlift": { "advanced": true, "tips": ["Keep your back flat and stop before it rounds."] },
-  "Stiff-Legged_Dumbbell_Deadlift": { "tips": ["Keep your back flat and stop before it rounds."] },
-  "Trap_Bar_Deadlift": { "tips": ["A friendlier deadlift for beginners: keep your back flat and stand up tall."] },
-  "Rack_Pulls": { "tips": ["Keep your back flat and don't lean back at the top."] },
-  "Good_Morning": { "advanced": true, "tips": ["Very hard on the lower back if done wrong: start with an empty bar."] },
-  "Bent_Over_Barbell_Row": { "tips": ["Keep your back flat; if your torso bounces, the weight is too heavy."] },
-  "Reverse_Grip_Bent-Over_Rows": { "tips": ["Keep your back flat; if your torso bounces, the weight is too heavy."] },
-  "T-Bar_Row_with_Handle": { "tips": ["Keep your back flat and chest up through every rep."] },
-  "Push_Press": { "advanced": true, "tips": ["A fast, explosive lift: learn the strict overhead press first."] },
-  "Standing_Military_Press": { "tips": ["Squeeze your glutes and abs so you don't lean back."] },
-  "Seated_Barbell_Military_Press": { "spotter": true },
-  "Smith_Machine_Bench_Press": { "tips": ["Set the safety stops just above your chest before you start."] },
-  "Smith_Machine_Squat": { "tips": ["Set the safety stops just below your lowest point before you start."] },
-  "Smith_Machine_Overhead_Shoulder_Press": { "tips": ["Set the safety stops at shoulder height before you start."] },
-  "Hack_Squat": { "tips": ["Lock the safety handles back in before you step out."] },
-  "Leg_Press": { "tips": ["Don't lock your knees at the top, and keep your lower back on the pad."] },
-  "Barbell_Hip_Thrust": { "tips": ["Use a bar pad and keep your chin tucked as you push up."] },
-  "Barbell_Glute_Bridge": { "tips": ["Use a bar pad to protect your hips."] },
-  "Barbell_Shrug": { "tips": ["Shrug straight up and down; don't roll your shoulders."] },
-  "Upright_Barbell_Row": { "tips": ["Stop at chest height if your shoulders pinch."] },
-  "Standing_Dumbbell_Upright_Row": { "tips": ["Stop at chest height if your shoulders pinch."] },
-  "Dips_-_Triceps_Version": { "advanced": true, "tips": ["Hard on the shoulders: don't go deeper than upper arms level with the floor."] },
-  "Bench_Dips": { "tips": ["Keep your back close to the bench and don't drop too low."] },
-  "Pullups": { "tips": ["Use the assisted pull-up machine or a band until you can do clean reps."] },
-  "Chin-Up": { "tips": ["Use the assisted pull-up machine or a band until you can do clean reps."] },
-  "Hanging_Leg_Raise": { "advanced": true, "tips": ["Start with knee raises until you can lift without swinging."] },
-  "Ab_Roller": { "advanced": true, "tips": ["Start from your knees and only roll as far as you can without your lower back sagging."] },
-  "One-Arm_Kettlebell_Swings": { "advanced": true, "tips": ["Power comes from the hips, not the arms. Learn it with a light bell."] },
-  "Straight-Arm_Dumbbell_Pullover": { "tips": ["Start light: the stretch overhead is hard on the shoulders."] },
-  "Dumbbell_Flyes": { "tips": ["Keep a slight bend in the elbows and don't lower past chest level."] },
-  "Incline_Dumbbell_Flyes": { "tips": ["Keep a slight bend in the elbows and don't lower past chest level."] },
-  "Hyperextensions_Back_Extensions": { "tips": ["Don't swing up past a straight line from head to heels."] },
-  "Burpees": { "tips": ["Step back instead of jumping if your wrists or knees complain."] },
-  "Farmers_Walk": { "tips": ["Stand tall and don't let the weights swing."] }
+  "Ab_Crunch_Machine": {
+    "tips": [
+      "Curl your torso with your abs rather than pulling with your arms."
+    ]
+  },
+  "Ab_Roller": {
+    "tips": [
+      "Start from your knees and only roll as far as you can without your lower back sagging."
+    ]
+  },
+  "Air_Bike": {
+    "tips": [
+      "Keep your hands light behind your head and don't pull on your neck."
+    ]
+  },
+  "Arnold_Dumbbell_Press": {
+    "spotter": true,
+    "tips": [
+      "Keep your back against the bench and don't arch your lower back."
+    ]
+  },
+  "Barbell_Bench_Press_-_Medium_Grip": {
+    "spotter": true,
+    "tips": [
+      "Keep your feet flat and shoulder blades pulled together on the bench."
+    ]
+  },
+  "Barbell_Curl": {
+    "tips": [
+      "Keep your elbows at your sides and don't swing or lean back to lift the bar."
+    ]
+  },
+  "Barbell_Deadlift": {
+    "advanced": true,
+    "tips": [
+      "Keep your back flat and the bar close to your legs the whole way.",
+      "Finish by standing tall with your hips through; don't lean back at the top."
+    ]
+  },
+  "Barbell_Glute_Bridge": {
+    "tips": [
+      "Use a bar pad to protect your hips.",
+      "Stop when your hips are straight; don't arch your lower back to go higher."
+    ]
+  },
+  "Barbell_Hip_Thrust": {
+    "tips": [
+      "Use a bar pad and keep your chin tucked as you push up.",
+      "Stop when your hips are straight; don't arch your lower back to go higher."
+    ]
+  },
+  "Barbell_Incline_Bench_Press_-_Medium_Grip": {
+    "spotter": true,
+    "tips": [
+      "Keep your head, shoulders and hips on the bench and don't arch your lower back."
+    ]
+  },
+  "Barbell_Lunge": {
+    "advanced": true,
+    "tips": [
+      "Balance is hard with a bar on your back: master dumbbell lunges first.",
+      "Keep your front knee in line with your toes and your torso upright."
+    ]
+  },
+  "Barbell_Shrug": {
+    "tips": [
+      "Shrug straight up and down; don't roll your shoulders."
+    ]
+  },
+  "Barbell_Squat": {
+    "spotter": true,
+    "tips": [
+      "Set the safety bars just below your lowest point.",
+      "Keep your back neutral and knees tracking over your toes."
+    ]
+  },
+  "Bench_Dips": {
+    "tips": [
+      "Stop at about a 90-degree elbow bend and keep your shoulders down, away from your ears."
+    ]
+  },
+  "Bent_Over_Barbell_Row": {
+    "tips": [
+      "Keep your back flat; if your torso bounces, the weight is too heavy."
+    ]
+  },
+  "Bicycling": {
+    "tips": [
+      "Wear a properly fitted helmet every time you ride outdoors."
+    ]
+  },
+  "Bodyweight_Squat": {
+    "tips": [
+      "Keep your knees in line with your toes; don't let them cave in."
+    ]
+  },
+  "Box_Squat": {
+    "spotter": true,
+    "tips": [
+      "Sit back onto the box with control; never drop onto it."
+    ]
+  },
+  "Burpees": {
+    "tips": [
+      "Step your feet back and forward instead of jumping for a lower-impact version.",
+      "Keep your hands under your shoulders and your body in a straight line in the plank."
+    ]
+  },
+  "Cable_Crunch": {
+    "tips": [
+      "Pick a weight light enough that your abs do the work, not your arms or hips."
+    ]
+  },
+  "Cable_Seated_Lateral_Raise": {
+    "tips": [
+      "Raise only to shoulder height and keep your shoulders down rather than shrugging."
+    ]
+  },
+  "Chin-Up": {
+    "tips": [
+      "Use the assisted pull-up machine or a band until you can do clean reps."
+    ]
+  },
+  "Close-Grip_Barbell_Bench_Press": {
+    "spotter": true,
+    "tips": [
+      "Keep your elbows close to your sides and your wrists straight."
+    ]
+  },
+  "Crunches": {
+    "tips": [
+      "Keep your hands light behind your head and don't pull on your neck.",
+      "Keep your lower back on the floor and move slowly instead of using momentum."
+    ]
+  },
+  "Dead_Bug": {
+    "tips": [
+      "Keep your lower back pressed into the floor, and shorten the reach if it starts to arch."
+    ]
+  },
+  "Decline_Barbell_Bench_Press": {
+    "spotter": true,
+    "tips": [
+      "Hook your legs in before you unrack, and rack the bar before you sit up."
+    ]
+  },
+  "Decline_Crunch": {
+    "tips": [
+      "Keep your hands light behind your head and don't pull on your neck."
+    ]
+  },
+  "Decline_Dumbbell_Bench_Press": {
+    "spotter": true,
+    "tips": [
+      "Kick the dumbbells up from your knees to start, and lower them to your chest before dropping them."
+    ]
+  },
+  "Decline_Push-Up": {
+    "tips": [
+      "Keep your body in a straight line; don't let your hips sag."
+    ]
+  },
+  "Dips_-_Triceps_Version": {
+    "advanced": true,
+    "tips": [
+      "Hard on the shoulders: don't go deeper than upper arms level with the floor."
+    ]
+  },
+  "Dumbbell_Bench_Press": {
+    "spotter": true,
+    "tips": [
+      "Kick the dumbbells up from your knees to start, and lower them to your chest before dropping them."
+    ]
+  },
+  "Dumbbell_Bicep_Curl": {
+    "tips": [
+      "Keep your elbows at your sides and don't swing the weights up."
+    ]
+  },
+  "Dumbbell_Flyes": {
+    "tips": [
+      "Keep a slight bend in the elbows and don't lower past chest level."
+    ]
+  },
+  "Dumbbell_Lunges": {
+    "tips": [
+      "Keep your front knee in line with your toes, not caving inward."
+    ]
+  },
+  "Dumbbell_Shoulder_Press": {
+    "spotter": true,
+    "tips": [
+      "Keep your back against the bench and don't arch your lower back."
+    ]
+  },
+  "Dumbbell_Shrug": {
+    "tips": [
+      "Shrug straight up and down; don't roll your shoulders."
+    ]
+  },
+  "Dumbbell_Step_Ups": {
+    "tips": [
+      "Keep your front knee in line with your second toe."
+    ]
+  },
+  "Elliptical_Trainer": {
+    "tips": [
+      "Stand tall and don't lean your weight on the handles."
+    ]
+  },
+  "EZ-Bar_Curl": {
+    "tips": [
+      "Keep your elbows at your sides and don't swing or lean back to lift the bar."
+    ]
+  },
+  "EZ-Bar_Skullcrusher": {
+    "spotter": true,
+    "tips": [
+      "The bar travels over your face: start light and keep the elbows still."
+    ]
+  },
+  "Farmers_Walk": {
+    "tips": [
+      "Stand tall and don't let the weights swing."
+    ]
+  },
+  "Front_Barbell_Squat": {
+    "spotter": true,
+    "advanced": true,
+    "tips": [
+      "Set the safety bars just below your lowest point.",
+      "Needs good wrist, shoulder and upper-back mobility to keep the elbows up."
+    ]
+  },
+  "Front_Dumbbell_Raise": {
+    "tips": [
+      "Lift to about shoulder height without swinging your body."
+    ]
+  },
+  "Goblet_Squat": {
+    "tips": [
+      "Hold the weight close to your chest and keep your back straight."
+    ]
+  },
+  "Good_Morning": {
+    "advanced": true,
+    "tips": [
+      "Very hard on the lower back if done wrong: start with an empty bar."
+    ]
+  },
+  "gs_Bulgarian_Split_Squat": {
+    "tips": [
+      "Don't let your front knee cave inward, and keep your torso upright."
+    ]
+  },
+  "gs_Machine_Lateral_Raise": {
+    "tips": [
+      "Raise only to shoulder height and keep your shoulders down rather than shrugging."
+    ]
+  },
+  "Hack_Squat": {
+    "tips": [
+      "Lock the safety handles back in before you step out."
+    ]
+  },
+  "Hammer_Curls": {
+    "tips": [
+      "Keep your elbows at your sides and don't swing the weights up."
+    ]
+  },
+  "Hanging_Leg_Raise": {
+    "tips": [
+      "Start with knee raises until you can lift without swinging."
+    ]
+  },
+  "Hyperextensions_Back_Extensions": {
+    "tips": [
+      "Don't swing up past a straight line from head to heels."
+    ]
+  },
+  "Incline_Dumbbell_Flyes": {
+    "tips": [
+      "Keep a slight bend in the elbows and don't lower past chest level."
+    ]
+  },
+  "Incline_Dumbbell_Press": {
+    "spotter": true,
+    "tips": [
+      "Kick the dumbbells up from your knees to start, and lower them to your chest before dropping them."
+    ]
+  },
+  "Incline_Push-Up": {
+    "tips": [
+      "Keep your body in a straight line; don't let your hips sag."
+    ]
+  },
+  "Jumping_Jacks": {
+    "tips": [
+      "Land softly with your knees slightly bent."
+    ]
+  },
+  "Leg_Extensions": {
+    "tips": [
+      "Line up your knee with the machine's pivot point."
+    ]
+  },
+  "Leg_Press": {
+    "tips": [
+      "Don't lock your knees at the top, and keep your lower back on the pad."
+    ]
+  },
+  "Lying_Triceps_Press": {
+    "spotter": true,
+    "tips": [
+      "The bar travels over your face: start light and keep the elbows still."
+    ]
+  },
+  "Oblique_Crunches": {
+    "tips": [
+      "Keep your hand light behind your head and don't pull on your neck."
+    ]
+  },
+  "One-Arm_Dumbbell_Row": {
+    "tips": [
+      "Keep your back flat and don't twist your torso to lift the weight."
+    ]
+  },
+  "One-Arm_Kettlebell_Swings": {
+    "advanced": true,
+    "tips": [
+      "Power comes from the hips, not the arms. Learn it with a light bell.",
+      "Hinge at the hips with a flat back rather than squatting the bell up."
+    ]
+  },
+  "Plank": {
+    "tips": [
+      "Keep a straight line from head to heels and don't let your hips sag."
+    ]
+  },
+  "Preacher_Curl": {
+    "tips": [
+      "Lower the weight slowly and don't let it drop or bounce at the bottom."
+    ]
+  },
+  "Pullups": {
+    "tips": [
+      "Use the assisted pull-up machine or a band until you can do clean reps."
+    ]
+  },
+  "Push_Press": {
+    "advanced": true,
+    "tips": [
+      "A fast, explosive lift: learn the strict overhead press first.",
+      "Keep the dip short and your torso upright so the bar drives straight up."
+    ]
+  },
+  "Push-Up_Wide": {
+    "tips": [
+      "Keep your body in a straight line; don't let your hips sag."
+    ]
+  },
+  "Pushups": {
+    "tips": [
+      "Keep your body in a straight line; don't let your hips sag."
+    ]
+  },
+  "Rack_Pulls": {
+    "tips": [
+      "Keep your back flat and don't lean back at the top."
+    ]
+  },
+  "Reverse_Grip_Bent-Over_Rows": {
+    "tips": [
+      "Keep your back flat; if your torso bounces, the weight is too heavy."
+    ]
+  },
+  "Reverse_Grip_Triceps_Pushdown": {
+    "tips": [
+      "Keep your elbows at your sides and your torso upright, not leaning over the bar."
+    ]
+  },
+  "Romanian_Deadlift": {
+    "tips": [
+      "Stop when your back starts to round; how low you go depends on your hamstrings."
+    ]
+  },
+  "Rope_Jumping": {
+    "tips": [
+      "Keep jumps low and land softly on the balls of your feet."
+    ]
+  },
+  "Running_Treadmill": {
+    "tips": [
+      "Clip on the safety key and straddle the belt while you start it."
+    ]
+  },
+  "Russian_Twist": {
+    "tips": [
+      "Keep your back straight rather than rounded and turn from your chest."
+    ]
+  },
+  "Seated_Barbell_Military_Press": {
+    "spotter": true,
+    "tips": [
+      "Keep your back against the bench and don't arch your lower back."
+    ]
+  },
+  "Seated_Leg_Curl": {
+    "tips": [
+      "Line up your knee with the machine's pivot point."
+    ]
+  },
+  "Side_Lateral_Raise": {
+    "tips": [
+      "Raise only to shoulder height and keep your shoulders down rather than shrugging."
+    ]
+  },
+  "Sit-Up": {
+    "tips": [
+      "Keep your hands light behind your head or cross them on your chest, and don't pull on your neck."
+    ]
+  },
+  "Smith_Machine_Bench_Press": {
+    "tips": [
+      "Set the safety stops just above your chest before you start."
+    ]
+  },
+  "Smith_Machine_Overhead_Shoulder_Press": {
+    "tips": [
+      "Set the safety stops at shoulder height before you start."
+    ]
+  },
+  "Smith_Machine_Squat": {
+    "tips": [
+      "Set the safety stops just below your lowest point before you start."
+    ]
+  },
+  "Split_Squat_with_Dumbbells": {
+    "tips": [
+      "Don't let your front knee cave inward, and keep your torso upright."
+    ]
+  },
+  "Stairmaster": {
+    "tips": [
+      "Stand tall and touch the handrails only lightly for balance rather than leaning on them."
+    ]
+  },
+  "Standing_Biceps_Cable_Curl": {
+    "tips": [
+      "Keep your elbows at your sides and don't swing or lean back."
+    ]
+  },
+  "Standing_Cable_Wood_Chop": {
+    "tips": [
+      "Keep your back straight and let your hips and back foot turn with the chop."
+    ]
+  },
+  "Standing_Dumbbell_Upright_Row": {
+    "tips": [
+      "Stop at chest height if your shoulders pinch.",
+      "Use a shoulder-width grip and keep the weights close to your body."
+    ]
+  },
+  "Standing_Military_Press": {
+    "spotter": true,
+    "tips": [
+      "Squeeze your glutes and abs so you don't lean back."
+    ]
+  },
+  "Stiff-Legged_Barbell_Deadlift": {
+    "advanced": true,
+    "tips": [
+      "Keep your back flat and stop before it rounds."
+    ]
+  },
+  "Stiff-Legged_Dumbbell_Deadlift": {
+    "tips": [
+      "Keep your back flat and stop before it rounds."
+    ]
+  },
+  "Straight-Arm_Dumbbell_Pullover": {
+    "tips": [
+      "Start light and only lower the weight as far as your shoulders comfortably allow."
+    ]
+  },
+  "Sumo_Deadlift": {
+    "tips": [
+      "Keep your back flat and push your knees out over your toes."
+    ]
+  },
+  "T-Bar_Row_with_Handle": {
+    "tips": [
+      "Keep your back flat and chest up through every rep."
+    ]
+  },
+  "Trap_Bar_Deadlift": {
+    "tips": [
+      "A friendlier deadlift for beginners: keep your back flat and stand up tall."
+    ]
+  },
+  "Triceps_Pushdown": {
+    "tips": [
+      "Keep your elbows at your sides and your torso upright, not leaning over the bar."
+    ]
+  },
+  "Triceps_Pushdown_-_Rope_Attachment": {
+    "tips": [
+      "Keep your elbows at your sides and your torso upright, not leaning over the rope."
+    ]
+  },
+  "Upright_Barbell_Row": {
+    "tips": [
+      "Stop at chest height if your shoulders pinch.",
+      "Use a shoulder-width grip and keep the bar close to your body."
+    ]
+  },
+  "Walking_Treadmill": {
+    "tips": [
+      "Clip on the safety key and straddle the belt while you start it."
+    ]
+  },
+  "Wide-Grip_Lat_Pulldown": {
+    "tips": [
+      "Pull the bar to your upper chest, not behind your neck."
+    ]
+  }
 }

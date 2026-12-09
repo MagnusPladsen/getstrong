@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { findMissingNames, mapExercise, type FreeExerciseDbEntry } from './build-exercise-seed'
+import { applyInstructionFixes, findMissingNames, mapExercise, type FreeExerciseDbEntry } from './build-exercise-seed'
 
 function buildRaw(overrides: Partial<FreeExerciseDbEntry>): FreeExerciseDbEntry {
   return {
@@ -77,5 +77,17 @@ describe('findMissingNames', () => {
   test('lists wanted names absent from the dataset', () => {
     const entries = [buildRaw({ name: 'Barbell Squat' })]
     expect(findMissingNames(entries, ['Barbell Squat', 'Nope'])).toEqual(['Nope'])
+  })
+})
+
+describe('applyInstructionFixes', () => {
+  const exercise = mapExercise(buildRaw({ id: 'Squat', instructions: ['one', 'two', 'three'] }))
+
+  test('should replace only the numbered steps when given step text', () => {
+    expect(applyInstructionFixes([exercise], { Squat: { '2': 'fixed' } })[0].instructions).toEqual(['one', 'fixed', 'three'])
+  })
+
+  test('should replace all steps when given a list', () => {
+    expect(applyInstructionFixes([exercise], { Squat: ['new'] })[0].instructions).toEqual(['new'])
   })
 })

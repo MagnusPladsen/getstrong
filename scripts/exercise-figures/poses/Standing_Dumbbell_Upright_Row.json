@@ -88,7 +88,7 @@
       ]
     },
     {
-      "label": "dumbbells pulled up to the chest, elbows high and out to the sides",
+      "label": "dumbbells pulled up to chest height, elbows no higher than the shoulders",
       "ground": 190,
       "body": {
         "head": [
@@ -109,12 +109,12 @@
             61
           ],
           "elbow": [
-            96,
-            53
+            92,
+            66
           ],
           "hand": [
             111,
-            65
+            82
           ],
           "knee": [
             106,
@@ -132,12 +132,12 @@
             61
           ],
           "elbow": [
-            88,
-            53
+            84,
+            66
           ],
           "hand": [
             103,
-            65
+            82
           ],
           "hip": [
             95,
@@ -159,7 +159,7 @@
           "type": "dumbbell",
           "at": [
             105,
-            69
+            86
           ],
           "far": true,
           "layer": "back"
@@ -168,12 +168,12 @@
           "type": "dumbbell",
           "at": [
             113,
-            69
+            86
           ]
         },
         {
           "type": "motion",
-          "d": "M128 124 L128 80 M131 85 L128 80 L125 85"
+          "d": "M128 124 L128 92 M131 97 L128 92 L125 97"
         }
       ]
     }

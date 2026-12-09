@@ -5,6 +5,7 @@ const SOURCE_URL =
 const NAMES_PATH = new URL('./common-exercises.txt', import.meta.url)
 const EXTRAS_PATH = new URL('./extra-exercises.json', import.meta.url)
 const OUTPUT_PATH = new URL('../src/exercises/exercise-seed.json', import.meta.url)
+const FIXES_PATH = new URL('./instruction-fixes.json', import.meta.url)
 const MAX_INSTRUCTIONS = 5
 
 export interface FreeExerciseDbEntry {
@@ -113,6 +114,20 @@ export function mapExercise(raw: FreeExerciseDbEntry): Exercise {
   }
 }
 
+/** Per exercise: a full list of steps, or replacement text keyed by step number (1-based). */
+export type InstructionFixes = Record<string, string[] | Record<string, string>>
+
+/** Applies researched corrections to the source how-to steps. */
+export function applyInstructionFixes(exercises: Exercise[], fixes: InstructionFixes): Exercise[] {
+  return exercises.map((exercise) => {
+    const fix = fixes[exercise.id]
+    if (!fix) return exercise
+    if (Array.isArray(fix)) return { ...exercise, instructions: fix }
+    const instructions = exercise.instructions.map((step, index) => fix[String(index + 1)] ?? step)
+    return { ...exercise, instructions }
+  })
+}
+
 export function findMissingNames(entries: FreeExerciseDbEntry[], wantedNames: string[]): string[] {
   const available = new Set(entries.map((entry) => entry.name))
   return wantedNames.filter((name) => !available.has(name))
@@ -142,9 +157,9 @@ async function main(): Promise<void> {
   }
   const wanted = new Set(wantedNames)
   const extras = (await Bun.file(EXTRAS_PATH).json()) as Exercise[]
-  const exercises = [...entries.filter((entry) => wanted.has(entry.name)).map(mapExercise), ...extras].sort(
-    (first, second) => first.id.localeCompare(second.id),
-  )
+  const fixes = (await Bun.file(FIXES_PATH).json()) as InstructionFixes
+  const mapped = [...entries.filter((entry) => wanted.has(entry.name)).map(mapExercise), ...extras]
+  const exercises = applyInstructionFixes(mapped, fixes).sort((first, second) => first.id.localeCompare(second.id))
   await Bun.write(OUTPUT_PATH, `${JSON.stringify(exercises, null, 2)}\n`)
   console.log(`Wrote ${exercises.length} exercises`)
 }

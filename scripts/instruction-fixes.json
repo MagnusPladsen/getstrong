@@ -1,0 +1,102 @@
+{
+  "Barbell_Squat": {
+    "4": "Begin to slowly lower the bar by bending the knees and hips as you keep your back straight and head up. Continue down until your thighs are at least parallel to the floor. Inhale as you perform this portion of the movement. Tip: Keep your knees in line with your toes; it is fine for them to move slightly past the toes."
+  },
+  "Front_Barbell_Squat": {
+    "4": "Begin to slowly lower the bar by bending the knees and hips as you keep your torso upright and elbows high. Continue down until your thighs are at least parallel to the floor. Inhale as you perform this portion of the movement. Tip: Keep your knees in line with your toes; it is fine for them to move slightly past the toes."
+  },
+  "Hack_Squat": {
+    "5": "Begin to slowly lower the unit by bending the knees, keeping your back on the pad at all times. Continue down until your thighs are about parallel to the platform. Inhale as you perform this portion of the movement. Tip: Keep your knees in line with your toes."
+  },
+  "Smith_Machine_Squat": {
+    "4": "Begin to slowly lower the bar by bending the knees and hips as you keep your back straight and head up. Continue down until your thighs are about parallel to the floor. Inhale as you perform this portion of the movement. Tip: Keep your knees in line with your toes."
+  },
+  "Barbell_Lunge": {
+    "3": "Step away from the rack, step forward with your right leg and lower your hips until both knees are bent about 90 degrees, keeping the torso upright and your balance. Inhale as you go down. Keep the front knee in line with your toes."
+  },
+  "Dumbbell_Lunges": {
+    "2": "Step forward with your right leg around 2 feet from the back foot and lower your hips until both knees are bent about 90 degrees, keeping the torso upright and your balance. Inhale as you go down. Keep the front knee in line with your toes."
+  },
+  "Box_Squat": {
+    "2": "Step under the bar and place it across the back of the shoulders. Squeeze your shoulder blades together, brace your core and lift the bar off the rack with a neutral, braced back, then step back into position. Place your feet wider for more emphasis on the glutes and hamstrings, or closer together for more quads. Keep your head facing forward."
+  },
+  "Pushups": {
+    "1": "Lie on the floor face down and place your hands slightly wider than shoulder width while holding your torso up at arms length."
+  },
+  "Decline_Push-Up": {
+    "1": "Lie on the floor face down and place your hands slightly wider than shoulder width while holding your torso up at arms length. Move your feet up to a box or bench. This will be your starting position."
+  },
+  "Decline_Dumbbell_Bench_Press": {
+    "4": "Bring the weights down slowly to the sides of your chest as you breathe in. Keep full control of the dumbbells at all times. Tip: Throughout the motion, the forearms should stay vertical."
+  },
+  "Seated_Barbell_Military_Press": {
+    "1": "Sit on a military press bench with the bar racked in front of you at shoulder height. Grip it a little wider than shoulder width with palms facing forward, or have a spotter hand it to you.",
+    "2": "Lift the bar off the rack and hold it at shoulder level, slightly in front of your head. This is your starting position."
+  },
+  "Standing_Military_Press": {
+    "3": "Lift the bar off the rack and hold it at shoulder level, slightly in front of your head. This is your starting position."
+  },
+  "Upright_Barbell_Row": {
+    "2": "Exhale and lift the bar by raising your elbows up and out to the sides, keeping the bar close to your body. Stop when the bar reaches mid-chest and your elbows are about level with your shoulders. Keep your torso still and pause for a second at the top."
+  },
+  "Standing_Dumbbell_Upright_Row": {
+    "2": "Exhale and lift the dumbbells by raising your elbows up and out to the sides, keeping them close to your body. Stop when the dumbbells reach mid-chest and your elbows are about level with your shoulders. Keep your torso still and pause for a second at the top."
+  },
+  "Barbell_Hip_Thrust": {
+    "3": "Drive through your feet and lift your hips through the bar, supported by your shoulder blades and feet. Stop when your hips are straight in line with your knees and shoulders, without arching your lower back, then lower back to the start."
+  },
+  "Barbell_Glute_Bridge": {
+    "3": "Stop when your hips are straight in line with your knees and shoulders, without arching your lower back, then lower back to the start."
+  },
+  "Sumo_Deadlift": {
+    "3": "As the bar passes the knees, drive your hips forward into the bar and stand tall, pulling your shoulder blades together. Don't lean back at the top."
+  },
+  "Barbell_Deadlift": {
+    "3": "Holding the bar, push through your legs while bringing your torso upright as you breathe out. Finish standing tall with your shoulder blades back, without leaning back or arching your lower back."
+  },
+  "Stiff-Legged_Dumbbell_Deadlift": {
+    "3": "Keeping the knees still and slightly bent, lower the dumbbells toward your feet by hinging at the hips while keeping your back straight. Go down until you feel a stretch in the hamstrings, stopping before your back rounds. Inhale as you go down."
+  },
+  "Hyperextensions_Back_Extensions": {
+    "5": "Slowly raise your torso back to the start as you exhale. Tip: Don't arch your back past a straight line, and don't swing the torso."
+  },
+  "Cable_Crunch": {
+    "3": "Flex your hips slightly and keep your lower back neutral. This will be your starting position."
+  },
+  "Sit-Up": {
+    "2": "Cross your arms over your chest, or rest your fingertips lightly beside your ears without pulling on your head. This is the starting position."
+  },
+  "Stairmaster": {
+    "2": "Pump your legs up and down in a steady rhythm, driving the pedals down but not all the way to the floor. Rest your hands lightly on the handles for balance instead of leaning on them."
+  },
+  "Triceps_Pushdown": {
+    "3": "Using the triceps, push the bar down until your arms are straight, without locking the elbows hard. The upper arms should stay still next to your torso; only the forearms move. Exhale as you perform this movement."
+  },
+  "Preacher_Curl": {
+    "3": "As you breathe in, slowly lower the bar under control until your arms are almost straight."
+  },
+  "Russian_Twist": {
+    "4": "Hold for a second, move back to the starting position and then twist to the other side the same way, breathing out as you twist."
+  },
+  "Push_Press": [
+    "Hold a barbell at shoulder height with hands just wider than your shoulders, elbows slightly in front of the bar and feet hip-width apart.",
+    "Bend your knees a few inches in a quick dip, keeping your torso upright.",
+    "Drive up hard through your legs and use that momentum to press the bar straight overhead until your arms are straight.",
+    "Lower the bar under control back to your shoulders, bending your knees slightly to absorb it.",
+    "Repeat for the recommended amount of repetitions."
+  ],
+  "One-Arm_Kettlebell_Swings": [
+    "Stand with feet a little wider than hip-width with a kettlebell on the floor in front of you. Hinge at the hips and grab the handle with one hand.",
+    "Hike the kettlebell back between your legs, keeping your back flat.",
+    "Drive your hips forward forcefully to swing the kettlebell up to about chest height. The power comes from the hips, not the arm.",
+    "Let the kettlebell swing back down between your legs as you hinge at the hips again, and go straight into the next rep.",
+    "Repeat for the recommended amount of repetitions, then switch arms."
+  ],
+  "Side_Bridge": [
+    "Lie on your side with your legs straight and stacked, propped up on your forearm with the elbow under your shoulder.",
+    "Brace your core and lift your hips off the floor until your body forms a straight line from head to feet.",
+    "Hold the position without letting your hips sag or rotate.",
+    "Lower your hips back down with control.",
+    "Repeat or hold for the recommended time, then switch sides."
+  ]
+}
