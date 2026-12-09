@@ -1,18 +1,15 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { confirmAction } from '@/lib/confirm-action'
-import { useEffect, useState, type ChangeEvent, type ReactNode } from 'react'
+import { type ReactNode } from 'react'
 import { db } from '@/db/db'
-import { getPersistenceStatus, requestPersistentStorage, type PersistenceStatus } from '@/db/storage-persist'
 import type { WeightUnit } from '@/lib/units'
 import { cn } from '@/lib/utils'
 import { THEMES, type ThemeName } from '@/theme/themes'
 import { useTheme } from '@/theme/use-theme'
-import { exportData, importData, saveBackup } from './backup'
 import AccountSection from './AccountSection'
+import DataSection from './DataSection'
 import ImportOtherAppSection from './ImportOtherAppSection'
 import InstallAppSection from './InstallAppSection'
 import RestPushSection from './RestPushSection'
-import { exportWorkoutCsv } from './csv-export'
 import { getSetting, setSetting } from './settings-repo'
 import { DEFAULT_WEEKLY_GOAL, WEEKLY_GOAL_KEY } from '@/xp/load-xp'
 import { SwitchRow } from '@/components/SwitchRow'
@@ -20,12 +17,6 @@ import { WATER_INTERVAL_MIN, WATER_REMINDER_SETTING } from '@/session/water-remi
 import { BackButton } from '@/components/BackButton'
 import { formatDuration } from '@/lib/parse-number'
 import { DEFAULT_REST_SETTING, getDefaultRest, REST_OPTIONS } from '@/rest-timer/rest-options'
-
-const STORAGE_MESSAGES: Record<PersistenceStatus, string> = {
-  granted: "Storage is persistent — your data won't be cleared automatically.",
-  'not-granted': 'Storage is not persistent yet. The browser may clear data if space runs low.',
-  unsupported: "This browser doesn't report storage persistence.",
-}
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -68,24 +59,22 @@ function ThemePicker() {
   )
 }
 
-function UnitToggle({ unit }: { unit: WeightUnit }) {
+function UnitSelect({ unit }: { unit: WeightUnit }) {
   return (
-    <div role="group" aria-label="Weight unit" className="flex gap-2">
-      {(['kg', 'lb'] as const).map((option) => (
-        <button
-          key={option}
-          type="button"
-          aria-pressed={unit === option}
-          onClick={() => void setSetting(db, 'unit', option)}
-          className={cn(
-            'min-h-11 flex-1 rounded-full border font-medium',
-            unit === option ? 'border-primary bg-primary text-primary-foreground' : 'border-border',
-          )}
-        >
-          {option}
-        </button>
-      ))}
-    </div>
+    <label className="flex items-center justify-between gap-3">
+      <span className="flex flex-col">
+        Weight unit
+        <span className="text-sm text-muted-foreground">Used for every weight in the app.</span>
+      </span>
+      <select
+        value={unit}
+        onChange={(event) => void setSetting(db, 'unit', event.target.value as WeightUnit)}
+        className="min-h-11 rounded-lg border border-border bg-card px-3"
+      >
+        <option value="kg">kg</option>
+        <option value="lb">lb</option>
+      </select>
+    </label>
   )
 }
 
@@ -132,83 +121,6 @@ function WeeklyGoalSelect({ goal }: { goal: number }) {
   )
 }
 
-function BackupSection() {
-  const [message, setMessage] = useState<{ text: string; isError: boolean } | null>(null)
-
-  async function handleFile(event: ChangeEvent<HTMLInputElement>) {
-    const input = event.target
-    const file = input.files?.[0]
-    input.value = ''
-    if (!file) return
-    const json = await file.text()
-    const isConfirmed = await confirmAction({ title: 'Replace all data?', message: 'Importing replaces all data on this device.', confirmLabel: 'Import backup' })
-    if (!isConfirmed) return
-    try {
-      const counts = await importData(db, json)
-      setMessage({ text: `Imported ${counts.sessions} workouts`, isError: false })
-    } catch (error) {
-      setMessage({ text: error instanceof Error ? error.message : 'Import failed', isError: true })
-    }
-  }
-
-  async function handleExport() {
-    try {
-      await saveBackup(await exportData(db))
-    } catch {
-      setMessage({ text: "Couldn't export the backup — please try again.", isError: true })
-    }
-  }
-
-  async function handleCsvExport() {
-    try {
-      await exportWorkoutCsv(db, await getSetting<WeightUnit>(db, 'unit', 'kg'))
-    } catch {
-      setMessage({ text: "Couldn't export the CSV — please try again.", isError: true })
-    }
-  }
-
-  return (
-    <Section title="Backup">
-      <p className="text-sm text-muted-foreground">Back up regularly — data lives only on this device.</p>
-      <button type="button" className={actionButtonClass} onClick={handleExport}>
-        Export backup
-      </button>
-      <button type="button" className={actionButtonClass} onClick={handleCsvExport}>
-        Export workouts as CSV
-      </button>
-      <label className={cn(actionButtonClass, 'cursor-pointer')}>
-        Import backup
-        <input type="file" accept="application/json,.json" onChange={handleFile} className="sr-only" />
-      </label>
-      {message && <p role={message.isError ? 'alert' : 'status'}>{message.text}</p>}
-    </Section>
-  )
-}
-
-function StorageSection() {
-  const [status, setStatus] = useState<PersistenceStatus | null>(null)
-
-  useEffect(() => {
-    void getPersistenceStatus().then(setStatus)
-  }, [])
-
-  async function handleAskAgain() {
-    await requestPersistentStorage()
-    setStatus(await getPersistenceStatus())
-  }
-
-  return (
-    <Section title="Storage">
-      {status && <p>{STORAGE_MESSAGES[status]}</p>}
-      {status === 'not-granted' && (
-        <button type="button" className={actionButtonClass} onClick={handleAskAgain}>
-          Ask again
-        </button>
-      )}
-    </Section>
-  )
-}
-
 export default function SettingsPage() {
   const preferences = useLiveQuery(async () => ({
     unit: await getSetting<WeightUnit>(db, 'unit', 'kg'),
@@ -231,7 +143,7 @@ export default function SettingsPage() {
         <ThemePicker />
       </Section>
       <Section title="Units">
-        <UnitToggle unit={preferences.unit} />
+        <UnitSelect unit={preferences.unit} />
       </Section>
       <Section title="Workout">
         <WeeklyGoalSelect goal={preferences.weeklyGoal} />
@@ -252,11 +164,10 @@ export default function SettingsPage() {
         <RestDefaultSelect seconds={preferences.restSeconds} />
         <RestPushSection />
       </Section>
-      <BackupSection />
+      <DataSection actionButtonClass={actionButtonClass} />
       <Section title="Import from another app">
         <ImportOtherAppSection actionButtonClass={actionButtonClass} />
       </Section>
-      <StorageSection />
     </main>
   )
 }

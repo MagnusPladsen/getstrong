@@ -10,7 +10,7 @@ beforeEach(async () => {
   localStorage.clear()
 })
 
-test('unit toggle persists and a theme swatch applies the theme', async () => {
+test('unit select persists and a theme swatch applies the theme', async () => {
   const user = userEvent.setup()
   render(
     <MemoryRouter initialEntries={['/settings']}>
@@ -18,9 +18,9 @@ test('unit toggle persists and a theme swatch applies the theme', async () => {
     </MemoryRouter>,
   )
 
-  await user.click(await screen.findByRole('button', { name: 'lb' }))
+  await user.selectOptions(await screen.findByRole('combobox', { name: /Weight unit/ }), 'lb')
   await waitFor(async () => expect(await getSetting(db, 'unit', 'kg')).toBe('lb'))
-  await waitFor(() => expect(screen.getByRole('button', { name: 'lb' })).toHaveAttribute('aria-pressed', 'true'))
+  await waitFor(() => expect(screen.getByRole('combobox', { name: /Weight unit/ })).toHaveValue('lb'))
 
   const ember = screen.getByRole('button', { name: 'Ember' })
   await user.click(ember)
