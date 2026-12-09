@@ -1,0 +1,199 @@
+{
+  "id": "Palms-Up_Barbell_Wrist_Curl_Over_A_Bench",
+  "poses": [
+    {
+      "label": "kneeling at a bench, forearms flat on it, palms up, wrists over the edge with the bar lowered",
+      "ground": 190,
+      "body": {
+        "head": [
+          121,
+          97
+        ],
+        "neck": [
+          108,
+          108
+        ],
+        "hip": [
+          68,
+          141
+        ],
+        "near": {
+          "shoulder": [
+            101,
+            114
+          ],
+          "elbow": [
+            119,
+            136
+          ],
+          "hand": [
+            148,
+            136
+          ],
+          "fist": [
+            154,
+            145
+          ],
+          "knee": [
+            82,
+            180
+          ],
+          "ankle": [
+            46,
+            182
+          ],
+          "toes": "left"
+        },
+        "far": {
+          "shoulder": [
+            97,
+            112
+          ],
+          "elbow": [
+            115,
+            134
+          ],
+          "hand": [
+            144,
+            134
+          ],
+          "fist": [
+            150,
+            143
+          ],
+          "hip": [
+            63,
+            141
+          ],
+          "knee": [
+            77,
+            180
+          ],
+          "ankle": [
+            41,
+            182
+          ],
+          "toes": "left"
+        }
+      },
+      "equipment": [
+        {
+          "type": "bench",
+          "at": [
+            112,
+            152
+          ],
+          "width": 30,
+          "height": 38
+        },
+        {
+          "type": "pulley",
+          "at": [
+            154,
+            145
+          ],
+          "layer": "front"
+        }
+      ]
+    },
+    {
+      "label": "wrists curled up, lifting the palms and the bar toward the forearm",
+      "ground": 190,
+      "body": {
+        "head": [
+          121,
+          97
+        ],
+        "neck": [
+          108,
+          108
+        ],
+        "hip": [
+          68,
+          141
+        ],
+        "near": {
+          "shoulder": [
+            101,
+            114
+          ],
+          "elbow": [
+            119,
+            136
+          ],
+          "hand": [
+            148,
+            136
+          ],
+          "fist": [
+            154,
+            127
+          ],
+          "knee": [
+            82,
+            180
+          ],
+          "ankle": [
+            46,
+            182
+          ],
+          "toes": "left"
+        },
+        "far": {
+          "shoulder": [
+            97,
+            112
+          ],
+          "elbow": [
+            115,
+            134
+          ],
+          "hand": [
+            144,
+            134
+          ],
+          "fist": [
+            150,
+            125
+          ],
+          "hip": [
+            63,
+            141
+          ],
+          "knee": [
+            77,
+            180
+          ],
+          "ankle": [
+            41,
+            182
+          ],
+          "toes": "left"
+        }
+      },
+      "equipment": [
+        {
+          "type": "bench",
+          "at": [
+            112,
+            152
+          ],
+          "width": 30,
+          "height": 38
+        },
+        {
+          "type": "pulley",
+          "at": [
+            154,
+            127
+          ],
+          "layer": "front"
+        },
+        {
+          "type": "motion",
+          "d": "M166 148 a14 14 0 0 0 0 -22 m-6 1 l6 -1 l1 6"
+        }
+      ]
+    }
+  ]
+}

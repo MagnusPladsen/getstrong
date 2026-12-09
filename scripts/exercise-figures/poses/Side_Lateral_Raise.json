@@ -1,0 +1,35 @@
+{
+  "id": "Side_Lateral_Raise",
+  "poses": [
+    {
+      "label": "seen from the front, standing with a dumbbell in each hand at the sides",
+      "view": "front",
+      "ground": 190,
+      "body": {
+        "head": [100, 34], "neck": [100, 52], "hip": [100, 104],
+        "near": { "shoulder": [117, 61], "elbow": [121, 91], "hand": [123, 120], "hip": [109, 104], "knee": [110, 145], "ankle": [110, 180] },
+        "far": { "shoulder": [83, 61], "elbow": [79, 91], "hand": [77, 120], "hip": [91, 104], "knee": [90, 145], "ankle": [90, 180] }
+      },
+      "equipment": [
+        { "type": "dumbbell", "at": [124, 124], "angle": 90 },
+        { "type": "dumbbell", "at": [76, 124], "angle": 90 }
+      ]
+    },
+    {
+      "label": "arms raised out to the sides to shoulder height, elbows slightly bent",
+      "view": "front",
+      "ground": 190,
+      "body": {
+        "head": [100, 34], "neck": [100, 52], "hip": [100, 104],
+        "near": { "shoulder": [117, 61], "elbow": [147, 63], "hand": [175, 70], "hip": [109, 104], "knee": [110, 145], "ankle": [110, 180] },
+        "far": { "shoulder": [83, 61], "elbow": [53, 63], "hand": [25, 70], "hip": [91, 104], "knee": [90, 145], "ankle": [90, 180] }
+      },
+      "equipment": [
+        { "type": "dumbbell", "at": [175, 70], "angle": 90 },
+        { "type": "dumbbell", "at": [25, 70], "angle": 90 },
+        { "type": "motion", "d": "M150 118 a42 42 0 0 0 22 -36 m-6 3 l6 -3 l2 7" },
+        { "type": "motion", "d": "M50 118 a42 42 0 0 1 -22 -36 m6 3 l-6 -3 l-2 7" }
+      ]
+    }
+  ]
+}

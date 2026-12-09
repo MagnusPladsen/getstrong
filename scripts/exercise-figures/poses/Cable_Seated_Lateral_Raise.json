@@ -1,0 +1,361 @@
+{
+  "id": "Cable_Seated_Lateral_Raise",
+  "poses": [
+    {
+      "label": "seen from the front, seated on the end of a bench and bent forward with the chest on the thighs, hands crossed under the legs holding the low cables",
+      "view": "front",
+      "ground": 186,
+      "body": {
+        "head": [
+          100,
+          100
+        ],
+        "neck": [
+          100,
+          96
+        ],
+        "hip": [
+          100,
+          122
+        ],
+        "near": {
+          "shoulder": [
+            119,
+            104
+          ],
+          "elbow": [
+            118,
+            133
+          ],
+          "hand": [
+            98,
+            152
+          ],
+          "hip": [
+            109,
+            122
+          ],
+          "knee": [
+            122,
+            140
+          ],
+          "ankle": [
+            118,
+            176
+          ]
+        },
+        "far": {
+          "shoulder": [
+            81,
+            104
+          ],
+          "elbow": [
+            82,
+            133
+          ],
+          "hand": [
+            102,
+            152
+          ],
+          "hip": [
+            91,
+            122
+          ],
+          "knee": [
+            78,
+            140
+          ],
+          "ankle": [
+            82,
+            176
+          ]
+        }
+      },
+      "equipment": [
+        {
+          "type": "pad",
+          "at": [
+            62,
+            120
+          ],
+          "width": 76,
+          "height": 12
+        },
+        {
+          "type": "frame",
+          "points": [
+            [
+              70,
+              132
+            ],
+            [
+              70,
+              184
+            ]
+          ]
+        },
+        {
+          "type": "frame",
+          "points": [
+            [
+              130,
+              132
+            ],
+            [
+              130,
+              184
+            ]
+          ]
+        },
+        {
+          "type": "frame",
+          "points": [
+            [
+              24,
+              150
+            ],
+            [
+              24,
+              186
+            ]
+          ]
+        },
+        {
+          "type": "frame",
+          "points": [
+            [
+              176,
+              150
+            ],
+            [
+              176,
+              186
+            ]
+          ]
+        },
+        {
+          "type": "pulley",
+          "at": [
+            30,
+            178
+          ],
+          "layer": "back"
+        },
+        {
+          "type": "pulley",
+          "at": [
+            170,
+            178
+          ],
+          "layer": "back"
+        },
+        {
+          "type": "cable",
+          "from": [
+            98,
+            152
+          ],
+          "to": [
+            170,
+            178
+          ],
+          "layer": "back"
+        },
+        {
+          "type": "cable",
+          "from": [
+            102,
+            152
+          ],
+          "to": [
+            30,
+            178
+          ],
+          "layer": "back"
+        }
+      ]
+    },
+    {
+      "label": "still bent forward, arms raised out to the sides to shoulder height, elbows slightly bent",
+      "view": "front",
+      "ground": 186,
+      "body": {
+        "head": [
+          100,
+          100
+        ],
+        "neck": [
+          100,
+          96
+        ],
+        "hip": [
+          100,
+          122
+        ],
+        "near": {
+          "shoulder": [
+            119,
+            104
+          ],
+          "elbow": [
+            148,
+            100
+          ],
+          "hand": [
+            176,
+            104
+          ],
+          "hip": [
+            109,
+            122
+          ],
+          "knee": [
+            122,
+            140
+          ],
+          "ankle": [
+            118,
+            176
+          ]
+        },
+        "far": {
+          "shoulder": [
+            81,
+            104
+          ],
+          "elbow": [
+            52,
+            100
+          ],
+          "hand": [
+            24,
+            104
+          ],
+          "hip": [
+            91,
+            122
+          ],
+          "knee": [
+            78,
+            140
+          ],
+          "ankle": [
+            82,
+            176
+          ]
+        }
+      },
+      "equipment": [
+        {
+          "type": "pad",
+          "at": [
+            62,
+            120
+          ],
+          "width": 76,
+          "height": 12
+        },
+        {
+          "type": "frame",
+          "points": [
+            [
+              70,
+              132
+            ],
+            [
+              70,
+              184
+            ]
+          ]
+        },
+        {
+          "type": "frame",
+          "points": [
+            [
+              130,
+              132
+            ],
+            [
+              130,
+              184
+            ]
+          ]
+        },
+        {
+          "type": "frame",
+          "points": [
+            [
+              24,
+              150
+            ],
+            [
+              24,
+              186
+            ]
+          ]
+        },
+        {
+          "type": "frame",
+          "points": [
+            [
+              176,
+              150
+            ],
+            [
+              176,
+              186
+            ]
+          ]
+        },
+        {
+          "type": "pulley",
+          "at": [
+            30,
+            178
+          ],
+          "layer": "back"
+        },
+        {
+          "type": "pulley",
+          "at": [
+            170,
+            178
+          ],
+          "layer": "back"
+        },
+        {
+          "type": "cable",
+          "from": [
+            176,
+            104
+          ],
+          "to": [
+            30,
+            178
+          ],
+          "layer": "back"
+        },
+        {
+          "type": "cable",
+          "from": [
+            24,
+            104
+          ],
+          "to": [
+            170,
+            178
+          ],
+          "layer": "back"
+        },
+        {
+          "type": "motion",
+          "d": "M118 160 q38 0 52 -44 m-7 4 l7 -4 l2 7"
+        },
+        {
+          "type": "motion",
+          "d": "M82 160 q-38 0 -52 -44 m7 4 l-7 -4 l-2 7"
+        }
+      ]
+    }
+  ]
+}

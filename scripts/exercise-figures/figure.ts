@@ -4,12 +4,14 @@
  */
 
 export type Point = [number, number]
-export type Toes = 'right' | 'left' | 'up' | 'none'
+export type Toes = 'right' | 'left' | 'up' | 'front' | 'none'
 
 export interface Limbs {
   shoulder?: Point
   elbow?: Point
   hand?: Point
+  /** Optional knuckles, about 10 px past `hand`: bends the wrist. Only for exercises where the wrist moves. */
+  fist?: Point
   hip?: Point
   knee?: Point
   ankle?: Point
@@ -46,6 +48,8 @@ export interface Pose {
   label: string
   /** Floor height; omit for no floor (hanging). */
   ground?: number
+  /** `front`: the person faces the viewer; `near` is their left side (viewer's right), `far` their right. Default `side`. */
+  view?: 'side' | 'front'
   /** Shrinks the whole pose toward the floor centre, for poses too tall for the box (overhead lockouts). Use the same value on both poses. */
   scale?: number
   body: Body
@@ -101,6 +105,7 @@ function segment(from: Point, to: Point, startWidth: number, endWidth: number, c
 function shoe(ankle: Point, toes: Toes, color: string): string {
   if (toes === 'none') return ''
   const [x, y] = ankle
+  if (toes === 'front') return `<rect x="${x - 7}" y="${y - 3}" width="14" height="10" rx="4.5" fill="${color}" stroke="${COLORS.card}" stroke-width="2"/>`
   if (toes === 'up') return `<rect x="${x - 4}" y="${y - 22}" width="9" height="22" rx="4" fill="${color}" stroke="${COLORS.card}" stroke-width="2"/>`
   const direction = toes === 'right' ? 1 : -1
   const d = `M${x - 6 * direction} ${y + 1} q0 -5 ${6 * direction} -5 l${4 * direction} 0 q${4 * direction} 0 ${8 * direction} 4 l${6 * direction} 3 q${3 * direction} 1 ${3 * direction} 4 l0 1 l${-27 * direction} 0 z`
@@ -114,10 +119,12 @@ function leg(hip: Point, limbs: Limbs, color: string): string {
 
 function arm(limbs: Limbs, color: string): string {
   if (!limbs.shoulder || !limbs.elbow || !limbs.hand) return ''
-  const [x, y] = limbs.hand
+  const wrist = limbs.fist ? segment(limbs.hand, limbs.fist, 7, 8, color) : ''
+  const [x, y] = limbs.fist ?? limbs.hand
   return (
     segment(limbs.shoulder, limbs.elbow, 11, 8.5, color) +
     segment(limbs.elbow, limbs.hand, 8.5, 6.5, color) +
+    wrist +
     `<circle cx="${x}" cy="${y}" r="5.5" fill="${color}" stroke="${COLORS.card}" stroke-width="2"/>`
   )
 }
@@ -211,12 +218,31 @@ function ground(y: number): string {
   return `<ellipse cx="100" cy="${y + 3}" rx="46" ry="5" fill="${COLORS.shadow}" opacity="0.9"/><line x1="24" y1="${y}" x2="176" y2="${y}" stroke="${COLORS.floor}" stroke-width="2"/>`
 }
 
+/** Front-view torso: a rounded shape from the two shoulders down to the two hips. */
+function frontTorso(neck: Point, body: Body): string {
+  const near = body.near.shoulder ?? [neck[0] + 15, neck[1] + 8]
+  const far = body.far?.shoulder ?? [neck[0] - 15, neck[1] + 8]
+  const nearHip = body.near.hip ?? [body.hip[0] + 9, body.hip[1]]
+  const farHip = body.far?.hip ?? [body.hip[0] - 9, body.hip[1]]
+  const points = [far, near, nearHip, farHip].map(([x, y]) => `${x},${y}`).join(' ')
+  const outline = (width: number, color: string) => `<polygon points="${points}" fill="${color}" stroke="${color}" stroke-width="${width}" stroke-linejoin="round"/>`
+  return outline(14 + EDGE, COLORS.card) + outline(14, COLORS.body)
+}
+
+function drawFrontBody(body: Body): string {
+  const legs = [body.far, body.near].map((limbs) => (limbs ? leg(body.hip, { toes: 'front', ...limbs }, COLORS.body) : '')).join('')
+  const arms = [body.far, body.near].map((limbs) => (limbs ? arm(limbs, COLORS.arm) : '')).join('')
+  return legs + frontTorso(body.neck, body) + head(body.head, body.neck) + arms
+}
+
 /** One pose drawn in a 200×200 box, back to front. */
 export function drawPose(pose: Pose): string {
   const { body } = pose
   const equipment = pose.equipment ?? []
   const inLayer = (layer: Layer) => equipment.filter((item) => layerOf(item) === layer).map(drawEquipment).join('')
-  const parts = [
+  const parts = pose.view === 'front'
+    ? [pose.ground === undefined ? '' : ground(pose.ground), inLayer('back'), inLayer('middle'), drawFrontBody(body), inLayer('front')].join('')
+    : [
     pose.ground === undefined ? '' : ground(pose.ground),
     inLayer('back'),
     body.far ? arm(body.far, COLORS.farArm) : '',

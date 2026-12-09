@@ -1,0 +1,237 @@
+{
+  "id": "Cable_Russian_Twists",
+  "poses": [
+    {
+      "label": "seen from the feet, upper back on a stability ball, arms straight up holding the cable handle",
+      "view": "front",
+      "ground": 190,
+      "body": {
+        "head": [
+          100,
+          96
+        ],
+        "neck": [
+          100,
+          110
+        ],
+        "hip": [
+          100,
+          128
+        ],
+        "near": {
+          "shoulder": [
+            117,
+            116
+          ],
+          "elbow": [
+            110,
+            87
+          ],
+          "hand": [
+            103,
+            59
+          ],
+          "hip": [
+            109,
+            128
+          ],
+          "knee": [
+            113,
+            142
+          ],
+          "ankle": [
+            115,
+            180
+          ]
+        },
+        "far": {
+          "shoulder": [
+            83,
+            116
+          ],
+          "elbow": [
+            90,
+            87
+          ],
+          "hand": [
+            97,
+            59
+          ],
+          "hip": [
+            91,
+            128
+          ],
+          "knee": [
+            87,
+            142
+          ],
+          "ankle": [
+            85,
+            180
+          ]
+        }
+      },
+      "equipment": [
+        {
+          "type": "ball",
+          "at": [
+            100,
+            140
+          ],
+          "radius": 34,
+          "layer": "back"
+        },
+        {
+          "type": "frame",
+          "points": [
+            [
+              22,
+              30
+            ],
+            [
+              22,
+              188
+            ]
+          ]
+        },
+        {
+          "type": "pulley",
+          "at": [
+            28,
+            110
+          ]
+        },
+        {
+          "type": "cable",
+          "from": [
+            28,
+            110
+          ],
+          "to": [
+            100,
+            59
+          ],
+          "layer": "back"
+        }
+      ]
+    },
+    {
+      "label": "torso and straight arms rotated away from the cable to one side",
+      "view": "front",
+      "ground": 190,
+      "body": {
+        "head": [
+          103,
+          96
+        ],
+        "neck": [
+          102,
+          110
+        ],
+        "hip": [
+          100,
+          128
+        ],
+        "near": {
+          "shoulder": [
+            116,
+            122
+          ],
+          "elbow": [
+            136,
+            113
+          ],
+          "hand": [
+            153,
+            100
+          ],
+          "hip": [
+            109,
+            128
+          ],
+          "knee": [
+            113,
+            142
+          ],
+          "ankle": [
+            115,
+            180
+          ]
+        },
+        "far": {
+          "shoulder": [
+            86,
+            112
+          ],
+          "elbow": [
+            116,
+            108
+          ],
+          "hand": [
+            150,
+            101
+          ],
+          "hip": [
+            91,
+            128
+          ],
+          "knee": [
+            87,
+            142
+          ],
+          "ankle": [
+            85,
+            180
+          ]
+        }
+      },
+      "equipment": [
+        {
+          "type": "ball",
+          "at": [
+            100,
+            140
+          ],
+          "radius": 34,
+          "layer": "back"
+        },
+        {
+          "type": "frame",
+          "points": [
+            [
+              22,
+              30
+            ],
+            [
+              22,
+              188
+            ]
+          ]
+        },
+        {
+          "type": "pulley",
+          "at": [
+            28,
+            110
+          ]
+        },
+        {
+          "type": "cable",
+          "from": [
+            28,
+            110
+          ],
+          "to": [
+            151,
+            100
+          ],
+          "layer": "back"
+        },
+        {
+          "type": "motion",
+          "d": "M108 48 a62 62 0 0 1 54 40 m-6 -3 l6 3 l2 -7"
+        }
+      ]
+    }
+  ]
+}

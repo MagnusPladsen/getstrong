@@ -1,0 +1,291 @@
+{
+  "id": "Cable_Rear_Delt_Fly",
+  "poses": [
+    {
+      "label": "seen from behind, standing between two high pulleys, arms crossed in front holding the opposite handles",
+      "view": "front",
+      "ground": 190,
+      "body": {
+        "head": [
+          100,
+          34
+        ],
+        "neck": [
+          100,
+          52
+        ],
+        "hip": [
+          100,
+          104
+        ],
+        "near": {
+          "shoulder": [
+            117,
+            61
+          ],
+          "elbow": [
+            106,
+            76
+          ],
+          "hand": [
+            90,
+            88
+          ],
+          "hip": [
+            109,
+            104
+          ],
+          "knee": [
+            110,
+            145
+          ],
+          "ankle": [
+            110,
+            180
+          ]
+        },
+        "far": {
+          "shoulder": [
+            83,
+            61
+          ],
+          "elbow": [
+            94,
+            76
+          ],
+          "hand": [
+            110,
+            88
+          ],
+          "hip": [
+            91,
+            104
+          ],
+          "knee": [
+            90,
+            145
+          ],
+          "ankle": [
+            90,
+            180
+          ]
+        }
+      },
+      "equipment": [
+        {
+          "type": "frame",
+          "points": [
+            [
+              30,
+              20
+            ],
+            [
+              30,
+              190
+            ]
+          ]
+        },
+        {
+          "type": "frame",
+          "points": [
+            [
+              170,
+              20
+            ],
+            [
+              170,
+              190
+            ]
+          ]
+        },
+        {
+          "type": "pulley",
+          "at": [
+            36,
+            26
+          ],
+          "layer": "back"
+        },
+        {
+          "type": "pulley",
+          "at": [
+            164,
+            26
+          ],
+          "layer": "back"
+        },
+        {
+          "type": "cable",
+          "from": [
+            90,
+            88
+          ],
+          "to": [
+            36,
+            26
+          ],
+          "layer": "back"
+        },
+        {
+          "type": "cable",
+          "from": [
+            110,
+            88
+          ],
+          "to": [
+            164,
+            26
+          ],
+          "layer": "back"
+        }
+      ]
+    },
+    {
+      "label": "straight arms pulled back and out to the sides at shoulder height",
+      "view": "front",
+      "ground": 190,
+      "body": {
+        "head": [
+          100,
+          34
+        ],
+        "neck": [
+          100,
+          52
+        ],
+        "hip": [
+          100,
+          104
+        ],
+        "near": {
+          "shoulder": [
+            117,
+            61
+          ],
+          "elbow": [
+            146,
+            64
+          ],
+          "hand": [
+            174,
+            68
+          ],
+          "hip": [
+            109,
+            104
+          ],
+          "knee": [
+            110,
+            145
+          ],
+          "ankle": [
+            110,
+            180
+          ]
+        },
+        "far": {
+          "shoulder": [
+            83,
+            61
+          ],
+          "elbow": [
+            54,
+            64
+          ],
+          "hand": [
+            26,
+            68
+          ],
+          "hip": [
+            91,
+            104
+          ],
+          "knee": [
+            90,
+            145
+          ],
+          "ankle": [
+            90,
+            180
+          ]
+        }
+      },
+      "equipment": [
+        {
+          "type": "frame",
+          "points": [
+            [
+              30,
+              20
+            ],
+            [
+              30,
+              190
+            ]
+          ]
+        },
+        {
+          "type": "frame",
+          "points": [
+            [
+              170,
+              20
+            ],
+            [
+              170,
+              190
+            ]
+          ]
+        },
+        {
+          "type": "pulley",
+          "at": [
+            36,
+            26
+          ],
+          "layer": "back"
+        },
+        {
+          "type": "pulley",
+          "at": [
+            164,
+            26
+          ],
+          "layer": "back"
+        },
+        {
+          "type": "cable",
+          "from": [
+            174,
+            68
+          ],
+          "to": [
+            36,
+            26
+          ],
+          "layer": "back"
+        },
+        {
+          "type": "cable",
+          "from": [
+            26,
+            68
+          ],
+          "to": [
+            164,
+            26
+          ],
+          "layer": "back"
+        },
+        {
+          "type": "motion",
+          "d": "M118 100 q34 4 50 -22 m-7 2 l7 -2 l0 7"
+        },
+        {
+          "type": "motion",
+          "d": "M82 100 q-34 4 -50 -22 m7 2 l-7 -2 l0 7"
+        }
+      ]
+    }
+  ]
+}

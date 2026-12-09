@@ -1,0 +1,295 @@
+{
+  "id": "Butterfly",
+  "poses": [
+    {
+      "label": "seen from the front, seated with the back on the pad, arms out wide holding the handles at shoulder height",
+      "view": "front",
+      "ground": 184,
+      "body": {
+        "head": [
+          100,
+          48
+        ],
+        "neck": [
+          100,
+          66
+        ],
+        "hip": [
+          100,
+          118
+        ],
+        "near": {
+          "shoulder": [
+            117,
+            75
+          ],
+          "elbow": [
+            147,
+            73
+          ],
+          "hand": [
+            172,
+            70
+          ],
+          "hip": [
+            109,
+            118
+          ],
+          "knee": [
+            122,
+            138
+          ],
+          "ankle": [
+            116,
+            174
+          ]
+        },
+        "far": {
+          "shoulder": [
+            83,
+            75
+          ],
+          "elbow": [
+            53,
+            73
+          ],
+          "hand": [
+            28,
+            70
+          ],
+          "hip": [
+            91,
+            118
+          ],
+          "knee": [
+            78,
+            138
+          ],
+          "ankle": [
+            84,
+            174
+          ]
+        }
+      },
+      "equipment": [
+        {
+          "type": "pad",
+          "at": [
+            70,
+            50
+          ],
+          "width": 60,
+          "height": 70
+        },
+        {
+          "type": "pad",
+          "at": [
+            66,
+            116
+          ],
+          "width": 68,
+          "height": 12
+        },
+        {
+          "type": "frame",
+          "points": [
+            [
+              100,
+              128
+            ],
+            [
+              100,
+              182
+            ]
+          ]
+        },
+        {
+          "type": "frame",
+          "points": [
+            [
+              78,
+              182
+            ],
+            [
+              122,
+              182
+            ]
+          ]
+        },
+        {
+          "type": "bar",
+          "from": [
+            172,
+            57
+          ],
+          "to": [
+            172,
+            83
+          ],
+          "layer": "middle"
+        },
+        {
+          "type": "bar",
+          "from": [
+            28,
+            57
+          ],
+          "to": [
+            28,
+            83
+          ],
+          "layer": "middle"
+        }
+      ]
+    },
+    {
+      "label": "handles pushed together in front of the chest, elbows slightly bent",
+      "view": "front",
+      "ground": 184,
+      "body": {
+        "head": [
+          100,
+          48
+        ],
+        "neck": [
+          100,
+          66
+        ],
+        "hip": [
+          100,
+          118
+        ],
+        "near": {
+          "shoulder": [
+            117,
+            75
+          ],
+          "elbow": [
+            134,
+            82
+          ],
+          "hand": [
+            106,
+            86
+          ],
+          "hip": [
+            109,
+            118
+          ],
+          "knee": [
+            122,
+            138
+          ],
+          "ankle": [
+            116,
+            174
+          ]
+        },
+        "far": {
+          "shoulder": [
+            83,
+            75
+          ],
+          "elbow": [
+            66,
+            82
+          ],
+          "hand": [
+            94,
+            86
+          ],
+          "hip": [
+            91,
+            118
+          ],
+          "knee": [
+            78,
+            138
+          ],
+          "ankle": [
+            84,
+            174
+          ]
+        }
+      },
+      "equipment": [
+        {
+          "type": "pad",
+          "at": [
+            70,
+            50
+          ],
+          "width": 60,
+          "height": 70
+        },
+        {
+          "type": "pad",
+          "at": [
+            66,
+            116
+          ],
+          "width": 68,
+          "height": 12
+        },
+        {
+          "type": "frame",
+          "points": [
+            [
+              100,
+              128
+            ],
+            [
+              100,
+              182
+            ]
+          ]
+        },
+        {
+          "type": "frame",
+          "points": [
+            [
+              78,
+              182
+            ],
+            [
+              122,
+              182
+            ]
+          ]
+        },
+        {
+          "type": "bar",
+          "from": [
+            106,
+            73
+          ],
+          "to": [
+            106,
+            99
+          ],
+          "layer": "middle"
+        },
+        {
+          "type": "bar",
+          "from": [
+            94,
+            73
+          ],
+          "to": [
+            94,
+            99
+          ],
+          "layer": "middle"
+        },
+        {
+          "type": "motion",
+          "d": "M166 96 q-16 18 -46 13 m7 -5 l-7 5 l6 4"
+        },
+        {
+          "type": "motion",
+          "d": "M34 96 q16 18 46 13 m-7 -5 l7 5 l-6 4"
+        }
+      ]
+    }
+  ]
+}

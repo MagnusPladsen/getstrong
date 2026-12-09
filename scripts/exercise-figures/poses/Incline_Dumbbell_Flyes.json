@@ -1,0 +1,43 @@
+{
+  "id": "Incline_Dumbbell_Flyes",
+  "poses": [
+    {
+      "label": "seen from the front, sitting back on an incline bench with the dumbbells pressed up together",
+      "view": "front",
+      "ground": 190,
+      "body": {
+        "head": [100, 77], "neck": [100, 95], "hip": [100, 138],
+        "near": { "shoulder": [117, 103], "elbow": [112, 75], "hand": [105, 47], "hip": [109, 138], "knee": [116, 146], "ankle": [118, 180] },
+        "far": { "shoulder": [83, 103], "elbow": [88, 75], "hand": [95, 47], "hip": [91, 138], "knee": [84, 146], "ankle": [82, 180] }
+      },
+      "equipment": [
+        { "type": "pad", "at": [80, 58], "width": 40, "height": 86 },
+        { "type": "pad", "at": [74, 136], "width": 52, "height": 10 },
+        { "type": "frame", "points": [[100, 146], [100, 187]] },
+        { "type": "frame", "points": [[86, 187], [114, 187]] },
+        { "type": "dumbbell", "at": [107, 46], "angle": 90 },
+        { "type": "dumbbell", "at": [93, 46], "angle": 90 }
+      ]
+    },
+    {
+      "label": "arms lowered out wide to the sides in an arc, elbows slightly bent",
+      "view": "front",
+      "ground": 190,
+      "body": {
+        "head": [100, 77], "neck": [100, 95], "hip": [100, 138],
+        "near": { "shoulder": [117, 103], "elbow": [146, 110], "hand": [174, 117], "hip": [109, 138], "knee": [116, 146], "ankle": [118, 180] },
+        "far": { "shoulder": [83, 103], "elbow": [54, 110], "hand": [26, 117], "hip": [91, 138], "knee": [84, 146], "ankle": [82, 180] }
+      },
+      "equipment": [
+        { "type": "pad", "at": [80, 58], "width": 40, "height": 86 },
+        { "type": "pad", "at": [74, 136], "width": 52, "height": 10 },
+        { "type": "frame", "points": [[100, 146], [100, 187]] },
+        { "type": "frame", "points": [[86, 187], [114, 187]] },
+        { "type": "dumbbell", "at": [174, 117], "angle": 90 },
+        { "type": "dumbbell", "at": [26, 117], "angle": 90 },
+        { "type": "motion", "d": "M112 48 a62 62 0 0 1 58 52 m-5 -6 l5 6 l4 -7" },
+        { "type": "motion", "d": "M88 48 a62 62 0 0 0 -58 52 m5 -6 l-5 6 l-4 -7" }
+      ]
+    }
+  ]
+}

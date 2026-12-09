@@ -76,7 +76,8 @@ Keep these lengths the same in both poses (a limb may look shorter only when it 
 
 - `id` must match the exercise id in `src/exercises/exercise-seed.json`.
 - `label` is a short plain-English description of the pose; it becomes the image's screen-reader text.
-- `near` / `far`: any of `shoulder`, `elbow`, `hand`, `hip`, `knee`, `ankle`, `toes`. Leave out an arm or leg that is hidden; an arm needs all three of shoulder, elbow and hand, a leg needs knee and ankle.
+- `fist` (optional): knuckles about 10 px past `hand`, to bend the wrist. Only for wrist exercises.
+- `near` / `far`: any of `shoulder`, `elbow`, `hand`, `fist`, `hip`, `knee`, `ankle`, `toes`. Leave out an arm or leg that is hidden; an arm needs all three of shoulder, elbow and hand, a leg needs knee and ankle.
 - `toes`: `right` (default), `left`, `up` (feet in the air, lying) or `none` (feet hidden).
 
 ## Equipment
@@ -105,9 +106,19 @@ Machines are drawn simple: a `frame` for the uprights, `pad`s where the body tou
 
 For treadmill, bike, rower and similar, draw the person mid-movement in both poses (two phases of the stride or stroke) with simple equipment shapes. If an exercise cannot be shown clearly in two side-view poses, skip it and list it in the review.
 
+## Front view
+
+Set `"view": "front"` on both poses when the movement goes sideways (lateral raises, flyes, abductor/adductor) or twists.
+
+- The person faces the viewer. `near` is their left side (on the viewer's right), `far` their right. Both are drawn in the same light colour.
+- Torso: the polygon between the two `shoulder`s and the two leg `hip`s. Standing: shoulders at `[117, 61]` / `[83, 61]`, hips `[109, 104]` / `[91, 104]`, head `[100, 34]`, neck `[100, 52]`.
+- Feet default to `toes: "front"` (a small front-facing shoe).
+- Lying exercises (flyes) can be drawn **from above**: the same front-view body with no `ground`, over a bench drawn as a long `pad` under the torso.
+- Reference: `Side_Lateral_Raise.json`.
+
 ## Known limits and workarounds
 
-- **No wrist or ankle joint.** Hands and shoes cannot tilt, so wrist curls and heel raises are hard. Calf raises fake the raised heel by lifting the whole foot onto the block, with an up arrow.
+- **No ankle joint.** Shoes cannot tilt, so heel raises are hard. (Wrists can bend with `fist`.) Calf raises fake the raised heel by lifting the whole foot onto the block, with an up arrow.
 - **Tilted `bench` keeps upright legs.** For incline and decline benches, use a rotated `pad` for the top and `frame` lines for the legs and struts.
 - **No shapes for rollers, wheels, ropes, V-bars or trap bars.** Use a small `ball` for rollers and wheels, `cable` segments for a jump rope, two short `bar`s for a V-bar, and a `plate` for a trap bar.
 - **Tall or long poses.** Use `scale` (0.8–0.85) on both poses rather than shortening bones. Lying and plank poses often need it too.
@@ -115,15 +126,7 @@ For treadmill, bike, rower and similar, draw the person mid-movement in both pos
 
 ## Not drawn
 
-These have no figure. Their movement goes sideways or twists, so from the side the start and end look the same, or they look like a different exercise. They keep their text how-to.
-
-- Palms-Down_Wrist_Curl_Over_A_Bench, Palms-Up_Barbell_Wrist_Curl_Over_A_Bench (wrist only)
-- Thigh_Abductor, Thigh_Adductor, Reverse_Machine_Flyes, gs_Machine_Lateral_Raise
-- Cable_Rear_Delt_Fly, Cable_Seated_Lateral_Raise, Cable_Russian_Twists
-- Dumbbell_Flyes, Incline_Dumbbell_Flyes, Reverse_Flyes, Side_Lateral_Raise, Butterfly
-- Pallof_Press (reads as a plain press)
-
-A front-view pose could cover the lateral raises and flyes later.
+- Pallof_Press: the press itself is plain; the point is resisting a twist, which neither a side, front nor top view shows. It keeps its text how-to.
 
 ## Checklist for each figure
 

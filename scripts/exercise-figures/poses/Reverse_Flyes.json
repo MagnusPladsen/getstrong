@@ -1,0 +1,41 @@
+{
+  "id": "Reverse_Flyes",
+  "poses": [
+    {
+      "label": "seen from the front, chest down on an incline bench, arms hanging down with the dumbbells",
+      "view": "front",
+      "ground": 190,
+      "body": {
+        "head": [100, 52], "neck": [100, 68], "hip": [100, 110],
+        "near": { "shoulder": [117, 76], "elbow": [120, 105], "hand": [117, 134], "hip": [108, 110] },
+        "far": { "shoulder": [83, 76], "elbow": [80, 105], "hand": [83, 134], "hip": [92, 110] }
+      },
+      "equipment": [
+        { "type": "pad", "at": [82, 66], "width": 36, "height": 84 },
+        { "type": "frame", "points": [[100, 150], [100, 187]] },
+        { "type": "frame", "points": [[84, 187], [116, 187]] },
+        { "type": "dumbbell", "at": [117, 138], "angle": 90 },
+        { "type": "dumbbell", "at": [83, 138], "angle": 90 }
+      ]
+    },
+    {
+      "label": "arms raised out to the sides to shoulder height, squeezing the shoulder blades",
+      "view": "front",
+      "ground": 190,
+      "body": {
+        "head": [100, 52], "neck": [100, 68], "hip": [100, 110],
+        "near": { "shoulder": [117, 76], "elbow": [147, 79], "hand": [175, 86], "hip": [108, 110] },
+        "far": { "shoulder": [83, 76], "elbow": [53, 79], "hand": [25, 86], "hip": [92, 110] }
+      },
+      "equipment": [
+        { "type": "pad", "at": [82, 66], "width": 36, "height": 84 },
+        { "type": "frame", "points": [[100, 150], [100, 187]] },
+        { "type": "frame", "points": [[84, 187], [116, 187]] },
+        { "type": "dumbbell", "at": [175, 86], "angle": 90 },
+        { "type": "dumbbell", "at": [25, 86], "angle": 90 },
+        { "type": "motion", "d": "M148 134 a42 42 0 0 0 22 -36 m-6 3 l6 -3 l2 7" },
+        { "type": "motion", "d": "M52 134 a42 42 0 0 1 -22 -36 m6 3 l-6 -3 l-2 7" }
+      ]
+    }
+  ]
+}

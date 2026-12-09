@@ -1,0 +1,207 @@
+{
+  "id": "Dumbbell_Flyes",
+  "poses": [
+    {
+      "label": "seen from above, lying on a flat bench with the dumbbells held together over the chest",
+      "view": "front",
+      "body": {
+        "head": [
+          100,
+          34
+        ],
+        "neck": [
+          100,
+          52
+        ],
+        "hip": [
+          100,
+          104
+        ],
+        "near": {
+          "shoulder": [
+            117,
+            61
+          ],
+          "elbow": [
+            116,
+            71
+          ],
+          "hand": [
+            111,
+            80
+          ],
+          "hip": [
+            109,
+            104
+          ],
+          "knee": [
+            116,
+            145
+          ],
+          "ankle": [
+            119,
+            160
+          ]
+        },
+        "far": {
+          "shoulder": [
+            83,
+            61
+          ],
+          "elbow": [
+            84,
+            71
+          ],
+          "hand": [
+            89,
+            80
+          ],
+          "hip": [
+            91,
+            104
+          ],
+          "knee": [
+            84,
+            145
+          ],
+          "ankle": [
+            81,
+            160
+          ]
+        }
+      },
+      "equipment": [
+        {
+          "type": "pad",
+          "at": [
+            84,
+            22
+          ],
+          "width": 32,
+          "height": 124
+        },
+        {
+          "type": "dumbbell",
+          "at": [
+            111,
+            80
+          ],
+          "angle": 90
+        },
+        {
+          "type": "dumbbell",
+          "at": [
+            89,
+            80
+          ],
+          "angle": 90
+        }
+      ]
+    },
+    {
+      "label": "arms lowered out wide to the sides, elbows slightly bent",
+      "view": "front",
+      "body": {
+        "head": [
+          100,
+          34
+        ],
+        "neck": [
+          100,
+          52
+        ],
+        "hip": [
+          100,
+          104
+        ],
+        "near": {
+          "shoulder": [
+            117,
+            61
+          ],
+          "elbow": [
+            147,
+            64
+          ],
+          "hand": [
+            175,
+            71
+          ],
+          "hip": [
+            109,
+            104
+          ],
+          "knee": [
+            116,
+            145
+          ],
+          "ankle": [
+            119,
+            160
+          ]
+        },
+        "far": {
+          "shoulder": [
+            83,
+            61
+          ],
+          "elbow": [
+            53,
+            64
+          ],
+          "hand": [
+            25,
+            71
+          ],
+          "hip": [
+            91,
+            104
+          ],
+          "knee": [
+            84,
+            145
+          ],
+          "ankle": [
+            81,
+            160
+          ]
+        }
+      },
+      "equipment": [
+        {
+          "type": "pad",
+          "at": [
+            84,
+            22
+          ],
+          "width": 32,
+          "height": 124
+        },
+        {
+          "type": "dumbbell",
+          "at": [
+            175,
+            71
+          ],
+          "angle": 90
+        },
+        {
+          "type": "dumbbell",
+          "at": [
+            25,
+            71
+          ],
+          "angle": 90
+        },
+        {
+          "type": "motion",
+          "d": "M112 96 q38 14 56 -12 m-7 2 l7 -2 l1 7"
+        },
+        {
+          "type": "motion",
+          "d": "M88 96 q-38 14 -56 -12 m7 2 l-7 -2 l-1 7"
+        }
+      ]
+    }
+  ]
+}

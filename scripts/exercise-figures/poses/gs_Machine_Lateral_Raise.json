@@ -1,0 +1,287 @@
+{
+  "id": "gs_Machine_Lateral_Raise",
+  "poses": [
+    {
+      "label": "seen from the front, seated, elbows bent with the arms down against the side pads",
+      "view": "front",
+      "ground": 184,
+      "body": {
+        "head": [
+          100,
+          48
+        ],
+        "neck": [
+          100,
+          66
+        ],
+        "hip": [
+          100,
+          118
+        ],
+        "near": {
+          "shoulder": [
+            117,
+            75
+          ],
+          "elbow": [
+            120,
+            104
+          ],
+          "hand": [
+            123,
+            113
+          ],
+          "hip": [
+            109,
+            118
+          ],
+          "knee": [
+            122,
+            138
+          ],
+          "ankle": [
+            116,
+            174
+          ]
+        },
+        "far": {
+          "shoulder": [
+            83,
+            75
+          ],
+          "elbow": [
+            80,
+            104
+          ],
+          "hand": [
+            77,
+            113
+          ],
+          "hip": [
+            91,
+            118
+          ],
+          "knee": [
+            78,
+            138
+          ],
+          "ankle": [
+            84,
+            174
+          ]
+        }
+      },
+      "equipment": [
+        {
+          "type": "pad",
+          "at": [
+            70,
+            50
+          ],
+          "width": 60,
+          "height": 70
+        },
+        {
+          "type": "pad",
+          "at": [
+            66,
+            116
+          ],
+          "width": 68,
+          "height": 12
+        },
+        {
+          "type": "frame",
+          "points": [
+            [
+              100,
+              128
+            ],
+            [
+              100,
+              182
+            ]
+          ]
+        },
+        {
+          "type": "frame",
+          "points": [
+            [
+              78,
+              182
+            ],
+            [
+              122,
+              182
+            ]
+          ]
+        },
+        {
+          "type": "pad",
+          "at": [
+            127,
+            80
+          ],
+          "width": 9,
+          "height": 26,
+          "layer": "front"
+        },
+        {
+          "type": "pad",
+          "at": [
+            64,
+            80
+          ],
+          "width": 9,
+          "height": 26,
+          "layer": "front"
+        }
+      ]
+    },
+    {
+      "label": "arms raised out to the sides until level with the shoulders, pushing the pads up",
+      "view": "front",
+      "ground": 184,
+      "body": {
+        "head": [
+          100,
+          48
+        ],
+        "neck": [
+          100,
+          66
+        ],
+        "hip": [
+          100,
+          118
+        ],
+        "near": {
+          "shoulder": [
+            117,
+            75
+          ],
+          "elbow": [
+            146,
+            72
+          ],
+          "hand": [
+            150,
+            81
+          ],
+          "hip": [
+            109,
+            118
+          ],
+          "knee": [
+            122,
+            138
+          ],
+          "ankle": [
+            116,
+            174
+          ]
+        },
+        "far": {
+          "shoulder": [
+            83,
+            75
+          ],
+          "elbow": [
+            54,
+            72
+          ],
+          "hand": [
+            50,
+            81
+          ],
+          "hip": [
+            91,
+            118
+          ],
+          "knee": [
+            78,
+            138
+          ],
+          "ankle": [
+            84,
+            174
+          ]
+        }
+      },
+      "equipment": [
+        {
+          "type": "pad",
+          "at": [
+            70,
+            50
+          ],
+          "width": 60,
+          "height": 70
+        },
+        {
+          "type": "pad",
+          "at": [
+            66,
+            116
+          ],
+          "width": 68,
+          "height": 12
+        },
+        {
+          "type": "frame",
+          "points": [
+            [
+              100,
+              128
+            ],
+            [
+              100,
+              182
+            ]
+          ]
+        },
+        {
+          "type": "frame",
+          "points": [
+            [
+              78,
+              182
+            ],
+            [
+              122,
+              182
+            ]
+          ]
+        },
+        {
+          "type": "pad",
+          "at": [
+            120,
+            57
+          ],
+          "width": 28,
+          "height": 9,
+          "layer": "front"
+        },
+        {
+          "type": "pad",
+          "at": [
+            52,
+            57
+          ],
+          "width": 28,
+          "height": 9,
+          "layer": "front"
+        },
+        {
+          "type": "motion",
+          "d": "M140 112 a36 36 0 0 0 20 -26 m-7 2 l7 -2 l1 7"
+        },
+        {
+          "type": "motion",
+          "d": "M60 112 a36 36 0 0 1 -20 -26 m7 2 l-7 -2 l-1 7"
+        }
+      ]
+    }
+  ]
+}
