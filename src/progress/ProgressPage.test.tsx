@@ -1,3 +1,4 @@
+import userEvent from '@testing-library/user-event'
 import { render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { db } from '@/db/db'
@@ -44,5 +45,11 @@ test('should list trained exercises once a workout is finished', async () => {
   await toggleSetDone(db, set.id)
   await finishSession(db, session.id)
   renderProgress()
+  await userEvent.click(await screen.findByRole('tab', { name: 'Exercises' }))
   expect(await screen.findByRole('link', { name: /Bench Press/ })).toHaveAttribute('href', '/exercises/bench')
+})
+
+test('should open on the overview tab with the other tabs one tap away', async () => {
+  renderProgress()
+  expect(await screen.findByRole('tab', { name: 'Overview' })).toHaveAttribute('aria-selected', 'true')
 })

@@ -1,6 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { ChartColumn, ChevronRight } from 'lucide-react'
-import { Link } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
+import { cn } from '@/lib/utils'
 import { db } from '@/db/db'
 import { formatSessionDay } from '@/history/format-session'
 import { BodyweightSection } from './BodyweightSection'
@@ -32,47 +33,96 @@ function NoWorkoutsYet() {
   )
 }
 
+const TABS = [
+  { key: 'overview', label: 'Overview' },
+  { key: 'exercises', label: 'Exercises' },
+  { key: 'body', label: 'Body' },
+] as const
+type ProgressTab = (typeof TABS)[number]['key']
+
+function readTab(value: string | null): ProgressTab {
+  return TABS.find((tab) => tab.key === value)?.key ?? 'overview'
+}
+
+function ProgressTabs({ selected, onSelect }: { selected: ProgressTab; onSelect: (tab: ProgressTab) => void }) {
+  return (
+    <div role="tablist" aria-label="Progress views" className="grid grid-cols-3 gap-1 rounded-full bg-card p-1">
+      {TABS.map((tab) => (
+        <button
+          key={tab.key}
+          type="button"
+          role="tab"
+          id={`progress-tab-${tab.key}`}
+          aria-selected={tab.key === selected}
+          aria-controls="progress-panel"
+          onClick={() => onSelect(tab.key)}
+          className={cn('min-h-11 rounded-full text-sm font-semibold', tab.key === selected ? 'bg-primary text-primary-foreground' : 'text-muted-foreground')}
+        >
+          {tab.label}
+        </button>
+      ))}
+    </div>
+  )
+}
+
+type ProgressEntry = Awaited<ReturnType<typeof loadProgressList>>[number]
+
+function ExerciseList({ entries }: { entries: ProgressEntry[] }) {
+  return (
+    <ul className="flex flex-col">
+      {entries.map((entry) => (
+        <li key={entry.exerciseId}>
+          <Link to={`/exercises/${entry.exerciseId}`} className="flex min-h-16 items-center gap-3 border-b border-border py-2">
+            <ExerciseThumb exerciseId={entry.exerciseId} name={entry.name} muscles={entry.muscles} />
+            <span className="flex flex-1 flex-col">
+              <span className="font-medium">{entry.name}</span>
+              <span className="text-sm text-muted-foreground">
+                {entry.sessionCount} {entry.sessionCount === 1 ? 'workout' : 'workouts'} · last {formatSessionDay(entry.lastDate)}
+              </span>
+            </span>
+            <ChevronRight aria-hidden="true" className="size-5 shrink-0 text-muted-foreground" />
+          </Link>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+function TabPanel({ tab, entries }: { tab: ProgressTab; entries: ProgressEntry[] }) {
+  if (tab === 'body') {
+    return (
+      <>
+        <BodyweightSection />
+        <MeasurementsSection />
+        <p className="text-sm text-muted-foreground">
+          Log bodyweight and measurements in the <Link to="/journal" className="font-medium text-primary">Journal</Link>.
+        </p>
+      </>
+    )
+  }
+  if (entries.length === 0) return <NoWorkoutsYet />
+  if (tab === 'exercises') return <ExerciseList entries={entries} />
+  return (
+    <>
+      <StatsSection />
+      <WeeklyMusclesSection />
+    </>
+  )
+}
+
 export default function ProgressPage() {
   const entries = useLiveQuery(loadProgressList, [])
+  const [searchParams, setSearchParams] = useSearchParams()
+  const tab = readTab(searchParams.get('tab'))
   if (entries === undefined) return null
 
   return (
     <main className="mx-auto flex max-w-xl flex-col gap-3 p-4">
       <h1 className="text-2xl font-bold">Progress</h1>
-      {entries.length === 0 ? (
-        <NoWorkoutsYet />
-      ) : (
-        <>
-          <h2 className="text-lg font-semibold">Graphs</h2>
-          <StatsSection />
-          <WeeklyMusclesSection />
-        </>
-      )}
-      <BodyweightSection />
-      <MeasurementsSection />
-      {entries.length > 0 && <h2 className="text-lg font-semibold">Exercises</h2>}
-      {entries.length > 0 && (
-        <ul className="flex flex-col">
-          {entries.map((entry) => (
-            <li key={entry.exerciseId}>
-              <Link
-                to={`/exercises/${entry.exerciseId}`}
-                className="flex min-h-16 items-center gap-3 border-b border-border py-2"
-              >
-                <ExerciseThumb exerciseId={entry.exerciseId} name={entry.name} muscles={entry.muscles} />
-                <span className="flex flex-1 flex-col">
-                  <span className="font-medium">{entry.name}</span>
-                  <span className="text-sm text-muted-foreground">
-                    {entry.sessionCount} {entry.sessionCount === 1 ? 'workout' : 'workouts'} · last{' '}
-                    {formatSessionDay(entry.lastDate)}
-                  </span>
-                </span>
-                <ChevronRight aria-hidden="true" className="size-5 shrink-0 text-muted-foreground" />
-              </Link>
-            </li>
-          ))}
-        </ul>
-      )}
+      <ProgressTabs selected={tab} onSelect={(next) => setSearchParams(next === 'overview' ? {} : { tab: next }, { replace: true })} />
+      <div id="progress-panel" role="tabpanel" aria-labelledby={`progress-tab-${tab}`} className="flex flex-col gap-3">
+        <TabPanel tab={tab} entries={entries} />
+      </div>
     </main>
   )
 }
