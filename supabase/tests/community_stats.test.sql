@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(7);
+select plan(8);
 
 insert into auth.users (id, email) values
   ('11111111-1111-1111-1111-111111111111', 'one@example.test'),
@@ -26,7 +26,13 @@ insert into public.records (user_id, table_name, record_key, data, client_update
   -- user three opted out
   ('33333333-3333-3333-3333-333333333333', 'settings', 'shareCommunityStats', '{"key":"shareCommunityStats","value":false}', 1);
 
-select public.refresh_community_stats();
+-- junk a client could push: must be skipped, not abort the job
+insert into public.records (user_id, table_name, record_key, data, client_updated_at) values
+  ('11111111-1111-1111-1111-111111111111', 'sessions', 'junk1', '{"startedAt":"not a number","templateId":"default-push-day"}', 1),
+  ('11111111-1111-1111-1111-111111111111', 'sessionExercises', 'junk2', jsonb_build_object('sessionId', 's-11111111-1111-1111-1111-111111111111', 'exerciseId', repeat('x', 300)), 1),
+  ('22222222-2222-2222-2222-222222222222', 'sessionExercises', 'junk3', '{"sessionId":"s-22222222-2222-2222-2222-222222222222","exerciseId":{"no":"string"}}', 1);
+
+select lives_ok($$select public.refresh_community_stats()$$, 'should skip malformed client data instead of failing');
 
 select results_eq(
   $$select item_id, people from public.community_stats where kind = 'exercise' order by rank$$,
