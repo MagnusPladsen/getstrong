@@ -7,7 +7,7 @@ import AccountSection from './AccountSection'
 
 const auth = vi.hoisted(() => ({
   state: { status: 'signedOut' } as AuthState,
-  sendSignInLink: vi.fn(async () => undefined),
+  sendSignInCode: vi.fn(async () => undefined),
   verifySignInCode: vi.fn(async () => undefined),
   signOut: vi.fn(async () => undefined),
   deleteAccountData: vi.fn(async () => undefined),
@@ -15,7 +15,7 @@ const auth = vi.hoisted(() => ({
 
 vi.mock('@/sync/use-auth', () => ({
   useAuth: () => auth.state,
-  sendSignInLink: auth.sendSignInLink,
+  sendSignInCode: auth.sendSignInCode,
   verifySignInCode: auth.verifySignInCode,
   signOut: auth.signOut,
   deleteAccountData: auth.deleteAccountData,
@@ -51,14 +51,14 @@ describe('AccountSection', () => {
     expect(container).toBeEmptyDOMElement()
   })
 
-  it('should email a sign-in link when signed out', async () => {
+  it('should email a sign-in code when signed out', async () => {
     const user = renderSection()
     await user.type(screen.getByLabelText('Email'), 'lifter@example.test')
     await user.click(screen.getByRole('button', { name: 'Email me a sign-in code' }))
-    expect(auth.sendSignInLink).toHaveBeenCalledWith('lifter@example.test')
+    expect(auth.sendSignInCode).toHaveBeenCalledWith('lifter@example.test')
   })
 
-  it('should tell the person to check their email after sending the link', async () => {
+  it('should tell the person to check their email after sending the code', async () => {
     const user = renderSection()
     await user.type(screen.getByLabelText('Email'), 'lifter@example.test')
     await user.click(screen.getByRole('button', { name: 'Email me a sign-in code' }))

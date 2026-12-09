@@ -1,34 +1,91 @@
 <!doctype html>
 <html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <title>Your GetStrong sign-in code</title>
+  </head>
   <body style="margin:0;padding:0;background:#0b0b0c;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#f4f4f5;">
+    <div style="display:none;max-height:0;overflow:hidden;opacity:0;">Your code is {{ .Token }}. Type it into GetStrong to sign in.</div>
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#0b0b0c;padding:32px 16px;">
       <tr>
         <td align="center">
-          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:440px;background:#161618;border:1px solid #2a2a2e;border-radius:16px;padding:32px 24px;">
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:480px;">
             <tr>
-              <td style="font-size:20px;font-weight:700;letter-spacing:-0.01em;">GetStrong</td>
-            </tr>
-            <tr>
-              <td style="padding-top:20px;font-size:16px;line-height:1.5;color:#d4d4d8;">
-                Your sign-in code:
+              <td align="center" style="padding-bottom:24px;">
+                <table role="presentation" cellpadding="0" cellspacing="0">
+                  <tr>
+                    <td style="padding-right:12px;vertical-align:middle;">
+                      <img src="https://getstrong.pladsen.dev/pwa-192x192.png" width="44" height="44" alt="" style="display:block;border:0;border-radius:12px;" />
+                    </td>
+                    <td style="vertical-align:middle;font-size:22px;font-weight:800;letter-spacing:-0.02em;color:#f4f4f5;">GetStrong</td>
+                  </tr>
+                </table>
               </td>
             </tr>
             <tr>
-              <td style="padding:12px 0 20px;font-size:36px;font-weight:700;letter-spacing:0.3em;color:#b6f23f;">{{ .Token }}</td>
-            </tr>
-            <tr>
-              <td style="font-size:14px;line-height:1.5;color:#a1a1aa;">
-                Type it into GetStrong to sign in. It works for one hour.
+              <td style="background:#161618;border:1px solid #2a2a2e;border-radius:20px;padding:32px 28px;">
+                <table role="presentation" width="100%" cellpadding="0" cellspacing="0">
+                  <tr>
+                    <td style="font-size:24px;font-weight:700;letter-spacing:-0.01em;color:#f4f4f5;">Hi there 👋</td>
+                  </tr>
+                  <tr>
+                    <td style="padding-top:12px;font-size:16px;line-height:1.6;color:#d4d4d8;">
+                      Thanks for training with GetStrong! Here's your code to sign in as
+                      <span style="color:#f4f4f5;font-weight:600;">{{ .Email }}</span>:
+                    </td>
+                  </tr>
+                  <tr>
+                    <td align="center" style="padding:24px 0;">
+                      <table role="presentation" cellpadding="0" cellspacing="0">
+                        <tr>
+                          <td style="background:#0b0b0c;border:1px solid #b6f23f;border-radius:16px;padding:16px 24px;font-size:38px;font-weight:800;letter-spacing:0.35em;color:#b6f23f;font-family:'SF Mono',Menlo,Consolas,monospace;">{{ .Token }}</td>
+                        </tr>
+                      </table>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td style="font-size:15px;line-height:1.6;color:#d4d4d8;">
+                      Open GetStrong and type the code where you asked for it. It works once, for one hour.
+                      On iPhone, the keyboard can fill it in for you.
+                    </td>
+                  </tr>
+                  <tr>
+                    <td style="padding-top:28px;font-size:13px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:#a1a1aa;">Once you're signed in</td>
+                  </tr>
+                  <tr>
+                    <td style="padding-top:12px;">
+                      <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="font-size:15px;line-height:1.5;color:#d4d4d8;">
+                        <tr>
+                          <td width="28" style="vertical-align:top;padding-bottom:10px;color:#b6f23f;font-weight:700;">✓</td>
+                          <td style="padding-bottom:10px;">Your workouts, records, XP and achievements are backed up.</td>
+                        </tr>
+                        <tr>
+                          <td width="28" style="vertical-align:top;padding-bottom:10px;color:#b6f23f;font-weight:700;">✓</td>
+                          <td style="padding-bottom:10px;">Pick up where you left off on any phone or computer.</td>
+                        </tr>
+                        <tr>
+                          <td width="28" style="vertical-align:top;color:#b6f23f;font-weight:700;">✓</td>
+                          <td>Keep training offline. Everything syncs when you're back online.</td>
+                        </tr>
+                      </table>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td style="padding-top:28px;font-size:15px;line-height:1.6;color:#d4d4d8;">
+                      See you at your next workout. Lift well!<br />
+                      <span style="color:#f4f4f5;font-weight:600;">The GetStrong team</span>
+                    </td>
+                  </tr>
+                </table>
               </td>
             </tr>
             <tr>
-              <td style="padding-top:24px;">
-                <a href="{{ .ConfirmationURL }}" style="display:inline-block;padding:12px 20px;border-radius:999px;border:1px solid #b6f23f;color:#b6f23f;font-weight:600;text-decoration:none;">Or sign in with this link</a>
-              </td>
-            </tr>
-            <tr>
-              <td style="padding-top:24px;font-size:12px;line-height:1.5;color:#71717a;">
-                If you didn't ask to sign in, you can ignore this email.
+              <td style="padding:24px 12px 0;font-size:12px;line-height:1.6;color:#71717a;text-align:center;">
+                Didn't ask to sign in? You can ignore this email. Your account stays safe.<br />
+                Never share this code. GetStrong will never ask you for it.<br />
+                Sent to {{ .Email }} · getstrong.pladsen.dev
               </td>
             </tr>
           </table>

@@ -1,7 +1,7 @@
 import { cn } from '@/lib/utils'
 import { useState, type FormEvent } from 'react'
 import { confirmAction } from '@/lib/confirm-action'
-import { deleteAccountData, sendSignInLink, signOut, useAuth, verifySignInCode } from '@/sync/use-auth'
+import { deleteAccountData, sendSignInCode, signOut, useAuth, verifySignInCode } from '@/sync/use-auth'
 import { requestSync, useSyncStatus } from '@/sync/use-sync'
 
 const buttonClass = 'flex min-h-11 items-center justify-center rounded-full border border-border px-4 font-medium disabled:opacity-50'
@@ -51,7 +51,7 @@ function SignInForm() {
     setIsBusy(true)
     setError(undefined)
     try {
-      await sendSignInLink(email.trim())
+      await sendSignInCode(email.trim())
       savePendingEmail(email.trim())
       setSentTo(email.trim())
     } catch (caught) {
