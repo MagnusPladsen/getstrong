@@ -216,7 +216,7 @@ export default function AccountSection() {
   if (auth.status === 'unavailable') return null
   return (
     <section aria-label="Account" className="flex flex-col gap-3">
-      <h2 className="text-lg font-semibold">Account</h2>
+      <h3 className="font-semibold">Account</h3>
       {auth.status === 'loading' && <p className="text-sm text-muted-foreground">Checking sign-in…</p>}
       {auth.status === 'signedOut' && <SignInForm />}
       {auth.status === 'signedIn' && <SignedInView email={auth.email} />}

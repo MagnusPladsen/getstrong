@@ -86,7 +86,7 @@ export default function DataSection({ actionButtonClass }: { actionButtonClass: 
 
   return (
     <section aria-label="Your data" className="flex flex-col gap-3">
-      <h2 className="text-lg font-semibold">Your data</h2>
+      <h3 className="font-semibold">Your data</h3>
       <p className="text-sm text-muted-foreground">
         {isSignedIn
           ? 'Your workouts are backed up to your account. You can also save a copy as a file.'

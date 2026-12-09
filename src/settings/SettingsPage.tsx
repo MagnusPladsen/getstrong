@@ -21,9 +21,39 @@ import { DEFAULT_REST_SETTING, getDefaultRest, REST_OPTIONS } from '@/rest-timer
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section aria-label={title} className="flex flex-col gap-3">
-      <h2 className="text-lg font-semibold">{title}</h2>
+      <h3 className="font-semibold">{title}</h3>
       {children}
     </section>
+  )
+}
+
+const GROUPS = [
+  { id: 'account', title: 'Account' },
+  { id: 'workout', title: 'Workout' },
+  { id: 'appearance', title: 'Appearance' },
+  { id: 'data', title: 'Data' },
+] as const
+
+/** A card of related settings with an anchor the jump links at the top point to. */
+function SettingsGroup({ id, children }: { id: (typeof GROUPS)[number]['id']; children: ReactNode }) {
+  const title = GROUPS.find((group) => group.id === id)?.title
+  return (
+    <div id={`settings-${id}`} className="flex scroll-mt-4 flex-col gap-6 rounded-2xl bg-card p-4">
+      <h2 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{title}</h2>
+      {children}
+    </div>
+  )
+}
+
+function JumpLinks() {
+  return (
+    <nav aria-label="Settings groups" className="flex gap-2 overflow-x-auto [scrollbar-width:none]">
+      {GROUPS.map((group) => (
+        <a key={group.id} href={`#settings-${group.id}`} className="flex min-h-11 shrink-0 items-center rounded-full border border-border px-4 text-sm font-medium">
+          {group.title}
+        </a>
+      ))}
+    </nav>
   )
 }
 
@@ -135,39 +165,48 @@ export default function SettingsPage() {
     <main className="mx-auto flex max-w-xl flex-col gap-6 p-4 lg:max-w-2xl">
       <BackButton fallback="/profile" label="Profile" />
       <h1 className="text-2xl font-bold">Settings</h1>
-      <AccountSection />
-      <Section title="Install app">
-        <InstallAppSection actionButtonClass={actionButtonClass} />
-      </Section>
-      <Section title="Theme">
-        <ThemePicker />
-      </Section>
-      <Section title="Units">
-        <UnitSelect unit={preferences.unit} />
-      </Section>
-      <Section title="Workout">
-        <WeeklyGoalSelect goal={preferences.weeklyGoal} />
-        <SwitchRow
-          label="Track RPE"
-          description="RPE means how hard a set felt. Adds a column to rate each set: 10 = nothing left, 8 = two more reps left."
-          isOn={preferences.showRpe}
-          onChange={(isOn) => void setSetting(db, 'showRpe', isOn)}
-        />
-        <SwitchRow
-          label="Water reminders"
-          description={`A nudge to drink every ${WATER_INTERVAL_MIN} minutes of a workout. You can also mute it in a single workout.`}
-          isOn={preferences.hasWaterReminders}
-          onChange={(isOn) => void setSetting(db, WATER_REMINDER_SETTING, isOn)}
-        />
-      </Section>
-      <Section title="Rest timer">
-        <RestDefaultSelect seconds={preferences.restSeconds} />
-        <RestPushSection />
-      </Section>
-      <DataSection actionButtonClass={actionButtonClass} />
-      <Section title="Import from another app">
-        <ImportOtherAppSection actionButtonClass={actionButtonClass} />
-      </Section>
+      <JumpLinks />
+      <SettingsGroup id="account">
+        <AccountSection />
+        <Section title="Install app">
+          <InstallAppSection actionButtonClass={actionButtonClass} />
+        </Section>
+      </SettingsGroup>
+      <SettingsGroup id="workout">
+        <Section title="Units">
+          <UnitSelect unit={preferences.unit} />
+        </Section>
+        <Section title="Goals and reminders">
+          <WeeklyGoalSelect goal={preferences.weeklyGoal} />
+          <SwitchRow
+            label="Track RPE"
+            description="RPE means how hard a set felt. Adds a column to rate each set: 10 = nothing left, 8 = two more reps left."
+            isOn={preferences.showRpe}
+            onChange={(isOn) => void setSetting(db, 'showRpe', isOn)}
+          />
+          <SwitchRow
+            label="Water reminders"
+            description={`A nudge to drink every ${WATER_INTERVAL_MIN} minutes of a workout. You can also mute it in a single workout.`}
+            isOn={preferences.hasWaterReminders}
+            onChange={(isOn) => void setSetting(db, WATER_REMINDER_SETTING, isOn)}
+          />
+        </Section>
+        <Section title="Rest timer">
+          <RestDefaultSelect seconds={preferences.restSeconds} />
+          <RestPushSection />
+        </Section>
+      </SettingsGroup>
+      <SettingsGroup id="appearance">
+        <Section title="Theme">
+          <ThemePicker />
+        </Section>
+      </SettingsGroup>
+      <SettingsGroup id="data">
+        <DataSection actionButtonClass={actionButtonClass} />
+        <Section title="Import from another app">
+          <ImportOtherAppSection actionButtonClass={actionButtonClass} />
+        </Section>
+      </SettingsGroup>
     </main>
   )
 }
