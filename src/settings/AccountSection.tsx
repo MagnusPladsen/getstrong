@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { confirmAction } from '@/lib/confirm-action'
-import { deleteAccountData, sendSignInLink, signOut, useAuth } from '@/sync/use-auth'
+import { deleteAccountData, sendSignInLink, signOut, useAuth, verifySignInCode } from '@/sync/use-auth'
 import { requestSync, useSyncStatus } from '@/sync/use-sync'
 
 const buttonClass = 'flex min-h-11 items-center justify-center rounded-full border border-border px-4 font-medium disabled:opacity-50'
@@ -15,26 +15,32 @@ function formatSyncedAgo(syncedAt: number, now: number): string {
   return `Synced ${RELATIVE_TIME.format(Math.round(hours / 24), 'day')}`
 }
 
+const inputClass = 'min-h-11 rounded-xl border border-border bg-card px-3 text-base font-normal'
+
 function SignInForm() {
   const [email, setEmail] = useState('')
-  const [status, setStatus] = useState<'idle' | 'sending' | 'sent'>('idle')
+  const [sentTo, setSentTo] = useState<string>()
+  const [isBusy, setIsBusy] = useState(false)
   const [error, setError] = useState<string>()
 
-  async function handleSubmit(event: FormEvent) {
+  async function handleSend(event: FormEvent) {
     event.preventDefault()
-    setStatus('sending')
+    setIsBusy(true)
     setError(undefined)
     try {
       await sendSignInLink(email.trim())
-      setStatus('sent')
+      setSentTo(email.trim())
     } catch (caught) {
-      setStatus('idle')
-      setError(caught instanceof Error ? caught.message : "Couldn't send the link — please try again.")
+      setError(caught instanceof Error ? caught.message : "Couldn't send the code — please try again.")
+    } finally {
+      setIsBusy(false)
     }
   }
 
+  if (sentTo) return <CodeForm email={sentTo} onBack={() => setSentTo(undefined)} />
+
   return (
-    <form onSubmit={(event) => void handleSubmit(event)} className="flex flex-col gap-3">
+    <form onSubmit={(event) => void handleSend(event)} className="flex flex-col gap-3">
       <p className="text-sm text-muted-foreground">
         Sign in to back up your workouts and use GetStrong on more devices. Everything keeps working without an account.
       </p>
@@ -46,16 +52,60 @@ function SignInForm() {
           autoComplete="email"
           value={email}
           onChange={(event) => setEmail(event.target.value)}
-          className="min-h-11 rounded-xl border border-border bg-card px-3 text-base font-normal"
+          className={inputClass}
         />
       </label>
-      <button type="submit" disabled={status === 'sending'} className={buttonClass}>
-        Email me a sign-in link
+      <button type="submit" disabled={isBusy} className={buttonClass}>
+        Email me a sign-in code
       </button>
-      <p role="status" className="text-sm text-muted-foreground">
-        {status === 'sent' ? 'Check your email for the link.' : ''}
-      </p>
       {error && <p className="text-sm text-destructive">{error}</p>}
+    </form>
+  )
+}
+
+function CodeForm({ email, onBack }: { email: string; onBack: () => void }) {
+  const [code, setCode] = useState('')
+  const [isBusy, setIsBusy] = useState(false)
+  const [error, setError] = useState<string>()
+
+  async function handleVerify(event: FormEvent) {
+    event.preventDefault()
+    setIsBusy(true)
+    setError(undefined)
+    try {
+      await verifySignInCode(email, code.trim())
+    } catch {
+      setError("That code didn't work. Check it, or send a new one.")
+    } finally {
+      setIsBusy(false)
+    }
+  }
+
+  return (
+    <form onSubmit={(event) => void handleVerify(event)} className="flex flex-col gap-3">
+      <p role="status" className="text-sm text-muted-foreground">
+        We emailed a 6-digit code to {email}.
+      </p>
+      <label className="flex flex-col gap-1 text-sm font-medium">
+        6-digit code
+        <input
+          inputMode="numeric"
+          autoComplete="one-time-code"
+          pattern="[0-9]{6}"
+          maxLength={6}
+          required
+          value={code}
+          onChange={(event) => setCode(event.target.value.replace(/\D/g, ''))}
+          className={`${inputClass} tracking-[0.4em]`}
+        />
+      </label>
+      <button type="submit" disabled={isBusy || code.length !== 6} className={buttonClass}>
+        Sign in
+      </button>
+      {error && <p className="text-sm text-destructive">{error}</p>}
+      <button type="button" onClick={onBack} className="min-h-11 text-sm font-medium text-muted-foreground">
+        Use a different email
+      </button>
     </form>
   )
 }

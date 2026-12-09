@@ -8,6 +8,7 @@ import AccountSection from './AccountSection'
 const auth = vi.hoisted(() => ({
   state: { status: 'signedOut' } as AuthState,
   sendSignInLink: vi.fn(async () => undefined),
+  verifySignInCode: vi.fn(async () => undefined),
   signOut: vi.fn(async () => undefined),
   deleteAccountData: vi.fn(async () => undefined),
 }))
@@ -15,6 +16,7 @@ const auth = vi.hoisted(() => ({
 vi.mock('@/sync/use-auth', () => ({
   useAuth: () => auth.state,
   sendSignInLink: auth.sendSignInLink,
+  verifySignInCode: auth.verifySignInCode,
   signOut: auth.signOut,
   deleteAccountData: auth.deleteAccountData,
 }))
@@ -51,15 +53,42 @@ describe('AccountSection', () => {
   it('should email a sign-in link when signed out', async () => {
     const user = renderSection()
     await user.type(screen.getByLabelText('Email'), 'lifter@example.test')
-    await user.click(screen.getByRole('button', { name: 'Email me a sign-in link' }))
+    await user.click(screen.getByRole('button', { name: 'Email me a sign-in code' }))
     expect(auth.sendSignInLink).toHaveBeenCalledWith('lifter@example.test')
   })
 
   it('should tell the person to check their email after sending the link', async () => {
     const user = renderSection()
     await user.type(screen.getByLabelText('Email'), 'lifter@example.test')
-    await user.click(screen.getByRole('button', { name: 'Email me a sign-in link' }))
-    expect(await screen.findByText('Check your email for the link.')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Email me a sign-in code' }))
+    expect(await screen.findByText('We emailed a 6-digit code to lifter@example.test.')).toBeInTheDocument()
+  })
+
+  it('should sign in with the emailed code', async () => {
+    const user = renderSection()
+    await user.type(screen.getByLabelText('Email'), 'lifter@example.test')
+    await user.click(screen.getByRole('button', { name: 'Email me a sign-in code' }))
+    await user.type(await screen.findByLabelText('6-digit code'), '123456')
+    await user.click(screen.getByRole('button', { name: 'Sign in' }))
+    expect(auth.verifySignInCode).toHaveBeenCalledWith('lifter@example.test', '123456')
+  })
+
+  it('should show an error when the code is wrong', async () => {
+    auth.verifySignInCode.mockRejectedValueOnce(new Error('Token has expired or is invalid'))
+    const user = renderSection()
+    await user.type(screen.getByLabelText('Email'), 'lifter@example.test')
+    await user.click(screen.getByRole('button', { name: 'Email me a sign-in code' }))
+    await user.type(await screen.findByLabelText('6-digit code'), '000000')
+    await user.click(screen.getByRole('button', { name: 'Sign in' }))
+    expect(await screen.findByText("That code didn't work. Check it, or send a new one.")).toBeInTheDocument()
+  })
+
+  it('should let the person go back and use a different email', async () => {
+    const user = renderSection()
+    await user.type(screen.getByLabelText('Email'), 'lifter@example.test')
+    await user.click(screen.getByRole('button', { name: 'Email me a sign-in code' }))
+    await user.click(await screen.findByRole('button', { name: 'Use a different email' }))
+    expect(screen.getByLabelText('Email')).toBeInTheDocument()
   })
 
   it('should show the email and sync status when signed in', () => {

@@ -41,6 +41,12 @@ export async function sendSignInLink(email: string): Promise<void> {
   if (error) throw new Error(error.message)
 }
 
+/** Signs in with the 6-digit code from the sign-in email; works inside the installed app where the link would open the browser. */
+export async function verifySignInCode(email: string, code: string): Promise<void> {
+  const { error } = await requireSupabase().auth.verifyOtp({ email, token: code, type: 'email' })
+  if (error) throw new Error(error.message)
+}
+
 export async function signOut(): Promise<void> {
   const { error } = await requireSupabase().auth.signOut()
   if (error) throw new Error(error.message)

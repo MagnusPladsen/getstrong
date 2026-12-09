@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+  <body style="margin:0;padding:0;background:#0b0b0c;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#f4f4f5;">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#0b0b0c;padding:32px 16px;">
+      <tr>
+        <td align="center">
+          <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:440px;background:#161618;border:1px solid #2a2a2e;border-radius:16px;padding:32px 24px;">
+            <tr>
+              <td style="font-size:20px;font-weight:700;letter-spacing:-0.01em;">GetStrong</td>
+            </tr>
+            <tr>
+              <td style="padding-top:20px;font-size:16px;line-height:1.5;color:#d4d4d8;">
+                Your sign-in code:
+              </td>
+            </tr>
+            <tr>
+              <td style="padding:12px 0 20px;font-size:36px;font-weight:700;letter-spacing:0.3em;color:#b6f23f;">{{ .Token }}</td>
+            </tr>
+            <tr>
+              <td style="font-size:14px;line-height:1.5;color:#a1a1aa;">
+                Type it into GetStrong to sign in. It works for one hour.
+              </td>
+            </tr>
+            <tr>
+              <td style="padding-top:24px;">
+                <a href="{{ .ConfirmationURL }}" style="display:inline-block;padding:12px 20px;border-radius:999px;border:1px solid #b6f23f;color:#b6f23f;font-weight:600;text-decoration:none;">Or sign in with this link</a>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding-top:24px;font-size:12px;line-height:1.5;color:#71717a;">
+                If you didn't ask to sign in, you can ignore this email.
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>
