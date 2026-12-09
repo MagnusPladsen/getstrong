@@ -5,7 +5,8 @@ const KINDS = { bug: 'Bug', feature: 'Missing feature', other: 'Other' } as cons
 type Kind = keyof typeof KINDS
 const MAX_MESSAGE = 4000
 const MAX_PER_HOUR = 5
-const MAX_TOTAL_PER_HOUR = 50
+/** Past this, feedback is still saved but no longer emailed, so a flood can't block real reports or fill the inbox. */
+const MAX_EMAILS_PER_HOUR = 50
 const HOUR_MS = 3_600_000
 
 const CORS_HEADERS = {
@@ -91,9 +92,8 @@ Deno.serve(async (request) => {
   const since = new Date(Date.now() - HOUR_MS).toISOString()
   const countRecent = () => admin.from('feedback').select('id', { count: 'exact', head: true }).gte('created_at', since)
   const [{ count: senderCount }, { count: totalCount }] = await Promise.all([countRecent().eq('sender_hash', senderHash), countRecent()])
-  if ((senderCount ?? 0) >= MAX_PER_HOUR || (totalCount ?? 0) >= MAX_TOTAL_PER_HOUR) {
-    return reply(429, { error: 'Thanks! Lots of messages right now. Try again in an hour.' })
-  }
+  if ((senderCount ?? 0) >= MAX_PER_HOUR) return reply(429, { error: 'Thanks! You’ve sent a lot at once. Try again in an hour.' })
+  const isOverEmailCap = (totalCount ?? 0) >= MAX_EMAILS_PER_HOUR
 
   const userAgent = (request.headers.get('user-agent') ?? '').slice(0, 500)
   const { error } = await admin.from('feedback').insert({
@@ -109,6 +109,6 @@ Deno.serve(async (request) => {
     console.error(JSON.stringify({ event: 'feedback_save_failed', code: error.code }))
     return reply(500, { error: 'Couldn’t send. Try again later.' })
   }
-  await emailOwner(feedback, userAgent, user?.email)
+  if (!isOverEmailCap) await emailOwner(feedback, userAgent, user?.email)
   return reply(200, { ok: true })
 })

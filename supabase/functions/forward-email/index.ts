@@ -12,7 +12,7 @@ interface ReceivedEmail {
   subject?: string
   html?: string | null
   text?: string | null
-  authentication?: { spf?: string; dkim?: string; dmarc?: string } | null
+  authentication?: { dmarc?: string } | null
   attachments?: { filename?: string }[]
 }
 
@@ -46,7 +46,7 @@ async function forward(emailId: string, apiKey: string, to: string): Promise<voi
   const response = await resend(`/emails/receiving/${emailId}`, apiKey)
   if (!response.ok) throw new Error(`fetch failed: ${response.status}`)
   const email = (await response.json()) as ReceivedEmail
-  const isVerified = email.authentication?.dmarc === 'pass' || (email.authentication?.spf === 'pass' && email.authentication?.dkim === 'pass')
+  const isVerified = email.authentication?.dmarc === 'pass'
   const sender = `${email.from}${isVerified ? '' : ' (unverified sender)'}`
   const attachmentNote = email.attachments?.length ? `\n\n(${email.attachments.length} attachment(s) not forwarded. Open them in Resend.)` : ''
   const sent = await resend('/emails', apiKey, {
