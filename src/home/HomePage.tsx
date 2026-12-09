@@ -38,7 +38,7 @@ export default function HomePage() {
 
   return (
     <main className="mx-auto flex max-w-xl flex-col gap-6 p-4 lg:max-w-3xl">
-      <h1 className="text-2xl font-bold">Start</h1>
+      <h1 className="text-2xl font-bold">Workout</h1>
       <WhatsNewBanner />
       {home.recentSessions.length === 0 && <HowItWorksCard />}
       <button

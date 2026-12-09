@@ -1,5 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { BookOpen, Calculator, CalendarCheck, ChevronRight, CircleHelp, Flame, MessageSquarePlus, Settings, Share2 } from 'lucide-react'
+import { BookOpen, Calculator, CalendarCheck, ChevronRight, Flame, Settings, Share2 } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { db } from '@/db/db'
@@ -26,11 +26,7 @@ const LINK_GROUPS = [
   },
   {
     title: 'App',
-    links: [
-      { to: '/settings', label: 'Settings', description: 'Account, units, goals and backup', Icon: Settings },
-      { to: '/help', label: 'Help', description: 'How GetStrong works', Icon: CircleHelp },
-      { to: '/feedback', label: 'Send feedback', description: 'Report a bug or ask for a feature', Icon: MessageSquarePlus },
-    ],
+    links: [{ to: '/settings', label: 'Settings', description: 'Account, units, backup, help and feedback', Icon: Settings }],
   },
 ]
 

@@ -1,9 +1,6 @@
-import { useLiveQuery } from 'dexie-react-hooks'
 import type { ReactNode } from 'react'
 import { NavLink } from 'react-router'
-import { db } from '@/db/db'
 import { cn } from '@/lib/utils'
-import { getActiveSession } from '@/session/session-repo'
 
 interface TabDefinition {
   label: string
@@ -31,7 +28,7 @@ function TabIcon({ children }: { children: ReactNode }) {
 
 const TABS: TabDefinition[] = [
   {
-    label: 'Start',
+    label: 'Workout',
     path: '/',
     icon: (
       <TabIcon>
@@ -79,13 +76,7 @@ const TABS: TabDefinition[] = [
   },
 ]
 
-function useStartTabLabel(): string {
-  const hasActiveWorkout = useLiveQuery(async () => (await getActiveSession(db)) !== undefined, [], false)
-  return hasActiveWorkout ? 'Workout' : 'Start'
-}
-
 export default function TabBar() {
-  const startLabel = useStartTabLabel()
   return (
     <nav
       aria-label="Main"
@@ -106,7 +97,7 @@ export default function TabBar() {
           }
         >
           {tab.icon}
-          {tab.path === '/' ? startLabel : tab.label}
+          {tab.label}
         </NavLink>
       ))}
     </nav>

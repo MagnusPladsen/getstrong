@@ -45,7 +45,7 @@ export default function App() {
             <Route path="/history/:sessionId" element={<SessionDetailPage />} />
             <Route path="/done/:sessionId" element={<FinishPage />} />
             <Route path="/workout" element={<Navigate to="/" replace />} />
-            <Route path="*" element={<NotFoundMessage title="Page not found" backTo="/" backLabel="Go to Start" />} />
+            <Route path="*" element={<NotFoundMessage title="Page not found" backTo="/" backLabel="Go to Workout" />} />
             <Route path="/exercises" element={<ExerciseListPage />} />
             <Route path="/exercises/new" element={<NewExercisePage />} />
             <Route path="/exercises/:exerciseId" element={<ExerciseDetailPage />} />

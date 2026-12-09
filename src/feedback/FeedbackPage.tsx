@@ -71,7 +71,7 @@ export default function FeedbackPage() {
 
   return (
     <main className="mx-auto flex max-w-xl flex-col gap-6 p-4">
-      <BackButton fallback="/profile" label="Profile" />
+      <BackButton fallback="/settings" label="Settings" />
       <header className="flex flex-col gap-1">
         <h1 className="text-2xl font-bold">Send feedback</h1>
         <p className="text-muted-foreground">

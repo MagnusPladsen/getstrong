@@ -8,7 +8,7 @@ import { CONTACT_EMAIL } from '@/lib/contact'
 export default function HelpPage() {
   return (
     <main className="mx-auto flex max-w-xl flex-col gap-6 p-4">
-      <BackButton fallback="/profile" label="Profile" />
+      <BackButton fallback="/settings" label="Settings" />
       <h1 className="text-2xl font-bold">Help</h1>
       <ul className="flex flex-col">
         {HELP_ARTICLES.map((article) => (

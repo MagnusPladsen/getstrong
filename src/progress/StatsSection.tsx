@@ -11,6 +11,7 @@ import { BarChart } from './BarChart'
 import { ConsistencyGrid } from './ConsistencyGrid'
 import { LineChart } from './LineChart'
 import { buildProgressSeries, listTrainedExercises, loadExerciseHistory } from './progress-data'
+import { getPinnedLiftIds } from './pinned-lifts'
 import {
   buildBuckets,
   countSetsByGroup,
@@ -28,18 +29,30 @@ const COMPACT = new Intl.NumberFormat(undefined, { notation: 'compact', maximumF
 const WEEK_LABEL = new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'short' })
 const MONTH_LABEL = new Intl.DateTimeFormat(undefined, { month: 'short', year: 'numeric' })
 
-async function loadTopLifts(from: number) {
-  const trained = await listTrainedExercises(db)
-  const exercises = (await db.exercises.bulkGet(trained.map((entry) => entry.exerciseId))).filter(
-    (exercise): exercise is Exercise => exercise?.setType === 'weight_reps' && !exercise.isAssisted,
-  )
-  const lifts = await Promise.all(
+function isChartableLift(exercise: Exercise | undefined): exercise is Exercise {
+  return exercise?.setType === 'weight_reps' && !exercise.isAssisted
+}
+
+async function loadLiftSeries(exercises: Exercise[], from: number) {
+  return Promise.all(
     exercises.map(async (exercise) => {
       const points = buildProgressSeries(await loadExerciseHistory(db, exercise.id), 'estimatedOneRepMax')
       return { exercise, points: points.filter((point) => point.date >= from) }
     }),
   )
-  return lifts.filter((lift) => lift.points.length >= 2).sort((a, b) => b.points.length - a.points.length).slice(0, TOP_LIFT_COUNT)
+}
+
+/** Pinned lifts in pin order; without pins, the three lifts with the most data in range. */
+async function loadLifts(from: number) {
+  const pinnedIds = await getPinnedLiftIds(db)
+  if (pinnedIds.length > 0) {
+    const pinned = (await db.exercises.bulkGet(pinnedIds)).filter(isChartableLift)
+    return { isPinned: true, lifts: await loadLiftSeries(pinned, from) }
+  }
+  const trained = await listTrainedExercises(db)
+  const exercises = (await db.exercises.bulkGet(trained.map((entry) => entry.exerciseId))).filter(isChartableLift)
+  const lifts = (await loadLiftSeries(exercises, from)).filter((lift) => lift.points.length >= 2)
+  return { isPinned: false, lifts: lifts.sort((a, b) => b.points.length - a.points.length).slice(0, TOP_LIFT_COUNT) }
 }
 
 async function loadStats(range: StatsRange) {
@@ -57,7 +70,7 @@ async function loadStats(range: StatsRange) {
     buckets: buildBuckets(inRange, from, now),
     groups: countSetsByGroup(sets, new Map(exercises.flatMap((exercise) => (exercise ? [[exercise.id, exercise] as const] : [])))),
     trainedDays: new Set(sessions.map((summary) => localDayKey(summary.session.startedAt))),
-    topLifts: await loadTopLifts(from),
+    lifts: await loadLifts(from),
     hasAnyWorkout: sessions.length > 0,
   }
 }
@@ -149,11 +162,19 @@ export function StatsSection() {
       <ChartCard title="Time training">
         <BarChart bars={toBars(stats.buckets, (bucket) => bucket.minutes)} label="Time training" formatValue={(minutes) => `${minutes} min`} />
       </ChartCard>
-      {stats.topLifts.map(({ exercise, points }) => (
+      {stats.lifts.lifts.map(({ exercise, points }) => (
         <ChartCard key={exercise.id} title={`${exercise.name} · est. 1RM`}>
-          <LineChart points={points} label={`${exercise.name} estimated one rep max`} formatValue={formatLift} />
+          {points.length >= 2 ? (
+            <LineChart points={points} label={`${exercise.name} estimated one rep max`} formatValue={formatLift} />
+          ) : (
+            <p className="text-sm text-muted-foreground">Not enough sessions in this range yet</p>
+          )}
         </ChartCard>
       ))}
+      <p className="text-sm text-muted-foreground">
+        {stats.lifts.isPinned ? 'Showing your pinned lifts. ' : 'Showing the lifts you train most. '}
+        Pin the lifts you care about from the Exercises tab.
+      </p>
       {stats.groups.length > 0 && (
         <ChartCard title="Sets per muscle group">
           <GroupBars groups={stats.groups} />

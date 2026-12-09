@@ -28,7 +28,7 @@ function renderProgress() {
 }
 
 beforeEach(async () => {
-  await Promise.all([db.exercises.clear(), db.sessions.clear(), db.sessionExercises.clear(), db.sets.clear()])
+  await Promise.all([db.exercises.clear(), db.sessions.clear(), db.sessionExercises.clear(), db.sets.clear(), db.settings.delete('pinnedLiftIds')])
   await db.exercises.add(bench)
 })
 
@@ -52,4 +52,18 @@ test('should list trained exercises once a workout is finished', async () => {
 test('should open on the overview tab with the other tabs one tap away', async () => {
   renderProgress()
   expect(await screen.findByRole('tab', { name: 'Overview' })).toHaveAttribute('aria-selected', 'true')
+})
+
+test('should pin a lift to the overview from the exercises tab', async () => {
+  const session = await startSession(db, {})
+  await addExerciseToSession(db, session.id, bench.id, { sets: 1, warmupSets: 0 })
+  const set = (await getSessionDetail(db, session.id)).exercises[0].sets[0]
+  await updateSet(db, set.id, { weightKg: 100, reps: 5 })
+  await toggleSetDone(db, set.id)
+  await finishSession(db, session.id)
+  renderProgress()
+  await userEvent.click(await screen.findByRole('tab', { name: 'Exercises' }))
+  await userEvent.click(await screen.findByRole('button', { name: 'Pin Bench Press to overview' }))
+  await userEvent.click(screen.getByRole('tab', { name: 'Overview' }))
+  expect(await screen.findByText('Bench Press · est. 1RM')).toBeInTheDocument()
 })

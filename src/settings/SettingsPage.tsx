@@ -1,4 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks'
+import { ChevronRight, CircleHelp, MessageSquarePlus } from 'lucide-react'
+import { Link } from 'react-router'
 import { type ReactNode } from 'react'
 import { db } from '@/db/db'
 import type { WeightUnit } from '@/lib/units'
@@ -33,6 +35,7 @@ const GROUPS = [
   { id: 'workout', title: 'Workout' },
   { id: 'appearance', title: 'Appearance' },
   { id: 'data', title: 'Data' },
+  { id: 'help', title: 'Help' },
 ] as const
 
 /** A card of related settings with an anchor the jump links at the top point to. */
@@ -43,6 +46,30 @@ function SettingsGroup({ id, children }: { id: (typeof GROUPS)[number]['id']; ch
       <h2 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{title}</h2>
       {children}
     </div>
+  )
+}
+
+const HELP_LINKS = [
+  { to: '/help', label: 'Help', description: 'How GetStrong works', Icon: CircleHelp },
+  { to: '/feedback', label: 'Send feedback', description: 'Report a bug or ask for a feature', Icon: MessageSquarePlus },
+]
+
+function HelpLinks() {
+  return (
+    <ul className="-my-2 flex flex-col">
+      {HELP_LINKS.map(({ to, label, description, Icon }) => (
+        <li key={to}>
+          <Link to={to} className="flex min-h-14 items-center gap-3 border-b border-border py-2 last:border-b-0">
+            <Icon aria-hidden="true" className="size-5 shrink-0 text-primary" />
+            <span className="flex flex-1 flex-col">
+              <span className="font-medium">{label}</span>
+              <span className="text-sm text-muted-foreground">{description}</span>
+            </span>
+            <ChevronRight aria-hidden="true" className="size-5 shrink-0 text-muted-foreground" />
+          </Link>
+        </li>
+      ))}
+    </ul>
   )
 }
 
@@ -216,6 +243,9 @@ export default function SettingsPage() {
         <Section title="Import from another app">
           <ImportOtherAppSection actionButtonClass={actionButtonClass} />
         </Section>
+      </SettingsGroup>
+      <SettingsGroup id="help">
+        <HelpLinks />
       </SettingsGroup>
     </main>
   )

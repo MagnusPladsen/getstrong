@@ -15,6 +15,7 @@ export const SYNCED_SETTING_KEYS = [
   'weeklyGoal',
   'proteinTarget',
   'shareCommunityStats',
+  'pinnedLiftIds',
 ]
 
 const KEY_PATHS: Record<SyncedTable, string> = {

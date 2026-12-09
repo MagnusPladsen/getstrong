@@ -1,7 +1,8 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { ChartColumn, ChevronRight } from 'lucide-react'
+import { ChartColumn, ChevronRight, Pin, PinOff } from 'lucide-react'
 import { Link, useSearchParams } from 'react-router'
 import { cn } from '@/lib/utils'
+import { confirmAction } from '@/lib/confirm-action'
 import { db } from '@/db/db'
 import { formatSessionDay } from '@/history/format-session'
 import { BodyweightSection } from './BodyweightSection'
@@ -9,6 +10,7 @@ import { MeasurementsSection } from './MeasurementsSection'
 import { StatsSection } from './StatsSection'
 import { WeeklyMusclesSection } from './WeeklyMusclesSection'
 import { listTrainedExercises } from './progress-data'
+import { getPinnedLiftIds, MAX_PINNED_LIFTS, togglePinnedLift } from './pinned-lifts'
 import { ExerciseThumb } from '@/exercises/ExerciseThumb'
 import { ProteinTodayCard } from '@/nutrition/ProteinTodayCard'
 import { useToday } from '@/lib/use-today'
@@ -18,7 +20,9 @@ async function loadProgressList() {
   const exercises = await db.exercises.bulkGet(trained.map((entry) => entry.exerciseId))
   return trained.flatMap((entry, index) => {
     const exercise = exercises[index]
-    return exercise ? [{ ...entry, name: exercise.name, muscles: exercise.primaryMuscles }] : []
+    return exercise
+      ? [{ ...entry, name: exercise.name, muscles: exercise.primaryMuscles, isChartable: exercise.setType === 'weight_reps' && !exercise.isAssisted }]
+      : []
   })
 }
 
@@ -69,12 +73,33 @@ function ProgressTabs({ selected, onSelect }: { selected: ProgressTab; onSelect:
 
 type ProgressEntry = Awaited<ReturnType<typeof loadProgressList>>[number]
 
+function PinButton({ exerciseId, name, isPinned }: { exerciseId: string; name: string; isPinned: boolean }) {
+  async function handleToggle() {
+    const isDone = await togglePinnedLift(db, exerciseId)
+    if (isDone) return
+    await confirmAction({ title: `You can pin up to ${MAX_PINNED_LIFTS} lifts`, message: 'Unpin one first.', confirmLabel: 'OK', isDestructive: false })
+  }
+  const Icon = isPinned ? PinOff : Pin
+  return (
+    <button
+      type="button"
+      aria-pressed={isPinned}
+      aria-label={isPinned ? `Unpin ${name} from overview` : `Pin ${name} to overview`}
+      onClick={() => void handleToggle()}
+      className={cn('flex size-11 shrink-0 items-center justify-center rounded-full hover:bg-secondary', isPinned ? 'text-primary' : 'text-muted-foreground')}
+    >
+      <Icon aria-hidden="true" className="size-5" />
+    </button>
+  )
+}
+
 function ExerciseList({ entries }: { entries: ProgressEntry[] }) {
+  const pinnedIds = useLiveQuery(() => getPinnedLiftIds(db), [], [] as string[])
   return (
     <ul className="flex flex-col">
       {entries.map((entry) => (
-        <li key={entry.exerciseId}>
-          <Link to={`/exercises/${entry.exerciseId}`} className="flex min-h-16 items-center gap-3 border-b border-border py-2">
+        <li key={entry.exerciseId} className="flex items-center gap-1 border-b border-border">
+          <Link to={`/exercises/${entry.exerciseId}`} className="flex min-h-16 flex-1 items-center gap-3 py-2">
             <ExerciseThumb exerciseId={entry.exerciseId} name={entry.name} muscles={entry.muscles} />
             <span className="flex flex-1 flex-col">
               <span className="font-medium">{entry.name}</span>
@@ -84,6 +109,7 @@ function ExerciseList({ entries }: { entries: ProgressEntry[] }) {
             </span>
             <ChevronRight aria-hidden="true" className="size-5 shrink-0 text-muted-foreground" />
           </Link>
+          {entry.isChartable && <PinButton exerciseId={entry.exerciseId} name={entry.name} isPinned={pinnedIds.includes(entry.exerciseId)} />}
         </li>
       ))}
     </ul>
