@@ -30,6 +30,7 @@ import {
 } from './session-repo'
 import { buildSetBadges } from './set-kind'
 import SetRow, { SetTableHeader } from './SetRow'
+import { SetTimer } from './SetTimer'
 import { ExerciseThumb } from '@/exercises/ExerciseThumb'
 
 interface ExerciseCardProps {
@@ -130,6 +131,12 @@ export default function ExerciseCard({
   const headingId = `exercise-${sessionExercise.id}`
   const isNoteVisible = isEditingNote || sessionExercise.note.trim() !== ''
   const badges = buildSetBadges(sets)
+
+  async function handleTimedSet(setId: string, durationSec: number) {
+    await updateSet(db, setId, { durationSec })
+    const toggled = await toggleSetDone(db, setId)
+    if (toggled.done) onSetCompleted?.(toggled)
+  }
 
   async function handleToggleDone(setId: string) {
     unlockRestAudio()
@@ -257,6 +264,9 @@ export default function ExerciseCard({
             Undo
           </button>
         </div>
+      )}
+      {exercise.setType === 'time' && onSetCompleted && (
+        <SetTimer exerciseName={exercise.name} sets={sets} onComplete={(setId, durationSec) => void handleTimedSet(setId, durationSec)} />
       )}
       <button
         type="button"

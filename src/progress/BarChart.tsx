@@ -17,7 +17,8 @@ const PAD_BOTTOM = 18
 const GAP = 3
 
 export function BarChart({ bars, label, formatValue }: BarChartProps) {
-  const maxValue = Math.max(1, ...bars.map((bar) => bar.value))
+  const highestValue = Math.max(0, ...bars.map((bar) => bar.value))
+  const maxValue = Math.max(1, highestValue)
   const barWidth = (WIDTH - GAP * (bars.length - 1)) / bars.length
   const plotHeight = HEIGHT - PAD_TOP - PAD_BOTTOM
   const latest = bars.at(-1)
@@ -25,12 +26,12 @@ export function BarChart({ bars, label, formatValue }: BarChartProps) {
     <svg
       viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
       role="img"
-      aria-label={`${label}: highest ${formatValue(maxValue)}, latest ${formatValue(latest?.value ?? 0)}`}
+      aria-label={`${label}: highest ${formatValue(highestValue)}, latest ${formatValue(latest?.value ?? 0)}`}
       className="w-full"
     >
       <line x1={0} x2={WIDTH} y1={PAD_TOP} y2={PAD_TOP} className="stroke-border" strokeDasharray="4 4" />
       <text x={WIDTH} y={PAD_TOP - 4} textAnchor="end" className="fill-muted-foreground text-[10px]">
-        {formatValue(maxValue)}
+        {formatValue(highestValue)}
       </text>
       {bars.map((bar, index) => {
         const height = (bar.value / maxValue) * plotHeight

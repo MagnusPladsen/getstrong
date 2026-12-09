@@ -3,7 +3,7 @@ import { ArrowDown, ArrowUp, Link2, Minus, Plus, Trash2, Unlink } from 'lucide-r
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { db, newId } from '@/db/db'
-import type { Exercise, Template } from '@/db/types'
+import type { Exercise, Muscle, Template } from '@/db/types'
 import ExercisePicker from '@/session/ExercisePicker'
 import { defaultSetPlan } from '@/session/prefill'
 import { dropLoneSupersets, labelSupersets, leaveEntrySuperset, linkEntryWithNext } from '@/session/superset'
@@ -34,6 +34,7 @@ function moveEntry(entries: TemplateEntry[], index: number, offset: number): Tem
 interface EntryRowProps {
   entry: TemplateEntry
   name: string
+  muscles?: Muscle[]
   index: number
   count: number
   supersetLabel?: string
@@ -41,7 +42,7 @@ interface EntryRowProps {
   onChange: (entries: (current: TemplateEntry[]) => TemplateEntry[]) => void
 }
 
-function EntryRow({ entry, name, index, count, supersetLabel, isLinkedToNext, onChange }: EntryRowProps) {
+function EntryRow({ entry, name, muscles, index, count, supersetLabel, isLinkedToNext, onChange }: EntryRowProps) {
   const setSets = (sets: number) =>
     onChange((entries) => entries.map((item, at) => (at === index ? { ...item, sets } : item)))
   const setWarmup = (warmupSets: number) =>
@@ -50,7 +51,7 @@ function EntryRow({ entry, name, index, count, supersetLabel, isLinkedToNext, on
     <li className={cn('flex flex-col gap-2 border-b border-border py-3', supersetLabel && 'border-l-4 border-l-primary pl-3')}>
       {supersetLabel && <p className="text-xs font-bold uppercase tracking-wide text-primary">{supersetLabel}</p>}
       <div className="flex items-center gap-1">
-        <ExerciseThumb exerciseId={entry.exerciseId} name={name} className="mr-2" />
+        <ExerciseThumb exerciseId={entry.exerciseId} name={name} muscles={muscles} className="mr-2" />
         <span className="flex-1 font-medium">{name}</span>
         <button type="button" aria-label="Move up" disabled={index === 0} onClick={() => onChange((entries) => moveEntry(entries, index, -1))} className={ICON_BUTTON}>
           <ArrowUp aria-hidden="true" />
@@ -97,14 +98,14 @@ function EntryRow({ entry, name, index, count, supersetLabel, isLinkedToNext, on
   )
 }
 
-function useExerciseNames(entries: TemplateEntry[] | undefined): Map<string, string> {
+function useExercisesById(entries: TemplateEntry[] | undefined): Map<string, Exercise> {
   const ids = entries?.map((entry) => entry.exerciseId).join(',')
   const exercises = useLiveQuery(
     () => db.exercises.bulkGet(ids ? ids.split(',') : []),
     [ids],
     [] as (Exercise | undefined)[],
   )
-  return new Map(exercises.flatMap((exercise) => (exercise ? [[exercise.id, exercise.name] as const] : [])))
+  return new Map(exercises.flatMap((exercise) => (exercise ? [[exercise.id, exercise] as const] : [])))
 }
 
 interface EditorProps {
@@ -115,7 +116,7 @@ function TemplateEditor({ template }: EditorProps) {
   const navigate = useNavigate()
   const [name, setName] = useState(template.name)
   const [isPickerOpen, setIsPickerOpen] = useState(false)
-  const names = useExerciseNames(template.exercises)
+  const exercisesById = useExercisesById(template.exercises)
   const supersetLabels = labelSupersets(template.exercises)
 
   const saveName = () => {
@@ -144,7 +145,8 @@ function TemplateEditor({ template }: EditorProps) {
           <EntryRow
             key={`${entry.exerciseId}-${index}`}
             entry={entry}
-            name={names.get(entry.exerciseId) ?? 'Unknown exercise'}
+            name={exercisesById.get(entry.exerciseId)?.name ?? 'Unknown exercise'}
+            muscles={exercisesById.get(entry.exerciseId)?.primaryMuscles}
             index={index}
             count={template.exercises.length}
             supersetLabel={supersetLabels[index]}
