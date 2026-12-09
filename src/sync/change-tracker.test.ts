@@ -33,7 +33,7 @@ describe('change tracking', () => {
   })
 
   it('should queue a delete when sets are deleted with a where clause', async () => {
-    await runWithoutTracking(() =>
+    await runWithoutTracking(db, () =>
       db.sets.bulkAdd(['a', 'b'].map((id, order) => ({ id, sessionId: 's1', sessionExerciseId: 'e1', exerciseId: 'x', order, done: false }))),
     )
     await db.sets.where('sessionId').equals('s1').delete()
@@ -54,8 +54,18 @@ describe('change tracking', () => {
   })
 
   it('should not queue writes made inside runWithoutTracking', async () => {
-    await runWithoutTracking(() => db.sessions.add({ id: 's1', name: 'Push', startedAt: 1, comment: '' }))
+    await runWithoutTracking(db, () => db.sessions.add({ id: 's1', name: 'Push', startedAt: 1, comment: '' }))
     expect(await outbox()).toEqual([])
+  })
+
+  it('should still queue a user write made while server rows are being applied', async () => {
+    let release = () => {}
+    const gate = new Promise<void>((resolve) => (release = resolve))
+    const applying = runWithoutTracking(db, () => Dexie.waitFor(gate))
+    await db.sessions.add({ id: 's1', name: 'Push', startedAt: 1, comment: '' })
+    release()
+    await applying
+    expect(await outbox()).toHaveLength(1)
   })
 
   it('should keep only the latest entry per row', async () => {

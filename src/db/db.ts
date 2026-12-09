@@ -1,5 +1,6 @@
-import Dexie, { type EntityTable } from 'dexie'
+import Dexie, { type EntityTable, type Transaction } from 'dexie'
 import { installChangeTracking, type OutboxEntry } from '@/sync/change-tracker'
+import { DEFAULT_TEMPLATES, defaultTemplateId } from '@/exercises/default-templates'
 import type {
   Exercise,
   JournalEntry,
@@ -36,7 +37,26 @@ export class GetStrongDb extends Dexie {
     })
     this.version(2).stores({ journal: 'date' })
     this.version(3).stores({ outbox: '[tableName+recordKey], at', syncState: 'key' })
+    this.version(4).upgrade(moveDefaultTemplatesToSharedIds)
     installChangeTracking(this)
+  }
+}
+
+const DEFAULT_TEMPLATE_NAMES = new Set(DEFAULT_TEMPLATES.map((template) => template.name))
+
+/** Re-keys active default templates seeded with random ids, so devices share them through sync. */
+async function moveDefaultTemplatesToSharedIds(transaction: Transaction): Promise<void> {
+  const templates = transaction.table<Template, string>('templates')
+  const defaults = await templates.filter((template) => template.isDefault && !template.archived && DEFAULT_TEMPLATE_NAMES.has(template.name)).toArray()
+  for (const template of defaults) {
+    const sharedId = defaultTemplateId(template.name)
+    if (template.id === sharedId || (await templates.get(sharedId))) continue
+    await templates.put({ ...template, id: sharedId })
+    await templates.delete(template.id)
+    await transaction
+      .table<Session, string>('sessions')
+      .filter((session) => session.templateId === template.id)
+      .modify({ templateId: sharedId })
   }
 }
 

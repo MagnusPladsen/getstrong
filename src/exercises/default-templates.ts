@@ -10,6 +10,11 @@ export interface DefaultTemplate {
   exercises: DefaultTemplateExercise[]
 }
 
+/** Default templates share one id per name on every device, so sync merges them instead of duplicating them. */
+export function defaultTemplateId(name: string): string {
+  return `default-${name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}`
+}
+
 export const JOG_WARMUP_NAME = 'Treadmill Jog / Run'
 export const JOG_WARMUP_SECONDS = 600
 export const JOG_WARMUP_EXERCISE_ID = 'Running_Treadmill'

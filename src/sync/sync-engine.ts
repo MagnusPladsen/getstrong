@@ -4,7 +4,8 @@ import { isSyncedRow, isSyncedTable, recordKeyOf, SYNCED_TABLES } from './sync-s
 import type { OutgoingRecord, RemoteRecord, SyncRemote } from './sync-remote'
 
 export const SYNC_BATCH_SIZE = 500
-const PULL_CURSOR_KEY = 'pullCursor'
+export const PULL_CURSOR_KEY = 'pullCursor'
+export const UPLOADED_USER_KEY = 'uploadedUserId'
 
 export interface SyncResult {
   pushed: number
@@ -36,19 +37,16 @@ async function pushOutbox(db: GetStrongDb, remote: SyncRemote): Promise<number> 
 }
 
 async function applyPulled(db: GetStrongDb, records: RemoteRecord[]): Promise<void> {
-  const tables = SYNCED_TABLES.map((name) => db.table(name))
-  await runWithoutTracking(() =>
-    db.transaction('rw', [...tables, db.outbox], async () => {
-      for (const record of records) {
-        if (!isSyncedTable(record.tableName)) continue
-        const pending = await db.outbox.get([record.tableName, record.recordKey])
-        if (pending && pending.at > record.clientUpdatedAt) continue
-        const table = db.table(record.tableName)
-        if (record.isDeleted) await table.delete(record.recordKey)
-        else if (isSyncedRow(record.tableName, record.data)) await table.put(record.data)
-      }
-    }),
-  )
+  await runWithoutTracking(db, async () => {
+    for (const record of records) {
+      if (!isSyncedTable(record.tableName)) continue
+      const pending = await db.outbox.get([record.tableName, record.recordKey])
+      if (pending && pending.at > record.clientUpdatedAt) continue
+      const table = db.table(record.tableName)
+      if (record.isDeleted) await table.delete(record.recordKey)
+      else if (isSyncedRow(record.tableName, record.data)) await table.put(record.data)
+    }
+  })
 }
 
 /** Rows can commit a little after rows stamped later, so each sync re-reads a short window before the cursor. */
@@ -96,4 +94,9 @@ export async function queueEverythingForUpload(db: GetStrongDb): Promise<number>
   }
   await db.outbox.bulkPut(entries)
   return entries.length
+}
+
+/** Makes the next sign-in on this device upload everything and pull from the start. */
+export async function forgetSyncedAccount(db: GetStrongDb): Promise<void> {
+  await db.syncState.bulkDelete([UPLOADED_USER_KEY, PULL_CURSOR_KEY])
 }

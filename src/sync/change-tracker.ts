@@ -1,6 +1,6 @@
 import Dexie, { type DBCore, type DBCoreMutateRequest, type DBCoreTable, type DBCoreTransaction } from 'dexie'
 import type { GetStrongDb } from '@/db/db'
-import { isSyncedRow, isSyncedTable, recordKeyOf, type SyncedTable } from './sync-scope'
+import { isSyncedRow, isSyncedTable, recordKeyOf, SYNCED_TABLES, type SyncedTable } from './sync-scope'
 
 /**
  * Records every local write to a synced table in `outbox`, as a Dexie DBCore middleware.
@@ -15,16 +15,16 @@ export interface OutboxEntry {
   isDelete: boolean
 }
 
-let pausedDepth = 0
+const untrackedTransactions = new WeakSet<object>()
 
-/** Runs `work` without queueing its writes, for applying rows that came from the server. */
-export async function runWithoutTracking<T>(work: () => Promise<T>): Promise<T> {
-  pausedDepth += 1
-  try {
-    return await work()
-  } finally {
-    pausedDepth -= 1
-  }
+/** Runs `work` in one transaction whose writes are not queued, for applying rows that came from the server. */
+export function runWithoutTracking<T>(db: GetStrongDb, work: () => Promise<T>): Promise<T> {
+  const tables = [...SYNCED_TABLES.map((name) => db.table(name)), db.outbox]
+  return db.transaction('rw', tables, () => {
+    const transaction = Dexie.currentTransaction as unknown as { idbtrans: object }
+    untrackedTransactions.add(transaction.idbtrans)
+    return work()
+  })
 }
 
 const pending = new WeakMap<DBCoreTransaction, Map<string, OutboxEntry>>()
@@ -61,7 +61,7 @@ function trackTable(db: GetStrongDb, tableName: SyncedTable, table: DBCoreTable)
   return {
     ...table,
     async mutate(request) {
-      if (pausedDepth > 0) return table.mutate(request)
+      if (untrackedTransactions.has(request.trans)) return table.mutate(request)
       const isDelete = request.type === 'delete' || request.type === 'deleteRange'
       const deleted = isDelete ? await rowsBeingDeleted(table, request) : []
       const result = await table.mutate(request)

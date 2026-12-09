@@ -159,7 +159,7 @@ describe('queueEverythingForUpload', () => {
   it('should upload rows written before tracking existed', async () => {
     const db = await newDevice()
     const remote = new FakeRemote()
-    await runWithoutTracking(() => db.sessions.add(session('old-workout')))
+    await runWithoutTracking(db, () => db.sessions.add(session('old-workout')))
     await db.settings.put({ key: 'activeRest', value: null })
     await settle()
     expect(await queueEverythingForUpload(db)).toBe(1)

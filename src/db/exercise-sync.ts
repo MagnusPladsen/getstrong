@@ -84,7 +84,10 @@ export async function refreshDefaultTemplates(db: GetStrongDb, seed: Exercise[])
   const activeNames = new Set(
     templates.filter((template) => !template.archived && !legacyIds.includes(template.id)).map((template) => template.name),
   )
-  await db.templates.bulkAdd(buildDefaultTemplates(seed).filter((template) => !activeNames.has(template.name)))
+  const existingIds = new Set(templates.map((template) => template.id))
+  await db.templates.bulkAdd(
+    buildDefaultTemplates(seed).filter((template) => !activeNames.has(template.name) && !existingIds.has(template.id)),
+  )
 }
 
 async function loadSeedExercises(): Promise<Exercise[]> {

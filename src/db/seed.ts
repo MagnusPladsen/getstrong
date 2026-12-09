@@ -1,10 +1,10 @@
-import { DEFAULT_TEMPLATES, type DefaultTemplate } from '@/exercises/default-templates'
-import { newId, type GetStrongDb } from './db'
+import { DEFAULT_TEMPLATES, defaultTemplateId, type DefaultTemplate } from '@/exercises/default-templates'
+import type { GetStrongDb } from './db'
 import type { Exercise, Template } from './types'
 
 function buildTemplate(definition: DefaultTemplate, idByName: Map<string, string>): Template {
   return {
-    id: newId(),
+    id: defaultTemplateId(definition.name),
     name: definition.name,
     isDefault: true,
     archived: false,

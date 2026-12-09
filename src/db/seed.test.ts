@@ -54,6 +54,14 @@ describe('seedIfEmpty', () => {
     expect(push?.exercises[2]).toEqual({ exerciseId: bench?.id, sets: 4, warmupSets: 1 })
   })
 
+  test('should give default templates the same ids on every device', async () => {
+    const otherDevice = createDb(`seed-other-${counter}`)
+    await seedIfEmpty(db)
+    await seedIfEmpty(otherDevice)
+    const ids = async (target: GetStrongDb) => (await target.templates.toArray()).map((template) => template.id).sort()
+    expect(await ids(otherDevice)).toEqual(await ids(db))
+  })
+
   test('does nothing when exercises already exist', async () => {
     await db.exercises.add({
       id: 'custom-1',

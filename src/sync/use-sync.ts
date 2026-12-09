@@ -3,14 +3,12 @@ import { useEffect, useSyncExternalStore } from 'react'
 import { db } from '@/db/db'
 import { getSupabase } from './supabase-client'
 import { createSupabaseRemote } from './supabase-remote'
-import { queueEverythingForUpload, syncNow } from './sync-engine'
+import { PULL_CURSOR_KEY, queueEverythingForUpload, syncNow, UPLOADED_USER_KEY } from './sync-engine'
 import { useAuth } from './use-auth'
 
 const SYNC_INTERVAL_MS = 5 * 60_000
 const LAST_SYNCED_KEY = 'lastSyncedAt'
 const LAST_ERROR_KEY = 'lastError'
-const UPLOADED_USER_KEY = 'uploadedUserId'
-const PULL_CURSOR_KEY = 'pullCursor'
 
 let isSyncing = false
 let isRerunWanted = false

@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
+import { db } from '@/db/db'
 import { getSupabase } from './supabase-client'
+import { forgetSyncedAccount } from './sync-engine'
 
 export type AuthState =
   | { status: 'unavailable' }
@@ -42,6 +44,7 @@ export async function sendSignInLink(email: string): Promise<void> {
 export async function signOut(): Promise<void> {
   const { error } = await requireSupabase().auth.signOut()
   if (error) throw new Error(error.message)
+  await forgetSyncedAccount(db)
 }
 
 /** Deletes every synced row for this account on the server, then signs out. Local data stays. */
