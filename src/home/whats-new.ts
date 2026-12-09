@@ -1,0 +1,24 @@
+export interface WhatsNewItem {
+  id: string
+  text: string
+  to: string
+}
+
+/**
+ * Newest first. Add one line here whenever a feature ships; the Start banner
+ * rotates through the newest WHATS_NEW_COUNT, one per visit.
+ */
+export const WHATS_NEW: WhatsNewItem[] = [
+  { id: 'protein', text: 'Work out your daily protein and log food and supplements in the journal.', to: '/protein' },
+  { id: 'advice', text: 'Exercise tips are now checked against trusted sources, with spotter advice.', to: '/exercises' },
+  { id: 'figures', text: 'See the start and end position for almost every exercise.', to: '/exercises' },
+  { id: 'custom-badge', text: 'Your own exercises are marked Custom in every list.', to: '/exercises' },
+  { id: 'sync', text: 'Sign in to back up your training and sync it across devices.', to: '/settings' },
+]
+
+export const WHATS_NEW_COUNT = 5
+
+export function pickWhatsNew(visit: number, items: WhatsNewItem[] = WHATS_NEW): WhatsNewItem | undefined {
+  const recent = items.slice(0, WHATS_NEW_COUNT)
+  return recent.length === 0 ? undefined : recent[visit % recent.length]
+}

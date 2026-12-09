@@ -1,13 +1,15 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { ChevronRight } from 'lucide-react'
+import { ChevronRight, NotebookPen, Utensils } from 'lucide-react'
 import { Link } from 'react-router'
 import { db } from '@/db/db'
 import type { WeightUnit } from '@/lib/units'
 import { getSetting } from '@/settings/settings-repo'
-import { formatJournalDay, summarizeJournalEntry } from './format-journal'
+import { formatJournalDay, hasNoteContent, summarizeJournalEntry } from './format-journal'
 import { useToday } from '@/lib/use-today'
 import { listJournalEntries } from './journal-repo'
 import { BackButton } from '@/components/BackButton'
+import { FoodLogList } from '@/nutrition/FoodLogList'
+import { ProteinTodayCard } from '@/nutrition/ProteinTodayCard'
 
 async function loadJournal() {
   return {
@@ -21,21 +23,34 @@ export default function JournalPage() {
   const today = useToday()
   if (journal === undefined) return null
 
-  const hasToday = journal.entries.some((entry) => entry.date === today)
+  const todayEntry = journal.entries.find((entry) => entry.date === today)
+  const hasTodayNote = todayEntry !== undefined && hasNoteContent(todayEntry)
+  const actionClass = 'flex min-h-14 flex-1 items-center justify-center gap-2 rounded-xl px-4 font-semibold'
 
   return (
     <main className="mx-auto flex max-w-xl flex-col gap-4 p-4">
       <BackButton fallback="/profile" label="Profile" />
       <h1 className="text-2xl font-bold">Journal</h1>
-      <Link
-        to={`/journal/${today}`}
-        className="flex min-h-14 items-center justify-center rounded-xl bg-primary px-4 font-semibold text-primary-foreground"
-      >
-        {hasToday ? "Edit today's entry" : "Write today's entry"}
-      </Link>
+      <div className="flex gap-2">
+        <Link to={`/journal/${today}`} className={`${actionClass} bg-primary text-primary-foreground`}>
+          <NotebookPen aria-hidden="true" className="size-5" />
+          {hasTodayNote ? 'Edit note' : 'Journal note'}
+        </Link>
+        <Link to={`/journal/${today}/food`} className={`${actionClass} border border-border bg-card`}>
+          <Utensils aria-hidden="true" className="size-5 text-primary" />
+          Log food
+        </Link>
+      </div>
+      <ProteinTodayCard placement="journal" />
+      {todayEntry?.foods && (
+        <section aria-label="Today's food" className="flex flex-col gap-1">
+          <h2 className="text-lg font-semibold">Today’s food</h2>
+          <FoodLogList date={today} foods={todayEntry.foods} />
+        </section>
+      )}
       {journal.entries.length === 0 ? (
         <p className="text-muted-foreground">
-          Track mood, energy, sleep and bodyweight to see how they line up with your training.
+          Track mood, energy, sleep, bodyweight and what you eat to see how they line up with your training.
         </p>
       ) : (
         <ul className="flex flex-col">

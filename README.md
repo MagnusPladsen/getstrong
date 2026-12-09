@@ -16,6 +16,7 @@ A free, offline-first workout tracker that installs like an app. No account, no 
   - a rest timer with sound and vibration.
 - **History and progress:** edit past workouts, and see per-exercise charts for top weight, estimated 1RM and volume.
 - **Journal:** log mood, energy, sleep, bodyweight and notes each day.
+- **Protein and food:** work out your daily protein target from bodyweight and goal, and log food, shakes, pre-workout, mass gainer and creatine against it.
 - **Help:** why training matters, low motivation, getting back after a break, body image. The mental-health pages have helplines.
 - **Themes:** 10 colour themes, and kg/lb units.
 - **Backup:** JSON export and import.

@@ -1,14 +1,10 @@
 import { ChevronLeft } from 'lucide-react'
 import { useNavigate } from 'react-router'
+import { hasInAppHistory } from '@/lib/in-app-history'
 
 interface BackButtonProps {
   fallback: string
   label?: string
-}
-
-function hasInAppHistory(): boolean {
-  const state = window.history.state as { idx?: number } | null
-  return (state?.idx ?? 0) > 0
 }
 
 export function BackButton({ fallback, label = 'Back' }: BackButtonProps) {

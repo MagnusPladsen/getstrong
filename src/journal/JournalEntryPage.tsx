@@ -2,7 +2,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { confirmAction } from '@/lib/confirm-action'
 import { ChevronDown } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
-import { useNavigate, useParams } from 'react-router'
+import { Link, useNavigate, useParams } from 'react-router'
 import { db } from '@/db/db'
 import { BODY_MEASUREMENTS, type BodyMeasurement, type JournalEntry, type JournalScore } from '@/db/types'
 import { parseNumberInput } from '@/lib/parse-number'
@@ -14,6 +14,8 @@ import { MEASUREMENT_LABELS } from './measurements'
 import { ScorePicker } from './ScorePicker'
 import { BackButton } from '@/components/BackButton'
 import { NotFoundMessage } from '@/components/NotFoundMessage'
+import { FoodLogList } from '@/nutrition/FoodLogList'
+import { totalProtein } from '@/nutrition/protein'
 
 const inputClass = 'min-h-11 w-full rounded-lg border border-border bg-card px-3'
 const nestedInputClass = 'min-h-11 w-full rounded-lg border border-border bg-background px-3'
@@ -182,6 +184,15 @@ export default function JournalEntryPage() {
       <BackButton fallback="/journal" label="Journal" />
       <h1 className="text-2xl font-bold">{formatJournalDay(date)}</h1>
       <JournalForm key={date} date={date} entry={data.entry} unit={data.unit} />
+      <section aria-label="Food" className="flex flex-col gap-2">
+        <div className="flex items-center justify-between">
+          <h2 className="text-lg font-semibold">Food · {totalProtein(data.entry?.foods)} g protein</h2>
+          <Link to={`/journal/${date}/food`} className="flex min-h-11 items-center text-sm font-semibold text-primary">
+            Log food
+          </Link>
+        </div>
+        <FoodLogList date={date} foods={data.entry?.foods ?? []} />
+      </section>
     </main>
   )
 }

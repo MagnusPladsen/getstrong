@@ -1,6 +1,8 @@
 import { createDb, newId, type GetStrongDb } from '@/db/db'
 import {
+  addFoodLog,
   getJournalEntry,
+  removeFoodLog,
   isDateKey,
   listJournalEntries,
   saveJournalEntry,
@@ -61,5 +63,33 @@ describe('listJournalEntries', () => {
     await saveJournalEntry(db, { date: '2026-12-01', energy: 3, notes: '' })
     await saveJournalEntry(db, { date: '2026-12-08', energy: 5, notes: '' })
     expect((await listJournalEntries(db)).map((entry) => entry.date)).toEqual(['2026-12-08', '2026-12-01'])
+  })
+})
+
+describe('food logs', () => {
+  it('should create the day when food is logged on an empty day', async () => {
+    await addFoodLog(db, '2026-12-09', { kind: 'protein_shake', proteinG: 25 })
+    expect((await getJournalEntry(db, '2026-12-09'))?.foods).toMatchObject([{ kind: 'protein_shake', proteinG: 25 }])
+  })
+
+  it('should keep food logs when the note is saved', async () => {
+    await addFoodLog(db, '2026-12-09', { kind: 'food', proteinG: 40 })
+    await saveJournalEntry(db, { date: '2026-12-09', mood: 4, notes: '' })
+    expect((await getJournalEntry(db, '2026-12-09'))?.foods).toHaveLength(1)
+  })
+
+  it('should delete the day when its last food log is removed and nothing else is there', async () => {
+    await addFoodLog(db, '2026-12-09', { kind: 'creatine', amountG: 5 })
+    const [food] = (await getJournalEntry(db, '2026-12-09'))?.foods ?? []
+    await removeFoodLog(db, '2026-12-09', food.id)
+    expect(await getJournalEntry(db, '2026-12-09')).toBeUndefined()
+  })
+
+  it('should keep the note when the last food log is removed', async () => {
+    await saveJournalEntry(db, { date: '2026-12-09', notes: 'Leg day' })
+    await addFoodLog(db, '2026-12-09', { kind: 'pre_workout' })
+    const [food] = (await getJournalEntry(db, '2026-12-09'))?.foods ?? []
+    await removeFoodLog(db, '2026-12-09', food.id)
+    expect(await getJournalEntry(db, '2026-12-09')).toMatchObject({ notes: 'Leg day' })
   })
 })

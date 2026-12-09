@@ -116,6 +116,19 @@ export type JournalScore = 1 | 2 | 3 | 4 | 5
 export const BODY_MEASUREMENTS = ['neck', 'chest', 'waist', 'hips', 'arm', 'thigh'] as const
 export type BodyMeasurement = (typeof BODY_MEASUREMENTS)[number]
 
+export const FOOD_KINDS = ['food', 'protein_shake', 'pre_workout', 'mass_gainer', 'creatine', 'other_supplement'] as const
+export type FoodKind = (typeof FOOD_KINDS)[number]
+
+/** One thing eaten or taken on a journal day. */
+export interface FoodLog {
+  id: string
+  kind: FoodKind
+  name?: string
+  proteinG?: number
+  amountG?: number
+  loggedAt: number
+}
+
 export interface JournalEntry {
   date: string
   mood?: JournalScore
@@ -124,6 +137,7 @@ export interface JournalEntry {
   bodyweightKg?: number
   bodyFatPercent?: number
   measurementsCm?: Partial<Record<BodyMeasurement, number>>
+  foods?: FoodLog[]
   notes: string
   updatedAt: number
 }

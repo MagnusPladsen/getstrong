@@ -1,5 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { BookOpen, CalendarCheck, ChevronRight, CircleHelp, Flame, LayoutList, MessageSquarePlus, Settings, Share2 } from 'lucide-react'
+import { BookOpen, Calculator, CalendarCheck, ChevronRight, CircleHelp, Flame, LayoutList, MessageSquarePlus, Settings, Share2 } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { db } from '@/db/db'
@@ -18,7 +18,8 @@ import { AchievementBadge, LevelRing, UpNextRail, XpBar } from './xp-parts'
 
 const LINKS = [
   { to: '/templates', label: 'Templates', description: 'Plan and edit your workouts', Icon: LayoutList },
-  { to: '/journal', label: 'Journal', description: 'Mood, energy, sleep and bodyweight', Icon: BookOpen },
+  { to: '/journal', label: 'Journal', description: 'Mood, sleep, bodyweight and food', Icon: BookOpen },
+  { to: '/protein', label: 'Protein calculator', description: 'How much protein you need each day', Icon: Calculator },
   { to: '/settings', label: 'Settings', description: 'Theme, units, weekly goal and backup', Icon: Settings },
   { to: '/help', label: 'Help', description: 'How GetStrong works', Icon: CircleHelp },
   { to: '/feedback', label: 'Send feedback', description: 'Report a bug or ask for a feature', Icon: MessageSquarePlus },
