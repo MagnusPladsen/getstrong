@@ -3,6 +3,7 @@ import { Link } from 'react-router'
 import { db } from '@/db/db'
 import { formatSessionDay } from '@/history/format-session'
 import { useToday } from '@/lib/use-today'
+import { SyncCard } from '@/sync/SyncCard'
 import { InstallCard } from './InstallCard'
 import { QuoteCard } from '@/motivation/QuoteCard'
 import { listFinishedSessions } from '@/session/session-repo'
@@ -33,6 +34,7 @@ export default function HomePage() {
     <main className="mx-auto flex max-w-xl flex-col gap-6 p-4 lg:max-w-3xl">
       <h1 className="text-2xl font-bold">Start</h1>
       <InstallCard />
+      <SyncCard />
       <QuoteCard seed={today} />
       <button
         type="button"
