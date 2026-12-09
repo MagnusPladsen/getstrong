@@ -15,11 +15,33 @@ function formatSyncedAgo(syncedAt: number, now: number): string {
   return `Synced ${RELATIVE_TIME.format(Math.round(hours / 24), 'day')}`
 }
 
+const PENDING_SIGN_IN_KEY = 'getstrong.pendingSignIn'
+const CODE_LIFETIME_MS = 60 * 60_000
+
+/** The email a code was sent to, kept so the code step survives iOS reloading the app while the person is in Mail. */
+function readPendingEmail(): string | undefined {
+  try {
+    const pending = JSON.parse(localStorage.getItem(PENDING_SIGN_IN_KEY) ?? 'null') as { email: string; sentAt: number } | null
+    return pending && Date.now() - pending.sentAt < CODE_LIFETIME_MS ? pending.email : undefined
+  } catch {
+    return undefined
+  }
+}
+
+function savePendingEmail(email: string | undefined): void {
+  try {
+    if (email) localStorage.setItem(PENDING_SIGN_IN_KEY, JSON.stringify({ email, sentAt: Date.now() }))
+    else localStorage.removeItem(PENDING_SIGN_IN_KEY)
+  } catch {
+    // Without storage the code step only lasts until the app reloads.
+  }
+}
+
 const inputClass = 'min-h-11 rounded-xl border border-border bg-card px-3 text-base font-normal'
 
 function SignInForm() {
   const [email, setEmail] = useState('')
-  const [sentTo, setSentTo] = useState<string>()
+  const [sentTo, setSentTo] = useState(readPendingEmail)
   const [isBusy, setIsBusy] = useState(false)
   const [error, setError] = useState<string>()
 
@@ -29,6 +51,7 @@ function SignInForm() {
     setError(undefined)
     try {
       await sendSignInLink(email.trim())
+      savePendingEmail(email.trim())
       setSentTo(email.trim())
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "Couldn't send the code — please try again.")
@@ -37,7 +60,12 @@ function SignInForm() {
     }
   }
 
-  if (sentTo) return <CodeForm email={sentTo} onBack={() => setSentTo(undefined)} />
+  function handleBack() {
+    savePendingEmail(undefined)
+    setSentTo(undefined)
+  }
+
+  if (sentTo) return <CodeForm email={sentTo} onBack={handleBack} />
 
   return (
     <form onSubmit={(event) => void handleSend(event)} className="flex flex-col gap-3">
@@ -74,6 +102,7 @@ function CodeForm({ email, onBack }: { email: string; onBack: () => void }) {
     setError(undefined)
     try {
       await verifySignInCode(email, code.trim())
+      savePendingEmail(undefined)
     } catch {
       setError("That code didn't work. Check it, or send a new one.")
     } finally {

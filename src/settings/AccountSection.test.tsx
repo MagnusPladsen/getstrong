@@ -39,6 +39,7 @@ function renderSection() {
 const signedIn: AuthState = { status: 'signedIn', email: 'lifter@example.test', userId: 'u1' }
 
 beforeEach(() => {
+  localStorage.clear()
   auth.state = { status: 'signedOut' }
   vi.clearAllMocks()
 })
@@ -81,6 +82,17 @@ describe('AccountSection', () => {
     await user.type(await screen.findByLabelText('6-digit code'), '000000')
     await user.click(screen.getByRole('button', { name: 'Sign in' }))
     expect(await screen.findByText("That code didn't work. Check it, or send a new one.")).toBeInTheDocument()
+  })
+
+  it('should still ask for the code after the app reloads while the person reads their email', async () => {
+    const user = userEvent.setup()
+    const first = render(<AccountSection />)
+    await user.type(screen.getByLabelText('Email'), 'lifter@example.test')
+    await user.click(screen.getByRole('button', { name: 'Email me a sign-in code' }))
+    await screen.findByLabelText('6-digit code')
+    first.unmount()
+    render(<AccountSection />)
+    expect(screen.getByLabelText('6-digit code')).toBeInTheDocument()
   })
 
   it('should let the person go back and use a different email', async () => {

@@ -8,6 +8,12 @@ export function registerServiceWorker() {
   const updateSW = registerSW({
     immediate: true,
     onNeedRefresh: () => gate.requestUpdate(),
+    onRegisteredSW: (_url, registration) => {
+      if (!registration) return
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') void registration.update()
+      })
+    },
   })
   const gate = createUpdateGate(() => void updateSW(true))
 
