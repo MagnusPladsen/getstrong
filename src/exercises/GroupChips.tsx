@@ -1,6 +1,6 @@
-import { useState } from 'react'
-import { MUSCLE_GROUPS, type Muscle, type MuscleGroup } from '@/db/types'
+import { MUSCLE_GROUPS } from '@/db/types'
 import { formatMuscleLabel, formatSubgroupLabel, MUSCLE_SUBGROUPS } from './muscles'
+import type { GroupFilter } from './use-group-filter'
 
 const CHIP_BASE = 'min-h-11 shrink-0 rounded-full border px-4 text-sm font-medium'
 const CHIP_ACTIVE = 'border-primary bg-primary text-primary-foreground'
@@ -27,28 +27,6 @@ function GroupChip({ label, isSelected, onSelect, isSubgroup = false }: GroupChi
       {label}
     </button>
   )
-}
-
-export interface GroupFilter {
-  group: MuscleGroup | undefined
-  muscle: Muscle | undefined
-  selectGroup: (group: MuscleGroup | undefined) => void
-  selectMuscle: (muscle: Muscle | undefined) => void
-}
-
-/** Group and subgroup (muscle) filter state; picking a group clears the muscle. */
-export function useGroupFilter(initialGroup?: MuscleGroup): GroupFilter {
-  const [group, setGroup] = useState<MuscleGroup | undefined>(initialGroup)
-  const [muscle, setMuscle] = useState<Muscle | undefined>()
-  return {
-    group,
-    muscle,
-    selectGroup: (next) => {
-      setGroup(next)
-      setMuscle(undefined)
-    },
-    selectMuscle: setMuscle,
-  }
 }
 
 function SubgroupChips({ filter }: { filter: GroupFilter }) {

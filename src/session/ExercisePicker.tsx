@@ -3,7 +3,8 @@ import { X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import type { Exercise, MuscleGroup } from '@/db/types'
 import { ExerciseSectionList, ExerciseSortSelect } from '@/exercises/ExerciseSectionList'
-import GroupChips, { useGroupFilter } from '@/exercises/GroupChips'
+import GroupChips from '@/exercises/GroupChips'
+import { useGroupFilter } from '@/exercises/use-group-filter'
 import { useArrangedExercises } from '@/exercises/use-arranged-exercises'
 
 interface ExercisePickerProps {
