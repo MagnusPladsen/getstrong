@@ -11,6 +11,8 @@ import { getSetting } from '@/settings/settings-repo'
 import { QuoteCard } from '@/motivation/QuoteCard'
 import HomePage from '@/home/HomePage'
 import ElapsedTimer from './ElapsedTimer'
+import { WaterReminder } from './WaterReminder'
+import { WATER_REMINDER_SETTING } from './water-reminder'
 import ExerciseCard from './ExerciseCard'
 import { buildSupersetLabels, canLinkWithNext, isLastInSuperset } from './superset'
 import ExercisePicker from './ExercisePicker'
@@ -38,6 +40,7 @@ interface ActiveWorkout {
   suggestionsByExercise: Map<string, Suggestion | undefined>
   unit: WeightUnit
   showRpe: boolean
+  hasWaterReminders: boolean
   exerciseRests: Map<string, number>
   defaultRestSec: number
 }
@@ -63,6 +66,7 @@ async function loadActiveWorkout(): Promise<ActiveWorkout | null> {
     ),
     unit: await getSetting<WeightUnit>(db, 'unit', 'kg'),
     showRpe: await getSetting<boolean>(db, 'showRpe', false),
+    hasWaterReminders: await getSetting<boolean>(db, WATER_REMINDER_SETTING, true),
     exerciseRests: await getExerciseRests(db),
     defaultRestSec: await getDefaultRest(db),
   }
@@ -179,6 +183,7 @@ function ActiveWorkoutView({ workout, onSetCompleted }: ActiveWorkoutViewProps) 
           Finish
         </button>
       </header>
+      {workout.hasWaterReminders && <WaterReminder sessionId={session.id} startedAt={session.startedAt} />}
       <WorkoutSummary startedAt={session.startedAt} volumeKg={calculateVolumeKg(detail.exercises)} unit={unit} />
       <QuoteCard seed={session.id} />
       {detail.exercises.map((entry) => (

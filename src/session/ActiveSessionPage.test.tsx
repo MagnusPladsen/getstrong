@@ -7,6 +7,7 @@ import type { Exercise } from '@/db/types'
 import { playRestAlert, unlockRestAudio } from '@/rest-timer/rest-alert'
 import RestTimerProvider from '@/rest-timer/RestTimerProvider'
 import { claimRestFinish, useRestTimer } from '@/rest-timer/use-rest-timer'
+import { setSetting } from '@/settings/settings-repo'
 import ActiveSessionPage from './ActiveSessionPage'
 import { addExerciseToSession, addSet, startSession, toggleSetDone } from './session-repo'
 
@@ -364,4 +365,34 @@ test('should link the exercise name to its how-to and muscles page', async () =>
   await startWithBench()
   renderWorkout()
   expect(await screen.findByRole('link', { name: 'Bench Press' })).toHaveAttribute('href', `/exercises/${bench.id}`)
+})
+
+test('should remind to drink after 15 minutes and hide the reminder when Done is tapped', async () => {
+  localStorage.clear()
+  const user = userEvent.setup()
+  await startSession(db, { now: Date.now() - 16 * 60_000 })
+  renderWorkout()
+  const reminder = await screen.findByRole('status', { name: 'Water reminder' })
+  await user.click(within(reminder).getByRole('button', { name: 'Done' }))
+  expect(screen.queryByRole('status', { name: 'Water reminder' })).not.toBeInTheDocument()
+})
+
+test('should not remind to drink when water reminders are off in Settings', async () => {
+  await setSetting(db, 'waterReminders', false)
+  await startSession(db, { now: Date.now() - 16 * 60_000 })
+  renderWorkout()
+  await screen.findByRole('button', { name: 'Finish' })
+  expect(screen.queryByRole('status', { name: 'Water reminder' })).not.toBeInTheDocument()
+})
+
+test('should keep a muted reminder hidden for the rest of the workout', async () => {
+  localStorage.clear()
+  const user = userEvent.setup()
+  await startSession(db, { now: Date.now() - 16 * 60_000 })
+  const { unmount } = renderWorkout()
+  await user.click(within(await screen.findByRole('status', { name: 'Water reminder' })).getByRole('button', { name: 'Mute for this workout' }))
+  unmount()
+  renderWorkout()
+  await screen.findByRole('button', { name: 'Finish' })
+  expect(screen.queryByRole('status', { name: 'Water reminder' })).not.toBeInTheDocument()
 })

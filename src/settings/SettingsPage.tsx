@@ -13,6 +13,7 @@ import RestPushSection from './RestPushSection'
 import { exportWorkoutCsv } from './csv-export'
 import { getSetting, setSetting } from './settings-repo'
 import { SwitchRow } from '@/components/SwitchRow'
+import { WATER_INTERVAL_MIN, WATER_REMINDER_SETTING } from '@/session/water-reminder'
 import { BackButton } from '@/components/BackButton'
 import { formatDuration } from '@/lib/parse-number'
 import { DEFAULT_REST_SETTING, getDefaultRest, REST_OPTIONS } from '@/rest-timer/rest-options'
@@ -185,6 +186,7 @@ export default function SettingsPage() {
     unit: await getSetting<WeightUnit>(db, 'unit', 'kg'),
     restSeconds: await getDefaultRest(db),
     showRpe: await getSetting<boolean>(db, 'showRpe', false),
+    hasWaterReminders: await getSetting<boolean>(db, WATER_REMINDER_SETTING, true),
   }), [])
   if (preferences === undefined) return null
 
@@ -207,6 +209,12 @@ export default function SettingsPage() {
           description="RPE means how hard a set felt. Adds a column to rate each set: 10 = nothing left, 8 = two more reps left."
           isOn={preferences.showRpe}
           onChange={(isOn) => void setSetting(db, 'showRpe', isOn)}
+        />
+        <SwitchRow
+          label="Water reminders"
+          description={`A nudge to drink every ${WATER_INTERVAL_MIN} minutes of a workout. You can also mute it in a single workout.`}
+          isOn={preferences.hasWaterReminders}
+          onChange={(isOn) => void setSetting(db, WATER_REMINDER_SETTING, isOn)}
         />
       </Section>
       <Section title="Rest timer">
