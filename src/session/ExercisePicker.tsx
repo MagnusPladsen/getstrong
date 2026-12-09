@@ -16,6 +16,7 @@ interface ExercisePickerProps {
 
 export default function ExercisePicker({ onPick, onClose, title = 'Add exercise', initialGroup }: ExercisePickerProps) {
   const [query, setQuery] = useState('')
+  const [hasMouse] = useState(() => window.matchMedia?.('(pointer: fine)').matches ?? false)
   const groupFilter = useGroupFilter(initialGroup)
   const arranged = useArrangedExercises(query, { group: groupFilter.group, muscle: groupFilter.muscle })
 
@@ -48,6 +49,7 @@ export default function ExercisePicker({ onPick, onClose, title = 'Add exercise'
         </header>
         <input
           type="search"
+          autoFocus={hasMouse}
           aria-label="Search exercises"
           placeholder="Search exercises"
           value={query}
