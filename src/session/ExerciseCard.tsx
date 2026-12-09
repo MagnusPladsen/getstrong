@@ -146,7 +146,7 @@ export default function ExerciseCard({
       )}
     >
       <header className="flex items-start gap-3">
-        <ExerciseThumb exerciseId={exercise.id} name={exercise.name} className="size-12" />
+        <ExerciseThumb exerciseId={exercise.id} name={exercise.name} muscles={exercise.primaryMuscles} className="size-12" />
         <div className="flex min-w-0 flex-1 flex-col gap-2">
           {supersetLabel && (
             <p className="text-xs font-bold uppercase tracking-wide text-primary">{supersetLabel}</p>

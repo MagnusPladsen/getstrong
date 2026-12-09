@@ -9,6 +9,12 @@ const IMAGE_BASE_URL = 'https://raw.githubusercontent.com/yuhonas/free-exercise-
 const OUTPUT_DIR = new URL('../public/exercise-thumbs/', import.meta.url).pathname
 const INDEX_PATH = new URL('../src/exercises/exercise-thumbs.json', import.meta.url).pathname
 const SIZE_PX = '128'
+/** Seed exercises whose photo lives under another free-exercise-db id. */
+const IMAGE_ALIASES: Record<string, string> = {
+  gs_Assisted_Pull_Up_Machine: 'Band_Assisted_Pull-Up',
+  gs_Bulgarian_Split_Squat: 'Split_Squat_with_Dumbbells',
+  gs_Machine_Lateral_Raise: 'Seated_Side_Lateral_Raise',
+}
 const JPEG_QUALITY = '55'
 
 function runSips(args: string[]): void {
@@ -35,7 +41,7 @@ async function main(): Promise<void> {
   const workDir = mkdtempSync(join(tmpdir(), 'getstrong-thumbs-'))
   const built: string[] = []
   for (const { id } of seed) {
-    const imagePath = imageById.get(id)
+    const imagePath = imageById.get(IMAGE_ALIASES[id] ?? id)
     if (!imagePath) continue
     await buildThumb(imagePath, id, workDir)
     built.push(id)

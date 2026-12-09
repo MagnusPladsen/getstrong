@@ -15,7 +15,7 @@ export function PersonalRecordsSection({ entries, unit }: { entries: ExerciseRec
       <ul className="flex flex-col gap-2">
         {entries.map(({ exercise, records }) => (
           <li key={exercise.id} className="flex items-center gap-3">
-            <ExerciseThumb exerciseId={exercise.id} name={exercise.name} />
+            <ExerciseThumb exerciseId={exercise.id} name={exercise.name} muscles={exercise.primaryMuscles} />
             <span className="flex min-w-0 flex-col">
               <span className="font-medium">{exercise.name}</span>
               <span className="text-sm text-muted-foreground">

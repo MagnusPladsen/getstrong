@@ -15,7 +15,7 @@ async function loadProgressList() {
   const exercises = await db.exercises.bulkGet(trained.map((entry) => entry.exerciseId))
   return trained.flatMap((entry, index) => {
     const exercise = exercises[index]
-    return exercise ? [{ ...entry, name: exercise.name }] : []
+    return exercise ? [{ ...entry, name: exercise.name, muscles: exercise.primaryMuscles }] : []
   })
 }
 
@@ -42,7 +42,7 @@ export default function ProgressPage() {
                 to={`/exercises/${entry.exerciseId}`}
                 className="flex min-h-16 items-center gap-3 border-b border-border py-2"
               >
-                <ExerciseThumb exerciseId={entry.exerciseId} name={entry.name} />
+                <ExerciseThumb exerciseId={entry.exerciseId} name={entry.name} muscles={entry.muscles} />
                 <span className="flex flex-1 flex-col">
                   <span className="font-medium">{entry.name}</span>
                   <span className="text-sm text-muted-foreground">

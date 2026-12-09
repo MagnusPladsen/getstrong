@@ -68,7 +68,7 @@ export default function ExerciseDetailPage() {
         <BackButton fallback="/exercises" label="Exercises" />
       </div>
       <header className="flex items-center gap-3 lg:col-span-2">
-        <ExerciseThumb exerciseId={exercise.id} name={exercise.name} className="size-16 rounded-xl" />
+        <ExerciseThumb exerciseId={exercise.id} name={exercise.name} muscles={exercise.primaryMuscles} className="size-16 rounded-xl" />
         <h1 className="flex-1 text-2xl font-bold">{exercise.name}</h1>
         {exercise.isCustom && (
           <Link

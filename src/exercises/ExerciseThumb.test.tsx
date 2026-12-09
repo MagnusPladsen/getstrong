@@ -7,7 +7,12 @@ describe('ExerciseThumb', () => {
     expect(container.querySelector('img')?.getAttribute('src')).toBe('/exercise-thumbs/Barbell_Squat.jpg')
   })
 
-  it('should show the first letter when there is no thumbnail', () => {
+  it('should draw a body figure when there is no photo but muscles are known', () => {
+    const { container } = render(<ExerciseThumb exerciseId="custom-id" name="Zercher Squat" muscles={['quadriceps']} />)
+    expect(container.querySelector('svg')).not.toBeNull()
+  })
+
+  it('should show the first letter when there is no photo and no muscles', () => {
     const { container } = render(<ExerciseThumb exerciseId="custom-id" name="zercher squat" />)
     expect(container.textContent).toBe('Z')
   })
