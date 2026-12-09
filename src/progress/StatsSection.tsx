@@ -1,4 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
+import { formatTrainingTime } from '@/lib/format-totals'
 import { useState, type ReactNode } from 'react'
 import { db } from '@/db/db'
 import type { Exercise, MuscleGroup } from '@/db/types'
@@ -150,7 +151,7 @@ export function StatsSection() {
       <div className="grid grid-cols-2 gap-2">
         <StatTile label="Workouts" value={String(summary.workouts)} />
         <StatTile label="Volume" value={formatWeight(summary.volumeKg)} />
-        <StatTile label="Time" value={`${COMPACT.format(summary.minutes / 60)} h`} />
+        <StatTile label="Time" value={formatTrainingTime(summary.minutes)} />
         <StatTile label="Avg workout" value={`${summary.averageMinutes} min`} />
       </div>
       <ChartCard title="Workouts">

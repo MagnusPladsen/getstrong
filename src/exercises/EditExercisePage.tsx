@@ -1,4 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
+import { hasInAppHistory } from '@/lib/in-app-history'
 import { confirmAction } from '@/lib/confirm-action'
 import { useNavigate, useParams } from 'react-router'
 import { db } from '@/db/db'
@@ -18,14 +19,15 @@ export default function EditExercisePage() {
 
   async function handleSubmit(input: CustomExerciseInput) {
     await updateCustomExercise(db, exerciseId, input)
-    navigate(`/exercises/${exerciseId}`)
+    if (hasInAppHistory()) navigate(-1)
+    else navigate(`/exercises/${exerciseId}`, { replace: true })
   }
 
   async function handleArchive() {
     const isConfirmed = await confirmAction({ title: `Archive ${exercise?.name}?`, message: 'Past workouts keep it.', confirmLabel: 'Archive exercise' })
     if (!isConfirmed) return
     await archiveExercise(db, exerciseId)
-    navigate('/exercises')
+    navigate('/exercises', { replace: true })
   }
 
   return (

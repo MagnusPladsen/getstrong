@@ -1,4 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
+import { formatWeekStreak } from '@/lib/format-totals'
 import { Flame } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
@@ -47,7 +48,7 @@ function WeekCard() {
         </span>
         <span className="flex items-center gap-1 text-sm font-semibold">
           <Flame aria-hidden="true" className={cn('size-5', profile.currentWeekStreak > 0 ? 'fill-primary text-primary' : 'text-muted-foreground')} />
-          {profile.currentWeekStreak}-week streak
+          {formatWeekStreak(profile.currentWeekStreak)}
         </span>
       </span>
       <span aria-hidden="true" className="h-2 overflow-hidden rounded-full bg-secondary">

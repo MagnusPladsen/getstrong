@@ -30,6 +30,15 @@ describe('buildProfileSnapshot', () => {
     expect(text).not.toContain('My secret move')
     expect(text).not.toContain('private note')
   })
+
+  it('should round total minutes the same way as each workout', async () => {
+    await db.exercises.add({ ...base, id: 'squat', name: 'Barbell Squat', isCustom: false })
+    await db.sessions.add({ id: 's1', name: 'Quick', startedAt: 0, endedAt: 50_000, comment: '' })
+    await db.sessionExercises.add({ id: 'se1', sessionId: 's1', exerciseId: 'squat', order: 0, note: '' })
+    await db.sets.bulkAdd([0, 1, 2].map((order) => ({ id: `set${order}`, sessionId: 's1', sessionExerciseId: 'se1', exerciseId: 'squat', order, done: true, weightKg: 60, reps: 5 })))
+    const snapshot = await buildProfileSnapshot(db, 2_000_000)
+    expect(snapshot.minutes).toBe(snapshot.recentWorkouts[0].minutes)
+  })
 })
 
 describe('parseProfileSnapshot', () => {

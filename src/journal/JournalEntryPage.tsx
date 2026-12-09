@@ -1,4 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
+import { hasInAppHistory } from '@/lib/in-app-history'
 import { confirmAction } from '@/lib/confirm-action'
 import { ChevronDown } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
@@ -109,14 +110,15 @@ function JournalForm({ date, entry, unit }: JournalFormProps) {
       measurementsCm: parseMeasurements(measurements, lengthUnit),
       notes,
     })
-    navigate('/journal')
+    if (hasInAppHistory()) navigate(-1)
+    else navigate('/journal', { replace: true })
   }
 
   async function handleDelete() {
     const isConfirmed = await confirmAction({ title: 'Delete this journal entry?', message: 'This can’t be undone.', confirmLabel: 'Delete entry' })
     if (!isConfirmed) return
     await deleteJournalEntry(db, date)
-    navigate('/journal')
+    navigate('/journal', { replace: true })
   }
 
   return (

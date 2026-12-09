@@ -1,4 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
+import { formatWeekStreak } from '@/lib/format-totals'
 import { BookOpen, Calculator, CalendarCheck, ChevronRight, Flame, Settings, Share2, Users } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
@@ -79,7 +80,7 @@ function profileSummary(profile: XpProfile, unit: WeightUnit): string {
   return [
     `Level ${profile.level.level} · ${profile.level.rank.name} on GetStrong`,
     `${profile.stats.workouts} workouts · ${formatLifted(profile.stats.volumeKg, unit)} lifted · ${profile.stats.records} records`,
-    `${profile.currentWeekStreak}-week streak · ${earned} achievements`,
+    `${formatWeekStreak(profile.currentWeekStreak)} · ${earned} achievements`,
   ].join('\n')
 }
 

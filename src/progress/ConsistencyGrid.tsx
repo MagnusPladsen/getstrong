@@ -12,7 +12,7 @@ export function ConsistencyGrid({ trainedDays, now, isStreakShown = true }: Cons
   const daysTrained = weeks.flat().filter((day) => trainedDays.has(localDayKey(day))).length
   return (
     <div className="flex flex-col gap-2">
-      <div role="img" aria-label={`${daysTrained} training days in the last ${CONSISTENCY_WEEKS} weeks`} className="flex gap-1">
+      <div role="img" aria-label={`${daysTrained} ${daysTrained === 1 ? 'training day' : 'training days'} in the last ${CONSISTENCY_WEEKS} weeks`} className="flex gap-1">
         {weeks.map((week) => (
           <div key={week[0]} className="flex flex-1 flex-col gap-1">
             {week.map((day) => (
@@ -28,7 +28,7 @@ export function ConsistencyGrid({ trainedDays, now, isStreakShown = true }: Cons
         ))}
       </div>
       <p className="text-sm text-muted-foreground">
-        {daysTrained} training days in {CONSISTENCY_WEEKS} weeks
+        {daysTrained} {daysTrained === 1 ? 'training day' : 'training days'} in {CONSISTENCY_WEEKS} weeks
         {isStreakShown && ` · ${countWeekStreak(trainedDays, now)} week streak`}
       </p>
     </div>

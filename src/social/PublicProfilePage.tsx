@@ -1,4 +1,6 @@
 import { Flame } from 'lucide-react'
+import { cn } from '@/lib/utils'
+import { formatTrainingTime, formatWeekStreak } from '@/lib/format-totals'
 import { useEffect, useState } from 'react'
 import { useParams } from 'react-router'
 import { BackButton } from '@/components/BackButton'
@@ -6,7 +8,7 @@ import { NotFoundMessage } from '@/components/NotFoundMessage'
 import { AchievementBadge } from '@/profile/xp-parts'
 import { useAuth } from '@/sync/use-auth'
 import { ACHIEVEMENTS } from '@/xp/achievements'
-import { getPublicProfile, sendFriendRequest, type PublicProfile } from './social-api'
+import { getMyProfile, getPublicProfile, sendFriendRequest, type PublicProfile } from './social-api'
 import { SharedWorkoutRow } from './SharedWorkoutRow'
 import { useFriends } from './use-friends'
 
@@ -25,7 +27,16 @@ function AddFriendButton({ username }: { username: string }) {
   const auth = useAuth()
   const { state, reload } = useFriends()
   const [message, setMessage] = useState<string>()
-  if (auth.status !== 'signedIn' || state.status !== 'ready') return null
+  const [myUsername, setMyUsername] = useState<string | null>()
+  const isSignedIn = auth.status === 'signedIn'
+
+  useEffect(() => {
+    if (!isSignedIn) return
+    getMyProfile().then((profile) => setMyUsername(profile?.username ?? null), () => setMyUsername(null))
+  }, [isSignedIn])
+
+  if (!isSignedIn || state.status !== 'ready' || myUsername === undefined) return null
+  if (myUsername === username) return <p className="text-sm text-muted-foreground">This is your public profile.</p>
   const existing = state.friends.find((friend) => friend.username === username)
   if (existing?.status === 'accepted') return <p className="text-sm text-muted-foreground">You’re friends.</p>
 
@@ -84,14 +95,14 @@ export default function PublicProfilePage() {
           <span className="text-muted-foreground">Level {snapshot.level} · {snapshot.rank}</span>
         </span>
         <span className="flex items-center gap-1 font-semibold">
-          <Flame aria-hidden="true" className="size-5 fill-primary text-primary" />
-          {snapshot.weekStreak}-week streak
+          <Flame aria-hidden="true" className={cn('size-5', snapshot.weekStreak > 0 ? 'fill-primary text-primary' : 'text-muted-foreground')} />
+          {formatWeekStreak(snapshot.weekStreak)}
         </span>
       </header>
       <AddFriendButton username={load.profile.username} />
       <section aria-label="Stats" className="grid grid-cols-3 gap-2">
         <Stat value={snapshot.workouts.toLocaleString()} label="Workouts" />
-        <Stat value={`${Math.round(snapshot.minutes / 60).toLocaleString()} h`} label="Trained" />
+        <Stat value={formatTrainingTime(snapshot.minutes)} label="Trained" />
         <Stat value={snapshot.records.toLocaleString()} label="Records" />
       </section>
       {achievements.length > 0 && (

@@ -60,7 +60,7 @@ export async function buildProfileSnapshot(db: GetStrongDb, now: number = Date.n
     rank: profile.level.rank.name,
     weekStreak: profile.currentWeekStreak,
     workouts: profile.stats.workouts,
-    minutes: profile.stats.minutes,
+    minutes: Math.round(profile.stats.minutes),
     records: profile.stats.records,
     achievementsEarned: earned.length,
     latestAchievementIds: earned.slice(0, LATEST_ACHIEVEMENT_COUNT).map((state) => state.achievement.id),

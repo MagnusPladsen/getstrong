@@ -1,4 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
+import { hasInAppHistory } from '@/lib/in-app-history'
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
 import { db } from '@/db/db'
@@ -44,7 +45,8 @@ function ProteinForm({ target, weighInKg, unit }: ProteinFormProps) {
   async function handleSave() {
     if (weightKg === undefined) return
     await setSetting(db, 'proteinTarget', { goal, bodyweightKg: weightKg } satisfies ProteinTarget)
-    navigate('/journal')
+    if (hasInAppHistory()) navigate(-1)
+    else navigate('/journal', { replace: true })
   }
 
   return (

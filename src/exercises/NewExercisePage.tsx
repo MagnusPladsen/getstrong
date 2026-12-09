@@ -9,7 +9,7 @@ export default function NewExercisePage() {
 
   async function handleSubmit(input: CustomExerciseInput) {
     const exercise = await createCustomExercise(db, input)
-    navigate(`/exercises/${exercise.id}`)
+    navigate(`/exercises/${exercise.id}`, { replace: true })
   }
 
   return (
