@@ -3,7 +3,7 @@ import { Link } from 'react-router'
 import { useEffect, useId, useState } from 'react'
 import { OverflowMenu } from '@/components/OverflowMenu'
 import { db } from '@/db/db'
-import type { Exercise, SessionExercise, SetEntry } from '@/db/types'
+import type { Exercise, SessionExercise, SetEntry, SetType } from '@/db/types'
 import { formatMuscleLabel } from '@/exercises/muscles'
 import { kgToDisplay, type WeightUnit } from '@/lib/units'
 import { ExerciseRestSelect } from '@/rest-timer/ExerciseRestSelect'
@@ -32,6 +32,8 @@ import { buildSetBadges } from './set-kind'
 import SetRow, { SetTableHeader } from './SetRow'
 import { SetTimer } from './SetTimer'
 import { ExerciseThumb } from '@/exercises/ExerciseThumb'
+
+const TIMED_SET_TYPES = new Set<SetType>(['time', 'distance_time'])
 
 interface ExerciseCardProps {
   sessionExercise: SessionExercise
@@ -265,7 +267,7 @@ export default function ExerciseCard({
           </button>
         </div>
       )}
-      {exercise.setType === 'time' && onSetCompleted && (
+      {TIMED_SET_TYPES.has(exercise.setType) && onSetCompleted && (
         <SetTimer exerciseName={exercise.name} sets={sets} onComplete={(setId, durationSec) => void handleTimedSet(setId, durationSec)} />
       )}
       <button

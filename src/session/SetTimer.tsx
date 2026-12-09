@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import type { SetEntry } from '@/db/types'
 import { formatDuration } from '@/lib/parse-number'
 import { playRestAlert, unlockRestAudio } from '@/rest-timer/rest-alert'
+import { getSetKind } from './set-kind'
 
 const TICK_MS = 250
 
@@ -47,7 +48,7 @@ export function SetTimer({ exerciseName, sets, onComplete }: SetTimerProps) {
   }, [startedAt, nextSetId, targetSec, onComplete])
 
   if (!nextSet) return null
-  const setNumber = nextSet.order + 1
+  const setLabel = getSetKind(nextSet) === 'warmup' ? 'Warm-up' : `Set ${nextSet.order + 1}`
   const shownSec = remainingSec ?? elapsedSec
 
   function handleStart() {
@@ -70,7 +71,7 @@ export function SetTimer({ exerciseName, sets, onComplete }: SetTimerProps) {
       <Timer aria-hidden="true" className="size-5 shrink-0 text-primary" />
       <span className="flex flex-1 flex-col">
         <span className="text-xs text-muted-foreground">
-          Set {setNumber} · {targetSec === undefined ? 'stopwatch' : `${formatDuration(targetSec)} countdown`}
+          {setLabel} · {targetSec === undefined ? 'stopwatch' : `${formatDuration(targetSec)} countdown`}
         </span>
         <span aria-live="off" className="font-display text-xl font-bold tabular-nums">{formatDuration(shownSec)}</span>
       </span>
@@ -81,7 +82,7 @@ export function SetTimer({ exerciseName, sets, onComplete }: SetTimerProps) {
           className="flex min-h-11 items-center gap-1.5 rounded-full bg-primary px-4 text-sm font-bold text-primary-foreground"
         >
           <Play aria-hidden="true" className="size-4" />
-          Start set {setNumber}
+          Start {setLabel.toLowerCase()}
         </button>
       ) : (
         <>

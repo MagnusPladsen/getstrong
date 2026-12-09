@@ -11,9 +11,9 @@ import { listTemplates } from '@/templates/template-repo'
 
 const RECENT_WORKOUT_COUNT = 3
 const SHORTCUTS = [
-  { to: '/templates', label: 'Templates' },
   { to: '/journal', label: 'Journal' },
   { to: '/help', label: 'Help' },
+  { to: '/settings', label: 'Settings' },
 ]
 
 async function loadHome() {

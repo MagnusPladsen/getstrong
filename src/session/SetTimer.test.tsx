@@ -48,6 +48,11 @@ describe('SetTimer', () => {
     expect(onComplete).not.toHaveBeenCalled()
   })
 
+  it('should name a warm-up set as the warm-up', () => {
+    render(<SetTimer exerciseName="Jog" sets={[makeSet(0, { kind: 'warmup', durationSec: 600 })]} onComplete={vi.fn()} />)
+    expect(screen.getByRole('button', { name: 'Start warm-up' })).toBeInTheDocument()
+  })
+
   it('should hide when every set is done', () => {
     const { container } = render(<SetTimer exerciseName="Plank" sets={[makeSet(0, { done: true })]} onComplete={vi.fn()} />)
     expect(container).toBeEmptyDOMElement()
