@@ -92,6 +92,19 @@ test('should link to every template when the start page shows only some', async 
   expect(await screen.findByRole('link', { name: 'All templates (4)' })).toHaveAttribute('href', '/templates')
 })
 
+test('should explain how the app works before the first workout', async () => {
+  localStorage.clear()
+  renderHome()
+  expect(await screen.findByRole('region', { name: 'How GetStrong works' })).toBeInTheDocument()
+})
+
+test('should hide the how it works guide once dismissed', async () => {
+  localStorage.clear()
+  renderHome()
+  await userEvent.click(await screen.findByRole('button', { name: 'Hide guide' }))
+  expect(screen.queryByRole('region', { name: 'How GetStrong works' })).not.toBeInTheDocument()
+})
+
 test('should not offer installing on a desktop browser', async () => {
   renderHome()
   await screen.findByRole('button', { name: 'Start empty workout' })
