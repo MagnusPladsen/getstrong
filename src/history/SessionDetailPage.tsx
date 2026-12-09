@@ -25,6 +25,7 @@ import { formatDurationMinutes, formatSessionDay, formatVolume } from './format-
 import { BackButton } from '@/components/BackButton'
 import { EditSessionForm } from './EditSessionForm'
 import { SessionExerciseView } from './SessionExerciseView'
+import { PastWorkoutExtras } from './PastWorkoutExtras'
 import { MuscleSummarySection } from '@/finish/MuscleSummarySection'
 import { countMuscleSets } from '@/progress/weekly-muscle-sets'
 import { cn } from '@/lib/utils'
@@ -137,6 +138,7 @@ export default function SessionDetailPage() {
           >
             <Share2 aria-hidden="true" className="size-4" />
           </button>
+          <PastWorkoutExtras sessionId={session.id} unit={unit} />
           {isEditMode && (
             <button
               type="button"

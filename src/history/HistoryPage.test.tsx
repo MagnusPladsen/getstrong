@@ -116,6 +116,24 @@ test('should show the muscles a finished workout trained', async () => {
   expect(await screen.findByRole('region', { name: 'Muscles worked' })).toHaveTextContent('Chest · 1 set')
 })
 
+test('should replay the workout story from a past workout', async () => {
+  const user = userEvent.setup()
+  const id = await seedFinished('Push Day', Date.now())
+  renderAt(`/history/${id}`)
+  await user.click(await screen.findByRole('button', { name: 'Workout options' }))
+  await user.click(screen.getByRole('menuitem', { name: 'Watch workout story' }))
+  expect(await screen.findByRole('dialog', { name: /story/i })).toBeInTheDocument()
+})
+
+test('should explain the XP a past workout earned', async () => {
+  const user = userEvent.setup()
+  const id = await seedFinished('Push Day', Date.now())
+  renderAt(`/history/${id}`)
+  await user.click(await screen.findByRole('button', { name: 'Workout options' }))
+  await user.click(screen.getByRole('menuitem', { name: 'XP earned' }))
+  expect(await screen.findByRole('dialog', { name: 'XP for Push Day' })).toHaveTextContent('Complete at least 3 sets')
+})
+
 test('should leave edit mode when Done is pressed', async () => {
   const user = userEvent.setup()
   const id = await seedFinished('Push Day', Date.now())
