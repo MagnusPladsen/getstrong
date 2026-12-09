@@ -1,6 +1,7 @@
 import { lazy, Suspense } from 'react'
 import { Navigate, Route, Routes } from 'react-router'
 import TabBar from '@/components/TabBar'
+import { ConfirmHost } from '@/components/ConfirmHost'
 import ExerciseDetailPage from '@/exercises/ExerciseDetailPage'
 import ExerciseListPage from '@/exercises/ExerciseListPage'
 import HistoryPage from '@/history/HistoryPage'
@@ -61,6 +62,7 @@ export default function App() {
             <Route path="/settings" element={<SettingsPage />} />
           </Routes>
         </Suspense>
+        <ConfirmHost />
         <TabBar />
       </div>
     </RestTimerProvider>

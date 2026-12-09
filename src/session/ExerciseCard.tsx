@@ -1,4 +1,5 @@
 import { Disc3, Info, Pin, Plus } from 'lucide-react'
+import { confirmAction } from '@/lib/confirm-action'
 import { Link } from 'react-router'
 import { useEffect, useId, useState } from 'react'
 import { OverflowMenu } from '@/components/OverflowMenu'
@@ -104,10 +105,13 @@ function findPlateWeightKg(sets: SetEntry[]): number {
   return next?.weightKg ?? 0
 }
 
-function confirmRemoveExercise(exercise: Exercise, sessionExerciseId: string) {
-  if (window.confirm(`Remove ${exercise.name} from this workout?`)) {
-    void removeExerciseFromSession(db, sessionExerciseId)
-  }
+async function confirmRemoveExercise(exercise: Exercise, sessionExerciseId: string) {
+  const isConfirmed = await confirmAction({
+    title: `Remove ${exercise.name}?`,
+    message: 'Its sets in this workout are removed too.',
+    confirmLabel: 'Remove exercise',
+  })
+  if (isConfirmed) await removeExerciseFromSession(db, sessionExerciseId)
 }
 
 export default function ExerciseCard({
@@ -211,7 +215,7 @@ export default function ExerciseCard({
                 ? [{ label: 'Remove from superset', onSelect: () => void leaveSuperset(db, sessionExercise.id) }]
                 : []),
               ...(onReplace ? [{ label: 'Replace exercise', onSelect: onReplace }] : []),
-              { label: 'Remove exercise', onSelect: () => confirmRemoveExercise(exercise, sessionExercise.id) },
+              { label: 'Remove exercise', onSelect: () => void confirmRemoveExercise(exercise, sessionExercise.id) },
             ]}
           />
         </div>

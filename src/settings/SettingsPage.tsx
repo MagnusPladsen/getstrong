@@ -1,4 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
+import { confirmAction } from '@/lib/confirm-action'
 import { useEffect, useState, type ChangeEvent, type ReactNode } from 'react'
 import { db } from '@/db/db'
 import { getPersistenceStatus, requestPersistentStorage, type PersistenceStatus } from '@/db/storage-persist'
@@ -139,7 +140,8 @@ function BackupSection() {
     input.value = ''
     if (!file) return
     const json = await file.text()
-    if (!window.confirm('This replaces all data on this device. Continue?')) return
+    const isConfirmed = await confirmAction({ title: 'Replace all data?', message: 'Importing replaces all data on this device.', confirmLabel: 'Import backup' })
+    if (!isConfirmed) return
     try {
       const counts = await importData(db, json)
       setMessage({ text: `Imported ${counts.sessions} workouts`, isError: false })

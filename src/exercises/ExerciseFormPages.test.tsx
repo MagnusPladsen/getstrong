@@ -1,5 +1,6 @@
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { answerConfirm } from '@/test/confirm-dialog'
 import { MemoryRouter } from 'react-router'
 import { vi } from 'vitest'
 import App from '@/App'
@@ -86,13 +87,13 @@ test('editing prefills the form and saves changes', async () => {
 
 test('archiving asks for confirmation, then returns to the list without the exercise', async () => {
   const user = userEvent.setup()
-  const confirm = vi.spyOn(window, 'confirm').mockReturnValueOnce(false).mockReturnValueOnce(true)
   renderAt('/exercises/curl/edit')
   await user.click(await screen.findByRole('button', { name: 'Archive exercise' }))
+  await answerConfirm(user, 'cancel')
   expect((await db.exercises.get('curl'))?.archived).toBe(false)
   await user.click(screen.getByRole('button', { name: 'Archive exercise' }))
+  await answerConfirm(user, 'confirm')
   expect(await screen.findByRole('heading', { name: 'Exercises' })).toBeInTheDocument()
-  expect(confirm).toHaveBeenCalledTimes(2)
   expect((await db.exercises.get('curl'))?.archived).toBe(true)
   expect(screen.queryByText('Cable Curl')).not.toBeInTheDocument()
 })

@@ -1,4 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks'
+import { confirmAction } from '@/lib/confirm-action'
+import { describeDeletionImpact, loadSessionDeletionImpact } from '@/xp/deletion-impact'
 import { CopyPlus, Pencil, RotateCcw, Share2 } from 'lucide-react'
 import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router'
@@ -78,7 +80,13 @@ export default function SessionDetailPage() {
   const supersetLabels = buildSupersetLabels(detail.exercises.map((entry) => entry.sessionExercise))
 
   async function handleDelete() {
-    if (!window.confirm("Delete this workout? This can't be undone.")) return
+    const impact = describeDeletionImpact(await loadSessionDeletionImpact(db, session.id))
+    const isConfirmed = await confirmAction({
+      title: 'Delete this workout?',
+      message: [impact, 'This can’t be undone.'].filter(Boolean).join('\n\n'),
+      confirmLabel: 'Delete workout',
+    })
+    if (!isConfirmed) return
     await deleteSession(db, session.id)
     navigate('/history')
   }

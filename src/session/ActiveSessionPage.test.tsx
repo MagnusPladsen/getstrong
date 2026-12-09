@@ -1,5 +1,6 @@
 import { render, renderHook, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { answerConfirm } from '@/test/confirm-dialog'
 import { MemoryRouter } from 'react-router'
 import App from '@/App'
 import { db } from '@/db/db'
@@ -155,7 +156,6 @@ test('saves the exercise note and the workout comment on blur', async () => {
 
 test('finish removes untouched rows and navigates to the finish screen', async () => {
   const user = userEvent.setup()
-  vi.spyOn(window, 'confirm').mockReturnValue(true)
   const { session, sessionExercise } = await startWithBench()
   await addSet(db, sessionExercise.id)
   renderWorkout()
@@ -165,7 +165,7 @@ test('finish removes untouched rows and navigates to the finish screen', async (
   await screen.findByRole('button', { name: 'Mark set 1 not done' })
 
   await user.click(screen.getByRole('button', { name: 'Finish' }))
-  expect(window.confirm).toHaveBeenCalledWith('Finish workout? 1 unticked set will be removed.')
+  expect(await answerConfirm(user, 'confirm')).toBe('Finish workout? 1 unticked set will be removed.')
   expect(await screen.findByRole('heading', { name: 'Workout done!' })).toBeInTheDocument()
   const sets = await db.sets.where('sessionId').equals(session.id).toArray()
   expect(sets).toHaveLength(1)
@@ -175,14 +175,14 @@ test('finish removes untouched rows and navigates to the finish screen', async (
 
 test('discard asks first and returns to the start screen', async () => {
   const user = userEvent.setup()
-  const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false)
   await startWithBench()
   renderWorkout()
   await user.click(await screen.findByRole('button', { name: 'Discard workout' }))
+  await answerConfirm(user, 'cancel')
   expect(await db.sessions.count()).toBe(1)
 
-  confirm.mockReturnValue(true)
   await user.click(screen.getByRole('button', { name: 'Discard workout' }))
+  expect(await answerConfirm(user, 'confirm')).toBe('Discard this workout?')
   expect(await screen.findByRole('button', { name: 'Start empty workout' })).toBeInTheDocument()
   expect(await db.sessions.count()).toBe(0)
 })
@@ -312,10 +312,10 @@ test('two concurrent claims of the same finish yield one winner', async () => {
 
 test('finishing the workout clears an active rest', async () => {
   const user = userEvent.setup()
-  vi.spyOn(window, 'confirm').mockReturnValue(true)
   await completeFirstSet()
   await screen.findByRole('region', { name: 'Rest timer' })
   await user.click(screen.getByRole('button', { name: 'Finish' }))
+  await answerConfirm(user, 'confirm')
   await waitFor(async () => expect((await db.settings.get('activeRest'))?.value).toBeNull())
 })
 
@@ -329,17 +329,16 @@ test('should not start a rest when no workout is active', async () => {
 
 test('finish confirm names how many unticked sets will be removed', async () => {
   const user = userEvent.setup()
-  const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false)
   const { sessionExercise } = await startWithBench()
   renderWorkout()
   await screen.findByRole('textbox', { name: 'Set 1 kg' })
   await user.click(screen.getByRole('button', { name: 'Finish' }))
-  expect(confirm).toHaveBeenLastCalledWith('Finish workout? 1 unticked set will be removed.')
+  expect(await answerConfirm(user, 'cancel')).toBe('Finish workout? 1 unticked set will be removed.')
 
   await addSet(db, sessionExercise.id)
   await waitFor(() => expect(screen.getByRole('textbox', { name: 'Set 2 kg' })).toBeInTheDocument())
   await user.click(screen.getByRole('button', { name: 'Finish' }))
-  expect(confirm).toHaveBeenLastCalledWith('Finish workout? 2 unticked sets will be removed.')
+  expect(await answerConfirm(user, 'cancel')).toBe('Finish workout? 2 unticked sets will be removed.')
 })
 
 test('should swap the exercise when another is picked from Replace exercise', async () => {
@@ -347,14 +346,13 @@ test('should swap the exercise when another is picked from Replace exercise', as
   await db.exercises.add(dumbbell)
   const { sessionExercise } = await startWithBench()
   await toggleSetDone(db, (await db.sets.where('sessionExerciseId').equals(sessionExercise.id).first())!.id)
-  vi.spyOn(window, 'confirm').mockReturnValue(true)
   renderWorkout()
   const user = userEvent.setup()
 
   await user.click(await screen.findByRole('button', { name: 'Bench Press options' }))
   await user.click(screen.getByRole('menuitem', { name: 'Replace exercise' }))
-  expect(window.confirm).toHaveBeenCalledWith('Replace Bench Press? Its logged sets will be removed.')
-  const picker = screen.getByRole('dialog', { name: 'Replace Bench Press' })
+  expect(await answerConfirm(user, 'confirm')).toBe('Replace Bench Press?')
+  const picker = await screen.findByRole('dialog', { name: 'Replace Bench Press' })
   await user.click((await within(picker).findAllByRole('button', { name: /^Dumbbell Press/ })).at(0)!)
 
   expect(await screen.findByRole('region', { name: 'Dumbbell Press' })).toBeInTheDocument()

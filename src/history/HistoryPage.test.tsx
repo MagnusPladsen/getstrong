@@ -1,5 +1,6 @@
 import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { answerConfirm } from '@/test/confirm-dialog'
 import { MemoryRouter } from 'react-router'
 import App from '@/App'
 import { db } from '@/db/db'
@@ -83,11 +84,11 @@ test('shows volume in lb when the unit setting is lb', async () => {
 
 test('detail page deletes the workout after confirmation and returns to history', async () => {
   const id = await seedFinished('Push Day', Date.now())
-  vi.spyOn(window, 'confirm').mockReturnValue(true)
   renderAt(`/history/${id}`)
+  const user = userEvent.setup()
 
-  await userEvent.click(await screen.findByRole('button', { name: 'Delete workout' }))
-  expect(window.confirm).toHaveBeenCalledWith("Delete this workout? This can't be undone.")
+  await user.click(await screen.findByRole('button', { name: 'Delete workout' }))
+  expect(await answerConfirm(user, 'confirm')).toBe('Delete this workout?')
   expect(await screen.findByText('No workouts yet')).toBeInTheDocument()
   expect(await db.sessions.count()).toBe(0)
 })

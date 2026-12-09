@@ -1,4 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
+import { confirmAction } from '@/lib/confirm-action'
 import { useNavigate, useParams } from 'react-router'
 import { db } from '@/db/db'
 import ExerciseForm from './ExerciseForm'
@@ -21,7 +22,8 @@ export default function EditExercisePage() {
   }
 
   async function handleArchive() {
-    if (!window.confirm(`Archive ${exercise?.name}? Past workouts keep it.`)) return
+    const isConfirmed = await confirmAction({ title: `Archive ${exercise?.name}?`, message: 'Past workouts keep it.', confirmLabel: 'Archive exercise' })
+    if (!isConfirmed) return
     await archiveExercise(db, exerciseId)
     navigate('/exercises')
   }

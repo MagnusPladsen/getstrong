@@ -1,4 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
+import { confirmAction } from '@/lib/confirm-action'
 import { ChevronDown } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { useNavigate, useParams } from 'react-router'
@@ -110,7 +111,8 @@ function JournalForm({ date, entry, unit }: JournalFormProps) {
   }
 
   async function handleDelete() {
-    if (!window.confirm('Delete this journal entry?')) return
+    const isConfirmed = await confirmAction({ title: 'Delete this journal entry?', message: 'This can’t be undone.', confirmLabel: 'Delete entry' })
+    if (!isConfirmed) return
     await deleteJournalEntry(db, date)
     navigate('/journal')
   }

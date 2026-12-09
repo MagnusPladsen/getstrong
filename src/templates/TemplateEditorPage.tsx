@@ -1,4 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
+import { confirmAction } from '@/lib/confirm-action'
 import { ArrowDown, ArrowUp, Link2, Minus, Plus, Trash2, Unlink } from 'lucide-react'
 import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router'
@@ -60,7 +61,7 @@ function EntryRow({ entry, name, muscles, index, count, supersetLabel, isLinkedT
         <button type="button" aria-label="Move down" disabled={index === count - 1} onClick={() => onChange((entries) => moveEntry(entries, index, 1))} className={ICON_BUTTON}>
           <ArrowDown aria-hidden="true" />
         </button>
-        <button type="button" aria-label="Remove" onClick={() => onChange((entries) => entries.filter((_, at) => at !== index))} className={ICON_BUTTON}>
+        <button type="button" aria-label="Remove" onClick={() => void confirmAction({ title: `Remove ${name}?`, message: 'It is removed from this template.', confirmLabel: 'Remove' }).then((isConfirmed) => isConfirmed && onChange((entries) => entries.filter((_, at) => at !== index)))} className={ICON_BUTTON}>
           <Trash2 aria-hidden="true" />
         </button>
       </div>
@@ -132,7 +133,8 @@ function TemplateEditor({ template }: EditorProps) {
   }
   const duplicate = async () => navigate(`/templates/${(await duplicateTemplate(db, template.id)).id}`)
   const archive = async () => {
-    if (!window.confirm(`Archive "${template.name}"?`)) return
+    const isConfirmed = await confirmAction({ title: `Archive “${template.name}”?`, message: 'It disappears from your templates. Past workouts keep it.', confirmLabel: 'Archive template' })
+    if (!isConfirmed) return
     await archiveTemplate(db, template.id)
     navigate('/templates')
   }

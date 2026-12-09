@@ -1,4 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
+import { confirmAction } from '@/lib/confirm-action'
 import { Plus } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router'
@@ -139,17 +140,22 @@ function ActiveWorkoutView({ workout, onSetCompleted }: ActiveWorkoutViewProps) 
 
   async function handleFinish() {
     const droppedCount = countSetsToDrop(detail.exercises.flatMap((entry) => entry.sets))
-    if (!window.confirm(buildFinishPrompt(droppedCount))) return
+    const isConfirmed = await confirmAction({ title: buildFinishPrompt(droppedCount), confirmLabel: 'Finish', isDestructive: false })
+    if (!isConfirmed) return
     await finishSession(db, session.id)
     restTimer.skip()
     navigate(`/done/${session.id}`, { replace: true })
   }
 
-  function handleDiscard() {
-    if (window.confirm('Discard this workout? This cannot be undone.')) {
-      restTimer.skip()
-      void discardSession(db, session.id)
-    }
+  async function handleDiscard() {
+    const isConfirmed = await confirmAction({
+      title: 'Discard this workout?',
+      message: 'Everything you logged in it is deleted. This can’t be undone.',
+      confirmLabel: 'Discard workout',
+    })
+    if (!isConfirmed) return
+    restTimer.skip()
+    await discardSession(db, session.id)
   }
 
   function handlePick(exercise: Exercise) {
@@ -157,9 +163,9 @@ function ActiveWorkoutView({ workout, onSetCompleted }: ActiveWorkoutViewProps) 
     void addExerciseToSession(db, session.id, exercise.id)
   }
 
-  function handleReplace(sessionExerciseId: string, exercise: Exercise, sets: SetEntry[]) {
+  async function handleReplace(sessionExerciseId: string, exercise: Exercise, sets: SetEntry[]) {
     const hasLoggedSets = sets.some((set) => set.done)
-    if (hasLoggedSets && !window.confirm(`Replace ${exercise.name}? Its logged sets will be removed.`)) return
+    if (hasLoggedSets && !(await confirmAction({ title: `Replace ${exercise.name}?`, message: 'Its logged sets will be removed.', confirmLabel: 'Replace' }))) return
     setReplacing({ sessionExerciseId, exercise })
   }
 
@@ -201,7 +207,7 @@ function ActiveWorkoutView({ workout, onSetCompleted }: ActiveWorkoutViewProps) 
           canLinkNext={canLinkWithNext(sessionExercises, entry.sessionExercise.id)}
           onSetCompleted={handleSetCompleted}
           rest={{ customSec: workout.exerciseRests.get(entry.exercise.id), defaultSec: workout.defaultRestSec }}
-          onReplace={() => handleReplace(entry.sessionExercise.id, entry.exercise, entry.sets)}
+          onReplace={() => void handleReplace(entry.sessionExercise.id, entry.exercise, entry.sets)}
         />
       ))}
       <button
@@ -213,7 +219,7 @@ function ActiveWorkoutView({ workout, onSetCompleted }: ActiveWorkoutViewProps) 
         Add exercise
       </button>
       <SessionCommentField session={session} />
-      <button type="button" onClick={handleDiscard} className="min-h-11 self-center text-sm text-muted-foreground underline">
+      <button type="button" onClick={() => void handleDiscard()} className="min-h-11 self-center text-sm text-muted-foreground underline">
         Discard workout
       </button>
       {isPickerOpen && <ExercisePicker onPick={handlePick} onClose={() => setIsPickerOpen(false)} />}
