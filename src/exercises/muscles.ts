@@ -2,8 +2,8 @@ import type { Muscle, MuscleGroup } from '@/db/types'
 
 export const MUSCLE_TO_DIAGRAM: Record<Muscle, string[]> = {
   abdominals: ['abs', 'obliques'],
-  abductors: ['abductors'],
-  adductors: ['adductor'],
+  abductors: ['gluteal'],
+  adductors: ['adductors'],
   biceps: ['biceps'],
   calves: ['calves'],
   chest: ['chest'],
@@ -15,13 +15,15 @@ export const MUSCLE_TO_DIAGRAM: Record<Muscle, string[]> = {
   middle_back: ['upper-back'],
   neck: ['neck'],
   quadriceps: ['quadriceps'],
-  shoulders: ['front-deltoids', 'back-deltoids'],
+  shoulders: ['deltoids'],
   traps: ['trapezius'],
   triceps: ['triceps'],
 }
 
 export const DIAGRAM_COLORS = {
-  body: 'color-mix(in srgb, var(--foreground) 16%, transparent)',
+  body: 'color-mix(in srgb, var(--foreground) 14%, transparent)',
+  hair: 'color-mix(in srgb, var(--foreground) 26%, transparent)',
+  outline: 'color-mix(in srgb, var(--foreground) 22%, transparent)',
   light: 'color-mix(in srgb, var(--gs-accent) 30%, transparent)',
   medium: 'color-mix(in srgb, var(--gs-accent) 55%, transparent)',
   full: 'var(--gs-accent)',

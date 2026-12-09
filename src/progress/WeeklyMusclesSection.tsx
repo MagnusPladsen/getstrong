@@ -1,6 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import Model, { type IExerciseData, type Muscle as DiagramMuscle } from 'react-body-highlighter'
 import { db } from '@/db/db'
+import { BodyFigure } from '@/exercises/BodyFigure'
 import { DIAGRAM_COLORS, formatMuscleLabel, MUSCLE_TO_DIAGRAM } from '@/exercises/muscles'
 import { loadWeeklyMuscleSets, type MuscleSetCount } from './weekly-muscle-sets'
 
@@ -12,17 +12,14 @@ function heatLevel(sets: number): number {
   return LEVEL_THRESHOLDS.filter((threshold) => sets >= threshold).length
 }
 
-function buildHeatData(counts: MuscleSetCount[]): IExerciseData[] {
+function buildHeatColors(counts: MuscleSetCount[]): Map<string, string> {
   const levelBySlug = new Map<string, number>()
   for (const { muscle, sets } of counts) {
     for (const slug of MUSCLE_TO_DIAGRAM[muscle]) {
       levelBySlug.set(slug, Math.max(levelBySlug.get(slug) ?? 0, heatLevel(sets)))
     }
   }
-  return LEVEL_THRESHOLDS.map((_, index) => ({
-    name: `level-${index + 1}`,
-    muscles: [...levelBySlug].filter(([, level]) => level > index).map(([slug]) => slug as DiagramMuscle),
-  }))
+  return new Map([...levelBySlug].filter(([, level]) => level > 0).map(([slug, level]) => [slug, HEAT_COLORS[level - 1]]))
 }
 
 function formatSets(sets: number): string {
@@ -53,7 +50,7 @@ function MuscleSetList({ counts }: { counts: MuscleSetCount[] }) {
 export function WeeklyMusclesSection() {
   const counts = useLiveQuery(() => loadWeeklyMuscleSets(db), [])
   if (counts === undefined) return null
-  const data = buildHeatData(counts)
+  const colorBySlug = buildHeatColors(counts)
 
   return (
     <section aria-labelledby="weekly-muscles-title" className="flex flex-col gap-3">
@@ -65,13 +62,9 @@ export function WeeklyMusclesSection() {
         <p className="text-muted-foreground">No sets yet this week. Finish a set to light up the map.</p>
       ) : (
         <>
-          <div aria-hidden="true" className="flex justify-center gap-4">
-            <div className="w-32">
-              <Model type="anterior" data={data} highlightedColors={HEAT_COLORS} bodyColor={DIAGRAM_COLORS.body} />
-            </div>
-            <div className="w-32">
-              <Model type="posterior" data={data} highlightedColors={HEAT_COLORS} bodyColor={DIAGRAM_COLORS.body} />
-            </div>
+          <div aria-hidden="true" className="flex justify-center gap-6">
+            <BodyFigure side="front" colorBySlug={colorBySlug} />
+            <BodyFigure side="back" colorBySlug={colorBySlug} />
           </div>
           <MuscleSetList counts={counts} />
           <p className="text-xs text-muted-foreground">
