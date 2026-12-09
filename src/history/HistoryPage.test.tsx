@@ -142,3 +142,27 @@ test('unknown id shows not found and an active session links to the workout tab'
   renderAt(`/history/${active.id}`)
   expect(await screen.findByRole('link', { name: 'Go to workout' })).toHaveAttribute('href', '/workout')
 })
+
+test('should rename a finished workout from its detail page', async () => {
+  const user = userEvent.setup()
+  const sessionId = await seedFinished('Push', Date.now() - 60 * MINUTE_MS)
+  renderAt(`/history/${sessionId}`)
+  await user.click(await screen.findByRole('button', { name: 'Edit name, date and duration' }))
+  const form = screen.getByRole('form', { name: 'Edit workout' })
+  await user.clear(within(form).getByRole('textbox', { name: 'Name' }))
+  await user.type(within(form).getByRole('textbox', { name: 'Name' }), 'Heavy Push')
+  await user.click(within(form).getByRole('button', { name: 'Save' }))
+  expect(await screen.findByRole('heading', { name: 'Heavy Push' })).toBeInTheDocument()
+})
+
+test('should show an error and stay in edit mode when the duration is zero', async () => {
+  const user = userEvent.setup()
+  const sessionId = await seedFinished('Push', Date.now() - 60 * MINUTE_MS)
+  renderAt(`/history/${sessionId}`)
+  await user.click(await screen.findByRole('button', { name: 'Edit name, date and duration' }))
+  const minutes = screen.getByRole('spinbutton', { name: 'Minutes' })
+  await user.clear(minutes)
+  await user.type(minutes, '0')
+  await user.click(screen.getByRole('button', { name: 'Save' }))
+  expect(await screen.findByRole('alert')).toHaveTextContent('Duration must be 1 to 1440 minutes.')
+})

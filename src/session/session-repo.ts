@@ -476,6 +476,49 @@ export function getSessionDetail(db: GetStrongDb, sessionId: string): Promise<Se
   })
 }
 
+export interface FinishedSessionEdit {
+  name: string
+  startedAt: number
+  durationMin: number
+}
+
+export const MAX_SESSION_MINUTES = 24 * 60
+
+function validateSessionEdit(edit: FinishedSessionEdit, now: number): void {
+  if (edit.name.trim() === '') throw new Error('Give the workout a name.')
+  if (!Number.isFinite(edit.startedAt) || edit.startedAt > now) throw new Error('Pick a start time that is not in the future.')
+  const isWholeMinutes = Number.isInteger(edit.durationMin)
+  if (!isWholeMinutes || edit.durationMin < 1 || edit.durationMin > MAX_SESSION_MINUTES) {
+    throw new Error(`Duration must be 1 to ${MAX_SESSION_MINUTES} minutes.`)
+  }
+}
+
+/** Renames and re-times a finished workout; set timestamps move with the start. */
+export async function updateFinishedSession(
+  db: GetStrongDb,
+  sessionId: string,
+  edit: FinishedSessionEdit,
+  now: number = Date.now(),
+): Promise<void> {
+  validateSessionEdit(edit, now)
+  await db.transaction('rw', [db.sessions, db.sets], async () => {
+    const session = await db.sessions.get(sessionId)
+    if (!session || session.endedAt === undefined) throw new Error('Session not found')
+    const shiftMs = edit.startedAt - session.startedAt
+    await db.sessions.update(sessionId, {
+      name: edit.name.trim(),
+      startedAt: edit.startedAt,
+      endedAt: edit.startedAt + edit.durationMin * 60_000,
+    })
+    await db.sets
+      .where('sessionId')
+      .equals(sessionId)
+      .modify((set) => {
+        if (set.completedAt !== undefined) set.completedAt += shiftMs
+      })
+  })
+}
+
 export function deleteSession(db: GetStrongDb, sessionId: string): Promise<void> {
   return discardSession(db, sessionId)
 }

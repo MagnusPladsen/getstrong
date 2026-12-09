@@ -22,6 +22,7 @@ import {
   setSetRpe,
   startSession,
   toggleSetDone,
+  updateFinishedSession,
   updateSet,
 } from './session-repo'
 
@@ -606,6 +607,54 @@ describe('history', () => {
     const [set] = await db.sets.where('sessionExerciseId').equals(added.id).toArray()
     expect(set.weightKg).toBeUndefined()
     expect(set.isPrefilled).toBeFalsy()
+  })
+})
+
+describe('updateFinishedSession', () => {
+  const HOUR_MS = 3_600_000
+
+  async function seedFinished() {
+    const bench = makeExercise('Bench')
+    await db.exercises.add(bench)
+    const session = await startSession(db, { now: 10 * HOUR_MS })
+    await addExerciseToSession(db, session.id, bench.id, SINGLE_SET)
+    const [set] = (await getSessionDetail(db, session.id)).exercises[0].sets
+    await updateSet(db, set.id, { weightKg: 100, reps: 5 })
+    await toggleSetDone(db, set.id, 10 * HOUR_MS + 60_000)
+    await finishSession(db, session.id, 11 * HOUR_MS)
+    return { session, setId: set.id }
+  }
+
+  it('should save the new name, start and end time', async () => {
+    const { session } = await seedFinished()
+    await updateFinishedSession(db, session.id, { name: ' Legs ', startedAt: 8 * HOUR_MS, durationMin: 45 }, 20 * HOUR_MS)
+    expect(await db.sessions.get(session.id)).toMatchObject({ name: 'Legs', startedAt: 8 * HOUR_MS, endedAt: 8 * HOUR_MS + 45 * 60_000 })
+  })
+
+  it('should move set timestamps with the start time', async () => {
+    const { session, setId } = await seedFinished()
+    await updateFinishedSession(db, session.id, { name: 'Legs', startedAt: 8 * HOUR_MS, durationMin: 45 }, 20 * HOUR_MS)
+    expect((await db.sets.get(setId))?.completedAt).toBe(8 * HOUR_MS + 60_000)
+  })
+
+  it('should reject an empty name', async () => {
+    const { session } = await seedFinished()
+    await expect(updateFinishedSession(db, session.id, { name: ' ', startedAt: 8 * HOUR_MS, durationMin: 45 }, 20 * HOUR_MS)).rejects.toThrow('name')
+  })
+
+  it('should reject a start time in the future', async () => {
+    const { session } = await seedFinished()
+    await expect(updateFinishedSession(db, session.id, { name: 'Legs', startedAt: 30 * HOUR_MS, durationMin: 45 }, 20 * HOUR_MS)).rejects.toThrow('future')
+  })
+
+  it('should reject a duration of zero minutes', async () => {
+    const { session } = await seedFinished()
+    await expect(updateFinishedSession(db, session.id, { name: 'Legs', startedAt: 8 * HOUR_MS, durationMin: 0 }, 20 * HOUR_MS)).rejects.toThrow('Duration')
+  })
+
+  it('should refuse to edit a workout that is still running', async () => {
+    const running = await startSession(db, { now: 10 * HOUR_MS })
+    await expect(updateFinishedSession(db, running.id, { name: 'Legs', startedAt: 8 * HOUR_MS, durationMin: 45 }, 20 * HOUR_MS)).rejects.toThrow('not found')
   })
 })
 

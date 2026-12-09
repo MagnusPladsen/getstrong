@@ -1,5 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { CopyPlus, PartyPopper, RotateCcw } from 'lucide-react'
+import { CopyPlus, PartyPopper, Pencil, RotateCcw } from 'lucide-react'
+import { useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router'
 import { db } from '@/db/db'
 import type { WeightUnit } from '@/lib/units'
@@ -22,6 +23,7 @@ import { getSetting } from '@/settings/settings-repo'
 import { createTemplateFromSession } from '@/templates/template-repo'
 import { formatDurationMinutes, formatSessionDay, formatVolume } from './format-session'
 import { BackButton } from '@/components/BackButton'
+import { EditSessionForm } from './EditSessionForm'
 
 type LoadedSession =
   | { status: 'missing' }
@@ -60,6 +62,7 @@ export default function SessionDetailPage() {
   const location = useLocation()
   const isJustFinished = (location.state as { isJustFinished?: boolean } | null)?.isJustFinished === true
   const loaded = useLiveQuery(() => loadSession(sessionId), [sessionId])
+  const [isEditing, setIsEditing] = useState(false)
   if (loaded === undefined) return null
   if (loaded.status !== 'finished') return <NotFound isActive={loaded.status === 'active'} />
   const { detail, unit, showRpe, records } = loaded
@@ -91,13 +94,27 @@ export default function SessionDetailPage() {
   return (
     <main className="mx-auto flex max-w-xl flex-col gap-4 p-4 lg:max-w-2xl">
       <BackButton fallback="/history" label="History" />
-      <header className="flex flex-col gap-1">
-        <h1 className="text-2xl font-bold">{session.name}</h1>
-        <p className="text-sm text-muted-foreground">
-          {formatSessionDay(session.startedAt)} · {formatDurationMinutes((session.endedAt ?? session.startedAt) - session.startedAt)} ·{' '}
-          {formatVolume(volumeKg, unit)}
-        </p>
-      </header>
+      {isEditing ? (
+        <EditSessionForm session={session} onDone={() => setIsEditing(false)} />
+      ) : (
+        <header className="flex items-start gap-3">
+          <div className="flex flex-1 flex-col gap-1">
+            <h1 className="text-2xl font-bold">{session.name}</h1>
+            <p className="text-sm text-muted-foreground">
+              {formatSessionDay(session.startedAt)} · {formatDurationMinutes((session.endedAt ?? session.startedAt) - session.startedAt)} ·{' '}
+              {formatVolume(volumeKg, unit)}
+            </p>
+          </div>
+          <button
+            type="button"
+            aria-label="Edit name, date and duration"
+            onClick={() => setIsEditing(true)}
+            className="flex size-11 shrink-0 items-center justify-center rounded-full border border-border"
+          >
+            <Pencil aria-hidden="true" className="size-4" />
+          </button>
+        </header>
+      )}
       {isJustFinished && (
         <section aria-label="Workout complete" className="flex flex-col gap-2">
           <h2 className="text-lg font-semibold text-primary">Workout complete</h2>
