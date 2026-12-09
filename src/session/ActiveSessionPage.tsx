@@ -1,15 +1,15 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { Plus } from 'lucide-react'
 import { useEffect, useState } from 'react'
-import { Link, useNavigate } from 'react-router'
+import { useNavigate } from 'react-router'
 import { db } from '@/db/db'
 import type { Exercise, SetEntry } from '@/db/types'
 import { kgToDisplay, type WeightUnit } from '@/lib/units'
 import { getDefaultRest, getExerciseRests, REST_OFF } from '@/rest-timer/rest-options'
 import { useRestTimerControls } from '@/rest-timer/rest-timer-context'
 import { getSetting } from '@/settings/settings-repo'
-import { listTemplates } from '@/templates/template-repo'
 import { QuoteCard } from '@/motivation/QuoteCard'
+import HomePage from '@/home/HomePage'
 import ElapsedTimer from './ElapsedTimer'
 import ExerciseCard from './ExerciseCard'
 import { buildSupersetLabels, canLinkWithNext, isLastInSuperset } from './superset'
@@ -30,7 +30,6 @@ import {
   type SessionDetail,
 } from './session-repo'
 import SessionCommentField from './SessionCommentField'
-import { useStartWorkout } from './use-start-workout'
 
 interface ActiveWorkout {
   detail: SessionDetail
@@ -71,50 +70,6 @@ async function loadActiveWorkout(): Promise<ActiveWorkout | null> {
 
 function formatSessionDate(timestamp: number): string {
   return new Date(timestamp).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })
-}
-
-function StartWorkoutPanel() {
-  const templates = useLiveQuery(() => listTemplates(db), [])
-  const { requestStart, openTemplate, dialog } = useStartWorkout()
-
-  return (
-    <main className="mx-auto flex max-w-xl flex-col gap-4 p-4 lg:max-w-2xl">
-      <h1 className="text-2xl font-bold">Workout</h1>
-      <button
-        type="button"
-        onClick={() => requestStart()}
-        className="flex min-h-12 items-center justify-center rounded-xl bg-primary font-bold text-primary-foreground"
-      >
-        Start empty workout
-      </button>
-      <section aria-labelledby="start-from-template" className="flex flex-col gap-2">
-        <div className="flex items-center justify-between">
-          <h2 id="start-from-template" className="text-lg font-semibold">Start from template</h2>
-          <Link to="/templates" className="flex min-h-11 items-center text-sm underline">
-            Edit templates
-          </Link>
-        </div>
-        {templates?.length === 0 && <p className="text-muted-foreground">No templates yet</p>}
-        <ul className="flex flex-col gap-2">
-          {templates?.map((template) => (
-            <li key={template.id}>
-              <button
-                type="button"
-                onClick={() => openTemplate(template.id)}
-                className="flex min-h-14 w-full flex-col justify-center rounded-xl border border-border bg-card px-4 py-2 text-left"
-              >
-                <span className="font-medium">{template.name}</span>
-                <span className="text-sm text-muted-foreground">
-                  {template.exercises.length} {template.exercises.length === 1 ? 'exercise' : 'exercises'}
-                </span>
-              </button>
-            </li>
-          ))}
-        </ul>
-      </section>
-      {dialog}
-    </main>
-  )
 }
 
 function WorkoutSummary({ startedAt, volumeKg, unit }: { startedAt: number; volumeKg: number; unit: WeightUnit }) {
@@ -276,6 +231,6 @@ interface ActiveSessionPageProps {
 export default function ActiveSessionPage({ onSetCompleted }: ActiveSessionPageProps) {
   const workout = useLiveQuery(loadActiveWorkout, [])
   if (workout === undefined) return null
-  if (workout === null) return <StartWorkoutPanel />
+  if (workout === null) return <HomePage />
   return <ActiveWorkoutView workout={workout} onSetCompleted={onSetCompleted} />
 }

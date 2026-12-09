@@ -133,14 +133,14 @@ test('detail page refuses to repeat while another workout is active', async () =
   expect(await db.sessions.count()).toBe(2)
 })
 
-test('unknown id shows not found and an active session links to the workout tab', async () => {
+test('should show not found for an unknown id and link an active workout to the start tab', async () => {
   const unknown = renderAt('/history/nope')
   expect(await screen.findByText('Workout not found')).toBeInTheDocument()
   unknown.unmount()
 
   const active = await startSession(db, {})
   renderAt(`/history/${active.id}`)
-  expect(await screen.findByRole('link', { name: 'Go to workout' })).toHaveAttribute('href', '/workout')
+  expect(await screen.findByRole('link', { name: 'Go to workout' })).toHaveAttribute('href', '/')
 })
 
 test('should rename a finished workout from its detail page', async () => {

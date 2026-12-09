@@ -64,7 +64,7 @@ export default function HistoryPage() {
           <HistoryIcon aria-hidden="true" className="size-8 text-muted-foreground" />
           <p className="font-medium">No workouts yet</p>
           <p className="text-sm text-muted-foreground">Finished workouts show up here with their sets, volume and records.</p>
-          <Link to="/workout" className="flex min-h-11 items-center rounded-full bg-primary px-5 font-semibold text-primary-foreground">
+          <Link to="/" className="flex min-h-11 items-center rounded-full bg-primary px-5 font-semibold text-primary-foreground">
             Start a workout
           </Link>
         </div>

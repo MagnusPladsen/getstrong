@@ -1,11 +1,10 @@
 import { lazy, Suspense } from 'react'
-import { Route, Routes } from 'react-router'
+import { Navigate, Route, Routes } from 'react-router'
 import TabBar from '@/components/TabBar'
 import ExerciseDetailPage from '@/exercises/ExerciseDetailPage'
 import ExerciseListPage from '@/exercises/ExerciseListPage'
 import HistoryPage from '@/history/HistoryPage'
 import SessionDetailPage from '@/history/SessionDetailPage'
-import HomePage from '@/home/HomePage'
 import ProfilePage from '@/profile/ProfilePage'
 import RestTimerProvider from '@/rest-timer/RestTimerProvider'
 import ActiveSessionPage from '@/session/ActiveSessionPage'
@@ -27,10 +26,10 @@ export default function App() {
       <div className="min-h-dvh bg-background pt-[env(safe-area-inset-top)] lg:pl-[var(--gs-sidebar-width)] lg:pt-6 pb-[calc(var(--gs-tab-bar-height)+var(--gs-rest-banner-height,0px)+env(safe-area-inset-bottom))] text-foreground">
         <Suspense fallback={null}>
           <Routes>
-            <Route path="/" element={<HomePage />} />
+            <Route path="/" element={<ActiveSessionPage />} />
             <Route path="/history" element={<HistoryPage />} />
             <Route path="/history/:sessionId" element={<SessionDetailPage />} />
-            <Route path="/workout" element={<ActiveSessionPage />} />
+            <Route path="/workout" element={<Navigate to="/" replace />} />
             <Route path="/exercises" element={<ExerciseListPage />} />
             <Route path="/exercises/new" element={<NewExercisePage />} />
             <Route path="/exercises/:exerciseId" element={<ExerciseDetailPage />} />

@@ -58,7 +58,7 @@ function NotFound({ isActive }: { isActive: boolean }) {
     <main className="mx-auto flex max-w-xl flex-col gap-3 p-4">
       <h1 className="text-2xl font-bold">Workout not found</h1>
       {isActive && <p className="text-muted-foreground">This workout is still in progress.</p>}
-      <Link to={isActive ? '/workout' : '/history'} className="flex min-h-11 items-center underline">
+      <Link to={isActive ? '/' : '/history'} className="flex min-h-11 items-center underline">
         {isActive ? 'Go to workout' : 'Back to history'}
       </Link>
     </main>
@@ -93,7 +93,7 @@ export default function SessionDetailPage() {
       return
     }
     await startSession(db, { repeatSessionId: session.id })
-    navigate('/workout')
+    navigate('/')
   }
 
   async function handleShare() {

@@ -1,6 +1,9 @@
+import { useLiveQuery } from 'dexie-react-hooks'
 import type { ReactNode } from 'react'
 import { NavLink } from 'react-router'
+import { db } from '@/db/db'
 import { cn } from '@/lib/utils'
+import { getActiveSession } from '@/session/session-repo'
 
 interface TabDefinition {
   label: string
@@ -28,12 +31,11 @@ function TabIcon({ children }: { children: ReactNode }) {
 
 const TABS: TabDefinition[] = [
   {
-    label: 'Home',
+    label: 'Start',
     path: '/',
     icon: (
       <TabIcon>
-        <path d="M3 11l9-8 9 8" />
-        <path d="M5 10v10h14V10" />
+        <path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12" />
       </TabIcon>
     ),
   },
@@ -44,15 +46,6 @@ const TABS: TabDefinition[] = [
       <TabIcon>
         <circle cx="12" cy="12" r="9" />
         <path d="M12 7v5l3 2" />
-      </TabIcon>
-    ),
-  },
-  {
-    label: 'Workout',
-    path: '/workout',
-    icon: (
-      <TabIcon>
-        <path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12" />
       </TabIcon>
     ),
   },
@@ -86,7 +79,13 @@ const TABS: TabDefinition[] = [
   },
 ]
 
+function useStartTabLabel(): string {
+  const hasActiveWorkout = useLiveQuery(async () => (await getActiveSession(db)) !== undefined, [], false)
+  return hasActiveWorkout ? 'Workout' : 'Start'
+}
+
 export default function TabBar() {
+  const startLabel = useStartTabLabel()
   return (
     <nav
       aria-label="Main"
@@ -107,7 +106,7 @@ export default function TabBar() {
           }
         >
           {tab.icon}
-          {tab.label}
+          {tab.path === '/' ? startLabel : tab.label}
         </NavLink>
       ))}
     </nav>

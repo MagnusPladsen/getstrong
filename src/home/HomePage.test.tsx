@@ -46,16 +46,16 @@ function renderHome() {
   )
 }
 
-test('offers Start workout when nothing is running', async () => {
+test('should offer an empty workout when nothing is running', async () => {
   renderHome()
-  expect(await screen.findByRole('button', { name: 'Start workout' })).toBeInTheDocument()
+  expect(await screen.findByRole('button', { name: 'Start empty workout' })).toBeInTheDocument()
 })
 
-test('shows the in-progress banner instead of Start when a session is active', async () => {
+test('should show the running workout on the start tab', async () => {
   await startSession(db, {})
   renderHome()
-  expect(await screen.findByRole('link', { name: /Workout in progress/ })).toHaveAttribute('href', '/workout')
-  expect(screen.queryByRole('button', { name: 'Start workout' })).not.toBeInTheDocument()
+  expect(await screen.findByRole('button', { name: 'Finish' })).toBeInTheDocument()
+  expect(screen.getByRole('link', { name: 'Workout' })).toHaveAttribute('aria-current', 'page')
 })
 
 test('should ask whether to start or view when a template is tapped', async () => {
@@ -88,7 +88,7 @@ test('should show Add to Home Screen steps when Install app is tapped on an iPho
 
 test('should not offer installing on a desktop browser', async () => {
   renderHome()
-  await screen.findByRole('button', { name: 'Start workout' })
+  await screen.findByRole('button', { name: 'Start empty workout' })
   expect(screen.queryByRole('region', { name: 'Install GetStrong' })).not.toBeInTheDocument()
 })
 
@@ -99,7 +99,7 @@ test('should keep the install tip hidden after it is dismissed', async () => {
   await userEvent.click(await screen.findByRole('button', { name: 'Hide install tip' }))
   unmount()
   renderHome()
-  await screen.findByRole('button', { name: 'Start workout' })
+  await screen.findByRole('button', { name: 'Start empty workout' })
   expect(screen.queryByRole('region', { name: 'Install GetStrong' })).not.toBeInTheDocument()
   userAgent.mockRestore()
 })
