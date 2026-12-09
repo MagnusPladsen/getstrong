@@ -120,7 +120,7 @@ These are in the prototypes.
 - **Profile:**
   - XP ring around the photo, with a level badge and an XP bar.
   - Streak card.
-  - Totals tiles, chart and achievement bubbles; every one opens its own screen: level, streak, workouts, lifted, records and achievements, plus a detail sheet for each achievement.
+  - Totals tiles, chart and achievement bubbles; every one opens its own screen: level, streak, workouts, lifted, records and achievements, plus a full screen for each achievement (earned or not: tier, XP, progress, how to get it, its series) and a page listing all achievements.
 - **Finished workout:**
   - Confetti.
   - The XP bar fills, then the new level pops in.
