@@ -1,3 +1,4 @@
+import { cn } from '@/lib/utils'
 import { useState, type FormEvent } from 'react'
 import { confirmAction } from '@/lib/confirm-action'
 import { deleteAccountData, sendSignInLink, signOut, useAuth, verifySignInCode } from '@/sync/use-auth'
@@ -91,6 +92,44 @@ function SignInForm() {
   )
 }
 
+const CODE_LENGTH = 6
+
+/** Six digit boxes over one real input, so paste and one-time-code autofill keep working. */
+function CodeInput({ code, onChange }: { code: string; onChange: (code: string) => void }) {
+  const [isFocused, setIsFocused] = useState(false)
+  return (
+    <label className="flex flex-col gap-2 text-sm font-medium">
+      6-digit code
+      <span className="relative flex w-fit gap-2">
+        {Array.from({ length: CODE_LENGTH }, (_, position) => (
+          <span
+            key={`digit-${position}`}
+            aria-hidden="true"
+            className={cn(
+              'flex h-14 w-11 items-center justify-center rounded-xl border bg-card font-display text-2xl font-bold tabular-nums',
+              isFocused && position === Math.min(code.length, CODE_LENGTH - 1) ? 'border-primary ring-2 ring-primary/40' : 'border-border',
+            )}
+          >
+            {code[position] ?? ''}
+          </span>
+        ))}
+        <input
+          inputMode="numeric"
+          autoComplete="one-time-code"
+          pattern="[0-9]{6}"
+          maxLength={CODE_LENGTH}
+          required
+          value={code}
+          onFocus={() => setIsFocused(true)}
+          onBlur={() => setIsFocused(false)}
+          onChange={(event) => onChange(event.target.value.replace(/\D/g, '').slice(0, CODE_LENGTH))}
+          className="absolute inset-0 size-full cursor-text bg-transparent text-transparent caret-transparent opacity-0"
+        />
+      </span>
+    </label>
+  )
+}
+
 function CodeForm({ email, onBack }: { email: string; onBack: () => void }) {
   const [code, setCode] = useState('')
   const [isBusy, setIsBusy] = useState(false)
@@ -115,19 +154,7 @@ function CodeForm({ email, onBack }: { email: string; onBack: () => void }) {
       <p role="status" className="text-sm text-muted-foreground">
         We emailed a 6-digit code to {email}.
       </p>
-      <label className="flex flex-col gap-1 text-sm font-medium">
-        6-digit code
-        <input
-          inputMode="numeric"
-          autoComplete="one-time-code"
-          pattern="[0-9]{6}"
-          maxLength={6}
-          required
-          value={code}
-          onChange={(event) => setCode(event.target.value.replace(/\D/g, ''))}
-          className={`${inputClass} tracking-[0.4em]`}
-        />
-      </label>
+      <CodeInput code={code} onChange={setCode} />
       <button type="submit" disabled={isBusy || code.length !== 6} className={buttonClass}>
         Sign in
       </button>
