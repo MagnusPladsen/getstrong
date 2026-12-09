@@ -52,3 +52,8 @@ function capitalize(text: string): string {
 export function formatMuscleLabel(value: Muscle | MuscleGroup): string {
   return capitalize(value.replace('_', ' '))
 }
+
+/** Capitalises stored equipment ("body only" → "Body only") for display. */
+export function formatEquipmentLabel(equipment: string): string {
+  return capitalize(equipment)
+}

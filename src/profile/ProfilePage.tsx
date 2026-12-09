@@ -1,9 +1,8 @@
-import { BookOpen, ChevronRight, CircleHelp, LayoutList, Settings, TrendingUp } from 'lucide-react'
+import { BookOpen, ChevronRight, CircleHelp, LayoutList, Settings } from 'lucide-react'
 import { Link } from 'react-router'
 
 const LINKS = [
   { to: '/templates', label: 'Templates', description: 'Plan and edit your workouts', Icon: LayoutList },
-  { to: '/progress', label: 'Progress', description: 'Muscles this week, records and trends', Icon: TrendingUp },
   { to: '/journal', label: 'Journal', description: 'Mood, energy, sleep and bodyweight', Icon: BookOpen },
   { to: '/settings', label: 'Settings', description: 'Theme, units, rest timer and backup', Icon: Settings },
   { to: '/help', label: 'Help', description: 'How GetStrong works', Icon: CircleHelp },

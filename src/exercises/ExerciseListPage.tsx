@@ -8,6 +8,7 @@ import GroupChips from './GroupChips'
 import { useGroupFilter } from './use-group-filter'
 import { ExerciseSectionList, ExerciseSortSelect } from './ExerciseSectionList'
 import { listEquipment } from './exercise-repo'
+import { formatEquipmentLabel } from './muscles'
 import { useArrangedExercises } from './use-arranged-exercises'
 
 export default function ExerciseListPage() {
@@ -48,7 +49,7 @@ export default function ExerciseListPage() {
           <option value="">All equipment</option>
           {equipmentOptions.map((option) => (
             <option key={option} value={option}>
-              {option}
+              {formatEquipmentLabel(option)}
             </option>
           ))}
         </select>

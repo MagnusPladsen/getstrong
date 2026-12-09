@@ -1,0 +1,48 @@
+import { render, screen } from '@testing-library/react'
+import { MemoryRouter } from 'react-router'
+import { db } from '@/db/db'
+import type { Exercise } from '@/db/types'
+import { addExerciseToSession, finishSession, getSessionDetail, startSession, toggleSetDone, updateSet } from '@/session/session-repo'
+import ProgressPage from './ProgressPage'
+
+const bench: Exercise = {
+  id: 'bench',
+  name: 'Bench Press',
+  group: 'chest',
+  equipment: 'barbell',
+  primaryMuscles: ['chest'],
+  secondaryMuscles: [],
+  instructions: [],
+  setType: 'weight_reps',
+  isCustom: false,
+  archived: false,
+}
+
+function renderProgress() {
+  return render(
+    <MemoryRouter>
+      <ProgressPage />
+    </MemoryRouter>,
+  )
+}
+
+beforeEach(async () => {
+  await Promise.all([db.exercises.clear(), db.sessions.clear(), db.sessionExercises.clear(), db.sets.clear()])
+  await db.exercises.add(bench)
+})
+
+test('should show one empty state with a start link when no workout is finished', async () => {
+  renderProgress()
+  expect(await screen.findByRole('link', { name: 'Start a workout' })).toHaveAttribute('href', '/')
+})
+
+test('should list trained exercises once a workout is finished', async () => {
+  const session = await startSession(db, {})
+  await addExerciseToSession(db, session.id, bench.id, { sets: 1, warmupSets: 0 })
+  const set = (await getSessionDetail(db, session.id)).exercises[0].sets[0]
+  await updateSet(db, set.id, { weightKg: 100, reps: 5 })
+  await toggleSetDone(db, set.id)
+  await finishSession(db, session.id)
+  renderProgress()
+  expect(await screen.findByRole('link', { name: /Bench Press/ })).toHaveAttribute('href', '/exercises/bench')
+})

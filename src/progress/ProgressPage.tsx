@@ -1,5 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { ChevronRight } from 'lucide-react'
+import { ChartColumn, ChevronRight } from 'lucide-react'
 import { Link } from 'react-router'
 import { db } from '@/db/db'
 import { formatSessionDay } from '@/history/format-session'
@@ -19,6 +19,19 @@ async function loadProgressList() {
   })
 }
 
+function NoWorkoutsYet() {
+  return (
+    <div className="flex flex-col items-center gap-3 rounded-xl border border-dashed border-border px-4 py-10 text-center">
+      <ChartColumn aria-hidden="true" className="size-8 text-muted-foreground" />
+      <p className="font-medium">No progress yet</p>
+      <p className="text-sm text-muted-foreground">Finish a workout to see volume graphs, muscles trained this week and progress per exercise.</p>
+      <Link to="/" className="flex min-h-11 items-center rounded-full bg-primary px-5 font-semibold text-primary-foreground">
+        Start a workout
+      </Link>
+    </div>
+  )
+}
+
 export default function ProgressPage() {
   const entries = useLiveQuery(loadProgressList, [])
   if (entries === undefined) return null
@@ -26,15 +39,19 @@ export default function ProgressPage() {
   return (
     <main className="mx-auto flex max-w-xl flex-col gap-3 p-4">
       <h1 className="text-2xl font-bold">Progress</h1>
-      <h2 className="text-lg font-semibold">Graphs</h2>
-      <StatsSection />
-      <WeeklyMusclesSection />
+      {entries.length === 0 ? (
+        <NoWorkoutsYet />
+      ) : (
+        <>
+          <h2 className="text-lg font-semibold">Graphs</h2>
+          <StatsSection />
+          <WeeklyMusclesSection />
+        </>
+      )}
       <BodyweightSection />
       <MeasurementsSection />
-      <h2 className="text-lg font-semibold">Exercises</h2>
-      {entries.length === 0 ? (
-        <p className="text-muted-foreground">Finish a workout to see your progress per exercise here.</p>
-      ) : (
+      {entries.length > 0 && <h2 className="text-lg font-semibold">Exercises</h2>}
+      {entries.length > 0 && (
         <ul className="flex flex-col">
           {entries.map((entry) => (
             <li key={entry.exerciseId}>
