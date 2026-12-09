@@ -1,5 +1,5 @@
 import { X } from 'lucide-react'
-import { useCallback, useEffect, useRef, useState, type PointerEvent } from 'react'
+import { useCallback, useEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react'
 import type { WeightUnit } from '@/lib/units'
 import type { FinishData } from './finish-data'
 import type { StorySlide } from './story-slides'
@@ -9,23 +9,25 @@ import { useStoryTimer } from './use-story-timer'
 const HOLD_MS = 220
 const BACK_ZONE = 1 / 3
 
-interface WorkoutStoryProps {
-  data: FinishData
-  unit: WeightUnit
-  slides: StorySlide[]
+interface StoryPlayerProps {
+  /** Names the dialog, e.g. "Workout story". */
+  label: string
+  /** Shown above the slides next to "1 of 4". */
+  caption: string
+  slideKeys: string[]
+  renderSlide: (index: number) => ReactNode
   startIndex: number
   onClose: () => void
 }
 
 /** Full-screen story: tap the left third to go back, the rest to go forward, hold to pause. */
-export function WorkoutStory({ data, unit, slides, startIndex, onClose }: WorkoutStoryProps) {
+export function StoryPlayer({ label, caption, slideKeys, renderSlide, startIndex, onClose }: StoryPlayerProps) {
   const [isHolding, setIsHolding] = useState(false)
   const holdTimer = useRef<number | undefined>(undefined)
   const wasHold = useRef(false)
   const closeButton = useRef<HTMLButtonElement>(null)
   const handleEnd = useCallback(() => onClose(), [onClose])
-  const { index, progress, goTo } = useStoryTimer(slides.length, startIndex, isHolding, handleEnd)
-
+  const { index, progress, goTo } = useStoryTimer(slideKeys.length, startIndex, isHolding, handleEnd)
   useEffect(() => {
     closeButton.current?.focus()
     function handleKey(event: KeyboardEvent) {
@@ -50,7 +52,7 @@ export function WorkoutStory({ data, unit, slides, startIndex, onClose }: Workou
     const bounds = event.currentTarget.getBoundingClientRect()
     const isBack = event.clientX - bounds.left < bounds.width * BACK_ZONE
     if (isBack) goTo(index - 1)
-    else if (index === slides.length - 1) onClose()
+    else if (index === slideKeys.length - 1) onClose()
     else goTo(index + 1)
   }
 
@@ -60,10 +62,10 @@ export function WorkoutStory({ data, unit, slides, startIndex, onClose }: Workou
   }
 
   return (
-    <div role="dialog" aria-modal="true" aria-label="Workout story" className="fixed inset-0 z-[60] flex flex-col bg-background pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]">
+    <div role="dialog" aria-modal="true" aria-label={label} className="fixed inset-0 z-[60] flex flex-col bg-background pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]">
       <div className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-4 p-4">
         <div className="flex gap-1" aria-hidden="true">
-          {slides.map((slide, slideIndex) => (
+          {slideKeys.map((slide, slideIndex) => (
             <span key={slide} className="h-1 flex-1 overflow-hidden rounded-full bg-muted">
               <span
                 className="block h-full rounded-full bg-foreground"
@@ -74,7 +76,7 @@ export function WorkoutStory({ data, unit, slides, startIndex, onClose }: Workou
         </div>
         <div className="flex items-center justify-between">
           <p className="text-sm text-muted-foreground">
-            {data.session.name} · {index + 1} of {slides.length}
+            {caption} · {index + 1} of {slideKeys.length}
           </p>
           <button
             ref={closeButton}
@@ -94,8 +96,8 @@ export function WorkoutStory({ data, unit, slides, startIndex, onClose }: Workou
           onPointerLeave={handlePointerCancel}
           onContextMenu={(event) => event.preventDefault()}
         >
-          <div key={slides[index]} aria-live="polite" className="h-full motion-safe:animate-[gs-slide-in_300ms_ease-out]">
-            <StorySlideView slide={slides[index]} data={data} unit={unit} />
+          <div key={slideKeys[index]} aria-live="polite" className="h-full motion-safe:animate-[gs-slide-in_300ms_ease-out]">
+            {renderSlide(index)}
           </div>
           {isHolding && (
             <span className="pointer-events-none absolute left-1/2 top-2 -translate-x-1/2 rounded-full bg-foreground px-3 py-1 text-xs font-bold text-background">
@@ -109,13 +111,34 @@ export function WorkoutStory({ data, unit, slides, startIndex, onClose }: Workou
           </button>
           <button
             type="button"
-            onClick={() => (index === slides.length - 1 ? onClose() : goTo(index + 1))}
+            onClick={() => (index === slideKeys.length - 1 ? onClose() : goTo(index + 1))}
             className="min-h-11 rounded-full px-4 text-sm font-semibold"
           >
-            {index === slides.length - 1 ? 'Done' : 'Next'}
+            {index === slideKeys.length - 1 ? 'Done' : 'Next'}
           </button>
         </div>
       </div>
     </div>
+  )
+}
+
+interface WorkoutStoryProps {
+  data: FinishData
+  unit: WeightUnit
+  slides: StorySlide[]
+  startIndex: number
+  onClose: () => void
+}
+
+export function WorkoutStory({ data, unit, slides, startIndex, onClose }: WorkoutStoryProps) {
+  return (
+    <StoryPlayer
+      label="Workout story"
+      caption={data.session.name}
+      slideKeys={slides}
+      renderSlide={(index) => <StorySlideView slide={slides[index]} data={data} unit={unit} />}
+      startIndex={startIndex}
+      onClose={onClose}
+    />
   )
 }

@@ -74,7 +74,7 @@ test('Workout tab starts an empty workout', async () => {
   await db.templates.add({ id: 'push', name: 'Push Day', isDefault: true, archived: false, exercises: [], updatedAt: 1 })
   renderWorkout()
   expect(await screen.findByRole('button', { name: /Push Day/ })).toBeInTheDocument()
-  expect(screen.getByRole('link', { name: 'Edit templates' })).toHaveAttribute('href', '/templates')
+  expect(screen.getByRole('link', { name: /All templates/ })).toHaveAttribute('href', '/templates')
 
   await user.click(screen.getByRole('button', { name: 'Start empty workout' }))
   await user.click(await screen.findByRole('button', { name: 'Skip warm-up' }))

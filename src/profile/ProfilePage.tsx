@@ -8,10 +8,12 @@ import type { WeightUnit } from '@/lib/units'
 import { cn } from '@/lib/utils'
 import { startOfWeek } from '@/progress/weekly-muscle-sets'
 import { getSetting } from '@/settings/settings-repo'
-import { useXpProfile } from '@/xp/load-xp'
+import { loadXpInput, useXpProfile } from '@/xp/load-xp'
 import { dayNumber, type XpProfile } from '@/xp/xp-engine'
 import { closestAchievements, formatLifted, goalFromAchievement, type UpNextGoal } from './xp-format'
 import { SyncCard } from '@/sync/SyncCard'
+import { buildWeekRecap } from './week-recap'
+import { WeekRecapCard } from './WeekRecapCard'
 import { AchievementBadge, LevelRing, UpNextRail, XpBar } from './xp-parts'
 
 const LINKS = [
@@ -186,6 +188,7 @@ export default function ProfilePage() {
   const unit = useLiveQuery(() => getSetting<WeightUnit>(db, 'unit', 'kg'), [])
   const [shareMessage, setShareMessage] = useState<string>()
   const [now] = useState(() => Date.now())
+  const recap = useLiveQuery(async () => (profile ? buildWeekRecap((await loadXpInput(db, now)).workouts, profile, now) : undefined), [profile, now])
   if (!profile || !unit) return null
 
   async function handleShare() {
@@ -200,6 +203,7 @@ export default function ProfilePage() {
       <Header profile={profile} />
       <SyncCard />
       <StreakCard profile={profile} now={now} />
+      {recap && <WeekRecapCard recap={recap} unit={unit} />}
       <section className="flex flex-col gap-2">
         <div className="flex items-center justify-between">
           <h2 className="font-semibold">Up next</h2>

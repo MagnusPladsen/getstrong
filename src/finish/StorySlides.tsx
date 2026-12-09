@@ -19,7 +19,7 @@ function signed(value: number): string {
   return `${value > 0 ? '+' : ''}${value}%`
 }
 
-function SlideFrame({ kicker, title, children }: { kicker: string; title: string; children: ReactNode }) {
+export function SlideFrame({ kicker, title, children }: { kicker: string; title: string; children: ReactNode }) {
   return (
     <div className="flex h-full flex-col gap-5">
       <div>
