@@ -3,23 +3,20 @@ import { Link } from 'react-router'
 import { db } from '@/db/db'
 import { formatSessionDay } from '@/history/format-session'
 import { useToday } from '@/lib/use-today'
-import { SyncCard } from '@/sync/SyncCard'
-import { InstallCard } from './InstallCard'
+import { pickStartTemplates } from './start-templates'
+import { StartTips } from './StartTips'
 import { QuoteCard } from '@/motivation/QuoteCard'
 import { listFinishedSessions } from '@/session/session-repo'
 import { useStartWorkout } from '@/session/use-start-workout'
 import { listTemplates } from '@/templates/template-repo'
 
 const RECENT_WORKOUT_COUNT = 3
-const SHORTCUTS = [
-  { to: '/journal', label: 'Journal' },
-  { to: '/help', label: 'Help' },
-  { to: '/settings', label: 'Settings' },
-]
 
 async function loadHome() {
+  const templates = await listTemplates(db)
   return {
-    templates: await listTemplates(db),
+    templates: pickStartTemplates(templates, await db.sessions.toArray()),
+    templateCount: templates.length,
     recentSessions: (await listFinishedSessions(db)).slice(0, RECENT_WORKOUT_COUNT),
   }
 }
@@ -40,14 +37,13 @@ export default function HomePage() {
       >
         Start empty workout
       </button>
-      <InstallCard />
-      <SyncCard />
+      <StartTips />
       <QuoteCard seed={today} />
       <section aria-label="Templates" className="flex flex-col gap-2">
         <div className="flex items-center justify-between">
           <h2 className="text-lg font-semibold">Templates</h2>
-          <Link to="/templates" className="flex min-h-11 items-center text-sm underline">
-            Edit templates
+          <Link to="/templates" className="flex min-h-11 items-center text-sm font-medium text-primary">
+            All templates ({home.templateCount})
           </Link>
         </div>
         {home.templates.length === 0 && <p className="text-muted-foreground">No templates yet</p>}
@@ -68,17 +64,6 @@ export default function HomePage() {
           ))}
         </ul>
       </section>
-      <nav aria-label="Shortcuts" className="grid grid-cols-3 gap-2">
-        {SHORTCUTS.map(({ to, label }) => (
-          <Link
-            key={to}
-            to={to}
-            className="flex min-h-12 items-center justify-center rounded-xl border border-border bg-card px-2 text-sm font-medium"
-          >
-            {label}
-          </Link>
-        ))}
-      </nav>
       {home.recentSessions.length > 0 && (
         <section aria-label="Recent workouts" className="flex flex-col gap-2">
           <h2 className="text-lg font-semibold">Recent workouts</h2>

@@ -86,6 +86,12 @@ test('should show Add to Home Screen steps when Install app is tapped on an iPho
   userAgent.mockRestore()
 })
 
+test('should link to every template when the start page shows only some', async () => {
+  await db.templates.bulkAdd(['a', 'b', 'c', 'd'].map((id) => ({ id, name: `Built-in ${id}`, isDefault: true, archived: false, exercises: [], updatedAt: 1 })))
+  renderHome()
+  expect(await screen.findByRole('link', { name: 'All templates (4)' })).toHaveAttribute('href', '/templates')
+})
+
 test('should not offer installing on a desktop browser', async () => {
   renderHome()
   await screen.findByRole('button', { name: 'Start empty workout' })

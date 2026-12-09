@@ -3,33 +3,13 @@ import { useState } from 'react'
 import { detectInstallPlatform, readPlatformSignals } from '@/pwa/install-platform'
 import { AndroidInstallSteps, IosInstallSteps } from '@/pwa/InstallSteps'
 import { useInstallPrompt } from '@/pwa/use-install-prompt'
-
-const DISMISSED_KEY = 'getstrong.installCardDismissed'
-
-function readDismissed(): boolean {
-  try {
-    return localStorage.getItem(DISMISSED_KEY) === '1'
-  } catch {
-    return false
-  }
-}
-
-function saveDismissed(): void {
-  try {
-    localStorage.setItem(DISMISSED_KEY, '1')
-  } catch {
-    // Without storage the card simply shows again next time.
-  }
-}
+import { dismissInstallTip } from './install-tip'
 
 /** Offers to install GetStrong on iPhone and Android when it runs in the browser. */
-export function InstallCard() {
+export function InstallCard({ onDismiss }: { onDismiss: () => void }) {
   const [platform] = useState(() => detectInstallPlatform(readPlatformSignals()))
-  const [isDismissed, setIsDismissed] = useState(readDismissed)
   const [isShowingSteps, setIsShowingSteps] = useState(false)
   const { canPrompt, promptInstall } = useInstallPrompt()
-  const isPhone = platform === 'ios' || platform === 'android'
-  if (isDismissed || !isPhone) return null
 
   function handleInstall() {
     if (canPrompt) void promptInstall()
@@ -37,8 +17,8 @@ export function InstallCard() {
   }
 
   function handleDismiss() {
-    saveDismissed()
-    setIsDismissed(true)
+    dismissInstallTip()
+    onDismiss()
   }
 
   return (
