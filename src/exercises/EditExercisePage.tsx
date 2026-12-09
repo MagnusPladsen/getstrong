@@ -4,6 +4,7 @@ import { db } from '@/db/db'
 import ExerciseForm from './ExerciseForm'
 import { archiveExercise, getExercise, hasLoggedSets, updateCustomExercise, type CustomExerciseInput } from './exercise-repo'
 import { BackButton } from '@/components/BackButton'
+import { NotFoundMessage } from '@/components/NotFoundMessage'
 
 export default function EditExercisePage() {
   const { exerciseId = '' } = useParams()
@@ -12,7 +13,7 @@ export default function EditExercisePage() {
   const isSetTypeLocked = useLiveQuery(() => hasLoggedSets(db, exerciseId), [exerciseId])
 
   if (exercise === undefined || isSetTypeLocked === undefined) return null
-  if (exercise === null || !exercise.isCustom) return <p className="p-4">Exercise not found</p>
+  if (exercise === null || !exercise.isCustom) return <NotFoundMessage title="Exercise not found" backTo="/exercises" backLabel="Back to exercises" />
 
   async function handleSubmit(input: CustomExerciseInput) {
     await updateCustomExercise(db, exerciseId, input)

@@ -1,7 +1,8 @@
-import { Link, useParams } from 'react-router'
+import { useParams } from 'react-router'
 import { findHelpArticle } from './help-content'
 import { HelplineList } from './HelplineList'
 import { BackButton } from '@/components/BackButton'
+import { NotFoundMessage } from '@/components/NotFoundMessage'
 
 const MEDICAL_DISCLAIMER =
   'This page is general information, not medical advice. If you are struggling, talk to a doctor or contact one of the helplines below.'
@@ -11,14 +12,7 @@ export default function HelpArticlePage() {
   const article = findHelpArticle(slug)
 
   if (!article) {
-    return (
-      <main className="mx-auto flex max-w-xl flex-col gap-3 p-4">
-        <h1 className="text-2xl font-bold">Page not found</h1>
-        <Link to="/help" className="flex min-h-11 items-center underline">
-          Back to help
-        </Link>
-      </main>
-    )
+    return <NotFoundMessage title="Page not found" backTo="/help" backLabel="Back to help" />
   }
 
   return (

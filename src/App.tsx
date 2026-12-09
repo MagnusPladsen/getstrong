@@ -8,6 +8,7 @@ import SessionDetailPage from '@/history/SessionDetailPage'
 import ProfilePage from '@/profile/ProfilePage'
 import RestTimerProvider from '@/rest-timer/RestTimerProvider'
 import ActiveSessionPage from '@/session/ActiveSessionPage'
+import { NotFoundMessage } from '@/components/NotFoundMessage'
 
 const EditExercisePage = lazy(() => import('@/exercises/EditExercisePage'))
 const NewExercisePage = lazy(() => import('@/exercises/NewExercisePage'))
@@ -30,6 +31,7 @@ export default function App() {
             <Route path="/history" element={<HistoryPage />} />
             <Route path="/history/:sessionId" element={<SessionDetailPage />} />
             <Route path="/workout" element={<Navigate to="/" replace />} />
+            <Route path="*" element={<NotFoundMessage title="Page not found" backTo="/" backLabel="Go to Start" />} />
             <Route path="/exercises" element={<ExerciseListPage />} />
             <Route path="/exercises/new" element={<NewExercisePage />} />
             <Route path="/exercises/:exerciseId" element={<ExerciseDetailPage />} />

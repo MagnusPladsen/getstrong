@@ -12,6 +12,7 @@ import { deleteJournalEntry, getJournalEntry, isDateKey, saveJournalEntry } from
 import { MEASUREMENT_LABELS } from './measurements'
 import { ScorePicker } from './ScorePicker'
 import { BackButton } from '@/components/BackButton'
+import { NotFoundMessage } from '@/components/NotFoundMessage'
 
 const inputClass = 'min-h-11 w-full rounded-lg border border-border bg-card px-3'
 const nestedInputClass = 'min-h-11 w-full rounded-lg border border-border bg-background px-3'
@@ -171,7 +172,7 @@ export default function JournalEntryPage() {
     }),
     [date],
   )
-  if (!isDateKey(date)) return <p className="p-4">Journal entry not found</p>
+  if (!isDateKey(date)) return <NotFoundMessage title="Journal entry not found" backTo="/journal" backLabel="Back to journal" />
   if (data === undefined) return null
 
   return (

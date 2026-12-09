@@ -12,6 +12,7 @@ import { StickyNoteEditor } from './StickyNoteEditor'
 import { ExerciseHistorySection } from './ExerciseHistorySection'
 import { ExerciseThumb } from './ExerciseThumb'
 import { BackButton } from '@/components/BackButton'
+import { NotFoundMessage } from '@/components/NotFoundMessage'
 
 function MuscleChips({ title, muscles }: { title: string; muscles: Muscle[] }) {
   if (muscles.length === 0) return null
@@ -60,7 +61,7 @@ export default function ExerciseDetailPage() {
   )
 
   if (exercise === undefined) return null
-  if (exercise === null) return <p className="p-4">Exercise not found</p>
+  if (exercise === null) return <NotFoundMessage title="Exercise not found" backTo="/exercises" backLabel="Back to exercises" />
 
   return (
     <main className="mx-auto flex max-w-xl flex-col gap-4 p-4 lg:grid lg:max-w-5xl lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-start lg:gap-x-10">

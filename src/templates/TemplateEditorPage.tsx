@@ -1,7 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { ArrowDown, ArrowUp, Link2, Minus, Plus, Trash2, Unlink } from 'lucide-react'
 import { useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router'
+import { useNavigate, useParams } from 'react-router'
 import { db, newId } from '@/db/db'
 import type { Exercise, Muscle, Template } from '@/db/types'
 import ExercisePicker from '@/session/ExercisePicker'
@@ -18,6 +18,7 @@ import {
 import { BackButton } from '@/components/BackButton'
 import { ExerciseThumb } from '@/exercises/ExerciseThumb'
 import { cn } from '@/lib/utils'
+import { NotFoundMessage } from '@/components/NotFoundMessage'
 
 type TemplateEntry = Template['exercises'][number]
 
@@ -169,12 +170,7 @@ export default function TemplateEditorPage() {
 
   if (template === undefined) return null
   if (template === null || template.archived) {
-    return (
-      <main className="mx-auto flex max-w-xl flex-col gap-3 p-4">
-        <p>Template not found</p>
-        <Link to="/templates" className="inline-flex min-h-11 items-center underline">Back to templates</Link>
-      </main>
-    )
+    return <NotFoundMessage title="Template not found" backTo="/templates" backLabel="Back to templates" />
   }
   return <TemplateEditor key={template.id} template={template} />
 }

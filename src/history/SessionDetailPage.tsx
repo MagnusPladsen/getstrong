@@ -1,7 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { CopyPlus, PartyPopper, Pencil, RotateCcw, Share2 } from 'lucide-react'
 import { useState } from 'react'
-import { Link, useLocation, useNavigate, useParams } from 'react-router'
+import { useLocation, useNavigate, useParams } from 'react-router'
 import { db } from '@/db/db'
 import type { WeightUnit } from '@/lib/units'
 import { pickFunFact } from '@/motivation/fun-facts'
@@ -26,6 +26,7 @@ import { BackButton } from '@/components/BackButton'
 import { EditSessionForm } from './EditSessionForm'
 import { buildWorkoutSummary } from './workout-summary'
 import { shareText, type ShareOutcome } from '@/lib/share-text'
+import { NotFoundMessage } from '@/components/NotFoundMessage'
 
 type LoadedSession =
   | { status: 'missing' }
@@ -55,13 +56,13 @@ const SHARE_MESSAGES: Record<ShareOutcome, string | undefined> = {
 
 function NotFound({ isActive }: { isActive: boolean }) {
   return (
-    <main className="mx-auto flex max-w-xl flex-col gap-3 p-4">
-      <h1 className="text-2xl font-bold">Workout not found</h1>
+    <NotFoundMessage
+      title="Workout not found"
+      backTo={isActive ? '/' : '/history'}
+      backLabel={isActive ? 'Go to workout' : 'Back to history'}
+    >
       {isActive && <p className="text-muted-foreground">This workout is still in progress.</p>}
-      <Link to={isActive ? '/' : '/history'} className="flex min-h-11 items-center underline">
-        {isActive ? 'Go to workout' : 'Back to history'}
-      </Link>
-    </main>
+    </NotFoundMessage>
   )
 }
 
