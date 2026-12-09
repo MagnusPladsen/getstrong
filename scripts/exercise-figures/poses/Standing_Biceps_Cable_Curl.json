@@ -1,0 +1,235 @@
+{
+  "id": "Standing_Biceps_Cable_Curl",
+  "poses": [
+    {
+      "label": "facing the low pulley, bar held at the thighs, palms up",
+      "ground": 190,
+      "body": {
+        "head": [
+          94,
+          35
+        ],
+        "neck": [
+          94,
+          52
+        ],
+        "hip": [
+          94,
+          104
+        ],
+        "near": {
+          "shoulder": [
+            96,
+            62
+          ],
+          "elbow": [
+            96,
+            92
+          ],
+          "hand": [
+            97,
+            121
+          ],
+          "knee": [
+            100.2,
+            144.5
+          ],
+          "ankle": [
+            94,
+            180
+          ],
+          "toes": "right"
+        },
+        "far": {
+          "shoulder": [
+            91,
+            62
+          ],
+          "elbow": [
+            91,
+            92
+          ],
+          "hand": [
+            92,
+            121
+          ],
+          "hip": [
+            89,
+            104
+          ],
+          "knee": [
+            95.2,
+            144.5
+          ],
+          "ankle": [
+            89,
+            180
+          ],
+          "toes": "right"
+        }
+      },
+      "equipment": [
+        {
+          "type": "frame",
+          "points": [
+            [
+              164,
+              190
+            ],
+            [
+              164,
+              40
+            ]
+          ]
+        },
+        {
+          "type": "pulley",
+          "at": [
+            156,
+            180
+          ]
+        },
+        {
+          "type": "cable",
+          "from": [
+            156,
+            180
+          ],
+          "to": [
+            97,
+            121
+          ],
+          "layer": "middle"
+        },
+        {
+          "type": "bar",
+          "from": [
+            88,
+            122
+          ],
+          "to": [
+            106,
+            122
+          ]
+        }
+      ]
+    },
+    {
+      "label": "elbows at the sides, bar curled up to the shoulders",
+      "ground": 190,
+      "body": {
+        "head": [
+          94,
+          35
+        ],
+        "neck": [
+          94,
+          52
+        ],
+        "hip": [
+          94,
+          104
+        ],
+        "near": {
+          "shoulder": [
+            96,
+            62
+          ],
+          "elbow": [
+            96,
+            92
+          ],
+          "hand": [
+            111.4,
+            67.4
+          ],
+          "knee": [
+            100.2,
+            144.5
+          ],
+          "ankle": [
+            94,
+            180
+          ],
+          "toes": "right"
+        },
+        "far": {
+          "shoulder": [
+            91,
+            62
+          ],
+          "elbow": [
+            91,
+            92
+          ],
+          "hand": [
+            106.4,
+            67.4
+          ],
+          "hip": [
+            89,
+            104
+          ],
+          "knee": [
+            95.2,
+            144.5
+          ],
+          "ankle": [
+            89,
+            180
+          ],
+          "toes": "right"
+        }
+      },
+      "equipment": [
+        {
+          "type": "frame",
+          "points": [
+            [
+              164,
+              190
+            ],
+            [
+              164,
+              40
+            ]
+          ]
+        },
+        {
+          "type": "pulley",
+          "at": [
+            156,
+            180
+          ]
+        },
+        {
+          "type": "cable",
+          "from": [
+            156,
+            180
+          ],
+          "to": [
+            111.4,
+            67.4
+          ],
+          "layer": "middle"
+        },
+        {
+          "type": "bar",
+          "from": [
+            102.4,
+            68.4
+          ],
+          "to": [
+            120.4,
+            68.4
+          ]
+        },
+        {
+          "type": "motion",
+          "d": "M102.6 129.4 A38 38 0 0 0 121.4 63.8 M127.3 65 L121.4 63.8 L123.3 69.5"
+        }
+      ]
+    }
+  ]
+}

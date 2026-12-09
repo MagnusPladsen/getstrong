@@ -1,0 +1,78 @@
+{
+  "id": "Reverse_Barbell_Curl",
+  "poses": [
+    {
+      "label": "standing, bar held at the thighs with palms facing down",
+      "ground": 190,
+      "body": {
+        "head": [100, 35],
+        "neck": [100, 52],
+        "hip": [100, 104],
+        "near": {
+          "shoulder": [100, 61.5],
+          "elbow": [100, 91.5],
+          "hand": [101, 120.5],
+          "knee": [106, 144.5],
+          "ankle": [100, 180],
+          "toes": "right"
+        },
+        "far": {
+          "shoulder": [95, 61.5],
+          "elbow": [95, 91.5],
+          "hand": [96, 120.5],
+          "hip": [95, 104],
+          "knee": [101, 144.5],
+          "ankle": [95, 180],
+          "toes": "right"
+        }
+      },
+      "equipment": [
+        {
+          "type": "plate",
+          "at": [101, 120.5]
+        }
+      ]
+    },
+    {
+      "label": "elbows still at the sides, bar curled up to the shoulders",
+      "ground": 190,
+      "body": {
+        "head": [100, 35],
+        "neck": [100, 52],
+        "hip": [100, 104],
+        "near": {
+          "shoulder": [100, 61.5],
+          "elbow": [100, 91.5],
+          "hand": [113.5, 66],
+          "knee": [106, 144.5],
+          "ankle": [100, 180],
+          "toes": "right"
+        },
+        "far": {
+          "shoulder": [95, 61.5],
+          "elbow": [95, 91.5],
+          "hand": [108.5, 66],
+          "hip": [95, 104],
+          "knee": [101, 144.5],
+          "ankle": [95, 180],
+          "toes": "right"
+        }
+      },
+      "equipment": [
+        {
+          "type": "plate",
+          "at": [101, 120.5],
+          "ghost": true
+        },
+        {
+          "type": "plate",
+          "at": [113.5, 66]
+        },
+        {
+          "type": "motion",
+          "d": "M146 120 Q152 84 134 66 M141 67.5 L134 66 L135.5 73"
+        }
+      ]
+    }
+  ]
+}

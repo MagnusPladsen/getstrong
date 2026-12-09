@@ -1,0 +1,109 @@
+{
+  "id": "Arnold_Dumbbell_Press",
+  "poses": [
+    {
+      "label": "seated against the back pad, dumbbells in front of the chest, palms facing you",
+      "ground": 190,
+      "body": {
+        "head": [91, 68],
+        "neck": [91, 85],
+        "hip": [91, 137],
+        "near": {
+          "shoulder": [91, 94.5],
+          "elbow": [109, 118.5],
+          "hand": [114, 90],
+          "knee": [131.5, 144],
+          "ankle": [132, 180],
+          "toes": "right"
+        },
+        "far": {
+          "shoulder": [86, 94.5],
+          "elbow": [104, 118.5],
+          "hand": [109, 90],
+          "hip": [86, 137],
+          "knee": [126.5, 144],
+          "ankle": [127, 180],
+          "toes": "right"
+        }
+      },
+      "equipment": [
+        {
+          "type": "bench",
+          "at": [56, 152],
+          "width": 56,
+          "height": 38
+        },
+        {
+          "type": "pad",
+          "at": [72, 74],
+          "width": 10,
+          "height": 66
+        },
+        {
+          "type": "dumbbell",
+          "at": [109, 87],
+          "far": true,
+          "layer": "back"
+        },
+        {
+          "type": "dumbbell",
+          "at": [114, 87]
+        }
+      ]
+    },
+    {
+      "label": "dumbbells pressed overhead while the palms turn forward",
+      "ground": 190,
+      "body": {
+        "head": [99, 70],
+        "neck": [91, 85],
+        "hip": [91, 137],
+        "near": {
+          "shoulder": [91, 94.5],
+          "elbow": [98, 65.5],
+          "hand": [84, 40],
+          "knee": [131.5, 144],
+          "ankle": [132, 180],
+          "toes": "right"
+        },
+        "far": {
+          "shoulder": [86, 94.5],
+          "elbow": [93, 65.5],
+          "hand": [79, 40],
+          "hip": [86, 137],
+          "knee": [126.5, 144],
+          "ankle": [127, 180],
+          "toes": "right"
+        }
+      },
+      "equipment": [
+        {
+          "type": "bench",
+          "at": [56, 152],
+          "width": 56,
+          "height": 38
+        },
+        {
+          "type": "pad",
+          "at": [72, 74],
+          "width": 10,
+          "height": 66
+        },
+        {
+          "type": "dumbbell",
+          "at": [79, 37],
+          "far": true,
+          "layer": "back"
+        },
+        {
+          "type": "dumbbell",
+          "at": [84, 37]
+        },
+        {
+          "type": "motion",
+          "d": "M136 92 Q142 54 112 30 M119 30.5 L112 30 L114 37"
+        }
+      ]
+    }
+  ]
+}

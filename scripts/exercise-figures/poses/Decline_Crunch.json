@@ -1,0 +1,133 @@
+{
+  "id": "Decline_Crunch",
+  "poses": [
+    {
+      "label": "lying on the decline bench, feet hooked in, fingertips at the head",
+      "ground": 180,
+      "body": {
+        "head": [45.8, 135.8],
+        "neck": [61.7, 130],
+        "hip": [110.6, 112.2],
+        "near": {
+          "shoulder": [71.1, 126.6],
+          "elbow": [60.8, 98.4],
+          "hand": [52, 126],
+          "knee": [137, 80.8],
+          "ankle": [148.1, 115],
+          "toes": "right"
+        },
+        "far": {
+          "shoulder": [75.1, 123.6],
+          "elbow": [64.8, 95.4],
+          "hand": [56, 123],
+          "hip": [114.6, 109.2],
+          "knee": [141, 77.8],
+          "ankle": [152.1, 112],
+          "toes": "right"
+        }
+      },
+      "equipment": [
+        {
+          "type": "frame",
+          "points": [
+            [50, 150],
+            [50, 180]
+          ]
+        },
+        {
+          "type": "frame",
+          "points": [
+            [128, 122],
+            [128, 180]
+          ]
+        },
+        {
+          "type": "frame",
+          "points": [
+            [128, 134],
+            [160, 134],
+            [160, 104]
+          ]
+        },
+        {
+          "type": "pad",
+          "at": [36, 150],
+          "width": 112,
+          "height": 10,
+          "angle": -20
+        },
+        {
+          "type": "ball",
+          "at": [161, 104],
+          "radius": 7
+        }
+      ]
+    },
+    {
+      "label": "shoulders curled up off the bench toward the knees",
+      "ground": 180,
+      "body": {
+        "head": [45.6, 90.2],
+        "neck": [60.4, 98.7],
+        "hip": [110.6, 112.2],
+        "near": {
+          "shoulder": [70, 101.3],
+          "elbow": [70.3, 71.3],
+          "hand": [50, 92],
+          "knee": [137, 80.8],
+          "ankle": [148.1, 115],
+          "toes": "right"
+        },
+        "far": {
+          "shoulder": [74, 98.3],
+          "elbow": [74.3, 68.3],
+          "hand": [54, 89],
+          "hip": [114.6, 109.2],
+          "knee": [141, 77.8],
+          "ankle": [152.1, 112],
+          "toes": "right"
+        }
+      },
+      "equipment": [
+        {
+          "type": "frame",
+          "points": [
+            [50, 150],
+            [50, 180]
+          ]
+        },
+        {
+          "type": "frame",
+          "points": [
+            [128, 122],
+            [128, 180]
+          ]
+        },
+        {
+          "type": "frame",
+          "points": [
+            [128, 134],
+            [160, 134],
+            [160, 104]
+          ]
+        },
+        {
+          "type": "pad",
+          "at": [36, 150],
+          "width": 112,
+          "height": 10,
+          "angle": -20
+        },
+        {
+          "type": "ball",
+          "at": [161, 104],
+          "radius": 7
+        },
+        {
+          "type": "motion",
+          "d": "M28 132 Q18 108 32 88 M25.7 91 L32 88 L31.4 95"
+        }
+      ]
+    }
+  ]
+}

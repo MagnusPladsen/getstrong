@@ -1,0 +1,181 @@
+{
+  "id": "Stiff-Legged_Dumbbell_Deadlift",
+  "poses": [
+    {
+      "label": "standing tall, knees soft, dumbbells hanging at the thighs",
+      "ground": 190,
+      "body": {
+        "head": [
+          100,
+          33
+        ],
+        "neck": [
+          100,
+          51
+        ],
+        "hip": [
+          100,
+          103
+        ],
+        "near": {
+          "shoulder": [
+            102,
+            60
+          ],
+          "elbow": [
+            102,
+            90
+          ],
+          "hand": [
+            102,
+            119
+          ],
+          "knee": [
+            103,
+            144
+          ],
+          "ankle": [
+            100,
+            180
+          ],
+          "toes": "right"
+        },
+        "far": {
+          "shoulder": [
+            94,
+            60
+          ],
+          "elbow": [
+            94,
+            90
+          ],
+          "hand": [
+            94,
+            119
+          ],
+          "hip": [
+            95,
+            103
+          ],
+          "knee": [
+            98,
+            144
+          ],
+          "ankle": [
+            95,
+            180
+          ],
+          "toes": "right"
+        }
+      },
+      "equipment": [
+        {
+          "type": "dumbbell",
+          "at": [
+            94,
+            123
+          ],
+          "far": true,
+          "layer": "back"
+        },
+        {
+          "type": "dumbbell",
+          "at": [
+            102,
+            123
+          ]
+        }
+      ]
+    },
+    {
+      "label": "hips pushed back, back flat, dumbbells lowered to the shins",
+      "ground": 190,
+      "body": {
+        "head": [
+          155,
+          85
+        ],
+        "neck": [
+          138,
+          90
+        ],
+        "hip": [
+          88,
+          106
+        ],
+        "near": {
+          "shoulder": [
+            130,
+            95
+          ],
+          "elbow": [
+            130,
+            125
+          ],
+          "hand": [
+            130,
+            154
+          ],
+          "knee": [
+            104,
+            144
+          ],
+          "ankle": [
+            100,
+            180
+          ],
+          "toes": "right"
+        },
+        "far": {
+          "shoulder": [
+            125,
+            91
+          ],
+          "elbow": [
+            125,
+            121
+          ],
+          "hand": [
+            125,
+            150
+          ],
+          "hip": [
+            83,
+            106
+          ],
+          "knee": [
+            99,
+            144
+          ],
+          "ankle": [
+            95,
+            180
+          ],
+          "toes": "right"
+        }
+      },
+      "equipment": [
+        {
+          "type": "dumbbell",
+          "at": [
+            125,
+            154
+          ],
+          "far": true,
+          "layer": "back"
+        },
+        {
+          "type": "dumbbell",
+          "at": [
+            130,
+            158
+          ]
+        },
+        {
+          "type": "motion",
+          "d": "M95 41 A66 66 0 0 1 148 77 M142 74 L148 77 L149 71"
+        }
+      ]
+    }
+  ]
+}

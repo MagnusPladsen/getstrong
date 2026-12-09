@@ -1,0 +1,235 @@
+{
+  "id": "Lying_Leg_Curls",
+  "poses": [
+    {
+      "label": "lying face down, legs straight, roller pad behind the ankles",
+      "ground": 162,
+      "scale": 0.85,
+      "body": {
+        "head": [
+          37.1,
+          114.3
+        ],
+        "neck": [
+          54.0,
+          115.0
+        ],
+        "hip": [
+          106,
+          117
+        ],
+        "near": {
+          "shoulder": [
+            63.5,
+            117.4
+          ],
+          "elbow": [
+            69.0,
+            146.9
+          ],
+          "hand": [
+            40,
+            146
+          ],
+          "knee": [
+            147.0,
+            118.4
+          ],
+          "ankle": [
+            183.0,
+            119.7
+          ],
+          "toes": "right"
+        },
+        "far": {
+          "shoulder": [
+            67.5,
+            114.4
+          ],
+          "elbow": [
+            73.0,
+            143.9
+          ],
+          "hand": [
+            44,
+            143
+          ],
+          "hip": [
+            110,
+            114
+          ],
+          "knee": [
+            151.0,
+            115.4
+          ],
+          "ankle": [
+            187.0,
+            116.7
+          ],
+          "toes": "right"
+        }
+      },
+      "equipment": [
+        {
+          "type": "bench",
+          "at": [
+            42,
+            136
+          ],
+          "width": 108,
+          "height": 22
+        },
+        {
+          "type": "frame",
+          "points": [
+            [
+              150,
+              140
+            ],
+            [
+              178.0,
+              108.7
+            ]
+          ]
+        },
+        {
+          "type": "ball",
+          "at": [
+            178.0,
+            108.7
+          ],
+          "radius": 7,
+          "layer": "front"
+        },
+        {
+          "type": "bar",
+          "from": [
+            40.0,
+            141.0
+          ],
+          "to": [
+            40.0,
+            151.0
+          ]
+        }
+      ]
+    },
+    {
+      "label": "heels curled up until the shins are upright",
+      "ground": 162,
+      "scale": 0.85,
+      "body": {
+        "head": [
+          37.1,
+          114.3
+        ],
+        "neck": [
+          54.0,
+          115.0
+        ],
+        "hip": [
+          106,
+          117
+        ],
+        "near": {
+          "shoulder": [
+            63.5,
+            117.4
+          ],
+          "elbow": [
+            69.0,
+            146.9
+          ],
+          "hand": [
+            40,
+            146
+          ],
+          "knee": [
+            147.0,
+            118.4
+          ],
+          "ankle": [
+            147.0,
+            82.4
+          ],
+          "toes": "right"
+        },
+        "far": {
+          "shoulder": [
+            67.5,
+            114.4
+          ],
+          "elbow": [
+            73.0,
+            143.9
+          ],
+          "hand": [
+            44,
+            143
+          ],
+          "hip": [
+            110,
+            114
+          ],
+          "knee": [
+            151.0,
+            115.4
+          ],
+          "ankle": [
+            151.0,
+            79.4
+          ],
+          "toes": "right"
+        }
+      },
+      "equipment": [
+        {
+          "type": "bench",
+          "at": [
+            42,
+            136
+          ],
+          "width": 108,
+          "height": 22
+        },
+        {
+          "type": "frame",
+          "points": [
+            [
+              150,
+              140
+            ],
+            [
+              135.0,
+              88.4
+            ]
+          ]
+        },
+        {
+          "type": "ball",
+          "at": [
+            135.0,
+            88.4
+          ],
+          "radius": 7,
+          "layer": "front"
+        },
+        {
+          "type": "bar",
+          "from": [
+            40.0,
+            141.0
+          ],
+          "to": [
+            40.0,
+            151.0
+          ]
+        },
+        {
+          "type": "motion",
+          "d": "M194.9 115.1 A48 48 0 0 0 150.3 70.5 M156.6 66.2 L150.3 70.5 L156.0 75.8"
+        }
+      ]
+    }
+  ]
+}

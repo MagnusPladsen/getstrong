@@ -1,0 +1,199 @@
+{
+  "id": "Standing_Dumbbell_Calf_Raise",
+  "poses": [
+    {
+      "label": "standing on a low board, heels down, dumbbells at the sides",
+      "ground": 190,
+      "body": {
+        "head": [
+          100,
+          27
+        ],
+        "neck": [
+          100,
+          45
+        ],
+        "hip": [
+          100,
+          97
+        ],
+        "near": {
+          "shoulder": [
+            102,
+            54
+          ],
+          "elbow": [
+            102,
+            84
+          ],
+          "hand": [
+            102,
+            113
+          ],
+          "knee": [
+            106,
+            138
+          ],
+          "ankle": [
+            100,
+            173
+          ],
+          "toes": "right"
+        },
+        "far": {
+          "shoulder": [
+            96,
+            54
+          ],
+          "elbow": [
+            95,
+            84
+          ],
+          "hand": [
+            95,
+            113
+          ],
+          "hip": [
+            95,
+            97
+          ],
+          "knee": [
+            101,
+            138
+          ],
+          "ankle": [
+            95,
+            173
+          ],
+          "toes": "right"
+        }
+      },
+      "equipment": [
+        {
+          "type": "box",
+          "at": [
+            86,
+            183
+          ],
+          "width": 46,
+          "height": 7
+        },
+        {
+          "type": "dumbbell",
+          "at": [
+            95,
+            117
+          ],
+          "far": true,
+          "layer": "back"
+        },
+        {
+          "type": "dumbbell",
+          "at": [
+            102,
+            117
+          ]
+        }
+      ]
+    },
+    {
+      "label": "up on the toes, heels lifted as high as possible",
+      "ground": 190,
+      "body": {
+        "head": [
+          102,
+          17
+        ],
+        "neck": [
+          102,
+          35
+        ],
+        "hip": [
+          102,
+          87
+        ],
+        "near": {
+          "shoulder": [
+            104,
+            44
+          ],
+          "elbow": [
+            104,
+            74
+          ],
+          "hand": [
+            104,
+            103
+          ],
+          "knee": [
+            104,
+            137
+          ],
+          "ankle": [
+            104,
+            180
+          ],
+          "toes": "none"
+        },
+        "far": {
+          "shoulder": [
+            98,
+            44
+          ],
+          "elbow": [
+            97,
+            74
+          ],
+          "hand": [
+            97,
+            103
+          ],
+          "hip": [
+            97,
+            87
+          ],
+          "knee": [
+            99,
+            137
+          ],
+          "ankle": [
+            99,
+            180
+          ],
+          "toes": "none"
+        }
+      },
+      "equipment": [
+        {
+          "type": "box",
+          "at": [
+            86,
+            183
+          ],
+          "width": 46,
+          "height": 7
+        },
+        {
+          "type": "dumbbell",
+          "at": [
+            97,
+            107
+          ],
+          "far": true,
+          "layer": "back"
+        },
+        {
+          "type": "dumbbell",
+          "at": [
+            104,
+            107
+          ]
+        },
+        {
+          "type": "motion",
+          "d": "M138 150 L138 122 M141 127 L138 122 L135 127"
+        }
+      ]
+    }
+  ]
+}

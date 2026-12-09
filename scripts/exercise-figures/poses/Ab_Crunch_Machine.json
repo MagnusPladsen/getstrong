@@ -1,0 +1,299 @@
+{
+  "id": "Ab_Crunch_Machine",
+  "poses": [
+    {
+      "label": "seated upright, upper arms on the pads, feet under the foot pads",
+      "ground": 190,
+      "body": {
+        "head": [
+          82.0,
+          71.0
+        ],
+        "neck": [
+          82.0,
+          88.0
+        ],
+        "hip": [
+          82,
+          140
+        ],
+        "near": {
+          "shoulder": [
+            84.0,
+            97.5
+          ],
+          "elbow": [
+            114.0,
+            97.5
+          ],
+          "hand": [
+            114.0,
+            68.5
+          ],
+          "knee": [
+            122.9,
+            142.9
+          ],
+          "ankle": [
+            120.4,
+            178.8
+          ],
+          "toes": "right"
+        },
+        "far": {
+          "shoulder": [
+            79.0,
+            97.5
+          ],
+          "elbow": [
+            109.0,
+            97.5
+          ],
+          "hand": [
+            109.0,
+            68.5
+          ],
+          "hip": [
+            77,
+            140
+          ],
+          "knee": [
+            117.9,
+            142.9
+          ],
+          "ankle": [
+            115.4,
+            178.8
+          ],
+          "toes": "right"
+        }
+      },
+      "equipment": [
+        {
+          "type": "pad",
+          "at": [
+            56,
+            149
+          ],
+          "width": 50,
+          "height": 9
+        },
+        {
+          "type": "frame",
+          "points": [
+            [
+              80,
+              158
+            ],
+            [
+              80,
+              190
+            ]
+          ]
+        },
+        {
+          "type": "frame",
+          "points": [
+            [
+              44,
+              190
+            ],
+            [
+              44,
+              60
+            ]
+          ]
+        },
+        {
+          "type": "pad",
+          "at": [
+            50,
+            66
+          ],
+          "width": 10,
+          "height": 76
+        },
+        {
+          "type": "pad",
+          "at": [
+            88.0,
+            102.5
+          ],
+          "width": 30.0,
+          "height": 7,
+          "angle": 0.0,
+          "layer": "middle"
+        },
+        {
+          "type": "bar",
+          "from": [
+            107.0,
+            68.5
+          ],
+          "to": [
+            121.0,
+            68.5
+          ]
+        },
+        {
+          "type": "ball",
+          "at": [
+            129.4,
+            172.8
+          ],
+          "radius": 6,
+          "layer": "front"
+        }
+      ]
+    },
+    {
+      "label": "upper body crunched forward as the knees lift",
+      "ground": 190,
+      "body": {
+        "head": [
+          120.6,
+          82.8
+        ],
+        "neck": [
+          111.1,
+          96.9
+        ],
+        "hip": [
+          82,
+          140
+        ],
+        "near": {
+          "shoulder": [
+            107.4,
+            105.9
+          ],
+          "elbow": [
+            132.3,
+            122.7
+          ],
+          "hand": [
+            148.5,
+            98.6
+          ],
+          "knee": [
+            122.6,
+            134.3
+          ],
+          "ankle": [
+            127.6,
+            169.9
+          ],
+          "toes": "right"
+        },
+        "far": {
+          "shoulder": [
+            102.4,
+            105.9
+          ],
+          "elbow": [
+            127.3,
+            122.7
+          ],
+          "hand": [
+            143.5,
+            98.6
+          ],
+          "hip": [
+            77,
+            140
+          ],
+          "knee": [
+            117.6,
+            134.3
+          ],
+          "ankle": [
+            122.6,
+            169.9
+          ],
+          "toes": "right"
+        }
+      },
+      "equipment": [
+        {
+          "type": "pad",
+          "at": [
+            56,
+            149
+          ],
+          "width": 50,
+          "height": 9
+        },
+        {
+          "type": "frame",
+          "points": [
+            [
+              80,
+              158
+            ],
+            [
+              80,
+              190
+            ]
+          ]
+        },
+        {
+          "type": "frame",
+          "points": [
+            [
+              44,
+              190
+            ],
+            [
+              44,
+              60
+            ]
+          ]
+        },
+        {
+          "type": "pad",
+          "at": [
+            50,
+            66
+          ],
+          "width": 10,
+          "height": 76
+        },
+        {
+          "type": "pad",
+          "at": [
+            107.9,
+            112.3
+          ],
+          "width": 30.0,
+          "height": 7,
+          "angle": 34.0,
+          "layer": "middle"
+        },
+        {
+          "type": "bar",
+          "from": [
+            141.5,
+            98.6
+          ],
+          "to": [
+            155.5,
+            98.6
+          ]
+        },
+        {
+          "type": "ball",
+          "at": [
+            136.6,
+            163.9
+          ],
+          "radius": 6,
+          "layer": "front"
+        },
+        {
+          "type": "motion",
+          "d": "M84.7 62.0 A78 78 0 0 1 121.0 72.5 M113.4 73.6 L121.0 72.5 L118.2 65.3"
+        }
+      ]
+    }
+  ]
+}

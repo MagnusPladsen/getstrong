@@ -1,0 +1,235 @@
+{
+  "id": "Reverse_Grip_Triceps_Pushdown",
+  "poses": [
+    {
+      "label": "facing the high pulley, elbows at the sides, bar at the chest, palms up",
+      "ground": 190,
+      "body": {
+        "head": [
+          94.8,
+          35.2
+        ],
+        "neck": [
+          93.6,
+          52.1
+        ],
+        "hip": [
+          90,
+          104
+        ],
+        "near": {
+          "shoulder": [
+            93,
+            61.1
+          ],
+          "elbow": [
+            92,
+            91.1
+          ],
+          "hand": [
+            114.8,
+            73.2
+          ],
+          "knee": [
+            96.2,
+            144.5
+          ],
+          "ankle": [
+            90,
+            180
+          ],
+          "toes": "right"
+        },
+        "far": {
+          "shoulder": [
+            88,
+            61.1
+          ],
+          "elbow": [
+            87,
+            91.1
+          ],
+          "hand": [
+            109.8,
+            73.2
+          ],
+          "hip": [
+            85,
+            104
+          ],
+          "knee": [
+            91.2,
+            144.5
+          ],
+          "ankle": [
+            85,
+            180
+          ],
+          "toes": "right"
+        }
+      },
+      "equipment": [
+        {
+          "type": "frame",
+          "points": [
+            [
+              174,
+              190
+            ],
+            [
+              174,
+              14
+            ]
+          ]
+        },
+        {
+          "type": "pulley",
+          "at": [
+            166,
+            22
+          ]
+        },
+        {
+          "type": "cable",
+          "from": [
+            166,
+            22
+          ],
+          "to": [
+            114.8,
+            73.2
+          ],
+          "layer": "front"
+        },
+        {
+          "type": "bar",
+          "from": [
+            105.8,
+            74.2
+          ],
+          "to": [
+            123.8,
+            74.2
+          ]
+        }
+      ]
+    },
+    {
+      "label": "bar pushed down until the arms are straight",
+      "ground": 190,
+      "body": {
+        "head": [
+          94.8,
+          35.2
+        ],
+        "neck": [
+          93.6,
+          52.1
+        ],
+        "hip": [
+          90,
+          104
+        ],
+        "near": {
+          "shoulder": [
+            93,
+            61.1
+          ],
+          "elbow": [
+            92,
+            91.1
+          ],
+          "hand": [
+            95,
+            119.9
+          ],
+          "knee": [
+            96.2,
+            144.5
+          ],
+          "ankle": [
+            90,
+            180
+          ],
+          "toes": "right"
+        },
+        "far": {
+          "shoulder": [
+            88,
+            61.1
+          ],
+          "elbow": [
+            87,
+            91.1
+          ],
+          "hand": [
+            90,
+            119.9
+          ],
+          "hip": [
+            85,
+            104
+          ],
+          "knee": [
+            91.2,
+            144.5
+          ],
+          "ankle": [
+            85,
+            180
+          ],
+          "toes": "right"
+        }
+      },
+      "equipment": [
+        {
+          "type": "frame",
+          "points": [
+            [
+              174,
+              190
+            ],
+            [
+              174,
+              14
+            ]
+          ]
+        },
+        {
+          "type": "pulley",
+          "at": [
+            166,
+            22
+          ]
+        },
+        {
+          "type": "cable",
+          "from": [
+            166,
+            22
+          ],
+          "to": [
+            95,
+            119.9
+          ],
+          "layer": "front"
+        },
+        {
+          "type": "bar",
+          "from": [
+            86,
+            120.9
+          ],
+          "to": [
+            104,
+            120.9
+          ]
+        },
+        {
+          "type": "motion",
+          "d": "M125.9 69.9 A40 40 0 0 1 104.4 129.1 M108.4 124.7 L104.4 129.1 L110.2 130.4"
+        }
+      ]
+    }
+  ]
+}

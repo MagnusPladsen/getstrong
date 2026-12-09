@@ -1,0 +1,77 @@
+{
+  "id": "Flat_Bench_Lying_Leg_Raise",
+  "poses": [
+    {
+      "label": "lying on the bench, hands holding its sides, legs straight out off the end",
+      "ground": 162,
+      "body": {
+        "head": [31.5, 112.8],
+        "neck": [48.1, 116.4],
+        "hip": [100, 120],
+        "near": {
+          "shoulder": [58.1, 117.1],
+          "elbow": [81.7, 135.5],
+          "hand": [110, 129],
+          "knee": [140.6, 125.7],
+          "ankle": [176.1, 132],
+          "toes": "up"
+        },
+        "far": {
+          "shoulder": [62.1, 114.1],
+          "elbow": [85.7, 132.5],
+          "hand": [114, 126],
+          "hip": [104, 117],
+          "knee": [144.8, 121.3],
+          "ankle": [180.4, 126.3],
+          "toes": "up"
+        }
+      },
+      "equipment": [
+        {
+          "type": "bench",
+          "at": [22, 138],
+          "width": 100,
+          "height": 24
+        }
+      ]
+    },
+    {
+      "label": "straight legs raised until they point at the ceiling",
+      "ground": 162,
+      "body": {
+        "head": [31.5, 112.8],
+        "neck": [48.1, 116.4],
+        "hip": [100, 120],
+        "near": {
+          "shoulder": [58.1, 117.1],
+          "elbow": [81.7, 135.5],
+          "hand": [110, 129],
+          "knee": [101.4, 79],
+          "ankle": [103.9, 43.1],
+          "toes": "up"
+        },
+        "far": {
+          "shoulder": [62.1, 114.1],
+          "elbow": [85.7, 132.5],
+          "hand": [114, 126],
+          "hip": [104, 117],
+          "knee": [104, 76],
+          "ankle": [105.3, 40],
+          "toes": "up"
+        }
+      },
+      "equipment": [
+        {
+          "type": "bench",
+          "at": [22, 138],
+          "width": 100,
+          "height": 24
+        },
+        {
+          "type": "motion",
+          "d": "M172 118 Q168 62 124 46 M128.5 51.4 L124 46 L130.9 44.8"
+        }
+      ]
+    }
+  ]
+}

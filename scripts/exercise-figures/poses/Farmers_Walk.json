@@ -1,0 +1,85 @@
+{
+  "id": "Farmers_Walk",
+  "poses": [
+    {
+      "label": "walking tall with a heavy weight in each hand",
+      "ground": 190,
+      "body": {
+        "head": [100, 37],
+        "neck": [100, 54],
+        "hip": [100, 106],
+        "near": {
+          "shoulder": [100, 63],
+          "elbow": [97, 93],
+          "hand": [102, 121],
+          "knee": [115, 144],
+          "ankle": [116, 180],
+          "toes": "right"
+        },
+        "far": {
+          "shoulder": [95, 63],
+          "elbow": [92, 93],
+          "hand": [97, 121],
+          "hip": [95, 106],
+          "knee": [100, 147],
+          "ankle": [81, 177],
+          "toes": "right"
+        }
+      },
+      "equipment": [
+        {
+          "type": "dumbbell",
+          "at": [97, 125],
+          "far": true,
+          "layer": "back"
+        },
+        {
+          "type": "dumbbell",
+          "at": [103, 125]
+        }
+      ]
+    },
+    {
+      "label": "next short step, arms straight, chest up",
+      "ground": 190,
+      "body": {
+        "head": [100, 37],
+        "neck": [100, 54],
+        "hip": [100, 106],
+        "near": {
+          "shoulder": [100, 63],
+          "elbow": [97, 93],
+          "hand": [102, 121],
+          "knee": [104, 147],
+          "ankle": [84, 177],
+          "toes": "right"
+        },
+        "far": {
+          "shoulder": [95, 63],
+          "elbow": [92, 93],
+          "hand": [97, 121],
+          "hip": [95, 106],
+          "knee": [110, 144],
+          "ankle": [113, 180],
+          "toes": "right"
+        }
+      },
+      "equipment": [
+        {
+          "type": "dumbbell",
+          "at": [97, 125],
+          "far": true,
+          "layer": "back"
+        },
+        {
+          "type": "dumbbell",
+          "at": [103, 125]
+        },
+        {
+          "type": "motion",
+          "d": "M130 52 l30 0 m-6 -5 l6 5 l-6 5"
+        }
+      ]
+    }
+  ]
+}

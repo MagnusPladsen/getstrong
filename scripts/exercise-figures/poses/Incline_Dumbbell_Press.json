@@ -1,0 +1,245 @@
+{
+  "id": "Incline_Dumbbell_Press",
+  "poses": [
+    {
+      "label": "lying on an incline bench, dumbbells pressed up over the upper chest",
+      "ground": 188,
+      "body": {
+        "head": [
+          56,
+          98
+        ],
+        "neck": [
+          70,
+          108
+        ],
+        "hip": [
+          113,
+          138
+        ],
+        "near": {
+          "shoulder": [
+            78,
+            113
+          ],
+          "elbow": [
+            79,
+            83
+          ],
+          "hand": [
+            79,
+            54
+          ],
+          "knee": [
+            154,
+            142
+          ],
+          "ankle": [
+            155,
+            178
+          ],
+          "toes": "right"
+        },
+        "far": {
+          "shoulder": [
+            82,
+            110
+          ],
+          "elbow": [
+            83,
+            80
+          ],
+          "hand": [
+            83,
+            51
+          ],
+          "hip": [
+            117,
+            135
+          ],
+          "knee": [
+            158,
+            139
+          ],
+          "ankle": [
+            159,
+            175
+          ],
+          "toes": "right"
+        }
+      },
+      "equipment": [
+        {
+          "type": "frame",
+          "points": [
+            [
+              86,
+              142
+            ],
+            [
+              87,
+              186
+            ]
+          ]
+        },
+        {
+          "type": "pad",
+          "at": [
+            56,
+            111
+          ],
+          "width": 56,
+          "height": 9,
+          "angle": 35
+        },
+        {
+          "type": "bench",
+          "at": [
+            93,
+            158
+          ],
+          "width": 40,
+          "height": 30
+        },
+        {
+          "type": "dumbbell",
+          "at": [
+            83,
+            48
+          ],
+          "far": true,
+          "layer": "back"
+        },
+        {
+          "type": "dumbbell",
+          "at": [
+            79,
+            51
+          ]
+        }
+      ]
+    },
+    {
+      "label": "dumbbells lowered to the sides of the chest, elbows below the bench",
+      "ground": 188,
+      "body": {
+        "head": [
+          56,
+          98
+        ],
+        "neck": [
+          70,
+          108
+        ],
+        "hip": [
+          113,
+          138
+        ],
+        "near": {
+          "shoulder": [
+            78,
+            113
+          ],
+          "elbow": [
+            70,
+            142
+          ],
+          "hand": [
+            80,
+            115
+          ],
+          "knee": [
+            154,
+            142
+          ],
+          "ankle": [
+            155,
+            178
+          ],
+          "toes": "right"
+        },
+        "far": {
+          "shoulder": [
+            82,
+            110
+          ],
+          "elbow": [
+            74,
+            139
+          ],
+          "hand": [
+            84,
+            112
+          ],
+          "hip": [
+            117,
+            135
+          ],
+          "knee": [
+            158,
+            139
+          ],
+          "ankle": [
+            159,
+            175
+          ],
+          "toes": "right"
+        }
+      },
+      "equipment": [
+        {
+          "type": "frame",
+          "points": [
+            [
+              86,
+              142
+            ],
+            [
+              87,
+              186
+            ]
+          ]
+        },
+        {
+          "type": "pad",
+          "at": [
+            56,
+            111
+          ],
+          "width": 56,
+          "height": 9,
+          "angle": 35
+        },
+        {
+          "type": "bench",
+          "at": [
+            93,
+            158
+          ],
+          "width": 40,
+          "height": 30
+        },
+        {
+          "type": "dumbbell",
+          "at": [
+            84,
+            109
+          ],
+          "far": true,
+          "layer": "back"
+        },
+        {
+          "type": "dumbbell",
+          "at": [
+            80,
+            112
+          ]
+        },
+        {
+          "type": "motion",
+          "d": "M128 52 L128 92 M125 87 L128 92 L131 87"
+        }
+      ]
+    }
+  ]
+}

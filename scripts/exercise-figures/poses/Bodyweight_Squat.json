@@ -1,0 +1,143 @@
+{
+  "id": "Bodyweight_Squat",
+  "poses": [
+    {
+      "label": "standing tall, feet shoulder width, arms at the sides",
+      "ground": 190,
+      "body": {
+        "head": [
+          100,
+          34
+        ],
+        "neck": [
+          100,
+          52
+        ],
+        "hip": [
+          100,
+          104
+        ],
+        "near": {
+          "shoulder": [
+            100,
+            62
+          ],
+          "elbow": [
+            99,
+            92
+          ],
+          "hand": [
+            99,
+            121
+          ],
+          "knee": [
+            103,
+            145
+          ],
+          "ankle": [
+            100,
+            180
+          ],
+          "toes": "right"
+        },
+        "far": {
+          "hip": [
+            95,
+            104
+          ],
+          "knee": [
+            98,
+            145
+          ],
+          "ankle": [
+            95,
+            180
+          ],
+          "toes": "right",
+          "shoulder": [
+            95,
+            62
+          ],
+          "elbow": [
+            94,
+            92
+          ],
+          "hand": [
+            94,
+            121
+          ]
+        }
+      },
+      "equipment": []
+    },
+    {
+      "label": "hips back and down until the thighs are level, arms forward for balance",
+      "ground": 190,
+      "body": {
+        "head": [
+          114,
+          79
+        ],
+        "neck": [
+          107,
+          93
+        ],
+        "hip": [
+          82,
+          139
+        ],
+        "near": {
+          "shoulder": [
+            105,
+            101
+          ],
+          "elbow": [
+            135,
+            99
+          ],
+          "hand": [
+            164,
+            97
+          ],
+          "knee": [
+            122,
+            147
+          ],
+          "ankle": [
+            100,
+            180
+          ],
+          "toes": "right"
+        },
+        "far": {
+          "hip": [
+            77,
+            139
+          ],
+          "knee": [
+            117,
+            147
+          ],
+          "ankle": [
+            95,
+            180
+          ],
+          "toes": "right",
+          "shoulder": [
+            100,
+            101
+          ],
+          "elbow": [
+            130,
+            99
+          ],
+          "hand": [
+            159,
+            97
+          ]
+        }
+      },
+      "equipment": []
+    }
+  ]
+}

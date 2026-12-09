@@ -1,0 +1,201 @@
+{
+  "id": "Dumbbell_Step_Ups",
+  "poses": [
+    {
+      "label": "one foot up on the box, dumbbells hanging at the sides",
+      "ground": 190,
+      "scale": 0.8,
+      "body": {
+        "head": [
+          93,
+          34
+        ],
+        "neck": [
+          92,
+          52
+        ],
+        "hip": [
+          88,
+          104
+        ],
+        "near": {
+          "shoulder": [
+            93,
+            61
+          ],
+          "elbow": [
+            93,
+            91
+          ],
+          "hand": [
+            93,
+            120
+          ],
+          "knee": [
+            127,
+            116
+          ],
+          "ankle": [
+            124,
+            152
+          ],
+          "toes": "right"
+        },
+        "far": {
+          "shoulder": [
+            88,
+            61
+          ],
+          "elbow": [
+            87,
+            91
+          ],
+          "hand": [
+            87,
+            120
+          ],
+          "hip": [
+            83,
+            104
+          ],
+          "knee": [
+            90,
+            144
+          ],
+          "ankle": [
+            84,
+            180
+          ],
+          "toes": "right"
+        }
+      },
+      "equipment": [
+        {
+          "type": "box",
+          "at": [
+            112,
+            162
+          ],
+          "width": 62,
+          "height": 28
+        },
+        {
+          "type": "dumbbell",
+          "at": [
+            87,
+            124
+          ],
+          "far": true,
+          "layer": "back"
+        },
+        {
+          "type": "dumbbell",
+          "at": [
+            93,
+            124
+          ]
+        }
+      ]
+    },
+    {
+      "label": "standing tall on the box with both feet",
+      "ground": 190,
+      "scale": 0.8,
+      "body": {
+        "head": [
+          128,
+          6
+        ],
+        "neck": [
+          128,
+          24
+        ],
+        "hip": [
+          128,
+          76
+        ],
+        "near": {
+          "shoulder": [
+            130,
+            33
+          ],
+          "elbow": [
+            130,
+            63
+          ],
+          "hand": [
+            130,
+            92
+          ],
+          "knee": [
+            135,
+            116
+          ],
+          "ankle": [
+            130,
+            152
+          ],
+          "toes": "right"
+        },
+        "far": {
+          "shoulder": [
+            124,
+            33
+          ],
+          "elbow": [
+            123,
+            63
+          ],
+          "hand": [
+            123,
+            92
+          ],
+          "hip": [
+            123,
+            76
+          ],
+          "knee": [
+            130,
+            116
+          ],
+          "ankle": [
+            125,
+            152
+          ],
+          "toes": "right"
+        }
+      },
+      "equipment": [
+        {
+          "type": "box",
+          "at": [
+            112,
+            162
+          ],
+          "width": 62,
+          "height": 28
+        },
+        {
+          "type": "dumbbell",
+          "at": [
+            123,
+            96
+          ],
+          "far": true,
+          "layer": "back"
+        },
+        {
+          "type": "dumbbell",
+          "at": [
+            130,
+            96
+          ]
+        },
+        {
+          "type": "motion",
+          "d": "M100 150 L100 112 M103 117 L100 112 L97 117"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,77 @@
+{
+  "id": "Chin-Up",
+  "poses": [
+    {
+      "label": "hanging from the bar, palms facing you, arms straight",
+      "scale": 0.82,
+      "body": {
+        "head": [100.4, 54],
+        "neck": [99.8, 71],
+        "hip": [98, 123],
+        "near": {
+          "shoulder": [99.5, 81],
+          "elbow": [105.7, 51.7],
+          "hand": [105.9, 22.7],
+          "knee": [94.4, 163.8],
+          "ankle": [60.6, 176.2],
+          "toes": "none"
+        },
+        "far": {
+          "shoulder": [94.5, 81],
+          "elbow": [100.7, 51.7],
+          "hand": [100.9, 22.7],
+          "hip": [93, 123],
+          "knee": [87.3, 163.6],
+          "ankle": [52.9, 174.1],
+          "toes": "none"
+        }
+      },
+      "equipment": [
+        {
+          "type": "bar",
+          "from": [64, 20],
+          "to": [150, 20],
+          "layer": "back"
+        }
+      ]
+    },
+    {
+      "label": "pulled up until the chin is over the bar, elbows down in front",
+      "scale": 0.82,
+      "body": {
+        "head": [104.8, 13.2],
+        "neck": [103.6, 30.1],
+        "hip": [100, 82],
+        "near": {
+          "shoulder": [102.9, 40.1],
+          "elbow": [132.9, 42.1],
+          "hand": [112, 22],
+          "knee": [96.4, 122.8],
+          "ankle": [62.6, 135.2],
+          "toes": "none"
+        },
+        "far": {
+          "shoulder": [97.9, 40.1],
+          "elbow": [127.9, 42.1],
+          "hand": [107, 22],
+          "hip": [95, 82],
+          "knee": [89.3, 122.6],
+          "ankle": [54.9, 133.1],
+          "toes": "none"
+        }
+      },
+      "equipment": [
+        {
+          "type": "bar",
+          "from": [64, 20],
+          "to": [150, 20],
+          "layer": "back"
+        },
+        {
+          "type": "motion",
+          "d": "M150 150 Q154 120 150 92 M147.4 98.5 L150 92 L154.3 97.5"
+        }
+      ]
+    }
+  ]
+}

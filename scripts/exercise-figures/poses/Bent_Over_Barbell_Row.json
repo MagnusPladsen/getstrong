@@ -1,0 +1,167 @@
+{
+  "id": "Bent_Over_Barbell_Row",
+  "poses": [
+    {
+      "label": "bent over with a flat back, knees soft, arms hanging straight with the bar",
+      "ground": 190,
+      "body": {
+        "head": [
+          146,
+          85
+        ],
+        "neck": [
+          130,
+          94
+        ],
+        "hip": [
+          80,
+          108
+        ],
+        "near": {
+          "shoulder": [
+            121,
+            96
+          ],
+          "elbow": [
+            127,
+            126
+          ],
+          "hand": [
+            122,
+            154
+          ],
+          "knee": [
+            100,
+            144
+          ],
+          "ankle": [
+            100,
+            180
+          ],
+          "toes": "right"
+        },
+        "far": {
+          "shoulder": [
+            116,
+            96
+          ],
+          "elbow": [
+            122,
+            126
+          ],
+          "hand": [
+            117,
+            154
+          ],
+          "hip": [
+            75,
+            108
+          ],
+          "knee": [
+            95,
+            144
+          ],
+          "ankle": [
+            95,
+            180
+          ],
+          "toes": "right"
+        }
+      },
+      "equipment": [
+        {
+          "type": "plate",
+          "at": [
+            122,
+            154
+          ]
+        }
+      ]
+    },
+    {
+      "label": "bar pulled up to the lower chest, elbows driven back past the torso",
+      "ground": 190,
+      "body": {
+        "head": [
+          146,
+          85
+        ],
+        "neck": [
+          130,
+          94
+        ],
+        "hip": [
+          80,
+          108
+        ],
+        "near": {
+          "shoulder": [
+            121,
+            96
+          ],
+          "elbow": [
+            92,
+            90
+          ],
+          "hand": [
+            107,
+            115
+          ],
+          "knee": [
+            100,
+            144
+          ],
+          "ankle": [
+            100,
+            180
+          ],
+          "toes": "right"
+        },
+        "far": {
+          "shoulder": [
+            116,
+            96
+          ],
+          "elbow": [
+            87,
+            90
+          ],
+          "hand": [
+            102,
+            115
+          ],
+          "hip": [
+            75,
+            108
+          ],
+          "knee": [
+            95,
+            144
+          ],
+          "ankle": [
+            95,
+            180
+          ],
+          "toes": "right"
+        }
+      },
+      "equipment": [
+        {
+          "type": "plate",
+          "at": [
+            122,
+            154
+          ],
+          "ghost": true
+        },
+        {
+          "type": "plate",
+          "at": [
+            107,
+            115
+          ]
+        }
+      ]
+    }
+  ]
+}

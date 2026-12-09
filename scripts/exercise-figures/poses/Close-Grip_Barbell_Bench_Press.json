@@ -1,0 +1,161 @@
+{
+  "id": "Close-Grip_Barbell_Bench_Press",
+  "poses": [
+    {
+      "label": "lying on the bench, arms straight with the bar over the shoulders",
+      "ground": 162,
+      "body": {
+        "head": [
+          53,
+          113
+        ],
+        "neck": [
+          70,
+          117
+        ],
+        "hip": [
+          122,
+          120
+        ],
+        "near": {
+          "shoulder": [
+            79,
+            117
+          ],
+          "elbow": [
+            74,
+            88
+          ],
+          "hand": [
+            74,
+            59
+          ],
+          "knee": [
+            163,
+            115
+          ],
+          "ankle": [
+            155,
+            150
+          ],
+          "toes": "right"
+        },
+        "far": {
+          "hip": [
+            126,
+            117
+          ],
+          "knee": [
+            167,
+            112
+          ],
+          "ankle": [
+            159,
+            147
+          ],
+          "toes": "right"
+        }
+      },
+      "equipment": [
+        {
+          "type": "bench",
+          "at": [
+            38,
+            138
+          ],
+          "width": 108,
+          "height": 24
+        },
+        {
+          "type": "plate",
+          "at": [
+            74,
+            57
+          ]
+        }
+      ]
+    },
+    {
+      "label": "bar lowered to the middle of the chest, elbows tucked close to the body",
+      "ground": 162,
+      "body": {
+        "head": [
+          53,
+          113
+        ],
+        "neck": [
+          70,
+          117
+        ],
+        "hip": [
+          122,
+          120
+        ],
+        "near": {
+          "shoulder": [
+            79,
+            117
+          ],
+          "elbow": [
+            108,
+            109
+          ],
+          "hand": [
+            82,
+            96
+          ],
+          "knee": [
+            163,
+            115
+          ],
+          "ankle": [
+            155,
+            150
+          ],
+          "toes": "right"
+        },
+        "far": {
+          "hip": [
+            126,
+            117
+          ],
+          "knee": [
+            167,
+            112
+          ],
+          "ankle": [
+            159,
+            147
+          ],
+          "toes": "right"
+        }
+      },
+      "equipment": [
+        {
+          "type": "bench",
+          "at": [
+            38,
+            138
+          ],
+          "width": 108,
+          "height": 24
+        },
+        {
+          "type": "plate",
+          "at": [
+            74,
+            57
+          ],
+          "ghost": true
+        },
+        {
+          "type": "plate",
+          "at": [
+            82,
+            96
+          ]
+        }
+      ]
+    }
+  ]
+}

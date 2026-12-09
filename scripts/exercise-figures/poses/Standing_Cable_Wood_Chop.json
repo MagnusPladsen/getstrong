@@ -1,0 +1,213 @@
+{
+  "id": "Standing_Cable_Wood_Chop",
+  "poses": [
+    {
+      "label": "side to the tower, arms reaching up to the high pulley",
+      "ground": 190,
+      "body": {
+        "head": [
+          95.2,
+          35.2
+        ],
+        "neck": [
+          96.4,
+          52.1
+        ],
+        "hip": [
+          100,
+          104
+        ],
+        "near": {
+          "shoulder": [
+            97,
+            61.1
+          ],
+          "elbow": [
+            79.7,
+            36.6
+          ],
+          "hand": [
+            52,
+            28
+          ],
+          "knee": [
+            106.2,
+            144.5
+          ],
+          "ankle": [
+            100,
+            180
+          ],
+          "toes": "right"
+        },
+        "far": {
+          "shoulder": [
+            93,
+            61.1
+          ],
+          "elbow": [
+            75.7,
+            36.6
+          ],
+          "hand": [
+            48,
+            28
+          ],
+          "hip": [
+            95,
+            104
+          ],
+          "knee": [
+            101.2,
+            144.5
+          ],
+          "ankle": [
+            95,
+            180
+          ],
+          "toes": "right"
+        }
+      },
+      "equipment": [
+        {
+          "type": "frame",
+          "points": [
+            [
+              38,
+              190
+            ],
+            [
+              38,
+              10
+            ]
+          ]
+        },
+        {
+          "type": "pulley",
+          "at": [
+            44,
+            18
+          ]
+        },
+        {
+          "type": "cable",
+          "from": [
+            44,
+            18
+          ],
+          "to": [
+            52,
+            28
+          ],
+          "layer": "back"
+        }
+      ]
+    },
+    {
+      "label": "handle chopped down and across the body to the far knee",
+      "ground": 190,
+      "body": {
+        "head": [
+          125.7,
+          50.2
+        ],
+        "neck": [
+          115.5,
+          63.8
+        ],
+        "hip": [
+          96,
+          112
+        ],
+        "near": {
+          "shoulder": [
+            112.1,
+            72.1
+          ],
+          "elbow": [
+            131,
+            95.4
+          ],
+          "hand": [
+            136,
+            124
+          ],
+          "knee": [
+            116.9,
+            147.2
+          ],
+          "ankle": [
+            102,
+            180
+          ],
+          "toes": "right"
+        },
+        "far": {
+          "shoulder": [
+            108.1,
+            72.1
+          ],
+          "elbow": [
+            127,
+            95.4
+          ],
+          "hand": [
+            132,
+            124
+          ],
+          "hip": [
+            91,
+            112
+          ],
+          "knee": [
+            111.9,
+            147.2
+          ],
+          "ankle": [
+            97,
+            180
+          ],
+          "toes": "right"
+        }
+      },
+      "equipment": [
+        {
+          "type": "frame",
+          "points": [
+            [
+              38,
+              190
+            ],
+            [
+              38,
+              10
+            ]
+          ]
+        },
+        {
+          "type": "pulley",
+          "at": [
+            44,
+            18
+          ]
+        },
+        {
+          "type": "cable",
+          "from": [
+            44,
+            18
+          ],
+          "to": [
+            136,
+            124
+          ],
+          "layer": "back"
+        },
+        {
+          "type": "motion",
+          "d": "M60 16 Q176 14 152 118 M150.2 112.3 L152 118 L156.1 113.6"
+        }
+      ]
+    }
+  ]
+}

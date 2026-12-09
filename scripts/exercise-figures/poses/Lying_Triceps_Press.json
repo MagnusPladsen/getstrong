@@ -1,0 +1,165 @@
+{
+  "id": "Lying_Triceps_Press",
+  "poses": [
+    {
+      "label": "lying on the bench, arms straight up holding the bar over the chest",
+      "ground": 162,
+      "body": {
+        "head": [
+          53,
+          113
+        ],
+        "neck": [
+          70,
+          117
+        ],
+        "hip": [
+          122,
+          120
+        ],
+        "near": {
+          "shoulder": [
+            79,
+            117
+          ],
+          "elbow": [
+            72,
+            88
+          ],
+          "hand": [
+            71,
+            59
+          ],
+          "knee": [
+            163,
+            115
+          ],
+          "ankle": [
+            155,
+            150
+          ],
+          "toes": "right"
+        },
+        "far": {
+          "hip": [
+            126,
+            117
+          ],
+          "knee": [
+            167,
+            112
+          ],
+          "ankle": [
+            159,
+            147
+          ],
+          "toes": "right"
+        }
+      },
+      "equipment": [
+        {
+          "type": "bench",
+          "at": [
+            38,
+            138
+          ],
+          "width": 108,
+          "height": 24
+        },
+        {
+          "type": "plate",
+          "at": [
+            71,
+            57
+          ]
+        }
+      ]
+    },
+    {
+      "label": "upper arms still, elbows bent to lower the bar toward the forehead",
+      "ground": 162,
+      "body": {
+        "head": [
+          53,
+          113
+        ],
+        "neck": [
+          70,
+          117
+        ],
+        "hip": [
+          122,
+          120
+        ],
+        "near": {
+          "shoulder": [
+            79,
+            117
+          ],
+          "elbow": [
+            73,
+            88
+          ],
+          "hand": [
+            48,
+            102
+          ],
+          "knee": [
+            163,
+            115
+          ],
+          "ankle": [
+            155,
+            150
+          ],
+          "toes": "right"
+        },
+        "far": {
+          "hip": [
+            126,
+            117
+          ],
+          "knee": [
+            167,
+            112
+          ],
+          "ankle": [
+            159,
+            147
+          ],
+          "toes": "right"
+        }
+      },
+      "equipment": [
+        {
+          "type": "bench",
+          "at": [
+            38,
+            138
+          ],
+          "width": 108,
+          "height": 24
+        },
+        {
+          "type": "plate",
+          "at": [
+            71,
+            57
+          ],
+          "ghost": true
+        },
+        {
+          "type": "plate",
+          "at": [
+            48,
+            102
+          ]
+        },
+        {
+          "type": "motion",
+          "d": "M98 60 a34 34 0 0 1 -38 32 m3 -6 l-3 6 l7 2"
+        }
+      ]
+    }
+  ]
+}

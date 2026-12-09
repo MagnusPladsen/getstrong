@@ -1,0 +1,75 @@
+{
+  "id": "Decline_Push-Up",
+  "poses": [
+    {
+      "label": "feet up on a box, arms straight",
+      "ground": 180,
+      "scale": 0.85,
+      "body": {
+        "head": [175, 113],
+        "neck": [158, 113],
+        "hip": [107, 124],
+        "near": {
+          "shoulder": [149, 115],
+          "elbow": [141, 144],
+          "hand": [140, 173],
+          "knee": [67, 128],
+          "ankle": [32, 140],
+          "toes": "right"
+        },
+        "far": {
+          "shoulder": [152, 112],
+          "elbow": [144, 141],
+          "hand": [143, 170],
+          "hip": [110, 121],
+          "knee": [70, 125],
+          "ankle": [35, 137],
+          "toes": "right"
+        }
+      },
+      "equipment": [
+        {
+          "type": "box",
+          "at": [14, 150],
+          "width": 42,
+          "height": 30
+        }
+      ]
+    },
+    {
+      "label": "elbows bent, chest lowered almost to the floor",
+      "ground": 180,
+      "scale": 0.85,
+      "body": {
+        "head": [176, 161],
+        "neck": [160, 156],
+        "hip": [108, 150],
+        "near": {
+          "shoulder": [151, 155],
+          "elbow": [121, 152],
+          "hand": [140, 174],
+          "knee": [68, 140],
+          "ankle": [32, 140],
+          "toes": "right"
+        },
+        "far": {
+          "shoulder": [154, 152],
+          "elbow": [124, 149],
+          "hand": [143, 171],
+          "hip": [111, 147],
+          "knee": [71, 137],
+          "ankle": [35, 137],
+          "toes": "right"
+        }
+      },
+      "equipment": [
+        {
+          "type": "box",
+          "at": [14, 150],
+          "width": 42,
+          "height": 30
+        }
+      ]
+    }
+  ]
+}

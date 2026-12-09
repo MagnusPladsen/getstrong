@@ -1,0 +1,74 @@
+{
+  "id": "Upright_Barbell_Row",
+  "poses": [
+    {
+      "label": "standing, bar resting on the thighs with arms long",
+      "ground": 190,
+      "body": {
+        "head": [100, 35],
+        "neck": [100, 52],
+        "hip": [100, 104],
+        "near": {
+          "shoulder": [100, 61.5],
+          "elbow": [98, 91.5],
+          "hand": [102, 120],
+          "knee": [106, 144.5],
+          "ankle": [100, 180],
+          "toes": "right"
+        },
+        "far": {
+          "shoulder": [95, 61.5],
+          "elbow": [93, 91.5],
+          "hand": [97, 120],
+          "hip": [95, 104],
+          "knee": [101, 144.5],
+          "ankle": [95, 180],
+          "toes": "right"
+        }
+      },
+      "equipment": [
+        {
+          "type": "plate",
+          "at": [102, 121]
+        }
+      ]
+    },
+    {
+      "label": "bar pulled up close to the body to the chest, elbows high and out",
+      "ground": 190,
+      "body": {
+        "head": [100, 35],
+        "neck": [100, 52],
+        "hip": [100, 104],
+        "near": {
+          "shoulder": [100, 61.5],
+          "elbow": [84, 53],
+          "hand": [108, 67],
+          "knee": [106, 144.5],
+          "ankle": [100, 180],
+          "toes": "right"
+        },
+        "far": {
+          "shoulder": [95, 61.5],
+          "elbow": [79, 53],
+          "hand": [103, 67],
+          "hip": [95, 104],
+          "knee": [101, 144.5],
+          "ankle": [95, 180],
+          "toes": "right"
+        }
+      },
+      "equipment": [
+        {
+          "type": "plate",
+          "at": [102, 121],
+          "ghost": true
+        },
+        {
+          "type": "plate",
+          "at": [108, 67]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,285 @@
+{
+  "id": "Calf_Press_On_The_Leg_Press_Machine",
+  "poses": [
+    {
+      "label": "legs straight on the leg press, balls of the feet on the platform, heels dropped",
+      "ground": 190,
+      "body": {
+        "head": [
+          35.5,
+          87.6
+        ],
+        "neck": [
+          46.0,
+          101.0
+        ],
+        "hip": [
+          78,
+          142
+        ],
+        "near": {
+          "shoulder": [
+            53.4,
+            107.3
+          ],
+          "elbow": [
+            72.9,
+            130.1
+          ],
+          "hand": [
+            95.8,
+            147.9
+          ],
+          "knee": [
+            117.0,
+            129.2
+          ],
+          "ankle": [
+            152.8,
+            126.1
+          ],
+          "toes": "up"
+        },
+        "far": {
+          "shoulder": [
+            49.4,
+            104.3
+          ],
+          "elbow": [
+            68.9,
+            127.1
+          ],
+          "hand": [
+            91.8,
+            144.9
+          ],
+          "hip": [
+            74,
+            139
+          ],
+          "knee": [
+            113.0,
+            126.2
+          ],
+          "ankle": [
+            148.8,
+            123.1
+          ],
+          "toes": "up"
+        }
+      },
+      "equipment": [
+        {
+          "type": "pad",
+          "at": [
+            66.5,
+            158.1
+          ],
+          "width": 81.0,
+          "height": 10,
+          "angle": -128.0
+        },
+        {
+          "type": "pad",
+          "at": [
+            50,
+            151
+          ],
+          "width": 46,
+          "height": 9
+        },
+        {
+          "type": "frame",
+          "points": [
+            [
+              70,
+              160
+            ],
+            [
+              70,
+              190
+            ]
+          ]
+        },
+        {
+          "type": "frame",
+          "points": [
+            [
+              76,
+              182
+            ],
+            [
+              176,
+              154
+            ]
+          ],
+          "layer": "back"
+        },
+        {
+          "type": "pad",
+          "at": [
+            158.8,
+            92.1
+          ],
+          "width": 8,
+          "height": 52
+        },
+        {
+          "type": "frame",
+          "points": [
+            [
+              162.8,
+              144.1
+            ],
+            [
+              162.8,
+              160
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "label": "platform pushed away by pointing the toes",
+      "ground": 190,
+      "body": {
+        "head": [
+          35.5,
+          87.6
+        ],
+        "neck": [
+          46.0,
+          101.0
+        ],
+        "hip": [
+          78,
+          142
+        ],
+        "near": {
+          "shoulder": [
+            53.4,
+            107.3
+          ],
+          "elbow": [
+            72.9,
+            130.1
+          ],
+          "hand": [
+            95.8,
+            147.9
+          ],
+          "knee": [
+            117.0,
+            129.2
+          ],
+          "ankle": [
+            152.8,
+            126.1
+          ],
+          "toes": "right"
+        },
+        "far": {
+          "shoulder": [
+            49.4,
+            104.3
+          ],
+          "elbow": [
+            68.9,
+            127.1
+          ],
+          "hand": [
+            91.8,
+            144.9
+          ],
+          "hip": [
+            74,
+            139
+          ],
+          "knee": [
+            113.0,
+            126.2
+          ],
+          "ankle": [
+            148.8,
+            123.1
+          ],
+          "toes": "right"
+        }
+      },
+      "equipment": [
+        {
+          "type": "pad",
+          "at": [
+            66.5,
+            158.1
+          ],
+          "width": 81.0,
+          "height": 10,
+          "angle": -128.0
+        },
+        {
+          "type": "pad",
+          "at": [
+            50,
+            151
+          ],
+          "width": 46,
+          "height": 9
+        },
+        {
+          "type": "frame",
+          "points": [
+            [
+              70,
+              160
+            ],
+            [
+              70,
+              190
+            ]
+          ]
+        },
+        {
+          "type": "frame",
+          "points": [
+            [
+              76,
+              182
+            ],
+            [
+              176,
+              154
+            ]
+          ],
+          "layer": "back"
+        },
+        {
+          "type": "pad",
+          "at": [
+            177.8,
+            92.1
+          ],
+          "width": 8,
+          "height": 52
+        },
+        {
+          "type": "frame",
+          "points": [
+            [
+              181.8,
+              144.1
+            ],
+            [
+              181.8,
+              160
+            ]
+          ]
+        },
+        {
+          "type": "motion",
+          "d": "M164.8 80.1 L186.8 80.1 M180.8 84.9 L186.8 80.1 L180.8 75.3"
+        }
+      ]
+    }
+  ]
+}

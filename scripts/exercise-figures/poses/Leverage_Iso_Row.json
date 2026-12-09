@@ -1,0 +1,295 @@
+{
+  "id": "Leverage_Iso_Row",
+  "poses": [
+    {
+      "label": "seated chest to the pad, arms reaching forward to the handles",
+      "ground": 186,
+      "body": {
+        "head": [
+          72,
+          65
+        ],
+        "neck": [
+          72,
+          82
+        ],
+        "hip": [
+          72,
+          134
+        ],
+        "near": {
+          "shoulder": [
+            72,
+            91
+          ],
+          "elbow": [
+            102,
+            91
+          ],
+          "hand": [
+            131,
+            92
+          ],
+          "knee": [
+            113,
+            140
+          ],
+          "ankle": [
+            116,
+            176
+          ],
+          "toes": "right"
+        },
+        "far": {
+          "shoulder": [
+            67,
+            91
+          ],
+          "elbow": [
+            97,
+            91
+          ],
+          "hand": [
+            126,
+            92
+          ],
+          "hip": [
+            76,
+            131
+          ],
+          "knee": [
+            117,
+            137
+          ],
+          "ankle": [
+            120,
+            173
+          ],
+          "toes": "right"
+        }
+      },
+      "equipment": [
+        {
+          "type": "pad",
+          "at": [
+            54,
+            142
+          ],
+          "width": 40,
+          "height": 9
+        },
+        {
+          "type": "frame",
+          "points": [
+            [
+              74,
+              186
+            ],
+            [
+              74,
+              152
+            ]
+          ]
+        },
+        {
+          "type": "frame",
+          "points": [
+            [
+              95,
+              101
+            ],
+            [
+              150,
+              101
+            ],
+            [
+              150,
+              186
+            ]
+          ]
+        },
+        {
+          "type": "pad",
+          "at": [
+            86,
+            84
+          ],
+          "width": 9,
+          "height": 34
+        },
+        {
+          "type": "frame",
+          "points": [
+            [
+              150,
+              40
+            ],
+            [
+              131,
+              86
+            ]
+          ],
+          "layer": "back"
+        },
+        {
+          "type": "bar",
+          "from": [
+            131,
+            83
+          ],
+          "to": [
+            131,
+            101
+          ]
+        }
+      ]
+    },
+    {
+      "label": "handles pulled to the ribs, elbows driven back",
+      "ground": 186,
+      "body": {
+        "head": [
+          72,
+          65
+        ],
+        "neck": [
+          72,
+          82
+        ],
+        "hip": [
+          72,
+          134
+        ],
+        "near": {
+          "shoulder": [
+            72,
+            91
+          ],
+          "elbow": [
+            45,
+            104
+          ],
+          "hand": [
+            74,
+            103
+          ],
+          "knee": [
+            113,
+            140
+          ],
+          "ankle": [
+            116,
+            176
+          ],
+          "toes": "right"
+        },
+        "far": {
+          "shoulder": [
+            67,
+            91
+          ],
+          "elbow": [
+            40,
+            104
+          ],
+          "hand": [
+            69,
+            103
+          ],
+          "hip": [
+            76,
+            131
+          ],
+          "knee": [
+            117,
+            137
+          ],
+          "ankle": [
+            120,
+            173
+          ],
+          "toes": "right"
+        }
+      },
+      "equipment": [
+        {
+          "type": "pad",
+          "at": [
+            54,
+            142
+          ],
+          "width": 40,
+          "height": 9
+        },
+        {
+          "type": "frame",
+          "points": [
+            [
+              74,
+              186
+            ],
+            [
+              74,
+              152
+            ]
+          ]
+        },
+        {
+          "type": "frame",
+          "points": [
+            [
+              95,
+              101
+            ],
+            [
+              150,
+              101
+            ],
+            [
+              150,
+              186
+            ]
+          ]
+        },
+        {
+          "type": "pad",
+          "at": [
+            86,
+            84
+          ],
+          "width": 9,
+          "height": 34
+        },
+        {
+          "type": "frame",
+          "points": [
+            [
+              150,
+              40
+            ],
+            [
+              74,
+              97
+            ]
+          ],
+          "layer": "back"
+        },
+        {
+          "type": "bar",
+          "from": [
+            74,
+            94
+          ],
+          "to": [
+            74,
+            112
+          ]
+        },
+        {
+          "type": "motion",
+          "d": "M140 118 L108 118 m6 -5 l-6 5 l6 5"
+        }
+      ]
+    }
+  ]
+}

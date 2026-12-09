@@ -1,0 +1,271 @@
+{
+  "id": "Bicycling_Stationary",
+  "poses": [
+    {
+      "label": "seated on the bike, hands on the bars, near pedal at the top",
+      "ground": 186,
+      "body": {
+        "head": [
+          122.5,
+          51.6
+        ],
+        "neck": [
+          112.0,
+          65.0
+        ],
+        "hip": [
+          80,
+          106
+        ],
+        "near": {
+          "shoulder": [
+            107.7,
+            73.7
+          ],
+          "elbow": [
+            121.6,
+            100.4
+          ],
+          "hand": [
+            140,
+            78
+          ],
+          "knee": [
+            121.0,
+            105.2
+          ],
+          "ankle": [
+            120.0,
+            141.1
+          ],
+          "toes": "right"
+        },
+        "far": {
+          "shoulder": [
+            103.7,
+            73.7
+          ],
+          "elbow": [
+            117.6,
+            100.4
+          ],
+          "hand": [
+            136,
+            78
+          ],
+          "hip": [
+            76,
+            106
+          ],
+          "knee": [
+            106.9,
+            133.0
+          ],
+          "ankle": [
+            104.0,
+            168.9
+          ],
+          "toes": "right"
+        }
+      },
+      "equipment": [
+        {
+          "type": "frame",
+          "points": [
+            [
+              60,
+              186
+            ],
+            [
+              160,
+              186
+            ]
+          ]
+        },
+        {
+          "type": "frame",
+          "points": [
+            [
+              82,
+              112
+            ],
+            [
+              100,
+              186
+            ]
+          ]
+        },
+        {
+          "type": "frame",
+          "points": [
+            [
+              112,
+              160
+            ],
+            [
+              136,
+              74
+            ],
+            [
+              148,
+              72
+            ]
+          ]
+        },
+        {
+          "type": "pad",
+          "at": [
+            66,
+            106
+          ],
+          "width": 28,
+          "height": 7
+        },
+        {
+          "type": "ball",
+          "at": [
+            112,
+            160
+          ],
+          "radius": 15,
+          "layer": "back"
+        }
+      ]
+    },
+    {
+      "label": "pedalled half a turn, near pedal at the bottom",
+      "ground": 186,
+      "body": {
+        "head": [
+          122.5,
+          51.6
+        ],
+        "neck": [
+          112.0,
+          65.0
+        ],
+        "hip": [
+          80,
+          106
+        ],
+        "near": {
+          "shoulder": [
+            107.7,
+            73.7
+          ],
+          "elbow": [
+            121.6,
+            100.4
+          ],
+          "hand": [
+            140,
+            78
+          ],
+          "knee": [
+            110.5,
+            133.4
+          ],
+          "ankle": [
+            104.0,
+            168.9
+          ],
+          "toes": "right"
+        },
+        "far": {
+          "shoulder": [
+            103.7,
+            73.7
+          ],
+          "elbow": [
+            117.6,
+            100.4
+          ],
+          "hand": [
+            136,
+            78
+          ],
+          "hip": [
+            76,
+            106
+          ],
+          "knee": [
+            117.0,
+            105.3
+          ],
+          "ankle": [
+            120.0,
+            141.1
+          ],
+          "toes": "right"
+        }
+      },
+      "equipment": [
+        {
+          "type": "frame",
+          "points": [
+            [
+              60,
+              186
+            ],
+            [
+              160,
+              186
+            ]
+          ]
+        },
+        {
+          "type": "frame",
+          "points": [
+            [
+              82,
+              112
+            ],
+            [
+              100,
+              186
+            ]
+          ]
+        },
+        {
+          "type": "frame",
+          "points": [
+            [
+              112,
+              160
+            ],
+            [
+              136,
+              74
+            ],
+            [
+              148,
+              72
+            ]
+          ]
+        },
+        {
+          "type": "pad",
+          "at": [
+            66,
+            106
+          ],
+          "width": 28,
+          "height": 7
+        },
+        {
+          "type": "ball",
+          "at": [
+            112,
+            160
+          ],
+          "radius": 15,
+          "layer": "back"
+        },
+        {
+          "type": "motion",
+          "d": "M124.0 139.2 A24 24 0 0 1 100.0 180.8 M107.6 179.6 L100.0 180.8 L102.8 187.9"
+        }
+      ]
+    }
+  ]
+}

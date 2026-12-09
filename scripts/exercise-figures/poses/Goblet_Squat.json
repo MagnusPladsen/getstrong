@@ -1,0 +1,159 @@
+{
+  "id": "Goblet_Squat",
+  "poses": [
+    {
+      "label": "standing tall, kettlebell held at the chest by the horns",
+      "ground": 190,
+      "body": {
+        "head": [
+          100,
+          34
+        ],
+        "neck": [
+          100,
+          52
+        ],
+        "hip": [
+          100,
+          104
+        ],
+        "near": {
+          "shoulder": [
+            102,
+            61
+          ],
+          "elbow": [
+            112,
+            89
+          ],
+          "hand": [
+            126,
+            64
+          ],
+          "knee": [
+            106,
+            145
+          ],
+          "ankle": [
+            100,
+            180
+          ],
+          "toes": "right"
+        },
+        "far": {
+          "shoulder": [
+            94,
+            61
+          ],
+          "elbow": [
+            102,
+            90
+          ],
+          "hand": [
+            117,
+            65
+          ],
+          "hip": [
+            95,
+            104
+          ],
+          "knee": [
+            101,
+            145
+          ],
+          "ankle": [
+            95,
+            180
+          ],
+          "toes": "right"
+        }
+      },
+      "equipment": [
+        {
+          "type": "kettlebell",
+          "at": [
+            128,
+            64
+          ]
+        }
+      ]
+    },
+    {
+      "label": "squatted down deep, chest up, kettlebell at the chest",
+      "ground": 190,
+      "body": {
+        "head": [
+          112,
+          91
+        ],
+        "neck": [
+          104,
+          107
+        ],
+        "hip": [
+          79,
+          153
+        ],
+        "near": {
+          "shoulder": [
+            101,
+            116
+          ],
+          "elbow": [
+            112,
+            144
+          ],
+          "hand": [
+            129,
+            120
+          ],
+          "knee": [
+            120,
+            150
+          ],
+          "ankle": [
+            100,
+            180
+          ],
+          "toes": "right"
+        },
+        "far": {
+          "shoulder": [
+            94,
+            114
+          ],
+          "elbow": [
+            103,
+            143
+          ],
+          "hand": [
+            120,
+            119
+          ],
+          "hip": [
+            74,
+            153
+          ],
+          "knee": [
+            115,
+            150
+          ],
+          "ankle": [
+            95,
+            180
+          ],
+          "toes": "right"
+        }
+      },
+      "equipment": [
+        {
+          "type": "kettlebell",
+          "at": [
+            131,
+            120
+          ]
+        }
+      ]
+    }
+  ]
+}

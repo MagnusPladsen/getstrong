@@ -1,0 +1,221 @@
+{
+  "id": "Cable_Crunch",
+  "poses": [
+    {
+      "label": "kneeling, rope held beside the face, hips over the knees",
+      "ground": 190,
+      "body": {
+        "head": [
+          101.4,
+          73
+        ],
+        "neck": [
+          95,
+          88.8
+        ],
+        "hip": [
+          86,
+          140
+        ],
+        "near": {
+          "shoulder": [
+            93.5,
+            97.7
+          ],
+          "elbow": [
+            122.7,
+            104.4
+          ],
+          "hand": [
+            107,
+            80
+          ],
+          "knee": [
+            88,
+            181
+          ],
+          "ankle": [
+            52,
+            181
+          ],
+          "toes": "left"
+        },
+        "far": {
+          "shoulder": [
+            89.5,
+            95.7
+          ],
+          "elbow": [
+            118.4,
+            103.6
+          ],
+          "hand": [
+            103,
+            79
+          ],
+          "hip": [
+            82,
+            138
+          ],
+          "knee": [
+            84,
+            179
+          ],
+          "ankle": [
+            48,
+            179
+          ],
+          "toes": "left"
+        }
+      },
+      "equipment": [
+        {
+          "type": "frame",
+          "points": [
+            [
+              174,
+              190
+            ],
+            [
+              174,
+              12
+            ],
+            [
+              122,
+              12
+            ]
+          ]
+        },
+        {
+          "type": "pulley",
+          "at": [
+            128,
+            20
+          ]
+        },
+        {
+          "type": "cable",
+          "from": [
+            128,
+            20
+          ],
+          "to": [
+            107,
+            80
+          ],
+          "layer": "front"
+        }
+      ]
+    },
+    {
+      "label": "spine curled down, elbows toward the thighs, hips still",
+      "ground": 190,
+      "body": {
+        "head": [
+          148.3,
+          157
+        ],
+        "neck": [
+          137.9,
+          143.6
+        ],
+        "hip": [
+          86,
+          140
+        ],
+        "near": {
+          "shoulder": [
+            128.9,
+            143
+          ],
+          "elbow": [
+            124.8,
+            172.7
+          ],
+          "hand": [
+            140,
+            148
+          ],
+          "knee": [
+            88,
+            181
+          ],
+          "ankle": [
+            52,
+            181
+          ],
+          "toes": "left"
+        },
+        "far": {
+          "shoulder": [
+            124.9,
+            141
+          ],
+          "elbow": [
+            120.8,
+            170.7
+          ],
+          "hand": [
+            136,
+            146
+          ],
+          "hip": [
+            82,
+            138
+          ],
+          "knee": [
+            84,
+            179
+          ],
+          "ankle": [
+            48,
+            179
+          ],
+          "toes": "left"
+        }
+      },
+      "equipment": [
+        {
+          "type": "frame",
+          "points": [
+            [
+              174,
+              190
+            ],
+            [
+              174,
+              12
+            ],
+            [
+              122,
+              12
+            ]
+          ]
+        },
+        {
+          "type": "pulley",
+          "at": [
+            128,
+            20
+          ]
+        },
+        {
+          "type": "cable",
+          "from": [
+            128,
+            20
+          ],
+          "to": [
+            140,
+            148
+          ],
+          "layer": "front"
+        },
+        {
+          "type": "motion",
+          "d": "M115.3 74.2 A72 72 0 0 1 155.9 122.6 M151.7 118.3 L155.9 122.6 L157.5 116.8"
+        }
+      ]
+    }
+  ]
+}

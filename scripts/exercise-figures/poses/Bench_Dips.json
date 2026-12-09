@@ -1,0 +1,167 @@
+{
+  "id": "Bench_Dips",
+  "poses": [
+    {
+      "label": "hands on the bench behind, arms straight, legs out with heels on the floor",
+      "ground": 162,
+      "body": {
+        "head": [
+          85,
+          46
+        ],
+        "neck": [
+          87,
+          63
+        ],
+        "hip": [
+          92,
+          115
+        ],
+        "near": {
+          "shoulder": [
+            88,
+            72
+          ],
+          "elbow": [
+            76,
+            100
+          ],
+          "hand": [
+            84,
+            128
+          ],
+          "knee": [
+            126,
+            137
+          ],
+          "ankle": [
+            160,
+            161
+          ],
+          "toes": "up"
+        },
+        "far": {
+          "shoulder": [
+            83,
+            72
+          ],
+          "elbow": [
+            71,
+            100
+          ],
+          "hand": [
+            79,
+            128
+          ],
+          "hip": [
+            96,
+            112
+          ],
+          "knee": [
+            130,
+            134
+          ],
+          "ankle": [
+            164,
+            158
+          ],
+          "toes": "up"
+        }
+      },
+      "equipment": [
+        {
+          "type": "bench",
+          "at": [
+            24,
+            138
+          ],
+          "width": 64,
+          "height": 24
+        }
+      ]
+    },
+    {
+      "label": "elbows bent back, hips lowered toward the floor",
+      "ground": 162,
+      "body": {
+        "head": [
+          85,
+          71
+        ],
+        "neck": [
+          87,
+          88
+        ],
+        "hip": [
+          92,
+          140
+        ],
+        "near": {
+          "shoulder": [
+            88,
+            97
+          ],
+          "elbow": [
+            61,
+            111
+          ],
+          "hand": [
+            84,
+            128
+          ],
+          "knee": [
+            133,
+            137
+          ],
+          "ankle": [
+            160,
+            161
+          ],
+          "toes": "up"
+        },
+        "far": {
+          "shoulder": [
+            83,
+            97
+          ],
+          "elbow": [
+            56,
+            111
+          ],
+          "hand": [
+            79,
+            128
+          ],
+          "hip": [
+            96,
+            137
+          ],
+          "knee": [
+            137,
+            134
+          ],
+          "ankle": [
+            164,
+            158
+          ],
+          "toes": "up"
+        }
+      },
+      "equipment": [
+        {
+          "type": "bench",
+          "at": [
+            24,
+            138
+          ],
+          "width": 64,
+          "height": 24
+        },
+        {
+          "type": "motion",
+          "d": "M118 92 L118 128 m-5 -6 l5 6 l5 -6"
+        }
+      ]
+    }
+  ]
+}

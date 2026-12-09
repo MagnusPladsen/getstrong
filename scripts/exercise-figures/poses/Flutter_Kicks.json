@@ -1,0 +1,81 @@
+{
+  "id": "Flutter_Kicks",
+  "poses": [
+    {
+      "label": "face down on the bench, hips at the edge, straight legs level with the hips",
+      "ground": 162,
+      "body": {
+        "head": [168.7, 112.2],
+        "neck": [152, 115.2],
+        "hip": [100, 117],
+        "near": {
+          "shoulder": [142, 115.5],
+          "elbow": [146.7, 145.2],
+          "hand": [172, 131],
+          "knee": [59, 117],
+          "ankle": [23, 117],
+          "toes": "none"
+        },
+        "far": {
+          "shoulder": [146, 112.5],
+          "elbow": [149.3, 142.4],
+          "hand": [175, 129],
+          "hip": [104, 114],
+          "knee": [63, 114],
+          "ankle": [27, 114],
+          "toes": "none"
+        }
+      },
+      "equipment": [
+        {
+          "type": "bench",
+          "at": [90, 138],
+          "width": 84,
+          "height": 24
+        }
+      ]
+    },
+    {
+      "label": "one leg kicked up while the other drops, then switch",
+      "ground": 162,
+      "body": {
+        "head": [168.7, 112.2],
+        "neck": [152, 115.2],
+        "hip": [100, 117],
+        "near": {
+          "shoulder": [142, 115.5],
+          "elbow": [146.7, 145.2],
+          "hand": [172, 131],
+          "knee": [60.6, 105.7],
+          "ankle": [26, 95.8],
+          "toes": "none"
+        },
+        "far": {
+          "shoulder": [146, 112.5],
+          "elbow": [149.3, 142.4],
+          "hand": [175, 129],
+          "hip": [104, 114],
+          "knee": [64.6, 125.3],
+          "ankle": [30, 135.2],
+          "toes": "none"
+        }
+      },
+      "equipment": [
+        {
+          "type": "bench",
+          "at": [90, 138],
+          "width": 84,
+          "height": 24
+        },
+        {
+          "type": "motion",
+          "d": "M50 98 Q48 90 50 80 M45.4 85.3 L50 80 L52.2 86.6"
+        },
+        {
+          "type": "motion",
+          "d": "M50 138 Q52 146 50 156 M54.6 150.7 L50 156 L47.8 149.4"
+        }
+      ]
+    }
+  ]
+}

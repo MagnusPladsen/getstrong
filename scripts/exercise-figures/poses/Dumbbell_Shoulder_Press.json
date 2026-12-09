@@ -1,0 +1,219 @@
+{
+  "id": "Dumbbell_Shoulder_Press",
+  "poses": [
+    {
+      "label": "seated against the back pad, dumbbells at shoulder height",
+      "ground": 190,
+      "scale": 0.8,
+      "body": {
+        "head": [
+          94,
+          73
+        ],
+        "neck": [
+          94,
+          91
+        ],
+        "hip": [
+          94,
+          143
+        ],
+        "near": {
+          "shoulder": [
+            97,
+            100
+          ],
+          "elbow": [
+            101,
+            118
+          ],
+          "hand": [
+            103,
+            92
+          ],
+          "knee": [
+            135,
+            142
+          ],
+          "ankle": [
+            137,
+            180
+          ],
+          "toes": "right"
+        },
+        "far": {
+          "shoulder": [
+            92,
+            100
+          ],
+          "elbow": [
+            96,
+            118
+          ],
+          "hand": [
+            98,
+            92
+          ],
+          "hip": [
+            89,
+            143
+          ],
+          "knee": [
+            130,
+            142
+          ],
+          "ankle": [
+            132,
+            180
+          ],
+          "toes": "right"
+        }
+      },
+      "equipment": [
+        {
+          "type": "bench",
+          "at": [
+            70,
+            158
+          ],
+          "width": 44,
+          "height": 32
+        },
+        {
+          "type": "pad",
+          "at": [
+            74,
+            74
+          ],
+          "width": 9,
+          "height": 74
+        },
+        {
+          "type": "dumbbell",
+          "at": [
+            98,
+            89
+          ],
+          "far": true,
+          "layer": "back"
+        },
+        {
+          "type": "dumbbell",
+          "at": [
+            103,
+            89
+          ]
+        }
+      ]
+    },
+    {
+      "label": "dumbbells pressed straight up overhead",
+      "ground": 190,
+      "scale": 0.8,
+      "body": {
+        "head": [
+          94,
+          73
+        ],
+        "neck": [
+          94,
+          91
+        ],
+        "hip": [
+          94,
+          143
+        ],
+        "near": {
+          "shoulder": [
+            97,
+            100
+          ],
+          "elbow": [
+            98,
+            70
+          ],
+          "hand": [
+            99,
+            41
+          ],
+          "knee": [
+            135,
+            142
+          ],
+          "ankle": [
+            137,
+            180
+          ],
+          "toes": "right"
+        },
+        "far": {
+          "shoulder": [
+            92,
+            100
+          ],
+          "elbow": [
+            93,
+            70
+          ],
+          "hand": [
+            94,
+            41
+          ],
+          "hip": [
+            89,
+            143
+          ],
+          "knee": [
+            130,
+            142
+          ],
+          "ankle": [
+            132,
+            180
+          ],
+          "toes": "right"
+        }
+      },
+      "equipment": [
+        {
+          "type": "bench",
+          "at": [
+            70,
+            158
+          ],
+          "width": 44,
+          "height": 32
+        },
+        {
+          "type": "pad",
+          "at": [
+            74,
+            74
+          ],
+          "width": 9,
+          "height": 74
+        },
+        {
+          "type": "dumbbell",
+          "at": [
+            94,
+            38
+          ],
+          "far": true,
+          "layer": "back"
+        },
+        {
+          "type": "dumbbell",
+          "at": [
+            99,
+            38
+          ]
+        },
+        {
+          "type": "motion",
+          "d": "M134 92 L134 48 M137 53 L134 48 L131 53"
+        }
+      ]
+    }
+  ]
+}

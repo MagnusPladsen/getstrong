@@ -1,0 +1,81 @@
+{
+  "id": "Dumbbell_Lunges",
+  "poses": [
+    {
+      "label": "standing tall with a dumbbell in each hand at the sides",
+      "ground": 190,
+      "body": {
+        "head": [100, 35],
+        "neck": [100, 52],
+        "hip": [100, 104],
+        "near": {
+          "shoulder": [100, 61.5],
+          "elbow": [97.5, 91.5],
+          "hand": [101, 120],
+          "knee": [106, 144.5],
+          "ankle": [100, 180],
+          "toes": "right"
+        },
+        "far": {
+          "shoulder": [95, 61.5],
+          "elbow": [92.5, 91.5],
+          "hand": [96, 120],
+          "hip": [95, 104],
+          "knee": [101, 144.5],
+          "ankle": [95, 180],
+          "toes": "right"
+        }
+      },
+      "equipment": [
+        {
+          "type": "dumbbell",
+          "at": [96, 124],
+          "far": true,
+          "layer": "back"
+        },
+        {
+          "type": "dumbbell",
+          "at": [101, 124]
+        }
+      ]
+    },
+    {
+      "label": "long step forward, both knees bent, back knee just above the floor",
+      "ground": 190,
+      "body": {
+        "head": [94.5, 69],
+        "neck": [94, 86],
+        "hip": [92, 138],
+        "near": {
+          "shoulder": [93.5, 95.5],
+          "elbow": [91, 125.5],
+          "hand": [94, 154],
+          "knee": [132.5, 144],
+          "ankle": [130, 180],
+          "toes": "right"
+        },
+        "far": {
+          "shoulder": [89.5, 95.5],
+          "elbow": [87, 125.5],
+          "hand": [90, 154],
+          "hip": [88, 138],
+          "knee": [92, 179],
+          "ankle": [56, 180],
+          "toes": "right"
+        }
+      },
+      "equipment": [
+        {
+          "type": "dumbbell",
+          "at": [90, 158],
+          "far": true,
+          "layer": "back"
+        },
+        {
+          "type": "dumbbell",
+          "at": [94, 158]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,143 @@
+{
+  "id": "Good_Morning",
+  "poses": [
+    {
+      "label": "standing tall with the bar on the upper back, knees soft",
+      "ground": 190,
+      "body": {
+        "head": [
+          100,
+          34
+        ],
+        "neck": [
+          100,
+          52
+        ],
+        "hip": [
+          100,
+          104
+        ],
+        "near": {
+          "shoulder": [
+            100,
+            61
+          ],
+          "elbow": [
+            87,
+            88
+          ],
+          "hand": [
+            94,
+            60
+          ],
+          "knee": [
+            106,
+            145
+          ],
+          "ankle": [
+            100,
+            180
+          ],
+          "toes": "right"
+        },
+        "far": {
+          "hip": [
+            95,
+            104
+          ],
+          "knee": [
+            101,
+            145
+          ],
+          "ankle": [
+            95,
+            180
+          ],
+          "toes": "right"
+        }
+      },
+      "equipment": [
+        {
+          "type": "plate",
+          "at": [
+            94,
+            60
+          ]
+        }
+      ]
+    },
+    {
+      "label": "hips pushed back, torso bent forward to near level, back flat",
+      "ground": 190,
+      "body": {
+        "head": [
+          147,
+          90
+        ],
+        "neck": [
+          131,
+          97
+        ],
+        "hip": [
+          80,
+          108
+        ],
+        "near": {
+          "shoulder": [
+            122,
+            99
+          ],
+          "elbow": [
+            93,
+            92
+          ],
+          "hand": [
+            122,
+            93
+          ],
+          "knee": [
+            100,
+            144
+          ],
+          "ankle": [
+            100,
+            180
+          ],
+          "toes": "right"
+        },
+        "far": {
+          "hip": [
+            75,
+            108
+          ],
+          "knee": [
+            95,
+            144
+          ],
+          "ankle": [
+            95,
+            180
+          ],
+          "toes": "right"
+        }
+      },
+      "equipment": [
+        {
+          "type": "plate",
+          "at": [
+            94,
+            60
+          ],
+          "ghost": true
+        },
+        {
+          "type": "plate",
+          "at": [
+            122,
+            93
+          ]
+        }
+      ]
+    }
+  ]
+}

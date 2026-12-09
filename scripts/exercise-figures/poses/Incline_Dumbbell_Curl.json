@@ -1,0 +1,245 @@
+{
+  "id": "Incline_Dumbbell_Curl",
+  "poses": [
+    {
+      "label": "leaning back on an incline bench, arms hanging straight down",
+      "ground": 188,
+      "body": {
+        "head": [
+          65,
+          85
+        ],
+        "neck": [
+          77,
+          99
+        ],
+        "hip": [
+          110,
+          139
+        ],
+        "near": {
+          "shoulder": [
+            82,
+            106
+          ],
+          "elbow": [
+            82,
+            136
+          ],
+          "hand": [
+            82,
+            165
+          ],
+          "knee": [
+            151,
+            140
+          ],
+          "ankle": [
+            153,
+            178
+          ],
+          "toes": "right"
+        },
+        "far": {
+          "shoulder": [
+            78,
+            104
+          ],
+          "elbow": [
+            78,
+            134
+          ],
+          "hand": [
+            78,
+            163
+          ],
+          "hip": [
+            106,
+            137
+          ],
+          "knee": [
+            147,
+            138
+          ],
+          "ankle": [
+            149,
+            176
+          ],
+          "toes": "right"
+        }
+      },
+      "equipment": [
+        {
+          "type": "frame",
+          "points": [
+            [
+              83,
+              136
+            ],
+            [
+              85,
+              186
+            ]
+          ]
+        },
+        {
+          "type": "pad",
+          "at": [
+            64,
+            99
+          ],
+          "width": 54,
+          "height": 9,
+          "angle": 50
+        },
+        {
+          "type": "bench",
+          "at": [
+            94,
+            159
+          ],
+          "width": 42,
+          "height": 29
+        },
+        {
+          "type": "dumbbell",
+          "at": [
+            78,
+            167
+          ],
+          "far": true,
+          "layer": "back"
+        },
+        {
+          "type": "dumbbell",
+          "at": [
+            82,
+            169
+          ]
+        }
+      ]
+    },
+    {
+      "label": "upper arms still hanging, dumbbells curled up",
+      "ground": 188,
+      "body": {
+        "head": [
+          65,
+          85
+        ],
+        "neck": [
+          77,
+          99
+        ],
+        "hip": [
+          110,
+          139
+        ],
+        "near": {
+          "shoulder": [
+            82,
+            106
+          ],
+          "elbow": [
+            82,
+            136
+          ],
+          "hand": [
+            96,
+            110
+          ],
+          "knee": [
+            151,
+            140
+          ],
+          "ankle": [
+            153,
+            178
+          ],
+          "toes": "right"
+        },
+        "far": {
+          "shoulder": [
+            78,
+            104
+          ],
+          "elbow": [
+            78,
+            134
+          ],
+          "hand": [
+            93,
+            109
+          ],
+          "hip": [
+            106,
+            137
+          ],
+          "knee": [
+            147,
+            138
+          ],
+          "ankle": [
+            149,
+            176
+          ],
+          "toes": "right"
+        }
+      },
+      "equipment": [
+        {
+          "type": "frame",
+          "points": [
+            [
+              83,
+              136
+            ],
+            [
+              85,
+              186
+            ]
+          ]
+        },
+        {
+          "type": "pad",
+          "at": [
+            64,
+            99
+          ],
+          "width": 54,
+          "height": 9,
+          "angle": 50
+        },
+        {
+          "type": "bench",
+          "at": [
+            94,
+            159
+          ],
+          "width": 42,
+          "height": 29
+        },
+        {
+          "type": "dumbbell",
+          "at": [
+            94,
+            106
+          ],
+          "far": true,
+          "layer": "back"
+        },
+        {
+          "type": "dumbbell",
+          "at": [
+            97,
+            108
+          ]
+        },
+        {
+          "type": "motion",
+          "d": "M96 174 A40 40 0 0 0 108 105 M114 106 L108 105 L110 111"
+        }
+      ]
+    }
+  ]
+}

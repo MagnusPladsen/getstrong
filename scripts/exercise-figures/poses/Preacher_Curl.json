@@ -1,0 +1,299 @@
+{
+  "id": "Preacher_Curl",
+  "poses": [
+    {
+      "label": "seated at the preacher bench, upper arms on the pad, arms nearly straight",
+      "ground": 184,
+      "body": {
+        "head": [
+          97,
+          67
+        ],
+        "neck": [
+          94,
+          85
+        ],
+        "hip": [
+          78,
+          134
+        ],
+        "near": {
+          "shoulder": [
+            91,
+            93
+          ],
+          "elbow": [
+            114,
+            113
+          ],
+          "hand": [
+            131,
+            136
+          ],
+          "knee": [
+            119,
+            139
+          ],
+          "ankle": [
+            112,
+            174
+          ],
+          "toes": "right"
+        },
+        "far": {
+          "hip": [
+            73,
+            134
+          ],
+          "knee": [
+            114,
+            139
+          ],
+          "ankle": [
+            107,
+            174
+          ],
+          "toes": "right"
+        }
+      },
+      "equipment": [
+        {
+          "type": "frame",
+          "points": [
+            [
+              114,
+              134
+            ],
+            [
+              132,
+              144
+            ],
+            [
+              132,
+              182
+            ]
+          ]
+        },
+        {
+          "type": "frame",
+          "points": [
+            [
+              118,
+              182
+            ],
+            [
+              146,
+              182
+            ]
+          ]
+        },
+        {
+          "type": "pad",
+          "at": [
+            90,
+            103
+          ],
+          "width": 40,
+          "height": 12,
+          "angle": 42,
+          "layer": "middle"
+        },
+        {
+          "type": "frame",
+          "points": [
+            [
+              70,
+              148
+            ],
+            [
+              70,
+              182
+            ]
+          ]
+        },
+        {
+          "type": "frame",
+          "points": [
+            [
+              56,
+              182
+            ],
+            [
+              84,
+              182
+            ]
+          ]
+        },
+        {
+          "type": "pad",
+          "at": [
+            54,
+            143
+          ],
+          "width": 38,
+          "height": 8
+        },
+        {
+          "type": "plate",
+          "at": [
+            131,
+            136
+          ]
+        }
+      ]
+    },
+    {
+      "label": "upper arms stay on the pad, bar curled up toward the shoulders",
+      "ground": 184,
+      "body": {
+        "head": [
+          97,
+          67
+        ],
+        "neck": [
+          94,
+          85
+        ],
+        "hip": [
+          78,
+          134
+        ],
+        "near": {
+          "shoulder": [
+            91,
+            93
+          ],
+          "elbow": [
+            114,
+            113
+          ],
+          "hand": [
+            120,
+            85
+          ],
+          "knee": [
+            119,
+            139
+          ],
+          "ankle": [
+            112,
+            174
+          ],
+          "toes": "right"
+        },
+        "far": {
+          "hip": [
+            73,
+            134
+          ],
+          "knee": [
+            114,
+            139
+          ],
+          "ankle": [
+            107,
+            174
+          ],
+          "toes": "right"
+        }
+      },
+      "equipment": [
+        {
+          "type": "frame",
+          "points": [
+            [
+              114,
+              134
+            ],
+            [
+              132,
+              144
+            ],
+            [
+              132,
+              182
+            ]
+          ]
+        },
+        {
+          "type": "frame",
+          "points": [
+            [
+              118,
+              182
+            ],
+            [
+              146,
+              182
+            ]
+          ]
+        },
+        {
+          "type": "pad",
+          "at": [
+            90,
+            103
+          ],
+          "width": 40,
+          "height": 12,
+          "angle": 42,
+          "layer": "middle"
+        },
+        {
+          "type": "frame",
+          "points": [
+            [
+              70,
+              148
+            ],
+            [
+              70,
+              182
+            ]
+          ]
+        },
+        {
+          "type": "frame",
+          "points": [
+            [
+              56,
+              182
+            ],
+            [
+              84,
+              182
+            ]
+          ]
+        },
+        {
+          "type": "pad",
+          "at": [
+            54,
+            143
+          ],
+          "width": 38,
+          "height": 8
+        },
+        {
+          "type": "plate",
+          "at": [
+            131,
+            136
+          ],
+          "ghost": true
+        },
+        {
+          "type": "plate",
+          "at": [
+            120,
+            85
+          ]
+        },
+        {
+          "type": "motion",
+          "d": "M134.8 144.7 A38 38 0 0 0 124.1 76.7 m4 4.5 l-4 -4.5 l5.8 -1.7"
+        }
+      ]
+    }
+  ]
+}

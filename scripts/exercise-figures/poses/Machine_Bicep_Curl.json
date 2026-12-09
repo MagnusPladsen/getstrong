@@ -1,0 +1,263 @@
+{
+  "id": "Machine_Bicep_Curl",
+  "poses": [
+    {
+      "label": "seated, upper arms on the angled pad, arms almost straight",
+      "ground": 190,
+      "body": {
+        "head": [
+          83.2,
+          71.4
+        ],
+        "neck": [
+          81.4,
+          88.3
+        ],
+        "hip": [
+          76,
+          140
+        ],
+        "near": {
+          "shoulder": [
+            82.4,
+            97.9
+          ],
+          "elbow": [
+            104.7,
+            118.0
+          ],
+          "hand": [
+            129.3,
+            133.4
+          ],
+          "knee": [
+            116.9,
+            142.9
+          ],
+          "ankle": [
+            114.4,
+            178.8
+          ],
+          "toes": "right"
+        },
+        "far": {
+          "shoulder": [
+            77.4,
+            97.9
+          ],
+          "elbow": [
+            99.7,
+            118.0
+          ],
+          "hand": [
+            124.3,
+            133.4
+          ],
+          "hip": [
+            71,
+            140
+          ],
+          "knee": [
+            111.9,
+            142.9
+          ],
+          "ankle": [
+            109.4,
+            178.8
+          ],
+          "toes": "right"
+        }
+      },
+      "equipment": [
+        {
+          "type": "pad",
+          "at": [
+            50,
+            149
+          ],
+          "width": 50,
+          "height": 9
+        },
+        {
+          "type": "frame",
+          "points": [
+            [
+              74,
+              158
+            ],
+            [
+              74,
+              190
+            ]
+          ]
+        },
+        {
+          "type": "pad",
+          "at": [
+            82.9,
+            106.4
+          ],
+          "width": 32.0,
+          "height": 9,
+          "angle": 42.0,
+          "layer": "middle"
+        },
+        {
+          "type": "frame",
+          "points": [
+            [
+              92.7,
+              131.4
+            ],
+            [
+              112.7,
+              190
+            ]
+          ]
+        },
+        {
+          "type": "bar",
+          "from": [
+            132.5,
+            128.3
+          ],
+          "to": [
+            126.1,
+            138.5
+          ]
+        }
+      ]
+    },
+    {
+      "label": "forearms curled up toward the shoulders, upper arms still on the pad",
+      "ground": 190,
+      "body": {
+        "head": [
+          83.2,
+          71.4
+        ],
+        "neck": [
+          81.4,
+          88.3
+        ],
+        "hip": [
+          76,
+          140
+        ],
+        "near": {
+          "shoulder": [
+            82.4,
+            97.9
+          ],
+          "elbow": [
+            104.7,
+            118.0
+          ],
+          "hand": [
+            93.9,
+            91.1
+          ],
+          "knee": [
+            116.9,
+            142.9
+          ],
+          "ankle": [
+            114.4,
+            178.8
+          ],
+          "toes": "right"
+        },
+        "far": {
+          "shoulder": [
+            77.4,
+            97.9
+          ],
+          "elbow": [
+            99.7,
+            118.0
+          ],
+          "hand": [
+            88.9,
+            91.1
+          ],
+          "hip": [
+            71,
+            140
+          ],
+          "knee": [
+            111.9,
+            142.9
+          ],
+          "ankle": [
+            109.4,
+            178.8
+          ],
+          "toes": "right"
+        }
+      },
+      "equipment": [
+        {
+          "type": "pad",
+          "at": [
+            50,
+            149
+          ],
+          "width": 50,
+          "height": 9
+        },
+        {
+          "type": "frame",
+          "points": [
+            [
+              74,
+              158
+            ],
+            [
+              74,
+              190
+            ]
+          ]
+        },
+        {
+          "type": "pad",
+          "at": [
+            82.9,
+            106.4
+          ],
+          "width": 32.0,
+          "height": 9,
+          "angle": 42.0,
+          "layer": "middle"
+        },
+        {
+          "type": "frame",
+          "points": [
+            [
+              92.7,
+              131.4
+            ],
+            [
+              112.7,
+              190
+            ]
+          ]
+        },
+        {
+          "type": "bar",
+          "from": [
+            88.3,
+            93.4
+          ],
+          "to": [
+            99.4,
+            88.9
+          ]
+        },
+        {
+          "type": "motion",
+          "d": "M139.4 138.0 A40 40 0 0 0 97.8 78.6 M102.9 72.9 L97.8 78.6 L104.5 82.3"
+        }
+      ]
+    }
+  ]
+}

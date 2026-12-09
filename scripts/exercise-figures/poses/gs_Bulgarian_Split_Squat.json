@@ -1,0 +1,93 @@
+{
+  "id": "gs_Bulgarian_Split_Squat",
+  "poses": [
+    {
+      "label": "standing on the front leg, back foot laces-down on a bench",
+      "ground": 190,
+      "body": {
+        "head": [104, 37],
+        "neck": [104, 54],
+        "hip": [104, 106],
+        "near": {
+          "shoulder": [104, 63.5],
+          "elbow": [101.5, 93.5],
+          "hand": [105, 122],
+          "knee": [119.5, 144],
+          "ankle": [118, 180],
+          "toes": "right"
+        },
+        "far": {
+          "shoulder": [100, 63.5],
+          "elbow": [97.5, 93.5],
+          "hand": [101, 122],
+          "hip": [100, 106],
+          "knee": [84.5, 144],
+          "ankle": [50, 133],
+          "toes": "left"
+        }
+      },
+      "equipment": [
+        {
+          "type": "bench",
+          "at": [24, 150],
+          "width": 44,
+          "height": 40
+        },
+        {
+          "type": "dumbbell",
+          "at": [101, 126],
+          "far": true,
+          "layer": "back"
+        },
+        {
+          "type": "dumbbell",
+          "at": [105, 126]
+        }
+      ]
+    },
+    {
+      "label": "lowered straight down until the front thigh is level, back knee near the floor",
+      "ground": 190,
+      "body": {
+        "head": [99, 75.5],
+        "neck": [97.5, 92.5],
+        "hip": [92, 144],
+        "near": {
+          "shoulder": [96.5, 101.5],
+          "elbow": [93.5, 131.5],
+          "hand": [97, 160.5],
+          "knee": [133, 146.5],
+          "ankle": [120, 180],
+          "toes": "right"
+        },
+        "far": {
+          "shoulder": [92.5, 101.5],
+          "elbow": [89.5, 131.5],
+          "hand": [93, 160.5],
+          "hip": [88, 144],
+          "knee": [55, 168.5],
+          "ankle": [50, 133],
+          "toes": "left"
+        }
+      },
+      "equipment": [
+        {
+          "type": "bench",
+          "at": [24, 150],
+          "width": 44,
+          "height": 40
+        },
+        {
+          "type": "dumbbell",
+          "at": [93, 164.5],
+          "far": true,
+          "layer": "back"
+        },
+        {
+          "type": "dumbbell",
+          "at": [97, 164.5]
+        }
+      ]
+    }
+  ]
+}

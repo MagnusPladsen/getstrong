@@ -1,0 +1,163 @@
+{
+  "id": "Barbell_Shrug",
+  "poses": [
+    {
+      "label": "standing tall, arms straight holding the bar at the thighs",
+      "ground": 190,
+      "body": {
+        "head": [
+          100,
+          34
+        ],
+        "neck": [
+          100,
+          52
+        ],
+        "hip": [
+          100,
+          104
+        ],
+        "near": {
+          "shoulder": [
+            100,
+            61
+          ],
+          "elbow": [
+            98,
+            91
+          ],
+          "hand": [
+            103,
+            120
+          ],
+          "knee": [
+            106,
+            145
+          ],
+          "ankle": [
+            100,
+            180
+          ],
+          "toes": "right"
+        },
+        "far": {
+          "shoulder": [
+            95,
+            61
+          ],
+          "elbow": [
+            93,
+            91
+          ],
+          "hand": [
+            98,
+            120
+          ],
+          "hip": [
+            95,
+            104
+          ],
+          "knee": [
+            101,
+            145
+          ],
+          "ankle": [
+            95,
+            180
+          ],
+          "toes": "right"
+        }
+      },
+      "equipment": [
+        {
+          "type": "plate",
+          "at": [
+            103,
+            120
+          ]
+        }
+      ]
+    },
+    {
+      "label": "shoulders shrugged straight up toward the ears, arms still straight",
+      "ground": 190,
+      "body": {
+        "head": [
+          100,
+          34
+        ],
+        "neck": [
+          100,
+          52
+        ],
+        "hip": [
+          100,
+          104
+        ],
+        "near": {
+          "shoulder": [
+            100,
+            53
+          ],
+          "elbow": [
+            98,
+            83
+          ],
+          "hand": [
+            103,
+            112
+          ],
+          "knee": [
+            106,
+            145
+          ],
+          "ankle": [
+            100,
+            180
+          ],
+          "toes": "right"
+        },
+        "far": {
+          "shoulder": [
+            95,
+            53
+          ],
+          "elbow": [
+            93,
+            83
+          ],
+          "hand": [
+            98,
+            112
+          ],
+          "hip": [
+            95,
+            104
+          ],
+          "knee": [
+            101,
+            145
+          ],
+          "ankle": [
+            95,
+            180
+          ],
+          "toes": "right"
+        }
+      },
+      "equipment": [
+        {
+          "type": "plate",
+          "at": [
+            103,
+            112
+          ]
+        },
+        {
+          "type": "motion",
+          "d": "M134 72 l0 -18 m-5 5 l5 -5 l5 5"
+        }
+      ]
+    }
+  ]
+}

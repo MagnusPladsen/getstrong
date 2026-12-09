@@ -1,0 +1,143 @@
+{
+  "id": "Barbell_Squat",
+  "poses": [
+    {
+      "label": "standing tall with the bar on the upper back",
+      "ground": 190,
+      "body": {
+        "head": [
+          100,
+          34
+        ],
+        "neck": [
+          100,
+          52
+        ],
+        "hip": [
+          100,
+          104
+        ],
+        "near": {
+          "shoulder": [
+            100,
+            62
+          ],
+          "elbow": [
+            84,
+            77
+          ],
+          "hand": [
+            94,
+            63
+          ],
+          "knee": [
+            103,
+            145
+          ],
+          "ankle": [
+            100,
+            180
+          ],
+          "toes": "right"
+        },
+        "far": {
+          "hip": [
+            95,
+            104
+          ],
+          "knee": [
+            98,
+            145
+          ],
+          "ankle": [
+            95,
+            180
+          ],
+          "toes": "right"
+        }
+      },
+      "equipment": [
+        {
+          "type": "plate",
+          "at": [
+            94,
+            63
+          ]
+        }
+      ]
+    },
+    {
+      "label": "hips back and down until the thighs are level",
+      "ground": 190,
+      "body": {
+        "head": [
+          114,
+          79
+        ],
+        "neck": [
+          107,
+          93
+        ],
+        "hip": [
+          82,
+          139
+        ],
+        "near": {
+          "shoulder": [
+            105,
+            101
+          ],
+          "elbow": [
+            89,
+            116
+          ],
+          "hand": [
+            100,
+            104
+          ],
+          "knee": [
+            122,
+            147
+          ],
+          "ankle": [
+            100,
+            180
+          ],
+          "toes": "right"
+        },
+        "far": {
+          "hip": [
+            77,
+            139
+          ],
+          "knee": [
+            117,
+            147
+          ],
+          "ankle": [
+            95,
+            180
+          ],
+          "toes": "right"
+        }
+      },
+      "equipment": [
+        {
+          "type": "plate",
+          "at": [
+            94,
+            63
+          ],
+          "ghost": true
+        },
+        {
+          "type": "plate",
+          "at": [
+            100,
+            104
+          ]
+        }
+      ]
+    }
+  ]
+}

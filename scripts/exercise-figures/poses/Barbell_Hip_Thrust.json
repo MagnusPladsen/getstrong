@@ -1,0 +1,185 @@
+{
+  "id": "Barbell_Hip_Thrust",
+  "poses": [
+    {
+      "label": "upper back against the bench, hips on the floor, bar over the hips",
+      "ground": 176,
+      "body": {
+        "head": [
+          38,
+          117
+        ],
+        "neck": [
+          52,
+          128
+        ],
+        "hip": [
+          87,
+          167
+        ],
+        "near": {
+          "shoulder": [
+            58,
+            135
+          ],
+          "elbow": [
+            60,
+            165
+          ],
+          "hand": [
+            84,
+            148
+          ],
+          "knee": [
+            121,
+            145
+          ],
+          "ankle": [
+            150,
+            166
+          ],
+          "toes": "right"
+        },
+        "far": {
+          "shoulder": [
+            62,
+            132
+          ],
+          "elbow": [
+            64,
+            162
+          ],
+          "hand": [
+            88,
+            145
+          ],
+          "hip": [
+            91,
+            164
+          ],
+          "knee": [
+            125,
+            142
+          ],
+          "ankle": [
+            154,
+            163
+          ],
+          "toes": "right"
+        }
+      },
+      "equipment": [
+        {
+          "type": "bench",
+          "at": [
+            14,
+            150
+          ],
+          "width": 46,
+          "height": 26
+        },
+        {
+          "type": "plate",
+          "at": [
+            84,
+            148
+          ]
+        }
+      ]
+    },
+    {
+      "label": "hips driven up until the torso and thighs are level",
+      "ground": 176,
+      "body": {
+        "head": [
+          37,
+          124
+        ],
+        "neck": [
+          54,
+          130
+        ],
+        "hip": [
+          106,
+          132
+        ],
+        "near": {
+          "shoulder": [
+            63,
+            130
+          ],
+          "elbow": [
+            90,
+            142
+          ],
+          "hand": [
+            102,
+            116
+          ],
+          "knee": [
+            147,
+            130
+          ],
+          "ankle": [
+            150,
+            166
+          ],
+          "toes": "right"
+        },
+        "far": {
+          "shoulder": [
+            67,
+            127
+          ],
+          "elbow": [
+            94,
+            139
+          ],
+          "hand": [
+            106,
+            113
+          ],
+          "hip": [
+            110,
+            129
+          ],
+          "knee": [
+            151,
+            127
+          ],
+          "ankle": [
+            154,
+            163
+          ],
+          "toes": "right"
+        }
+      },
+      "equipment": [
+        {
+          "type": "bench",
+          "at": [
+            14,
+            150
+          ],
+          "width": 46,
+          "height": 26
+        },
+        {
+          "type": "plate",
+          "at": [
+            84,
+            148
+          ],
+          "ghost": true
+        },
+        {
+          "type": "plate",
+          "at": [
+            102,
+            116
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,59 @@
+{
+  "id": "Mountain_Climbers",
+  "poses": [
+    {
+      "label": "push-up position, one knee pulled in under the chest",
+      "ground": 180,
+      "scale": 0.85,
+      "body": {
+        "head": [163, 106],
+        "neck": [147, 111],
+        "hip": [100, 135],
+        "near": {
+          "shoulder": [139, 115],
+          "elbow": [135, 145],
+          "hand": [139, 174],
+          "knee": [141, 137],
+          "ankle": [116, 163],
+          "toes": "right"
+        },
+        "far": {
+          "shoulder": [142, 112],
+          "elbow": [138, 142],
+          "hand": [142, 171],
+          "hip": [103, 132],
+          "knee": [65, 147],
+          "ankle": [35, 167],
+          "toes": "right"
+        }
+      }
+    },
+    {
+      "label": "legs switched, the other knee pulled in",
+      "ground": 180,
+      "scale": 0.85,
+      "body": {
+        "head": [163, 106],
+        "neck": [147, 111],
+        "hip": [100, 135],
+        "near": {
+          "shoulder": [139, 115],
+          "elbow": [135, 145],
+          "hand": [139, 174],
+          "knee": [62, 150],
+          "ankle": [32, 170],
+          "toes": "right"
+        },
+        "far": {
+          "shoulder": [142, 112],
+          "elbow": [138, 142],
+          "hand": [142, 171],
+          "hip": [103, 132],
+          "knee": [144, 134],
+          "ankle": [119, 160],
+          "toes": "right"
+        }
+      }
+    }
+  ]
+}

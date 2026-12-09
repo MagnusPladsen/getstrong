@@ -1,0 +1,167 @@
+{
+  "id": "Barbell_Deadlift",
+  "poses": [
+    {
+      "label": "hips back, back flat, hands gripping the bar on the floor",
+      "ground": 190,
+      "body": {
+        "head": [
+          131,
+          96
+        ],
+        "neck": [
+          114,
+          102
+        ],
+        "hip": [
+          70,
+          130
+        ],
+        "near": {
+          "shoulder": [
+            106,
+            107
+          ],
+          "elbow": [
+            109,
+            136
+          ],
+          "hand": [
+            106,
+            165
+          ],
+          "knee": [
+            108,
+            145
+          ],
+          "ankle": [
+            100,
+            180
+          ],
+          "toes": "right"
+        },
+        "far": {
+          "shoulder": [
+            101,
+            107
+          ],
+          "elbow": [
+            104,
+            136
+          ],
+          "hand": [
+            101,
+            165
+          ],
+          "hip": [
+            65,
+            130
+          ],
+          "knee": [
+            103,
+            145
+          ],
+          "ankle": [
+            95,
+            180
+          ],
+          "toes": "right"
+        }
+      },
+      "equipment": [
+        {
+          "type": "plate",
+          "at": [
+            106,
+            165
+          ]
+        }
+      ]
+    },
+    {
+      "label": "standing tall, bar locked out at the thighs",
+      "ground": 190,
+      "body": {
+        "head": [
+          100,
+          34
+        ],
+        "neck": [
+          100,
+          52
+        ],
+        "hip": [
+          100,
+          104
+        ],
+        "near": {
+          "shoulder": [
+            100,
+            61
+          ],
+          "elbow": [
+            99,
+            91
+          ],
+          "hand": [
+            104,
+            120
+          ],
+          "knee": [
+            106,
+            145
+          ],
+          "ankle": [
+            100,
+            180
+          ],
+          "toes": "right"
+        },
+        "far": {
+          "shoulder": [
+            95,
+            61
+          ],
+          "elbow": [
+            94,
+            91
+          ],
+          "hand": [
+            99,
+            120
+          ],
+          "hip": [
+            95,
+            104
+          ],
+          "knee": [
+            101,
+            145
+          ],
+          "ankle": [
+            95,
+            180
+          ],
+          "toes": "right"
+        }
+      },
+      "equipment": [
+        {
+          "type": "plate",
+          "at": [
+            106,
+            165
+          ],
+          "ghost": true
+        },
+        {
+          "type": "plate",
+          "at": [
+            104,
+            120
+          ]
+        }
+      ]
+    }
+  ]
+}

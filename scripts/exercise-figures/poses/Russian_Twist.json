@@ -1,0 +1,63 @@
+{
+  "id": "Russian_Twist",
+  "poses": [
+    {
+      "label": "sitting leaned back in a V, knees bent, arms straight out in front",
+      "ground": 186,
+      "body": {
+        "head": [56.4, 115.4],
+        "neck": [62.2, 131.4],
+        "hip": [92, 174],
+        "near": {
+          "shoulder": [67.9, 139.6],
+          "elbow": [92.5, 122.4],
+          "hand": [116.2, 105.8],
+          "knee": [126, 151.1],
+          "ankle": [152, 176],
+          "toes": "right"
+        },
+        "far": {
+          "shoulder": [63.9, 139.6],
+          "elbow": [87.9, 121.5],
+          "hand": [111, 104.1],
+          "hip": [88, 174],
+          "knee": [121.6, 150.5],
+          "ankle": [147, 176],
+          "toes": "right"
+        }
+      }
+    },
+    {
+      "label": "torso twisted to one side, hands brought down beside the hip",
+      "ground": 186,
+      "body": {
+        "head": [56.4, 115.4],
+        "neck": [62.2, 131.4],
+        "hip": [92, 174],
+        "near": {
+          "shoulder": [67.9, 139.6],
+          "elbow": [96.7, 147.9],
+          "hand": [104, 176],
+          "knee": [126, 151.1],
+          "ankle": [152, 176],
+          "toes": "right"
+        },
+        "far": {
+          "shoulder": [63.9, 139.6],
+          "elbow": [93.3, 145.4],
+          "hand": [98, 174],
+          "hip": [88, 174],
+          "knee": [121.6, 150.5],
+          "ankle": [147, 176],
+          "toes": "right"
+        }
+      },
+      "equipment": [
+        {
+          "type": "motion",
+          "d": "M128 104 Q140 150 114 172 M120.9 170.8 L114 172 L116.4 165.4"
+        }
+      ]
+    }
+  ]
+}

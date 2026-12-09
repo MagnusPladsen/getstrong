@@ -1,0 +1,221 @@
+{
+  "id": "Standing_Calf_Raises",
+  "poses": [
+    {
+      "label": "standing under the shoulder pads, heels dropped below the block",
+      "ground": 190,
+      "body": {
+        "head": [
+          100,
+          27
+        ],
+        "neck": [
+          100,
+          44
+        ],
+        "hip": [
+          100,
+          96
+        ],
+        "near": {
+          "shoulder": [
+            100,
+            53
+          ],
+          "elbow": [
+            130,
+            58
+          ],
+          "hand": [
+            106,
+            41
+          ],
+          "knee": [
+            106,
+            137
+          ],
+          "ankle": [
+            100,
+            172
+          ],
+          "toes": "right"
+        },
+        "far": {
+          "shoulder": [
+            95,
+            53
+          ],
+          "elbow": [
+            125,
+            58
+          ],
+          "hand": [
+            101,
+            41
+          ],
+          "hip": [
+            95,
+            96
+          ],
+          "knee": [
+            101,
+            137
+          ],
+          "ankle": [
+            95,
+            172
+          ],
+          "toes": "right"
+        }
+      },
+      "equipment": [
+        {
+          "type": "box",
+          "at": [
+            106,
+            174
+          ],
+          "width": 30,
+          "height": 16
+        },
+        {
+          "type": "frame",
+          "points": [
+            [
+              60,
+              190
+            ],
+            [
+              60,
+              40
+            ],
+            [
+              90,
+              40
+            ]
+          ]
+        },
+        {
+          "type": "pad",
+          "at": [
+            86,
+            36
+          ],
+          "width": 26,
+          "height": 9,
+          "layer": "front"
+        }
+      ]
+    },
+    {
+      "label": "up on the toes, heels raised as high as possible",
+      "ground": 190,
+      "body": {
+        "head": [
+          100,
+          21
+        ],
+        "neck": [
+          100,
+          38
+        ],
+        "hip": [
+          100,
+          90
+        ],
+        "near": {
+          "shoulder": [
+            100,
+            47
+          ],
+          "elbow": [
+            130,
+            52
+          ],
+          "hand": [
+            106,
+            35
+          ],
+          "knee": [
+            106,
+            131
+          ],
+          "ankle": [
+            100,
+            166
+          ],
+          "toes": "right"
+        },
+        "far": {
+          "shoulder": [
+            95,
+            47
+          ],
+          "elbow": [
+            125,
+            52
+          ],
+          "hand": [
+            101,
+            35
+          ],
+          "hip": [
+            95,
+            90
+          ],
+          "knee": [
+            101,
+            131
+          ],
+          "ankle": [
+            95,
+            166
+          ],
+          "toes": "right"
+        }
+      },
+      "equipment": [
+        {
+          "type": "box",
+          "at": [
+            106,
+            174
+          ],
+          "width": 30,
+          "height": 16
+        },
+        {
+          "type": "frame",
+          "points": [
+            [
+              60,
+              190
+            ],
+            [
+              60,
+              40
+            ],
+            [
+              90,
+              34
+            ]
+          ]
+        },
+        {
+          "type": "pad",
+          "at": [
+            86,
+            30
+          ],
+          "width": 26,
+          "height": 9,
+          "layer": "front"
+        },
+        {
+          "type": "motion",
+          "d": "M80 182 L80 160 m-5 6 l5 -6 l5 6"
+        }
+      ]
+    }
+  ]
+}

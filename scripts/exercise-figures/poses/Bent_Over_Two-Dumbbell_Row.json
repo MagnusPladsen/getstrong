@@ -1,0 +1,85 @@
+{
+  "id": "Bent_Over_Two-Dumbbell_Row",
+  "poses": [
+    {
+      "label": "bent over with a flat back, dumbbells hanging at arm length",
+      "ground": 190,
+      "body": {
+        "head": [137.5, 89],
+        "neck": [122, 96.5],
+        "hip": [72, 111],
+        "near": {
+          "shoulder": [113, 99.5],
+          "elbow": [105.5, 128.5],
+          "hand": [114, 156],
+          "knee": [96.5, 144],
+          "ankle": [97, 180],
+          "toes": "right"
+        },
+        "far": {
+          "shoulder": [108, 99.5],
+          "elbow": [100.5, 128.5],
+          "hand": [109, 156],
+          "hip": [67, 111],
+          "knee": [91.5, 144],
+          "ankle": [92, 180],
+          "toes": "right"
+        }
+      },
+      "equipment": [
+        {
+          "type": "dumbbell",
+          "at": [109, 160],
+          "far": true,
+          "layer": "back"
+        },
+        {
+          "type": "dumbbell",
+          "at": [114, 160]
+        }
+      ]
+    },
+    {
+      "label": "dumbbells rowed up to the waist, elbows driven back",
+      "ground": 190,
+      "body": {
+        "head": [137.5, 89],
+        "neck": [122, 96.5],
+        "hip": [72, 111],
+        "near": {
+          "shoulder": [113, 99.5],
+          "elbow": [83, 98],
+          "hand": [103, 119],
+          "knee": [96.5, 144],
+          "ankle": [97, 180],
+          "toes": "right"
+        },
+        "far": {
+          "shoulder": [108, 99.5],
+          "elbow": [78, 98],
+          "hand": [98, 119],
+          "hip": [67, 111],
+          "knee": [91.5, 144],
+          "ankle": [92, 180],
+          "toes": "right"
+        }
+      },
+      "equipment": [
+        {
+          "type": "dumbbell",
+          "at": [98, 123],
+          "far": true,
+          "layer": "back"
+        },
+        {
+          "type": "dumbbell",
+          "at": [103, 123]
+        },
+        {
+          "type": "motion",
+          "d": "M136 158 Q138 132 118 118 M125 118 L118 118 L120.5 124.5"
+        }
+      ]
+    }
+  ]
+}

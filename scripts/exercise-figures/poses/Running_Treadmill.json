@@ -1,0 +1,197 @@
+{
+  "id": "Running_Treadmill",
+  "poses": [
+    {
+      "label": "running stride: near knee driving forward, far leg pushing off",
+      "ground": 190,
+      "body": {
+        "head": [
+          106,
+          34
+        ],
+        "neck": [
+          103,
+          51
+        ],
+        "hip": [
+          96,
+          102
+        ],
+        "near": {
+          "shoulder": [
+            102,
+            59
+          ],
+          "elbow": [
+            86,
+            85
+          ],
+          "hand": [
+            100,
+            110
+          ],
+          "knee": [
+            115,
+            138
+          ],
+          "ankle": [
+            109,
+            174
+          ],
+          "toes": "right"
+        },
+        "far": {
+          "shoulder": [
+            97,
+            59
+          ],
+          "elbow": [
+            111,
+            86
+          ],
+          "hand": [
+            130,
+            64
+          ],
+          "hip": [
+            91,
+            102
+          ],
+          "knee": [
+            72,
+            138
+          ],
+          "ankle": [
+            36,
+            141
+          ],
+          "toes": "right"
+        }
+      },
+      "equipment": [
+        {
+          "type": "box",
+          "at": [
+            28,
+            180
+          ],
+          "width": 128,
+          "height": 9
+        },
+        {
+          "type": "frame",
+          "points": [
+            [
+              150,
+              180
+            ],
+            [
+              162,
+              92
+            ],
+            [
+              150,
+              84
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "label": "next stride: far knee forward, near leg pushing off",
+      "ground": 190,
+      "body": {
+        "head": [
+          106,
+          34
+        ],
+        "neck": [
+          103,
+          51
+        ],
+        "hip": [
+          96,
+          102
+        ],
+        "near": {
+          "shoulder": [
+            102,
+            59
+          ],
+          "elbow": [
+            116,
+            86
+          ],
+          "hand": [
+            135,
+            64
+          ],
+          "knee": [
+            77,
+            138
+          ],
+          "ankle": [
+            41,
+            141
+          ],
+          "toes": "right"
+        },
+        "far": {
+          "shoulder": [
+            97,
+            59
+          ],
+          "elbow": [
+            81,
+            85
+          ],
+          "hand": [
+            95,
+            110
+          ],
+          "hip": [
+            91,
+            102
+          ],
+          "knee": [
+            110,
+            138
+          ],
+          "ankle": [
+            104,
+            174
+          ],
+          "toes": "right"
+        }
+      },
+      "equipment": [
+        {
+          "type": "box",
+          "at": [
+            28,
+            180
+          ],
+          "width": 128,
+          "height": 9
+        },
+        {
+          "type": "frame",
+          "points": [
+            [
+              150,
+              180
+            ],
+            [
+              162,
+              92
+            ],
+            [
+              150,
+              84
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}

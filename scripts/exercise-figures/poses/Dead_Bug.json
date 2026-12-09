@@ -1,0 +1,63 @@
+{
+  "id": "Dead_Bug",
+  "poses": [
+    {
+      "label": "on the back, arms straight up, hips and knees bent to 90 degrees",
+      "ground": 172,
+      "body": {
+        "head": [37, 159.8],
+        "neck": [54, 160.1],
+        "hip": [106, 161],
+        "near": {
+          "shoulder": [64, 160.3],
+          "elbow": [64, 130.3],
+          "hand": [64, 101.3],
+          "knee": [107.4, 120],
+          "ankle": [143.4, 120],
+          "toes": "up"
+        },
+        "far": {
+          "shoulder": [68, 157.3],
+          "elbow": [68, 127.3],
+          "hand": [68, 98.3],
+          "hip": [110, 158],
+          "knee": [111.4, 117],
+          "ankle": [147.4, 117],
+          "toes": "up"
+        }
+      }
+    },
+    {
+      "label": "one leg straightened out low and the opposite arm reached back overhead",
+      "ground": 172,
+      "body": {
+        "head": [37, 159.8],
+        "neck": [54, 160.1],
+        "hip": [106, 161],
+        "near": {
+          "shoulder": [64, 160.3],
+          "elbow": [64, 130.3],
+          "hand": [64, 101.3],
+          "knee": [145.8, 151.1],
+          "ankle": [180.7, 142.4],
+          "toes": "up"
+        },
+        "far": {
+          "shoulder": [68, 157.3],
+          "elbow": [45, 138],
+          "hand": [19.9, 123.5],
+          "hip": [110, 158],
+          "knee": [111.4, 117],
+          "ankle": [147.4, 117],
+          "toes": "up"
+        }
+      },
+      "equipment": [
+        {
+          "type": "motion",
+          "d": "M150 104 Q172 106 176 122 M177.9 115.3 L176 122 L171.1 117"
+        }
+      ]
+    }
+  ]
+}

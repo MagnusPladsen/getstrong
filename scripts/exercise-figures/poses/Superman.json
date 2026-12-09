@@ -1,0 +1,59 @@
+{
+  "id": "Superman",
+  "poses": [
+    {
+      "label": "lying face down, arms stretched out in front",
+      "ground": 170,
+      "scale": 0.8,
+      "body": {
+        "head": [161, 159],
+        "neck": [144, 159],
+        "hip": [92, 159],
+        "near": {
+          "shoulder": [135, 159],
+          "elbow": [165, 163],
+          "hand": [193, 160],
+          "knee": [51, 164],
+          "ankle": [16, 160],
+          "toes": "left"
+        },
+        "far": {
+          "shoulder": [138, 156],
+          "elbow": [168, 160],
+          "hand": [196, 157],
+          "hip": [95, 156],
+          "knee": [54, 161],
+          "ankle": [19, 157],
+          "toes": "left"
+        }
+      }
+    },
+    {
+      "label": "arms, chest and legs lifted off the floor",
+      "ground": 170,
+      "scale": 0.8,
+      "body": {
+        "head": [161, 137],
+        "neck": [146, 145],
+        "hip": [96, 159],
+        "near": {
+          "shoulder": [137, 147],
+          "elbow": [166, 139],
+          "hand": [191, 123],
+          "knee": [58, 144],
+          "ankle": [22, 138],
+          "toes": "left"
+        },
+        "far": {
+          "shoulder": [140, 144],
+          "elbow": [169, 136],
+          "hand": [194, 120],
+          "hip": [99, 156],
+          "knee": [61, 141],
+          "ankle": [25, 135],
+          "toes": "left"
+        }
+      }
+    }
+  ]
+}

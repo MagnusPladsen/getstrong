@@ -1,0 +1,307 @@
+{
+  "id": "Seated_Leg_Curl",
+  "poses": [
+    {
+      "label": "seated, legs straight out with the calves on the roller",
+      "ground": 190,
+      "body": {
+        "head": [
+          56,
+          60
+        ],
+        "neck": [
+          59,
+          77
+        ],
+        "hip": [
+          66,
+          128
+        ],
+        "near": {
+          "shoulder": [
+            60,
+            85
+          ],
+          "elbow": [
+            54,
+            115
+          ],
+          "hand": [
+            82,
+            124
+          ],
+          "knee": [
+            107,
+            128
+          ],
+          "ankle": [
+            143,
+            131
+          ],
+          "toes": "right"
+        },
+        "far": {
+          "shoulder": [
+            55,
+            85
+          ],
+          "elbow": [
+            49,
+            115
+          ],
+          "hand": [
+            77,
+            124
+          ],
+          "hip": [
+            70,
+            125
+          ],
+          "knee": [
+            111,
+            125
+          ],
+          "ankle": [
+            147,
+            125
+          ],
+          "toes": "right"
+        }
+      },
+      "equipment": [
+        {
+          "type": "pad",
+          "at": [
+            44,
+            137
+          ],
+          "width": 50,
+          "height": 9
+        },
+        {
+          "type": "frame",
+          "points": [
+            [
+              68,
+              190
+            ],
+            [
+              68,
+              146
+            ]
+          ]
+        },
+        {
+          "type": "pad",
+          "at": [
+            46,
+            66
+          ],
+          "width": 9,
+          "height": 70,
+          "angle": -8
+        },
+        {
+          "type": "frame",
+          "points": [
+            [
+              82,
+              124
+            ],
+            [
+              82,
+              146
+            ]
+          ],
+          "layer": "back"
+        },
+        {
+          "type": "frame",
+          "points": [
+            [
+              107,
+              132
+            ],
+            [
+              132,
+              140
+            ]
+          ],
+          "layer": "back"
+        },
+        {
+          "type": "ball",
+          "at": [
+            132,
+            140
+          ],
+          "radius": 6,
+          "layer": "middle"
+        },
+        {
+          "type": "pad",
+          "at": [
+            83,
+            109
+          ],
+          "width": 24,
+          "height": 9,
+          "layer": "front"
+        }
+      ]
+    },
+    {
+      "label": "knees bent, roller pulled down and back under the seat",
+      "ground": 190,
+      "body": {
+        "head": [
+          56,
+          60
+        ],
+        "neck": [
+          59,
+          77
+        ],
+        "hip": [
+          66,
+          128
+        ],
+        "near": {
+          "shoulder": [
+            60,
+            85
+          ],
+          "elbow": [
+            54,
+            115
+          ],
+          "hand": [
+            82,
+            124
+          ],
+          "knee": [
+            107,
+            128
+          ],
+          "ankle": [
+            94,
+            161
+          ],
+          "toes": "right"
+        },
+        "far": {
+          "shoulder": [
+            55,
+            85
+          ],
+          "elbow": [
+            49,
+            115
+          ],
+          "hand": [
+            77,
+            124
+          ],
+          "hip": [
+            70,
+            125
+          ],
+          "knee": [
+            111,
+            125
+          ],
+          "ankle": [
+            100,
+            159
+          ],
+          "toes": "right"
+        }
+      },
+      "equipment": [
+        {
+          "type": "pad",
+          "at": [
+            44,
+            137
+          ],
+          "width": 50,
+          "height": 9
+        },
+        {
+          "type": "frame",
+          "points": [
+            [
+              68,
+              190
+            ],
+            [
+              68,
+              146
+            ]
+          ]
+        },
+        {
+          "type": "pad",
+          "at": [
+            46,
+            66
+          ],
+          "width": 9,
+          "height": 70,
+          "angle": -8
+        },
+        {
+          "type": "frame",
+          "points": [
+            [
+              82,
+              124
+            ],
+            [
+              82,
+              146
+            ]
+          ],
+          "layer": "back"
+        },
+        {
+          "type": "frame",
+          "points": [
+            [
+              107,
+              132
+            ],
+            [
+              88,
+              148
+            ]
+          ],
+          "layer": "back"
+        },
+        {
+          "type": "ball",
+          "at": [
+            88,
+            148
+          ],
+          "radius": 6,
+          "layer": "middle"
+        },
+        {
+          "type": "pad",
+          "at": [
+            83,
+            109
+          ],
+          "width": 24,
+          "height": 9,
+          "layer": "front"
+        },
+        {
+          "type": "motion",
+          "d": "M151 140 A46 46 0 0 1 103 174 M108 178 L103 174 L109 170"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,213 @@
+{
+  "id": "Face_Pull",
+  "poses": [
+    {
+      "label": "facing the high pulley, arms straight holding the rope",
+      "ground": 190,
+      "body": {
+        "head": [
+          84,
+          35
+        ],
+        "neck": [
+          84,
+          52
+        ],
+        "hip": [
+          84,
+          104
+        ],
+        "near": {
+          "shoulder": [
+            84,
+            61
+          ],
+          "elbow": [
+            109.2,
+            44.7
+          ],
+          "hand": [
+            138,
+            48
+          ],
+          "knee": [
+            90.2,
+            144.5
+          ],
+          "ankle": [
+            84,
+            180
+          ],
+          "toes": "right"
+        },
+        "far": {
+          "shoulder": [
+            79,
+            61
+          ],
+          "elbow": [
+            104.2,
+            44.7
+          ],
+          "hand": [
+            133,
+            48
+          ],
+          "hip": [
+            79,
+            104
+          ],
+          "knee": [
+            85.2,
+            144.5
+          ],
+          "ankle": [
+            79,
+            180
+          ],
+          "toes": "right"
+        }
+      },
+      "equipment": [
+        {
+          "type": "frame",
+          "points": [
+            [
+              176,
+              190
+            ],
+            [
+              176,
+              22
+            ]
+          ]
+        },
+        {
+          "type": "pulley",
+          "at": [
+            168,
+            40
+          ]
+        },
+        {
+          "type": "cable",
+          "from": [
+            168,
+            40
+          ],
+          "to": [
+            138,
+            48
+          ],
+          "layer": "front"
+        }
+      ]
+    },
+    {
+      "label": "rope pulled to the face, elbows high and wide",
+      "ground": 190,
+      "body": {
+        "head": [
+          84,
+          35
+        ],
+        "neck": [
+          84,
+          52
+        ],
+        "hip": [
+          84,
+          104
+        ],
+        "near": {
+          "shoulder": [
+            84,
+            61
+          ],
+          "elbow": [
+            72,
+            57
+          ],
+          "hand": [
+            96.3,
+            41.2
+          ],
+          "knee": [
+            90.2,
+            144.5
+          ],
+          "ankle": [
+            84,
+            180
+          ],
+          "toes": "right"
+        },
+        "far": {
+          "shoulder": [
+            79,
+            61
+          ],
+          "elbow": [
+            67,
+            57
+          ],
+          "hand": [
+            91.3,
+            41.2
+          ],
+          "hip": [
+            79,
+            104
+          ],
+          "knee": [
+            85.2,
+            144.5
+          ],
+          "ankle": [
+            79,
+            180
+          ],
+          "toes": "right"
+        }
+      },
+      "equipment": [
+        {
+          "type": "frame",
+          "points": [
+            [
+              176,
+              190
+            ],
+            [
+              176,
+              22
+            ]
+          ]
+        },
+        {
+          "type": "pulley",
+          "at": [
+            168,
+            40
+          ]
+        },
+        {
+          "type": "cable",
+          "from": [
+            168,
+            40
+          ],
+          "to": [
+            96.3,
+            41.2
+          ],
+          "layer": "front"
+        },
+        {
+          "type": "motion",
+          "d": "M150 62 Q130 66 112 56 M118 55.9 L112 56 L115.1 61.1"
+        }
+      ]
+    }
+  ]
+}

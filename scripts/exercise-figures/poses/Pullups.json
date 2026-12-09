@@ -1,0 +1,77 @@
+{
+  "id": "Pullups",
+  "poses": [
+    {
+      "label": "hanging from the bar, palms facing forward, arms straight",
+      "scale": 0.82,
+      "body": {
+        "head": [100.4, 54],
+        "neck": [99.8, 71],
+        "hip": [98, 123],
+        "near": {
+          "shoulder": [99.5, 81],
+          "elbow": [105.7, 51.7],
+          "hand": [105.9, 22.7],
+          "knee": [94.4, 163.8],
+          "ankle": [60.6, 176.2],
+          "toes": "none"
+        },
+        "far": {
+          "shoulder": [94.5, 81],
+          "elbow": [100.7, 51.7],
+          "hand": [100.9, 22.7],
+          "hip": [93, 123],
+          "knee": [87.3, 163.6],
+          "ankle": [52.9, 174.1],
+          "toes": "none"
+        }
+      },
+      "equipment": [
+        {
+          "type": "bar",
+          "from": [64, 20],
+          "to": [150, 20],
+          "layer": "back"
+        }
+      ]
+    },
+    {
+      "label": "pulled up until the chin is over the bar, elbows down and back",
+      "scale": 0.82,
+      "body": {
+        "head": [100, -0.7],
+        "neck": [99.4, 16.3],
+        "hip": [94, 68],
+        "near": {
+          "shoulder": [98.4, 26.2],
+          "elbow": [116.3, 50.3],
+          "hand": [110, 22],
+          "knee": [90.4, 108.8],
+          "ankle": [56.6, 121.2],
+          "toes": "none"
+        },
+        "far": {
+          "shoulder": [93.4, 26.2],
+          "elbow": [111.3, 50.3],
+          "hand": [105, 22],
+          "hip": [89, 68],
+          "knee": [83.3, 108.6],
+          "ankle": [48.9, 119.1],
+          "toes": "none"
+        }
+      },
+      "equipment": [
+        {
+          "type": "bar",
+          "from": [64, 20],
+          "to": [150, 20],
+          "layer": "back"
+        },
+        {
+          "type": "motion",
+          "d": "M150 150 Q154 120 150 92 M147.4 98.5 L150 92 L154.3 97.5"
+        }
+      ]
+    }
+  ]
+}

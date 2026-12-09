@@ -1,0 +1,63 @@
+{
+  "id": "Crunches",
+  "poses": [
+    {
+      "label": "lying on the back, knees bent, fingertips at the sides of the head",
+      "ground": 172,
+      "body": {
+        "head": [33, 159.8],
+        "neck": [50, 160.1],
+        "hip": [102, 161],
+        "near": {
+          "shoulder": [60, 160.3],
+          "elbow": [61.3, 130.3],
+          "hand": [40, 150],
+          "knee": [129.8, 130.9],
+          "ankle": [148, 162],
+          "toes": "right"
+        },
+        "far": {
+          "shoulder": [64, 157.3],
+          "elbow": [65.3, 127.3],
+          "hand": [44, 147],
+          "hip": [106, 158],
+          "knee": [135.8, 129.8],
+          "ankle": [152, 162],
+          "toes": "right"
+        }
+      }
+    },
+    {
+      "label": "shoulders curled up off the floor, lower back pressed down",
+      "ground": 172,
+      "body": {
+        "head": [46.3, 121],
+        "neck": [57.9, 133.4],
+        "hip": [102, 161],
+        "near": {
+          "shoulder": [66.4, 138.7],
+          "elbow": [78, 111.1],
+          "hand": [52, 124],
+          "knee": [129.8, 130.9],
+          "ankle": [148, 162],
+          "toes": "right"
+        },
+        "far": {
+          "shoulder": [70.4, 135.7],
+          "elbow": [82, 108.1],
+          "hand": [56, 121],
+          "hip": [106, 158],
+          "knee": [135.8, 129.8],
+          "ankle": [152, 162],
+          "toes": "right"
+        }
+      },
+      "equipment": [
+        {
+          "type": "motion",
+          "d": "M24 146 Q16 118 36 100 M29.2 101.5 L36 100 L33.8 106.7"
+        }
+      ]
+    }
+  ]
+}

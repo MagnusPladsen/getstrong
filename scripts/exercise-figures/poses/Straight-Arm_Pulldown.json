@@ -1,0 +1,241 @@
+{
+  "id": "Straight-Arm_Pulldown",
+  "poses": [
+    {
+      "label": "bent forward about 30 degrees, arms straight out toward the high pulley",
+      "ground": 190,
+      "body": {
+        "head": [
+          108.4,
+          45.1
+        ],
+        "neck": [
+          100.4,
+          60.1
+        ],
+        "hip": [
+          76,
+          106
+        ],
+        "near": {
+          "shoulder": [
+            97.7,
+            69.4
+          ],
+          "elbow": [
+            124.2,
+            55.3
+          ],
+          "hand": [
+            150.7,
+            43.5
+          ],
+          "knee": [
+            88.6,
+            145.0
+          ],
+          "ankle": [
+            80,
+            180
+          ],
+          "toes": "right"
+        },
+        "far": {
+          "shoulder": [
+            92.7,
+            69.4
+          ],
+          "elbow": [
+            119.2,
+            55.3
+          ],
+          "hand": [
+            145.7,
+            43.5
+          ],
+          "hip": [
+            71,
+            106
+          ],
+          "knee": [
+            83.6,
+            145.0
+          ],
+          "ankle": [
+            75,
+            180
+          ],
+          "toes": "right"
+        }
+      },
+      "equipment": [
+        {
+          "type": "frame",
+          "points": [
+            [
+              172,
+              190
+            ],
+            [
+              172,
+              14
+            ],
+            [
+              164,
+              14
+            ]
+          ]
+        },
+        {
+          "type": "pulley",
+          "at": [
+            164,
+            22
+          ]
+        },
+        {
+          "type": "cable",
+          "from": [
+            164,
+            22
+          ],
+          "to": [
+            150.7,
+            43.5
+          ]
+        },
+        {
+          "type": "bar",
+          "from": [
+            147.7,
+            38.3
+          ],
+          "to": [
+            153.7,
+            48.7
+          ]
+        }
+      ]
+    },
+    {
+      "label": "arms swept down in an arc until the bar touches the thighs",
+      "ground": 190,
+      "body": {
+        "head": [
+          108.4,
+          45.1
+        ],
+        "neck": [
+          100.4,
+          60.1
+        ],
+        "hip": [
+          76,
+          106
+        ],
+        "near": {
+          "shoulder": [
+            97.7,
+            69.4
+          ],
+          "elbow": [
+            96.7,
+            99.4
+          ],
+          "hand": [
+            92.6,
+            128.1
+          ],
+          "knee": [
+            88.6,
+            145.0
+          ],
+          "ankle": [
+            80,
+            180
+          ],
+          "toes": "right"
+        },
+        "far": {
+          "shoulder": [
+            92.7,
+            69.4
+          ],
+          "elbow": [
+            91.7,
+            99.4
+          ],
+          "hand": [
+            87.6,
+            128.1
+          ],
+          "hip": [
+            71,
+            106
+          ],
+          "knee": [
+            83.6,
+            145.0
+          ],
+          "ankle": [
+            75,
+            180
+          ],
+          "toes": "right"
+        }
+      },
+      "equipment": [
+        {
+          "type": "frame",
+          "points": [
+            [
+              172,
+              190
+            ],
+            [
+              172,
+              14
+            ],
+            [
+              164,
+              14
+            ]
+          ]
+        },
+        {
+          "type": "pulley",
+          "at": [
+            164,
+            22
+          ]
+        },
+        {
+          "type": "cable",
+          "from": [
+            164,
+            22
+          ],
+          "to": [
+            92.6,
+            128.1
+          ]
+        },
+        {
+          "type": "bar",
+          "from": [
+            89.6,
+            122.9
+          ],
+          "to": [
+            95.6,
+            133.3
+          ]
+        },
+        {
+          "type": "motion",
+          "d": "M160.8 43.9 A68 68 0 0 1 100.1 137.4 M105.9 132.4 L100.1 137.4 L106.3 142.0"
+        }
+      ]
+    }
+  ]
+}

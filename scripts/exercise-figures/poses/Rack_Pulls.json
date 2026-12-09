@@ -1,0 +1,102 @@
+{
+  "id": "Rack_Pulls",
+  "poses": [
+    {
+      "label": "hips back, bar resting on the rack pins just above the knees",
+      "ground": 190,
+      "body": {
+        "head": [131, 72.5],
+        "neck": [118, 83.5],
+        "hip": [78, 117],
+        "near": {
+          "shoulder": [110.5, 89.5],
+          "elbow": [107, 119.5],
+          "hand": [112, 148],
+          "knee": [108, 145],
+          "ankle": [100, 180],
+          "toes": "right"
+        },
+        "far": {
+          "shoulder": [105.5, 89.5],
+          "elbow": [102, 119.5],
+          "hand": [107, 148],
+          "hip": [73, 117],
+          "knee": [103, 145],
+          "ankle": [95, 180],
+          "toes": "right"
+        }
+      },
+      "equipment": [
+        {
+          "type": "frame",
+          "points": [
+            [156, 190],
+            [156, 70]
+          ]
+        },
+        {
+          "type": "frame",
+          "points": [
+            [156, 166],
+            [126, 166]
+          ]
+        },
+        {
+          "type": "plate",
+          "at": [112, 146]
+        }
+      ]
+    },
+    {
+      "label": "hips forward to stand tall with the bar at the thighs",
+      "ground": 190,
+      "body": {
+        "head": [100, 35],
+        "neck": [100, 52],
+        "hip": [100, 104],
+        "near": {
+          "shoulder": [100, 61.5],
+          "elbow": [98, 91.5],
+          "hand": [102, 120],
+          "knee": [106, 144.5],
+          "ankle": [100, 180],
+          "toes": "right"
+        },
+        "far": {
+          "shoulder": [95, 61.5],
+          "elbow": [93, 91.5],
+          "hand": [97, 120],
+          "hip": [95, 104],
+          "knee": [101, 144.5],
+          "ankle": [95, 180],
+          "toes": "right"
+        }
+      },
+      "equipment": [
+        {
+          "type": "frame",
+          "points": [
+            [156, 190],
+            [156, 70]
+          ]
+        },
+        {
+          "type": "frame",
+          "points": [
+            [156, 166],
+            [126, 166]
+          ]
+        },
+        {
+          "type": "plate",
+          "at": [112, 146],
+          "ghost": true
+        },
+        {
+          "type": "plate",
+          "at": [102, 121]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,101 @@
+{
+  "id": "Inverted_Row",
+  "poses": [
+    {
+      "label": "hanging under a waist-high bar, body straight, heels on the floor",
+      "ground": 182,
+      "body": {
+        "head": [171, 126],
+        "neck": [155, 132],
+        "hip": [106, 150],
+        "near": {
+          "shoulder": [147, 135],
+          "elbow": [129, 111],
+          "hand": [121, 83],
+          "knee": [67, 159],
+          "ankle": [34, 176],
+          "toes": "up"
+        },
+        "far": {
+          "shoulder": [151, 132],
+          "elbow": [133, 108],
+          "hand": [125, 80],
+          "hip": [110, 147],
+          "knee": [71, 156],
+          "ankle": [38, 173],
+          "toes": "up"
+        }
+      },
+      "equipment": [
+        {
+          "type": "frame",
+          "points": [
+            [131, 182],
+            [131, 63]
+          ]
+        },
+        {
+          "type": "frame",
+          "points": [
+            [115, 182],
+            [147, 182]
+          ]
+        },
+        {
+          "type": "ball",
+          "at": [121, 83],
+          "radius": 5,
+          "layer": "back"
+        }
+      ]
+    },
+    {
+      "label": "chest pulled up to the bar, body still straight",
+      "ground": 182,
+      "body": {
+        "head": [152, 90],
+        "neck": [138, 100],
+        "hip": [96, 131],
+        "near": {
+          "shoulder": [131, 105],
+          "elbow": [101, 104],
+          "hand": [121, 83],
+          "knee": [61, 151],
+          "ankle": [34, 176],
+          "toes": "up"
+        },
+        "far": {
+          "shoulder": [135, 102],
+          "elbow": [105, 101],
+          "hand": [125, 80],
+          "hip": [100, 128],
+          "knee": [65, 148],
+          "ankle": [38, 173],
+          "toes": "up"
+        }
+      },
+      "equipment": [
+        {
+          "type": "frame",
+          "points": [
+            [131, 182],
+            [131, 63]
+          ]
+        },
+        {
+          "type": "frame",
+          "points": [
+            [115, 182],
+            [147, 182]
+          ]
+        },
+        {
+          "type": "ball",
+          "at": [121, 83],
+          "radius": 5,
+          "layer": "back"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,179 @@
+{
+  "id": "Bicycling",
+  "poses": [
+    {
+      "label": "seated on the bike, near pedal at the bottom",
+      "ground": 190,
+      "body": {
+        "head": [122, 45],
+        "neck": [108, 55],
+        "hip": [84, 101],
+        "near": {
+          "shoulder": [104, 63],
+          "elbow": [125, 85],
+          "hand": [153, 91],
+          "knee": [111, 132],
+          "ankle": [106, 168],
+          "toes": "right"
+        },
+        "far": {
+          "shoulder": [99, 63],
+          "elbow": [121, 84],
+          "hand": [149, 90],
+          "hip": [79, 101],
+          "knee": [120, 103],
+          "ankle": [106, 136],
+          "toes": "right"
+        }
+      },
+      "equipment": [
+        {
+          "type": "frame",
+          "points": [
+            [58, 188],
+            [158, 188]
+          ]
+        },
+        {
+          "type": "frame",
+          "points": [
+            [72, 188],
+            [84, 112]
+          ]
+        },
+        {
+          "type": "frame",
+          "points": [
+            [82, 130],
+            [110, 160],
+            [142, 150]
+          ]
+        },
+        {
+          "type": "frame",
+          "points": [
+            [150, 188],
+            [142, 104],
+            [150, 92]
+          ]
+        },
+        {
+          "type": "ball",
+          "at": [140, 164],
+          "radius": 15,
+          "layer": "back"
+        },
+        {
+          "type": "pad",
+          "at": [72, 106],
+          "width": 26,
+          "height": 7
+        },
+        {
+          "type": "bar",
+          "from": [110, 144],
+          "to": [110, 176],
+          "layer": "back"
+        },
+        {
+          "type": "pulley",
+          "at": [110, 160],
+          "layer": "back"
+        },
+        {
+          "type": "bar",
+          "from": [146, 92],
+          "to": [158, 90],
+          "layer": "back"
+        }
+      ]
+    },
+    {
+      "label": "pedals turned, near foot pushing forward",
+      "ground": 190,
+      "body": {
+        "head": [122, 45],
+        "neck": [108, 55],
+        "hip": [84, 101],
+        "near": {
+          "shoulder": [104, 63],
+          "elbow": [125, 85],
+          "hand": [153, 91],
+          "knee": [122, 116],
+          "ankle": [122, 152],
+          "toes": "right"
+        },
+        "far": {
+          "shoulder": [99, 63],
+          "elbow": [121, 84],
+          "hand": [149, 90],
+          "hip": [79, 101],
+          "knee": [113, 124],
+          "ankle": [90, 152],
+          "toes": "right"
+        }
+      },
+      "equipment": [
+        {
+          "type": "frame",
+          "points": [
+            [58, 188],
+            [158, 188]
+          ]
+        },
+        {
+          "type": "frame",
+          "points": [
+            [72, 188],
+            [84, 112]
+          ]
+        },
+        {
+          "type": "frame",
+          "points": [
+            [82, 130],
+            [110, 160],
+            [142, 150]
+          ]
+        },
+        {
+          "type": "frame",
+          "points": [
+            [150, 188],
+            [142, 104],
+            [150, 92]
+          ]
+        },
+        {
+          "type": "ball",
+          "at": [140, 164],
+          "radius": 15,
+          "layer": "back"
+        },
+        {
+          "type": "pad",
+          "at": [72, 106],
+          "width": 26,
+          "height": 7
+        },
+        {
+          "type": "bar",
+          "from": [94, 160],
+          "to": [126, 160],
+          "layer": "back"
+        },
+        {
+          "type": "pulley",
+          "at": [110, 160],
+          "layer": "back"
+        },
+        {
+          "type": "bar",
+          "from": [146, 92],
+          "to": [158, 90],
+          "layer": "back"
+        }
+      ]
+    }
+  ]
+}

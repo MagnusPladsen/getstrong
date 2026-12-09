@@ -1,0 +1,182 @@
+{
+  "id": "Hammer_Curls",
+  "poses": [
+    {
+      "label": "standing, arms straight down, dumbbells held with palms facing the body",
+      "ground": 190,
+      "body": {
+        "head": [
+          100,
+          34
+        ],
+        "neck": [
+          100,
+          52
+        ],
+        "hip": [
+          100,
+          104
+        ],
+        "near": {
+          "shoulder": [
+            102,
+            61
+          ],
+          "elbow": [
+            102,
+            91
+          ],
+          "hand": [
+            101,
+            120
+          ],
+          "knee": [
+            106,
+            145
+          ],
+          "ankle": [
+            100,
+            180
+          ],
+          "toes": "right"
+        },
+        "far": {
+          "shoulder": [
+            94,
+            61
+          ],
+          "elbow": [
+            93,
+            91
+          ],
+          "hand": [
+            93,
+            120
+          ],
+          "hip": [
+            95,
+            104
+          ],
+          "knee": [
+            101,
+            145
+          ],
+          "ankle": [
+            95,
+            180
+          ],
+          "toes": "right"
+        }
+      },
+      "equipment": [
+        {
+          "type": "dumbbell",
+          "at": [
+            93,
+            124
+          ],
+          "far": true,
+          "layer": "back"
+        },
+        {
+          "type": "dumbbell",
+          "at": [
+            101,
+            124
+          ]
+        }
+      ]
+    },
+    {
+      "label": "elbow still at the side, dumbbell curled up with the thumb on top",
+      "ground": 190,
+      "body": {
+        "head": [
+          100,
+          34
+        ],
+        "neck": [
+          100,
+          52
+        ],
+        "hip": [
+          100,
+          104
+        ],
+        "near": {
+          "shoulder": [
+            102,
+            61
+          ],
+          "elbow": [
+            102,
+            91
+          ],
+          "hand": [
+            117,
+            66
+          ],
+          "knee": [
+            106,
+            145
+          ],
+          "ankle": [
+            100,
+            180
+          ],
+          "toes": "right"
+        },
+        "far": {
+          "shoulder": [
+            94,
+            61
+          ],
+          "elbow": [
+            93,
+            91
+          ],
+          "hand": [
+            93,
+            120
+          ],
+          "hip": [
+            95,
+            104
+          ],
+          "knee": [
+            101,
+            145
+          ],
+          "ankle": [
+            95,
+            180
+          ],
+          "toes": "right"
+        }
+      },
+      "equipment": [
+        {
+          "type": "dumbbell",
+          "at": [
+            93,
+            124
+          ],
+          "far": true,
+          "layer": "back"
+        },
+        {
+          "type": "dumbbell",
+          "at": [
+            119,
+            64
+          ],
+          "angle": 32
+        },
+        {
+          "type": "motion",
+          "d": "M123 130 A44 44 0 0 0 131 58 M137 59 L131 58 L133 64"
+        }
+      ]
+    }
+  ]
+}

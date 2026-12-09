@@ -1,0 +1,63 @@
+{
+  "id": "Glute_Kickback",
+  "poses": [
+    {
+      "label": "on hands and knees, knees bent 90 degrees, back flat",
+      "ground": 186,
+      "body": {
+        "head": [156.5, 112.6],
+        "neck": [140.1, 117],
+        "hip": [93, 139],
+        "near": {
+          "shoulder": [131.1, 121.3],
+          "elbow": [131.1, 151.3],
+          "hand": [131.1, 180.3],
+          "knee": [90, 179.9],
+          "ankle": [54, 178],
+          "toes": "left"
+        },
+        "far": {
+          "shoulder": [126.1, 121.3],
+          "elbow": [126.1, 151.3],
+          "hand": [126.1, 180.3],
+          "hip": [88, 139],
+          "knee": [85, 179.9],
+          "ankle": [49, 178],
+          "toes": "left"
+        }
+      }
+    },
+    {
+      "label": "one leg driven back and up, knee still bent, sole toward the ceiling",
+      "ground": 186,
+      "body": {
+        "head": [156.5, 112.6],
+        "neck": [140.1, 117],
+        "hip": [93, 139],
+        "near": {
+          "shoulder": [131.1, 121.3],
+          "elbow": [131.1, 151.3],
+          "hand": [131.1, 180.3],
+          "knee": [53.6, 127.7],
+          "ankle": [54.8, 91.7],
+          "toes": "none"
+        },
+        "far": {
+          "shoulder": [126.1, 121.3],
+          "elbow": [126.1, 151.3],
+          "hand": [126.1, 180.3],
+          "hip": [88, 139],
+          "knee": [85, 179.9],
+          "ankle": [49, 178],
+          "toes": "left"
+        }
+      },
+      "equipment": [
+        {
+          "type": "motion",
+          "d": "M42 166 Q20 136 38 100 M32.2 103.9 L38 100 L38.4 107"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,293 @@
+{
+  "id": "Incline_Cable_Chest_Press",
+  "poses": [
+    {
+      "label": "seated on an incline, handles beside the chest, elbows bent",
+      "ground": 186,
+      "body": {
+        "head": [
+          58.6,
+          77.3
+        ],
+        "neck": [
+          61.6,
+          94.1
+        ],
+        "hip": [
+          86,
+          140
+        ],
+        "near": {
+          "shoulder": [
+            65.8,
+            102
+          ],
+          "elbow": [
+            42.8,
+            121.3
+          ],
+          "hand": [
+            68.4,
+            107.7
+          ],
+          "knee": [
+            126.9,
+            137.1
+          ],
+          "ankle": [
+            129.4,
+            173.1
+          ],
+          "toes": "right"
+        },
+        "far": {
+          "shoulder": [
+            61.8,
+            100
+          ],
+          "elbow": [
+            38.8,
+            119.3
+          ],
+          "hand": [
+            64.4,
+            105.7
+          ],
+          "hip": [
+            81,
+            140
+          ],
+          "knee": [
+            121.9,
+            137.1
+          ],
+          "ankle": [
+            124.4,
+            173.1
+          ],
+          "toes": "right"
+        }
+      },
+      "equipment": [
+        {
+          "type": "pad",
+          "at": [
+            73,
+            158.2
+          ],
+          "width": 68,
+          "height": 10,
+          "angle": -118
+        },
+        {
+          "type": "pad",
+          "at": [
+            62,
+            144
+          ],
+          "width": 52,
+          "height": 10
+        },
+        {
+          "type": "frame",
+          "points": [
+            [
+              88,
+              154
+            ],
+            [
+              88,
+              186
+            ],
+            [
+              60,
+              186
+            ],
+            [
+              116,
+              186
+            ]
+          ]
+        },
+        {
+          "type": "frame",
+          "points": [
+            [
+              34,
+              186
+            ],
+            [
+              34,
+              70
+            ]
+          ]
+        },
+        {
+          "type": "pulley",
+          "at": [
+            40,
+            106
+          ]
+        },
+        {
+          "type": "cable",
+          "from": [
+            40,
+            106
+          ],
+          "to": [
+            68.4,
+            107.7
+          ],
+          "layer": "back"
+        }
+      ]
+    },
+    {
+      "label": "handles pressed up and together in front of the chest",
+      "ground": 186,
+      "body": {
+        "head": [
+          58.6,
+          77.3
+        ],
+        "neck": [
+          61.6,
+          94.1
+        ],
+        "hip": [
+          86,
+          140
+        ],
+        "near": {
+          "shoulder": [
+            65.8,
+            102
+          ],
+          "elbow": [
+            93.6,
+            90.8
+          ],
+          "hand": [
+            118.7,
+            76.3
+          ],
+          "knee": [
+            126.9,
+            137.1
+          ],
+          "ankle": [
+            129.4,
+            173.1
+          ],
+          "toes": "right"
+        },
+        "far": {
+          "shoulder": [
+            61.8,
+            100
+          ],
+          "elbow": [
+            89.6,
+            88.8
+          ],
+          "hand": [
+            114.7,
+            74.3
+          ],
+          "hip": [
+            81,
+            140
+          ],
+          "knee": [
+            121.9,
+            137.1
+          ],
+          "ankle": [
+            124.4,
+            173.1
+          ],
+          "toes": "right"
+        }
+      },
+      "equipment": [
+        {
+          "type": "pad",
+          "at": [
+            73,
+            158.2
+          ],
+          "width": 68,
+          "height": 10,
+          "angle": -118
+        },
+        {
+          "type": "pad",
+          "at": [
+            62,
+            144
+          ],
+          "width": 52,
+          "height": 10
+        },
+        {
+          "type": "frame",
+          "points": [
+            [
+              88,
+              154
+            ],
+            [
+              88,
+              186
+            ],
+            [
+              60,
+              186
+            ],
+            [
+              116,
+              186
+            ]
+          ]
+        },
+        {
+          "type": "frame",
+          "points": [
+            [
+              34,
+              186
+            ],
+            [
+              34,
+              70
+            ]
+          ]
+        },
+        {
+          "type": "pulley",
+          "at": [
+            40,
+            106
+          ]
+        },
+        {
+          "type": "cable",
+          "from": [
+            40,
+            106
+          ],
+          "to": [
+            118.7,
+            76.3
+          ],
+          "layer": "back"
+        },
+        {
+          "type": "motion",
+          "d": "M80.4 121.7 Q120 112 128.7 90.3 M129.6 96.2 L128.7 90.3 L124 94"
+        }
+      ]
+    }
+  ]
+}

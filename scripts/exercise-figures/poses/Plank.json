@@ -1,0 +1,57 @@
+{
+  "id": "Plank",
+  "poses": [
+    {
+      "label": "on the forearms and knees, elbows under the shoulders",
+      "ground": 186,
+      "body": {
+        "head": [170.8, 143.5],
+        "neck": [154.3, 147.4],
+        "hip": [105.8, 166.2],
+        "near": {
+          "shoulder": [145, 151],
+          "elbow": [145, 181],
+          "hand": [174, 181],
+          "knee": [67.6, 181],
+          "ankle": [31.6, 181],
+          "toes": "none"
+        },
+        "far": {
+          "shoulder": [140, 151],
+          "elbow": [140, 181],
+          "hand": [169, 181],
+          "hip": [100.8, 166.2],
+          "knee": [62.6, 181],
+          "ankle": [26.6, 181],
+          "toes": "none"
+        }
+      }
+    },
+    {
+      "label": "knees lifted, body held in one straight line on forearms and toes",
+      "ground": 186,
+      "body": {
+        "head": [171.7, 147.2],
+        "neck": [154.7, 148.7],
+        "hip": [104.1, 160.6],
+        "near": {
+          "shoulder": [145, 151],
+          "elbow": [145, 181],
+          "hand": [174, 181],
+          "knee": [64.2, 170],
+          "ankle": [29.1, 178.2],
+          "toes": "none"
+        },
+        "far": {
+          "shoulder": [140, 151],
+          "elbow": [140, 181],
+          "hand": [169, 181],
+          "hip": [99.1, 160.6],
+          "knee": [59.2, 170],
+          "ankle": [24.1, 178.2],
+          "toes": "none"
+        }
+      }
+    }
+  ]
+}

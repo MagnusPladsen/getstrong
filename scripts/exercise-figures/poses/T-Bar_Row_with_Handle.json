@@ -1,0 +1,86 @@
+{
+  "id": "T-Bar_Row_with_Handle",
+  "poses": [
+    {
+      "label": "straddling the landmine bar, hips back, arms straight on the handle",
+      "ground": 190,
+      "body": {
+        "head": [131.5, 83.5],
+        "neck": [117.5, 93],
+        "hip": [70, 114],
+        "near": {
+          "shoulder": [109, 96.5],
+          "elbow": [104, 126.5],
+          "hand": [113, 154],
+          "knee": [98, 144],
+          "ankle": [98, 180],
+          "toes": "right"
+        },
+        "far": {
+          "shoulder": [104, 96.5],
+          "elbow": [99, 126.5],
+          "hand": [108, 154],
+          "hip": [65, 114],
+          "knee": [93, 144],
+          "ankle": [93, 180],
+          "toes": "right"
+        }
+      },
+      "equipment": [
+        {
+          "type": "bar",
+          "from": [32, 187],
+          "to": [128.31360541603294, 147.761123719394],
+          "layer": "middle"
+        },
+        {
+          "type": "plate",
+          "at": [128.31360541603294, 147.761123719394]
+        }
+      ]
+    },
+    {
+      "label": "handle pulled up to the chest, elbows back",
+      "ground": 190,
+      "body": {
+        "head": [131.5, 83.5],
+        "neck": [117.5, 93],
+        "hip": [70, 114],
+        "near": {
+          "shoulder": [109, 96.5],
+          "elbow": [79, 101],
+          "hand": [100, 121],
+          "knee": [98, 144],
+          "ankle": [98, 180],
+          "toes": "right"
+        },
+        "far": {
+          "shoulder": [104, 96.5],
+          "elbow": [74, 101],
+          "hand": [95, 121],
+          "hip": [65, 114],
+          "knee": [93, 144],
+          "ankle": [93, 180],
+          "toes": "right"
+        }
+      },
+      "equipment": [
+        {
+          "type": "plate",
+          "at": [128.31360541603294, 147.761123719394],
+          "ghost": true
+        },
+        {
+          "type": "bar",
+          "from": [32, 187],
+          "to": [106.6283919293449, 114.56656077445936],
+          "layer": "middle"
+        },
+        {
+          "type": "plate",
+          "at": [106.6283919293449, 114.56656077445936]
+        }
+      ]
+    }
+  ]
+}

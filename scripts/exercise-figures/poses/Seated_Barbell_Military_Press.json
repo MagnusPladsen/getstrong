@@ -1,0 +1,98 @@
+{
+  "id": "Seated_Barbell_Military_Press",
+  "poses": [
+    {
+      "label": "seated against the back pad, bar at the top of the chest",
+      "ground": 190,
+      "body": {
+        "head": [91, 68],
+        "neck": [91, 85],
+        "hip": [91, 137],
+        "near": {
+          "shoulder": [91, 94.5],
+          "elbow": [115, 112.5],
+          "hand": [106, 85],
+          "knee": [131.5, 144],
+          "ankle": [132, 180],
+          "toes": "right"
+        },
+        "far": {
+          "shoulder": [86, 94.5],
+          "elbow": [110, 112.5],
+          "hand": [101, 85],
+          "hip": [86, 137],
+          "knee": [126.5, 144],
+          "ankle": [127, 180],
+          "toes": "right"
+        }
+      },
+      "equipment": [
+        {
+          "type": "bench",
+          "at": [56, 152],
+          "width": 56,
+          "height": 38
+        },
+        {
+          "type": "pad",
+          "at": [72, 74],
+          "width": 10,
+          "height": 66
+        },
+        {
+          "type": "plate",
+          "at": [106, 85]
+        }
+      ]
+    },
+    {
+      "label": "bar pressed straight up to locked arms overhead",
+      "ground": 190,
+      "body": {
+        "head": [99, 70],
+        "neck": [91, 85],
+        "hip": [91, 137],
+        "near": {
+          "shoulder": [91, 94.5],
+          "elbow": [98, 65.5],
+          "hand": [84, 40],
+          "knee": [131.5, 144],
+          "ankle": [132, 180],
+          "toes": "right"
+        },
+        "far": {
+          "shoulder": [86, 94.5],
+          "elbow": [93, 65.5],
+          "hand": [79, 40],
+          "hip": [86, 137],
+          "knee": [126.5, 144],
+          "ankle": [127, 180],
+          "toes": "right"
+        }
+      },
+      "equipment": [
+        {
+          "type": "bench",
+          "at": [56, 152],
+          "width": 56,
+          "height": 38
+        },
+        {
+          "type": "pad",
+          "at": [72, 74],
+          "width": 10,
+          "height": 66
+        },
+        {
+          "type": "plate",
+          "at": [106, 85],
+          "ghost": true
+        },
+        {
+          "type": "plate",
+          "at": [84, 40]
+        }
+      ]
+    }
+  ]
+}

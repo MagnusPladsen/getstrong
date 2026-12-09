@@ -1,0 +1,159 @@
+{
+  "id": "Straight-Arm_Dumbbell_Pullover",
+  "poses": [
+    {
+      "label": "lying on the bench, one dumbbell held with both hands over the chest",
+      "ground": 162,
+      "body": {
+        "head": [
+          60,
+          113
+        ],
+        "neck": [
+          72,
+          116
+        ],
+        "hip": [
+          136,
+          120
+        ],
+        "near": {
+          "shoulder": [
+            82,
+            113
+          ],
+          "elbow": [
+            84,
+            83
+          ],
+          "hand": [
+            83,
+            54
+          ],
+          "knee": [
+            177,
+            118
+          ],
+          "ankle": [
+            160,
+            150
+          ],
+          "toes": "right"
+        },
+        "far": {
+          "hip": [
+            140,
+            117
+          ],
+          "knee": [
+            181,
+            115
+          ],
+          "ankle": [
+            164,
+            147
+          ],
+          "toes": "right"
+        }
+      },
+      "equipment": [
+        {
+          "type": "bench",
+          "at": [
+            54,
+            138
+          ],
+          "width": 100,
+          "height": 24
+        },
+        {
+          "type": "dumbbell",
+          "at": [
+            83,
+            50
+          ],
+          "angle": 90
+        }
+      ]
+    },
+    {
+      "label": "arms lowered back behind the head, elbows soft",
+      "ground": 162,
+      "body": {
+        "head": [
+          60,
+          113
+        ],
+        "neck": [
+          72,
+          116
+        ],
+        "hip": [
+          136,
+          120
+        ],
+        "near": {
+          "shoulder": [
+            82,
+            113
+          ],
+          "elbow": [
+            55,
+            100
+          ],
+          "hand": [
+            28,
+            90
+          ],
+          "knee": [
+            177,
+            118
+          ],
+          "ankle": [
+            160,
+            150
+          ],
+          "toes": "right"
+        },
+        "far": {
+          "hip": [
+            140,
+            117
+          ],
+          "knee": [
+            181,
+            115
+          ],
+          "ankle": [
+            164,
+            147
+          ],
+          "toes": "right"
+        }
+      },
+      "equipment": [
+        {
+          "type": "bench",
+          "at": [
+            54,
+            138
+          ],
+          "width": 100,
+          "height": 24
+        },
+        {
+          "type": "dumbbell",
+          "at": [
+            24,
+            89
+          ],
+          "angle": 112
+        },
+        {
+          "type": "motion",
+          "d": "M84 45 A68 68 0 0 0 23 79 M23 73 L23 79 L29 76"
+        }
+      ]
+    }
+  ]
+}

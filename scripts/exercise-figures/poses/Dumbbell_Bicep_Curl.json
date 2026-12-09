@@ -1,0 +1,32 @@
+{
+  "id": "Dumbbell_Bicep_Curl",
+  "poses": [
+    {
+      "label": "standing, arms straight down holding the dumbbells",
+      "ground": 190,
+      "body": {
+        "head": [100, 34], "neck": [100, 52], "hip": [100, 104],
+        "near": { "shoulder": [102, 62], "elbow": [102, 94], "hand": [103, 123], "knee": [100, 145], "ankle": [100, 180], "toes": "right" },
+        "far": { "shoulder": [96, 62], "elbow": [95, 94], "hand": [95, 123], "hip": [95, 104], "knee": [95, 145], "ankle": [95, 180], "toes": "right" }
+      },
+      "equipment": [
+        { "type": "dumbbell", "at": [95, 127], "far": true, "layer": "back" },
+        { "type": "dumbbell", "at": [103, 127] }
+      ]
+    },
+    {
+      "label": "elbow still at the side, dumbbell curled up to the shoulder",
+      "ground": 190,
+      "body": {
+        "head": [100, 34], "neck": [100, 52], "hip": [100, 104],
+        "near": { "shoulder": [102, 62], "elbow": [102, 94], "hand": [119, 67], "knee": [100, 145], "ankle": [100, 180], "toes": "right" },
+        "far": { "shoulder": [96, 62], "elbow": [95, 94], "hand": [95, 123], "hip": [95, 104], "knee": [95, 145], "ankle": [95, 180], "toes": "right" }
+      },
+      "equipment": [
+        { "type": "dumbbell", "at": [95, 127], "far": true, "layer": "back" },
+        { "type": "dumbbell", "at": [121, 63] },
+        { "type": "motion", "d": "M150 124 a36 36 0 0 0 -22 -56 m-6 2 l6 -2 l1 7" }
+      ]
+    }
+  ]
+}

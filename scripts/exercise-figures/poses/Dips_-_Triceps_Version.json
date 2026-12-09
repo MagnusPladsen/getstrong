@@ -1,0 +1,105 @@
+{
+  "id": "Dips_-_Triceps_Version",
+  "poses": [
+    {
+      "label": "held up on the parallel bars, arms straight, torso upright",
+      "ground": 190,
+      "body": {
+        "head": [98.2, 25],
+        "neck": [97.9, 42],
+        "hip": [97, 94],
+        "near": {
+          "shoulder": [97.7, 52],
+          "elbow": [108.9, 79.8],
+          "hand": [102, 108],
+          "knee": [89.9, 134.4],
+          "ankle": [55.1, 143.7],
+          "toes": "none"
+        },
+        "far": {
+          "shoulder": [92.7, 52],
+          "elbow": [103.9, 79.8],
+          "hand": [97, 108],
+          "hip": [92, 94],
+          "knee": [83.5, 134.1],
+          "ankle": [48.4, 142.2],
+          "toes": "none"
+        }
+      },
+      "equipment": [
+        {
+          "type": "frame",
+          "points": [
+            [70, 110],
+            [70, 190]
+          ]
+        },
+        {
+          "type": "frame",
+          "points": [
+            [142, 110],
+            [142, 190]
+          ]
+        },
+        {
+          "type": "bar",
+          "from": [64, 110],
+          "to": [148, 110],
+          "layer": "back"
+        }
+      ]
+    },
+    {
+      "label": "lowered until the elbows bend to 90 degrees, elbows pointing back",
+      "ground": 190,
+      "body": {
+        "head": [105.8, 59.2],
+        "neck": [104.6, 76.1],
+        "hip": [101, 128],
+        "near": {
+          "shoulder": [103.9, 86.1],
+          "elbow": [75.6, 96],
+          "hand": [102, 108],
+          "knee": [93.9, 168.4],
+          "ankle": [59.1, 177.7],
+          "toes": "none"
+        },
+        "far": {
+          "shoulder": [98.9, 86.1],
+          "elbow": [70.6, 96],
+          "hand": [97, 108],
+          "hip": [96, 128],
+          "knee": [87.5, 168.1],
+          "ankle": [52.4, 176.2],
+          "toes": "none"
+        }
+      },
+      "equipment": [
+        {
+          "type": "frame",
+          "points": [
+            [70, 110],
+            [70, 190]
+          ]
+        },
+        {
+          "type": "frame",
+          "points": [
+            [142, 110],
+            [142, 190]
+          ]
+        },
+        {
+          "type": "bar",
+          "from": [64, 110],
+          "to": [148, 110],
+          "layer": "back"
+        },
+        {
+          "type": "motion",
+          "d": "M160 50 Q164 70 160 92 M164.5 86.7 L160 92 L157.6 85.4"
+        }
+      ]
+    }
+  ]
+}

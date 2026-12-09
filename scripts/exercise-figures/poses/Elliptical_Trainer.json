@@ -1,0 +1,297 @@
+{
+  "id": "Elliptical_Trainer",
+  "poses": [
+    {
+      "label": "striding on the elliptical, near foot forward, near hand pulled back",
+      "ground": 190,
+      "body": {
+        "head": [
+          94.4,
+          31.0
+        ],
+        "neck": [
+          93.8,
+          48.0
+        ],
+        "hip": [
+          92,
+          100
+        ],
+        "near": {
+          "shoulder": [
+            95.5,
+            57.6
+          ],
+          "elbow": [
+            84.9,
+            85.7
+          ],
+          "hand": [
+            112,
+            96
+          ],
+          "knee": [
+            117.2,
+            132.4
+          ],
+          "ankle": [
+            112,
+            168
+          ],
+          "toes": "right"
+        },
+        "far": {
+          "shoulder": [
+            91.5,
+            57.6
+          ],
+          "elbow": [
+            105.6,
+            84.1
+          ],
+          "hand": [
+            132,
+            96
+          ],
+          "hip": [
+            88,
+            100
+          ],
+          "knee": [
+            85.0,
+            140.9
+          ],
+          "ankle": [
+            76.0,
+            175.8
+          ],
+          "toes": "right"
+        }
+      },
+      "equipment": [
+        {
+          "type": "frame",
+          "points": [
+            [
+              40,
+              186
+            ],
+            [
+              166,
+              186
+            ]
+          ]
+        },
+        {
+          "type": "frame",
+          "points": [
+            [
+              166,
+              186
+            ],
+            [
+              156,
+              64
+            ],
+            [
+              150,
+              60
+            ]
+          ]
+        },
+        {
+          "type": "pad",
+          "at": [
+            62.0,
+            180.8
+          ],
+          "width": 32,
+          "height": 5
+        },
+        {
+          "type": "pad",
+          "at": [
+            98,
+            173
+          ],
+          "width": 32,
+          "height": 5,
+          "layer": "middle"
+        },
+        {
+          "type": "frame",
+          "points": [
+            [
+              150,
+              168
+            ],
+            [
+              132,
+              96
+            ]
+          ]
+        },
+        {
+          "type": "frame",
+          "points": [
+            [
+              150,
+              168
+            ],
+            [
+              112,
+              96
+            ]
+          ],
+          "layer": "front"
+        }
+      ]
+    },
+    {
+      "label": "half a stride later, near foot back, near hand pushed forward",
+      "ground": 190,
+      "body": {
+        "head": [
+          94.4,
+          31.0
+        ],
+        "neck": [
+          93.8,
+          48.0
+        ],
+        "hip": [
+          92,
+          100
+        ],
+        "near": {
+          "shoulder": [
+            95.5,
+            57.6
+          ],
+          "elbow": [
+            104.7,
+            86.1
+          ],
+          "hand": [
+            132,
+            96
+          ],
+          "knee": [
+            89.0,
+            140.9
+          ],
+          "ankle": [
+            80.0,
+            175.8
+          ],
+          "toes": "right"
+        },
+        "far": {
+          "shoulder": [
+            91.5,
+            57.6
+          ],
+          "elbow": [
+            84.5,
+            86.8
+          ],
+          "hand": [
+            112,
+            96
+          ],
+          "hip": [
+            88,
+            100
+          ],
+          "knee": [
+            113.4,
+            132.2
+          ],
+          "ankle": [
+            110,
+            168
+          ],
+          "toes": "right"
+        }
+      },
+      "equipment": [
+        {
+          "type": "frame",
+          "points": [
+            [
+              40,
+              186
+            ],
+            [
+              166,
+              186
+            ]
+          ]
+        },
+        {
+          "type": "frame",
+          "points": [
+            [
+              166,
+              186
+            ],
+            [
+              156,
+              64
+            ],
+            [
+              150,
+              60
+            ]
+          ]
+        },
+        {
+          "type": "pad",
+          "at": [
+            96,
+            173
+          ],
+          "width": 32,
+          "height": 5
+        },
+        {
+          "type": "pad",
+          "at": [
+            66.0,
+            180.8
+          ],
+          "width": 32,
+          "height": 5,
+          "layer": "middle"
+        },
+        {
+          "type": "frame",
+          "points": [
+            [
+              150,
+              168
+            ],
+            [
+              112,
+              96
+            ]
+          ]
+        },
+        {
+          "type": "frame",
+          "points": [
+            [
+              150,
+              168
+            ],
+            [
+              132,
+              96
+            ]
+          ],
+          "layer": "front"
+        }
+      ]
+    }
+  ]
+}

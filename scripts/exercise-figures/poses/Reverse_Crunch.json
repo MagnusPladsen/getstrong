@@ -1,0 +1,63 @@
+{
+  "id": "Reverse_Crunch",
+  "poses": [
+    {
+      "label": "on the back, palms on the floor, thighs vertical and shins level",
+      "ground": 172,
+      "body": {
+        "head": [33, 159.8],
+        "neck": [50, 160.1],
+        "hip": [102, 161],
+        "near": {
+          "shoulder": [60, 160.3],
+          "elbow": [90, 161.8],
+          "hand": [118.9, 163.4],
+          "knee": [103.4, 120],
+          "ankle": [139.4, 120],
+          "toes": "right"
+        },
+        "far": {
+          "shoulder": [64, 157.3],
+          "elbow": [94, 158.8],
+          "hand": [122.9, 160.4],
+          "hip": [106, 158],
+          "knee": [107.4, 117],
+          "ankle": [143.4, 117],
+          "toes": "right"
+        }
+      }
+    },
+    {
+      "label": "knees pulled toward the chest, hips rolled up off the floor",
+      "ground": 172,
+      "body": {
+        "head": [33, 160],
+        "neck": [50, 160],
+        "hip": [100, 148],
+        "near": {
+          "shoulder": [60, 158],
+          "elbow": [90, 159.6],
+          "hand": [118.9, 161.1],
+          "knee": [74.8, 115.7],
+          "ankle": [102.3, 92.6],
+          "toes": "right"
+        },
+        "far": {
+          "shoulder": [64, 155],
+          "elbow": [94, 156.6],
+          "hand": [122.9, 158.1],
+          "hip": [104, 145],
+          "knee": [78.8, 112.7],
+          "ankle": [106.3, 89.6],
+          "toes": "right"
+        }
+      },
+      "equipment": [
+        {
+          "type": "motion",
+          "d": "M152 108 Q150 78 118 76 M123.8 79.9 L118 76 L124.3 72.9"
+        }
+      ]
+    }
+  ]
+}

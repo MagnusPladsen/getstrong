@@ -1,0 +1,57 @@
+{
+  "id": "Pushups",
+  "poses": [
+    {
+      "label": "arms straight, hands under the shoulders, body in one line",
+      "ground": 190,
+      "body": {
+        "head": [160.2, 112.1],
+        "neck": [145.1, 120],
+        "hip": [99, 144],
+        "near": {
+          "shoulder": [136.3, 124.6],
+          "elbow": [136.3, 154.6],
+          "hand": [136.3, 183.6],
+          "knee": [62.6, 162.9],
+          "ankle": [30.7, 179.6],
+          "toes": "none"
+        },
+        "far": {
+          "shoulder": [131.3, 124.6],
+          "elbow": [131.3, 154.6],
+          "hand": [131.3, 183.6],
+          "hip": [94, 144],
+          "knee": [57.6, 162.9],
+          "ankle": [25.7, 179.6],
+          "toes": "none"
+        }
+      }
+    },
+    {
+      "label": "lowered until the chest nearly touches the floor, elbows back",
+      "ground": 190,
+      "body": {
+        "head": [174.9, 155.4],
+        "neck": [158.2, 158.2],
+        "hip": [106.9, 167],
+        "near": {
+          "shoulder": [148.3, 159.9],
+          "elbow": [118.3, 160.8],
+          "hand": [136.2, 183.6],
+          "knee": [66.5, 173.9],
+          "ankle": [31, 180],
+          "toes": "none"
+        },
+        "far": {
+          "shoulder": [143.3, 159.9],
+          "elbow": [113.3, 160.8],
+          "hand": [131.2, 183.6],
+          "hip": [101.9, 167],
+          "knee": [61.5, 173.9],
+          "ankle": [26, 180],
+          "toes": "none"
+        }
+      }
+    }
+  ]
+}

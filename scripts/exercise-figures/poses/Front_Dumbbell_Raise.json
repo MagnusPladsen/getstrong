@@ -1,0 +1,182 @@
+{
+  "id": "Front_Dumbbell_Raise",
+  "poses": [
+    {
+      "label": "standing, dumbbells hanging in front of the thighs",
+      "ground": 190,
+      "body": {
+        "head": [
+          100,
+          34
+        ],
+        "neck": [
+          100,
+          52
+        ],
+        "hip": [
+          100,
+          104
+        ],
+        "near": {
+          "shoulder": [
+            102,
+            61
+          ],
+          "elbow": [
+            107,
+            91
+          ],
+          "hand": [
+            108,
+            120
+          ],
+          "knee": [
+            106,
+            145
+          ],
+          "ankle": [
+            100,
+            180
+          ],
+          "toes": "right"
+        },
+        "far": {
+          "shoulder": [
+            94,
+            61
+          ],
+          "elbow": [
+            98,
+            91
+          ],
+          "hand": [
+            99,
+            120
+          ],
+          "hip": [
+            95,
+            104
+          ],
+          "knee": [
+            101,
+            145
+          ],
+          "ankle": [
+            95,
+            180
+          ],
+          "toes": "right"
+        }
+      },
+      "equipment": [
+        {
+          "type": "dumbbell",
+          "at": [
+            99,
+            124
+          ],
+          "far": true,
+          "layer": "back"
+        },
+        {
+          "type": "dumbbell",
+          "at": [
+            108,
+            124
+          ]
+        }
+      ]
+    },
+    {
+      "label": "one arm raised straight forward to shoulder height",
+      "ground": 190,
+      "body": {
+        "head": [
+          100,
+          34
+        ],
+        "neck": [
+          100,
+          52
+        ],
+        "hip": [
+          100,
+          104
+        ],
+        "near": {
+          "shoulder": [
+            102,
+            61
+          ],
+          "elbow": [
+            132,
+            60
+          ],
+          "hand": [
+            161,
+            57
+          ],
+          "knee": [
+            106,
+            145
+          ],
+          "ankle": [
+            100,
+            180
+          ],
+          "toes": "right"
+        },
+        "far": {
+          "shoulder": [
+            94,
+            61
+          ],
+          "elbow": [
+            98,
+            91
+          ],
+          "hand": [
+            99,
+            120
+          ],
+          "hip": [
+            95,
+            104
+          ],
+          "knee": [
+            101,
+            145
+          ],
+          "ankle": [
+            95,
+            180
+          ],
+          "toes": "right"
+        }
+      },
+      "equipment": [
+        {
+          "type": "dumbbell",
+          "at": [
+            99,
+            124
+          ],
+          "far": true,
+          "layer": "back"
+        },
+        {
+          "type": "dumbbell",
+          "at": [
+            164,
+            57
+          ],
+          "angle": 90
+        },
+        {
+          "type": "motion",
+          "d": "M125 123 A66 66 0 0 0 168 66 M171 71 L168 66 L164 70"
+        }
+      ]
+    }
+  ]
+}

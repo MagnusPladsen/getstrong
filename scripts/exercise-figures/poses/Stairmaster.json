@@ -1,0 +1,215 @@
+{
+  "id": "Stairmaster",
+  "poses": [
+    {
+      "label": "near leg straight on a low step, far knee lifted onto the next one",
+      "ground": 190,
+      "body": {
+        "head": [
+          103,
+          31
+        ],
+        "neck": [
+          101,
+          48
+        ],
+        "hip": [
+          96,
+          100
+        ],
+        "near": {
+          "shoulder": [
+            100,
+            57
+          ],
+          "elbow": [
+            112,
+            85
+          ],
+          "hand": [
+            140,
+            92
+          ],
+          "knee": [
+            111,
+            138
+          ],
+          "ankle": [
+            98,
+            172
+          ],
+          "toes": "right"
+        },
+        "far": {
+          "shoulder": [
+            95,
+            57
+          ],
+          "elbow": [
+            107,
+            85
+          ],
+          "hand": [
+            135,
+            92
+          ],
+          "hip": [
+            91,
+            100
+          ],
+          "knee": [
+            128,
+            117
+          ],
+          "ankle": [
+            109,
+            148
+          ],
+          "toes": "right"
+        }
+      },
+      "equipment": [
+        {
+          "type": "box",
+          "at": [
+            104,
+            156
+          ],
+          "width": 40,
+          "height": 34
+        },
+        {
+          "type": "box",
+          "at": [
+            82,
+            180
+          ],
+          "width": 40,
+          "height": 10
+        },
+        {
+          "type": "frame",
+          "points": [
+            [
+              158,
+              190
+            ],
+            [
+              158,
+              92
+            ],
+            [
+              138,
+              92
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "label": "near knee lifted onto the next step, far leg pressing down",
+      "ground": 190,
+      "body": {
+        "head": [
+          103,
+          31
+        ],
+        "neck": [
+          101,
+          48
+        ],
+        "hip": [
+          96,
+          100
+        ],
+        "near": {
+          "shoulder": [
+            100,
+            57
+          ],
+          "elbow": [
+            112,
+            85
+          ],
+          "hand": [
+            140,
+            92
+          ],
+          "knee": [
+            133,
+            117
+          ],
+          "ankle": [
+            114,
+            148
+          ],
+          "toes": "right"
+        },
+        "far": {
+          "shoulder": [
+            95,
+            57
+          ],
+          "elbow": [
+            107,
+            85
+          ],
+          "hand": [
+            135,
+            92
+          ],
+          "hip": [
+            91,
+            100
+          ],
+          "knee": [
+            106,
+            138
+          ],
+          "ankle": [
+            93,
+            172
+          ],
+          "toes": "right"
+        }
+      },
+      "equipment": [
+        {
+          "type": "box",
+          "at": [
+            104,
+            156
+          ],
+          "width": 40,
+          "height": 34
+        },
+        {
+          "type": "box",
+          "at": [
+            82,
+            180
+          ],
+          "width": 40,
+          "height": 10
+        },
+        {
+          "type": "frame",
+          "points": [
+            [
+              158,
+              190
+            ],
+            [
+              158,
+              92
+            ],
+            [
+              138,
+              92
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}

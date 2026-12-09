@@ -1,0 +1,65 @@
+{
+  "id": "Jumping_Jacks",
+  "poses": [
+    {
+      "label": "seen from the front, standing with feet together and arms at the sides",
+      "ground": 190,
+      "body": {
+        "head": [100, 35],
+        "neck": [100, 52],
+        "hip": [100, 104],
+        "near": {
+          "shoulder": [112, 60],
+          "elbow": [115.1, 89.8],
+          "hand": [117.2, 118.8],
+          "hip": [105, 104],
+          "knee": [111.2, 144.5],
+          "ankle": [105, 180],
+          "toes": "right"
+        },
+        "far": {
+          "shoulder": [88, 60],
+          "elbow": [84.9, 89.8],
+          "hand": [82.8, 118.8],
+          "hip": [95, 104],
+          "knee": [88.8, 144.5],
+          "ankle": [95, 180],
+          "toes": "left"
+        }
+      }
+    },
+    {
+      "label": "jumped out to feet wide with the arms raised overhead",
+      "ground": 190,
+      "body": {
+        "head": [100, 37],
+        "neck": [100, 54],
+        "hip": [100, 106],
+        "near": {
+          "shoulder": [111, 62],
+          "elbow": [131.1, 39.7],
+          "hand": [146.4, 15.1],
+          "hip": [105, 106],
+          "knee": [119.8, 144.3],
+          "ankle": [124, 180],
+          "toes": "right"
+        },
+        "far": {
+          "shoulder": [89, 62],
+          "elbow": [68.9, 39.7],
+          "hand": [53.6, 15.1],
+          "hip": [95, 106],
+          "knee": [80.2, 144.3],
+          "ankle": [76, 180],
+          "toes": "left"
+        }
+      },
+      "equipment": [
+        {
+          "type": "motion",
+          "d": "M128 120 Q166 96 150 44 M148.4 50.8 L150 44 L155.1 48.8"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,183 @@
+{
+  "id": "Barbell_Glute_Bridge",
+  "poses": [
+    {
+      "label": "lying on the floor, knees bent, bar resting over the hips",
+      "ground": 176,
+      "body": {
+        "head": [
+          34,
+          163
+        ],
+        "neck": [
+          52,
+          163
+        ],
+        "hip": [
+          104,
+          165
+        ],
+        "near": {
+          "shoulder": [
+            61,
+            163
+          ],
+          "elbow": [
+            89,
+            175
+          ],
+          "hand": [
+            100,
+            149
+          ],
+          "knee": [
+            130,
+            134
+          ],
+          "ankle": [
+            146,
+            166
+          ],
+          "toes": "right"
+        },
+        "far": {
+          "shoulder": [
+            65,
+            160
+          ],
+          "elbow": [
+            93,
+            172
+          ],
+          "hand": [
+            104,
+            146
+          ],
+          "hip": [
+            108,
+            162
+          ],
+          "knee": [
+            134,
+            131
+          ],
+          "ankle": [
+            150,
+            163
+          ],
+          "toes": "right"
+        }
+      },
+      "equipment": [
+        {
+          "type": "mat",
+          "at": [
+            26,
+            176
+          ],
+          "width": 150
+        },
+        {
+          "type": "plate",
+          "at": [
+            100,
+            149
+          ]
+        }
+      ]
+    },
+    {
+      "label": "heels drive the hips up until the body is straight from shoulders to knees",
+      "ground": 176,
+      "body": {
+        "head": [
+          34,
+          163
+        ],
+        "neck": [
+          52,
+          163
+        ],
+        "hip": [
+          99,
+          140
+        ],
+        "near": {
+          "shoulder": [
+            60,
+            159
+          ],
+          "elbow": [
+            66,
+            130
+          ],
+          "hand": [
+            95,
+            126
+          ],
+          "knee": [
+            139,
+            131
+          ],
+          "ankle": [
+            146,
+            166
+          ],
+          "toes": "right"
+        },
+        "far": {
+          "shoulder": [
+            64,
+            156
+          ],
+          "elbow": [
+            70,
+            127
+          ],
+          "hand": [
+            99,
+            123
+          ],
+          "hip": [
+            103,
+            137
+          ],
+          "knee": [
+            143,
+            128
+          ],
+          "ankle": [
+            150,
+            163
+          ],
+          "toes": "right"
+        }
+      },
+      "equipment": [
+        {
+          "type": "mat",
+          "at": [
+            26,
+            176
+          ],
+          "width": 150
+        },
+        {
+          "type": "plate",
+          "at": [
+            100,
+            149
+          ],
+          "ghost": true
+        },
+        {
+          "type": "plate",
+          "at": [
+            95,
+            126
+          ]
+        }
+      ]
+    }
+  ]
+}

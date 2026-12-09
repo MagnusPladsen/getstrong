@@ -1,0 +1,169 @@
+{
+  "id": "Smith_Machine_Squat",
+  "poses": [
+    {
+      "label": "standing tall with the Smith bar across the upper back",
+      "ground": 190,
+      "body": {
+        "head": [
+          100,
+          34
+        ],
+        "neck": [
+          100,
+          52
+        ],
+        "hip": [
+          100,
+          104
+        ],
+        "near": {
+          "shoulder": [
+            100,
+            62
+          ],
+          "elbow": [
+            84,
+            77
+          ],
+          "hand": [
+            96,
+            63
+          ],
+          "knee": [
+            103,
+            145
+          ],
+          "ankle": [
+            100,
+            180
+          ],
+          "toes": "right"
+        },
+        "far": {
+          "hip": [
+            95,
+            104
+          ],
+          "knee": [
+            98,
+            145
+          ],
+          "ankle": [
+            95,
+            180
+          ],
+          "toes": "right"
+        }
+      },
+      "equipment": [
+        {
+          "type": "frame",
+          "points": [
+            [
+              97,
+              190
+            ],
+            [
+              97,
+              14
+            ]
+          ]
+        },
+        {
+          "type": "plate",
+          "at": [
+            97,
+            63
+          ]
+        }
+      ]
+    },
+    {
+      "label": "hips back and down along the rails until the thighs are level",
+      "ground": 190,
+      "body": {
+        "head": [
+          114,
+          79
+        ],
+        "neck": [
+          107,
+          93
+        ],
+        "hip": [
+          82,
+          139
+        ],
+        "near": {
+          "shoulder": [
+            105,
+            101
+          ],
+          "elbow": [
+            89,
+            116
+          ],
+          "hand": [
+            98,
+            104
+          ],
+          "knee": [
+            122,
+            147
+          ],
+          "ankle": [
+            100,
+            180
+          ],
+          "toes": "right"
+        },
+        "far": {
+          "hip": [
+            77,
+            139
+          ],
+          "knee": [
+            117,
+            147
+          ],
+          "ankle": [
+            95,
+            180
+          ],
+          "toes": "right"
+        }
+      },
+      "equipment": [
+        {
+          "type": "frame",
+          "points": [
+            [
+              97,
+              190
+            ],
+            [
+              97,
+              14
+            ]
+          ]
+        },
+        {
+          "type": "plate",
+          "at": [
+            97,
+            63
+          ],
+          "ghost": true
+        },
+        {
+          "type": "plate",
+          "at": [
+            97,
+            104
+          ]
+        }
+      ]
+    }
+  ]
+}

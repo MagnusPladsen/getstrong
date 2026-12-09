@@ -1,0 +1,85 @@
+{
+  "id": "Concentration_Curls",
+  "poses": [
+    {
+      "label": "seated and leaning forward, elbow braced on the inner thigh, arm straight down",
+      "ground": 190,
+      "body": {
+        "head": [133, 89.5],
+        "neck": [121.5, 102],
+        "hip": [86, 140],
+        "near": {
+          "shoulder": [115, 109],
+          "elbow": [115, 139],
+          "hand": [114, 168],
+          "knee": [127, 144],
+          "ankle": [130, 180],
+          "toes": "right"
+        },
+        "far": {
+          "shoulder": [110, 109],
+          "elbow": [97, 136],
+          "hand": [126, 138],
+          "hip": [81, 140],
+          "knee": [122, 144],
+          "ankle": [125, 180],
+          "toes": "right"
+        }
+      },
+      "equipment": [
+        {
+          "type": "bench",
+          "at": [52, 155],
+          "width": 58,
+          "height": 35
+        },
+        {
+          "type": "dumbbell",
+          "at": [114, 172]
+        }
+      ]
+    },
+    {
+      "label": "dumbbell curled up toward the shoulder, upper arm still on the thigh",
+      "ground": 190,
+      "body": {
+        "head": [133, 89.5],
+        "neck": [121.5, 102],
+        "hip": [86, 140],
+        "near": {
+          "shoulder": [115, 109],
+          "elbow": [115, 139],
+          "hand": [133.5, 116.5],
+          "knee": [127, 144],
+          "ankle": [130, 180],
+          "toes": "right"
+        },
+        "far": {
+          "shoulder": [110, 109],
+          "elbow": [97, 136],
+          "hand": [126, 138],
+          "hip": [81, 140],
+          "knee": [122, 144],
+          "ankle": [125, 180],
+          "toes": "right"
+        }
+      },
+      "equipment": [
+        {
+          "type": "bench",
+          "at": [52, 155],
+          "width": 58,
+          "height": 35
+        },
+        {
+          "type": "dumbbell",
+          "at": [135.5, 113.5]
+        },
+        {
+          "type": "motion",
+          "d": "M140 168 Q156 136 138 112 M145 114.5 L138 112 L138.5 119"
+        }
+      ]
+    }
+  ]
+}

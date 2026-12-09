@@ -1,0 +1,74 @@
+{
+  "id": "Reverse_Grip_Bent-Over_Rows",
+  "poses": [
+    {
+      "label": "bent over with a flat back, bar hanging at arm length, palms up",
+      "ground": 190,
+      "body": {
+        "head": [137.5, 89],
+        "neck": [122, 96.5],
+        "hip": [72, 111],
+        "near": {
+          "shoulder": [113, 99.5],
+          "elbow": [105.5, 128.5],
+          "hand": [114, 156],
+          "knee": [96.5, 144],
+          "ankle": [97, 180],
+          "toes": "right"
+        },
+        "far": {
+          "shoulder": [108, 99.5],
+          "elbow": [100.5, 128.5],
+          "hand": [109, 156],
+          "hip": [67, 111],
+          "knee": [91.5, 144],
+          "ankle": [92, 180],
+          "toes": "right"
+        }
+      },
+      "equipment": [
+        {
+          "type": "plate",
+          "at": [114, 156]
+        }
+      ]
+    },
+    {
+      "label": "bar rowed up to the lower belly, elbows driven back",
+      "ground": 190,
+      "body": {
+        "head": [137.5, 89],
+        "neck": [122, 96.5],
+        "hip": [72, 111],
+        "near": {
+          "shoulder": [113, 99.5],
+          "elbow": [83, 98],
+          "hand": [103, 119],
+          "knee": [96.5, 144],
+          "ankle": [97, 180],
+          "toes": "right"
+        },
+        "far": {
+          "shoulder": [108, 99.5],
+          "elbow": [78, 98],
+          "hand": [98, 119],
+          "hip": [67, 111],
+          "knee": [91.5, 144],
+          "ankle": [92, 180],
+          "toes": "right"
+        }
+      },
+      "equipment": [
+        {
+          "type": "plate",
+          "at": [114, 156],
+          "ghost": true
+        },
+        {
+          "type": "plate",
+          "at": [103, 119]
+        }
+      ]
+    }
+  ]
+}

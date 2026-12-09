@@ -1,0 +1,163 @@
+{
+  "id": "One-Arm_Kettlebell_Swings",
+  "poses": [
+    {
+      "label": "hips hinged back, kettlebell swung back between the legs",
+      "ground": 190,
+      "body": {
+        "head": [
+          146,
+          83
+        ],
+        "neck": [
+          130,
+          90
+        ],
+        "hip": [
+          82,
+          111
+        ],
+        "near": {
+          "shoulder": [
+            122,
+            96
+          ],
+          "elbow": [
+            112,
+            124
+          ],
+          "hand": [
+            103,
+            151
+          ],
+          "knee": [
+            106,
+            145
+          ],
+          "ankle": [
+            100,
+            180
+          ],
+          "toes": "right"
+        },
+        "far": {
+          "shoulder": [
+            117,
+            92
+          ],
+          "elbow": [
+            111,
+            122
+          ],
+          "hand": [
+            108,
+            150
+          ],
+          "hip": [
+            77,
+            111
+          ],
+          "knee": [
+            101,
+            145
+          ],
+          "ankle": [
+            95,
+            180
+          ],
+          "toes": "right"
+        }
+      },
+      "equipment": [
+        {
+          "type": "kettlebell",
+          "at": [
+            102,
+            153
+          ]
+        }
+      ]
+    },
+    {
+      "label": "hips snapped forward, kettlebell floated up to chest height on a straight arm",
+      "ground": 190,
+      "body": {
+        "head": [
+          100,
+          34
+        ],
+        "neck": [
+          100,
+          52
+        ],
+        "hip": [
+          100,
+          104
+        ],
+        "near": {
+          "shoulder": [
+            102,
+            61
+          ],
+          "elbow": [
+            132,
+            59
+          ],
+          "hand": [
+            161,
+            57
+          ],
+          "knee": [
+            106,
+            145
+          ],
+          "ankle": [
+            100,
+            180
+          ],
+          "toes": "right"
+        },
+        "far": {
+          "shoulder": [
+            94,
+            61
+          ],
+          "elbow": [
+            93,
+            91
+          ],
+          "hand": [
+            93,
+            120
+          ],
+          "hip": [
+            95,
+            104
+          ],
+          "knee": [
+            101,
+            145
+          ],
+          "ankle": [
+            95,
+            180
+          ],
+          "toes": "right"
+        }
+      },
+      "equipment": [
+        {
+          "type": "kettlebell",
+          "at": [
+            164,
+            57
+          ]
+        },
+        {
+          "type": "motion",
+          "d": "M127 122 A66 66 0 0 0 168 63 M171 68 L168 63 L164 68"
+        }
+      ]
+    }
+  ]
+}

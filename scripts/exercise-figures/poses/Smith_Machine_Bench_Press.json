@@ -1,0 +1,189 @@
+{
+  "id": "Smith_Machine_Bench_Press",
+  "poses": [
+    {
+      "label": "lying on the bench, Smith bar held straight over the shoulders",
+      "ground": 162,
+      "body": {
+        "head": [
+          46,
+          113
+        ],
+        "neck": [
+          58,
+          116
+        ],
+        "hip": [
+          122,
+          120
+        ],
+        "near": {
+          "shoulder": [
+            68,
+            113
+          ],
+          "elbow": [
+            70,
+            83
+          ],
+          "hand": [
+            72,
+            54
+          ],
+          "knee": [
+            152,
+            111
+          ],
+          "ankle": [
+            155,
+            150
+          ],
+          "toes": "right"
+        },
+        "far": {
+          "hip": [
+            126,
+            117
+          ],
+          "knee": [
+            156,
+            108
+          ],
+          "ankle": [
+            159,
+            147
+          ],
+          "toes": "right"
+        }
+      },
+      "equipment": [
+        {
+          "type": "frame",
+          "points": [
+            [
+              72,
+              162
+            ],
+            [
+              72,
+              20
+            ]
+          ],
+          "layer": "back"
+        },
+        {
+          "type": "bench",
+          "at": [
+            38,
+            138
+          ],
+          "width": 108,
+          "height": 24
+        },
+        {
+          "type": "plate",
+          "at": [
+            72,
+            52
+          ]
+        }
+      ]
+    },
+    {
+      "label": "bar lowered along the rails to the chest",
+      "ground": 162,
+      "body": {
+        "head": [
+          46,
+          113
+        ],
+        "neck": [
+          58,
+          116
+        ],
+        "hip": [
+          122,
+          120
+        ],
+        "near": {
+          "shoulder": [
+            68,
+            113
+          ],
+          "elbow": [
+            60,
+            131
+          ],
+          "hand": [
+            71,
+            94
+          ],
+          "knee": [
+            152,
+            111
+          ],
+          "ankle": [
+            155,
+            150
+          ],
+          "toes": "right"
+        },
+        "far": {
+          "hip": [
+            126,
+            117
+          ],
+          "knee": [
+            156,
+            108
+          ],
+          "ankle": [
+            159,
+            147
+          ],
+          "toes": "right"
+        }
+      },
+      "equipment": [
+        {
+          "type": "frame",
+          "points": [
+            [
+              72,
+              162
+            ],
+            [
+              72,
+              20
+            ]
+          ],
+          "layer": "back"
+        },
+        {
+          "type": "bench",
+          "at": [
+            38,
+            138
+          ],
+          "width": 108,
+          "height": 24
+        },
+        {
+          "type": "plate",
+          "at": [
+            72,
+            52
+          ],
+          "ghost": true
+        },
+        {
+          "type": "plate",
+          "at": [
+            72,
+            92
+          ]
+        }
+      ]
+    }
+  ]
+}

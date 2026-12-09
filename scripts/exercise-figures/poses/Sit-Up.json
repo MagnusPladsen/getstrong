@@ -1,0 +1,75 @@
+{
+  "id": "Sit-Up",
+  "poses": [
+    {
+      "label": "lying on the back, knees bent, hands behind the head",
+      "ground": 166,
+      "body": {
+        "head": [39, 155],
+        "neck": [56, 155],
+        "hip": [108, 155],
+        "near": {
+          "shoulder": [65, 155],
+          "elbow": [59, 126],
+          "hand": [40, 147],
+          "knee": [134, 124],
+          "ankle": [150, 156],
+          "toes": "right"
+        },
+        "far": {
+          "shoulder": [69, 152],
+          "elbow": [63, 123],
+          "hand": [44, 144],
+          "hip": [112, 152],
+          "knee": [138, 121],
+          "ankle": [154, 153],
+          "toes": "right"
+        }
+      },
+      "equipment": [
+        {
+          "type": "mat",
+          "at": [26, 166],
+          "width": 148
+        }
+      ]
+    },
+    {
+      "label": "upper body curled up into a V with the thighs",
+      "ground": 166,
+      "body": {
+        "head": [134, 91],
+        "neck": [127, 107],
+        "hip": [108, 155],
+        "near": {
+          "shoulder": [124, 115],
+          "elbow": [148, 98],
+          "hand": [121, 88],
+          "knee": [134, 124],
+          "ankle": [150, 156],
+          "toes": "right"
+        },
+        "far": {
+          "shoulder": [128, 112],
+          "elbow": [152, 95],
+          "hand": [125, 85],
+          "hip": [112, 152],
+          "knee": [138, 121],
+          "ankle": [154, 153],
+          "toes": "right"
+        }
+      },
+      "equipment": [
+        {
+          "type": "mat",
+          "at": [26, 166],
+          "width": 148
+        },
+        {
+          "type": "motion",
+          "d": "M52 130 A 62 62 0 0 1 98 82 m-7 -1 l7 1 l-3 6"
+        }
+      ]
+    }
+  ]
+}

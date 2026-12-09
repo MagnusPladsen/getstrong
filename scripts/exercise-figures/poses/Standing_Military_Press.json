@@ -1,0 +1,76 @@
+{
+  "id": "Standing_Military_Press",
+  "poses": [
+    {
+      "label": "standing, bar resting on the collarbones",
+      "ground": 190,
+      "scale": 0.8,
+      "body": {
+        "head": [100, 35],
+        "neck": [100, 52],
+        "hip": [100, 104],
+        "near": {
+          "shoulder": [100, 61.5],
+          "elbow": [112, 89],
+          "hand": [113, 60],
+          "knee": [106, 144.5],
+          "ankle": [100, 180],
+          "toes": "right"
+        },
+        "far": {
+          "shoulder": [95, 61.5],
+          "elbow": [107, 89],
+          "hand": [108, 60],
+          "hip": [95, 104],
+          "knee": [101, 144.5],
+          "ankle": [95, 180],
+          "toes": "right"
+        }
+      },
+      "equipment": [
+        {
+          "type": "plate",
+          "at": [113, 60]
+        }
+      ]
+    },
+    {
+      "label": "bar pressed straight up to locked arms overhead",
+      "ground": 190,
+      "scale": 0.8,
+      "body": {
+        "head": [108, 37],
+        "neck": [100, 52],
+        "hip": [100, 104],
+        "near": {
+          "shoulder": [100, 61.5],
+          "elbow": [91, 33],
+          "hand": [94, 4],
+          "knee": [106, 144.5],
+          "ankle": [100, 180],
+          "toes": "right"
+        },
+        "far": {
+          "shoulder": [95, 61.5],
+          "elbow": [86, 33],
+          "hand": [89, 4],
+          "hip": [95, 104],
+          "knee": [101, 144.5],
+          "ankle": [95, 180],
+          "toes": "right"
+        }
+      },
+      "equipment": [
+        {
+          "type": "plate",
+          "at": [113, 60],
+          "ghost": true
+        },
+        {
+          "type": "plate",
+          "at": [94, 4]
+        }
+      ]
+    }
+  ]
+}

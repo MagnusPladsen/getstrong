@@ -1,0 +1,309 @@
+{
+  "id": "Decline_Barbell_Bench_Press",
+  "poses": [
+    {
+      "label": "lying head-down on the decline bench, legs hooked, arms straight with the bar over the shoulders",
+      "ground": 162,
+      "body": {
+        "head": [
+          40,
+          110
+        ],
+        "neck": [
+          57,
+          107
+        ],
+        "hip": [
+          108,
+          96
+        ],
+        "near": {
+          "shoulder": [
+            66,
+            105
+          ],
+          "elbow": [
+            61,
+            75
+          ],
+          "hand": [
+            66,
+            47
+          ],
+          "knee": [
+            142,
+            73
+          ],
+          "ankle": [
+            150,
+            108
+          ],
+          "toes": "right"
+        },
+        "far": {
+          "hip": [
+            112,
+            93
+          ],
+          "knee": [
+            146,
+            70
+          ],
+          "ankle": [
+            154,
+            105
+          ],
+          "toes": "right"
+        }
+      },
+      "equipment": [
+        {
+          "type": "frame",
+          "points": [
+            [
+              50,
+              124
+            ],
+            [
+              50,
+              160
+            ]
+          ]
+        },
+        {
+          "type": "frame",
+          "points": [
+            [
+              132,
+              105
+            ],
+            [
+              132,
+              160
+            ]
+          ]
+        },
+        {
+          "type": "frame",
+          "points": [
+            [
+              38,
+              160
+            ],
+            [
+              62,
+              160
+            ]
+          ]
+        },
+        {
+          "type": "frame",
+          "points": [
+            [
+              120,
+              160
+            ],
+            [
+              144,
+              160
+            ]
+          ]
+        },
+        {
+          "type": "frame",
+          "points": [
+            [
+              140,
+              99
+            ],
+            [
+              168,
+              108
+            ]
+          ]
+        },
+        {
+          "type": "ball",
+          "at": [
+            170,
+            106
+          ],
+          "radius": 7
+        },
+        {
+          "type": "pad",
+          "at": [
+            38,
+            121
+          ],
+          "width": 108,
+          "height": 11,
+          "angle": -12
+        },
+        {
+          "type": "plate",
+          "at": [
+            66,
+            45
+          ]
+        }
+      ]
+    },
+    {
+      "label": "bar lowered to the lower chest, elbows below the bench",
+      "ground": 162,
+      "body": {
+        "head": [
+          40,
+          110
+        ],
+        "neck": [
+          57,
+          107
+        ],
+        "hip": [
+          108,
+          96
+        ],
+        "near": {
+          "shoulder": [
+            66,
+            105
+          ],
+          "elbow": [
+            95,
+            112
+          ],
+          "hand": [
+            78,
+            89
+          ],
+          "knee": [
+            142,
+            73
+          ],
+          "ankle": [
+            150,
+            108
+          ],
+          "toes": "right"
+        },
+        "far": {
+          "hip": [
+            112,
+            93
+          ],
+          "knee": [
+            146,
+            70
+          ],
+          "ankle": [
+            154,
+            105
+          ],
+          "toes": "right"
+        }
+      },
+      "equipment": [
+        {
+          "type": "frame",
+          "points": [
+            [
+              50,
+              124
+            ],
+            [
+              50,
+              160
+            ]
+          ]
+        },
+        {
+          "type": "frame",
+          "points": [
+            [
+              132,
+              105
+            ],
+            [
+              132,
+              160
+            ]
+          ]
+        },
+        {
+          "type": "frame",
+          "points": [
+            [
+              38,
+              160
+            ],
+            [
+              62,
+              160
+            ]
+          ]
+        },
+        {
+          "type": "frame",
+          "points": [
+            [
+              120,
+              160
+            ],
+            [
+              144,
+              160
+            ]
+          ]
+        },
+        {
+          "type": "frame",
+          "points": [
+            [
+              140,
+              99
+            ],
+            [
+              168,
+              108
+            ]
+          ]
+        },
+        {
+          "type": "ball",
+          "at": [
+            170,
+            106
+          ],
+          "radius": 7
+        },
+        {
+          "type": "pad",
+          "at": [
+            38,
+            121
+          ],
+          "width": 108,
+          "height": 11,
+          "angle": -12
+        },
+        {
+          "type": "plate",
+          "at": [
+            66,
+            45
+          ],
+          "ghost": true
+        },
+        {
+          "type": "plate",
+          "at": [
+            78,
+            89
+          ]
+        }
+      ]
+    }
+  ]
+}

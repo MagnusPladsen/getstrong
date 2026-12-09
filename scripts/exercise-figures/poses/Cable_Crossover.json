@@ -1,0 +1,237 @@
+{
+  "id": "Cable_Crossover",
+  "poses": [
+    {
+      "label": "staggered stance, arms wide and high holding the high pulleys",
+      "ground": 190,
+      "body": {
+        "head": [
+          108,
+          38
+        ],
+        "neck": [
+          105,
+          54.8
+        ],
+        "hip": [
+          96,
+          106
+        ],
+        "near": {
+          "shoulder": [
+            103.5,
+            63.7
+          ],
+          "elbow": [
+            95,
+            34.9
+          ],
+          "hand": [
+            66,
+            34
+          ],
+          "knee": [
+            111.1,
+            144.1
+          ],
+          "ankle": [
+            114,
+            180
+          ],
+          "toes": "right"
+        },
+        "far": {
+          "shoulder": [
+            98.5,
+            63.7
+          ],
+          "elbow": [
+            90,
+            34.9
+          ],
+          "hand": [
+            61,
+            34
+          ],
+          "hip": [
+            91,
+            106
+          ],
+          "knee": [
+            90.4,
+            147
+          ],
+          "ankle": [
+            76,
+            180
+          ],
+          "toes": "right"
+        }
+      },
+      "equipment": [
+        {
+          "type": "frame",
+          "points": [
+            [
+              34,
+              190
+            ],
+            [
+              34,
+              14
+            ]
+          ]
+        },
+        {
+          "type": "pulley",
+          "at": [
+            40,
+            24
+          ]
+        },
+        {
+          "type": "cable",
+          "from": [
+            40,
+            24
+          ],
+          "to": [
+            61,
+            34
+          ],
+          "layer": "back"
+        },
+        {
+          "type": "cable",
+          "from": [
+            40,
+            24
+          ],
+          "to": [
+            66,
+            34
+          ],
+          "layer": "back"
+        }
+      ]
+    },
+    {
+      "label": "hands pulled down and together in front of the hips",
+      "ground": 190,
+      "body": {
+        "head": [
+          108,
+          38
+        ],
+        "neck": [
+          105,
+          54.8
+        ],
+        "hip": [
+          96,
+          106
+        ],
+        "near": {
+          "shoulder": [
+            103.5,
+            63.7
+          ],
+          "elbow": [
+            123.8,
+            85.7
+          ],
+          "hand": [
+            136,
+            112
+          ],
+          "knee": [
+            111.1,
+            144.1
+          ],
+          "ankle": [
+            114,
+            180
+          ],
+          "toes": "right"
+        },
+        "far": {
+          "shoulder": [
+            98.5,
+            63.7
+          ],
+          "elbow": [
+            118.8,
+            85.7
+          ],
+          "hand": [
+            131,
+            112
+          ],
+          "hip": [
+            91,
+            106
+          ],
+          "knee": [
+            90.4,
+            147
+          ],
+          "ankle": [
+            76,
+            180
+          ],
+          "toes": "right"
+        }
+      },
+      "equipment": [
+        {
+          "type": "frame",
+          "points": [
+            [
+              34,
+              190
+            ],
+            [
+              34,
+              14
+            ]
+          ]
+        },
+        {
+          "type": "pulley",
+          "at": [
+            40,
+            24
+          ]
+        },
+        {
+          "type": "cable",
+          "from": [
+            40,
+            24
+          ],
+          "to": [
+            131,
+            112
+          ],
+          "layer": "back"
+        },
+        {
+          "type": "cable",
+          "from": [
+            40,
+            24
+          ],
+          "to": [
+            136,
+            112
+          ],
+          "layer": "back"
+        },
+        {
+          "type": "motion",
+          "d": "M74 20 Q170 22 150 100 M148.4 94.2 L150 100 L154.2 95.7"
+        }
+      ]
+    }
+  ]
+}

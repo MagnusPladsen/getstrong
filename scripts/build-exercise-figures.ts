@@ -1,0 +1,82 @@
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { join } from 'node:path'
+import seed from '../src/exercises/exercise-seed.json'
+import { drawFigure, type Figure, type Limbs, type Point, type Pose } from './exercise-figures/figure'
+
+const POSES_DIR = new URL('./exercise-figures/poses/', import.meta.url).pathname
+const OUTPUT_DIR = new URL('../public/exercise-figures/', import.meta.url).pathname
+const INDEX_PATH = new URL('../src/exercises/exercise-figures.json', import.meta.url).pathname
+/** Bone lengths may change this much between the two poses (foreshortening) before the check warns. */
+const MAX_LENGTH_CHANGE = 0.35
+
+const names = new Map(seed.map((exercise) => [exercise.id, exercise.name]))
+const args = process.argv.slice(2)
+const pngDir = args.includes('--png') ? args[args.indexOf('--png') + 1] : undefined
+const sheetPath = args.includes('--sheet') ? args[args.indexOf('--sheet') + 1] : undefined
+const only = args.filter((arg, index) => !arg.startsWith('--') && !['--png', '--sheet'].includes(args[index - 1] ?? ''))
+
+const distance = (a?: Point, b?: Point) => (a && b ? Math.hypot(a[0] - b[0], a[1] - b[1]) : undefined)
+
+function bones(pose: Pose, side: 'near' | 'far'): Record<string, number | undefined> {
+  const limbs: Limbs | undefined = pose.body[side]
+  if (!limbs) return {}
+  return {
+    [`${side} upper arm`]: distance(limbs.shoulder, limbs.elbow),
+    [`${side} forearm`]: distance(limbs.elbow, limbs.hand),
+    [`${side} thigh`]: distance(limbs.hip ?? pose.body.hip, limbs.knee),
+    [`${side} shin`]: distance(limbs.knee, limbs.ankle),
+  }
+}
+
+/** Problems that make a figure look wrong: points off the canvas, limbs that change length. */
+function checkFigure(figure: Figure): string[] {
+  const problems: string[] = []
+  if (!names.has(figure.id)) problems.push('id is not in the exercise seed')
+  for (const pose of figure.poses) {
+    const points = JSON.stringify(pose.body).match(/-?\d+(\.\d+)?/g)?.map(Number) ?? []
+    if (points.some((value) => value < -60 || value > 200)) problems.push(`${pose.label}: a body point is outside 0–200`)
+  }
+  for (const side of ['near', 'far'] as const) {
+    const [first, second] = figure.poses.map((pose) => bones(pose, side))
+    for (const [bone, length] of Object.entries(first)) {
+      const other = second[bone]
+      if (!length || !other) continue
+      if (Math.abs(length - other) / Math.max(length, other) > MAX_LENGTH_CHANGE) problems.push(`${bone} changes from ${Math.round(length)} to ${Math.round(other)}`)
+    }
+  }
+  return problems
+}
+
+function renderPng(svgPath: string, id: string): void {
+  if (!pngDir) return
+  mkdirSync(pngDir, { recursive: true })
+  const result = Bun.spawnSync(['rsvg-convert', '-w', '800', '-o', join(pngDir, `${id}.png`), svgPath], { stderr: 'pipe' })
+  if (result.exitCode !== 0) console.error(`${id}: png failed ${result.stderr.toString()}`)
+}
+
+function writeSheet(ids: string[]): void {
+  if (!sheetPath) return
+  const cards = ids.map((id) => `<figure><img src="file://${OUTPUT_DIR}${id}.svg" alt=""><figcaption>${names.get(id) ?? id}<br><small>${id}</small></figcaption></figure>`).join('\n')
+  writeFileSync(sheetPath, `<!doctype html><meta charset="utf-8"><style>body{margin:0;padding:16px;background:#0b0b0c;color:#d4d4d8;font:13px system-ui;display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px}figure{margin:0}img{width:100%}small{color:#71717a}</style>${cards}`)
+}
+
+mkdirSync(OUTPUT_DIR, { recursive: true })
+const files = readdirSync(POSES_DIR).filter((file) => file.endsWith('.json'))
+const built: string[] = []
+let problemCount = 0
+for (const file of files) {
+  const figure = JSON.parse(readFileSync(join(POSES_DIR, file), 'utf8')) as Figure
+  if (only.length > 0 && !only.includes(figure.id)) continue
+  for (const problem of checkFigure(figure)) {
+    problemCount += 1
+    console.warn(`${figure.id}: ${problem}`)
+  }
+  const svgPath = join(OUTPUT_DIR, `${figure.id}.svg`)
+  writeFileSync(svgPath, drawFigure(figure, names.get(figure.id) ?? figure.id))
+  renderPng(svgPath, figure.id)
+  built.push(figure.id)
+}
+const allIds = readdirSync(OUTPUT_DIR).filter((file) => file.endsWith('.svg')).map((file) => file.replace(/\.svg$/, '')).filter((id) => existsSync(join(POSES_DIR, `${id}.json`))).sort()
+writeFileSync(INDEX_PATH, `${JSON.stringify(allIds, null, 2)}\n`)
+writeSheet(only.length > 0 ? built : allIds)
+console.log(`Built ${built.length} figures, ${problemCount} warnings. ${allIds.length} of ${seed.length} exercises have a figure.`)

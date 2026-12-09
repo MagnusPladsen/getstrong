@@ -1,0 +1,283 @@
+{
+  "id": "Seated_Calf_Raise",
+  "poses": [
+    {
+      "label": "seated, balls of the feet on the block, heels dropped low",
+      "ground": 190,
+      "body": {
+        "head": [
+          74,
+          48
+        ],
+        "neck": [
+          74,
+          65
+        ],
+        "hip": [
+          74,
+          117
+        ],
+        "near": {
+          "shoulder": [
+            74,
+            74
+          ],
+          "elbow": [
+            77,
+            104
+          ],
+          "hand": [
+            106,
+            110
+          ],
+          "knee": [
+            112,
+            133
+          ],
+          "ankle": [
+            100,
+            167
+          ],
+          "toes": "right"
+        },
+        "far": {
+          "shoulder": [
+            69,
+            74
+          ],
+          "elbow": [
+            72,
+            104
+          ],
+          "hand": [
+            101,
+            110
+          ],
+          "hip": [
+            69,
+            117
+          ],
+          "knee": [
+            107,
+            133
+          ],
+          "ankle": [
+            95,
+            167
+          ],
+          "toes": "right"
+        }
+      },
+      "equipment": [
+        {
+          "type": "box",
+          "at": [
+            108,
+            170
+          ],
+          "width": 30,
+          "height": 20
+        },
+        {
+          "type": "pad",
+          "at": [
+            52,
+            126
+          ],
+          "width": 44,
+          "height": 9
+        },
+        {
+          "type": "frame",
+          "points": [
+            [
+              72,
+              190
+            ],
+            [
+              72,
+              136
+            ]
+          ]
+        },
+        {
+          "type": "frame",
+          "points": [
+            [
+              150,
+              190
+            ],
+            [
+              150,
+              96
+            ]
+          ]
+        },
+        {
+          "type": "frame",
+          "points": [
+            [
+              122,
+              116
+            ],
+            [
+              150,
+              100
+            ]
+          ]
+        },
+        {
+          "type": "pad",
+          "at": [
+            92,
+            112
+          ],
+          "width": 30,
+          "height": 9,
+          "layer": "front"
+        }
+      ]
+    },
+    {
+      "label": "heels pushed up high, knees and pad lifted",
+      "ground": 190,
+      "body": {
+        "head": [
+          74,
+          48
+        ],
+        "neck": [
+          74,
+          65
+        ],
+        "hip": [
+          74,
+          117
+        ],
+        "near": {
+          "shoulder": [
+            74,
+            74
+          ],
+          "elbow": [
+            78,
+            104
+          ],
+          "hand": [
+            107,
+            106
+          ],
+          "knee": [
+            113,
+            129
+          ],
+          "ankle": [
+            100,
+            162
+          ],
+          "toes": "right"
+        },
+        "far": {
+          "shoulder": [
+            69,
+            74
+          ],
+          "elbow": [
+            73,
+            104
+          ],
+          "hand": [
+            102,
+            106
+          ],
+          "hip": [
+            69,
+            117
+          ],
+          "knee": [
+            108,
+            129
+          ],
+          "ankle": [
+            95,
+            162
+          ],
+          "toes": "right"
+        }
+      },
+      "equipment": [
+        {
+          "type": "box",
+          "at": [
+            108,
+            170
+          ],
+          "width": 30,
+          "height": 20
+        },
+        {
+          "type": "pad",
+          "at": [
+            52,
+            126
+          ],
+          "width": 44,
+          "height": 9
+        },
+        {
+          "type": "frame",
+          "points": [
+            [
+              72,
+              190
+            ],
+            [
+              72,
+              136
+            ]
+          ]
+        },
+        {
+          "type": "frame",
+          "points": [
+            [
+              150,
+              190
+            ],
+            [
+              150,
+              96
+            ]
+          ]
+        },
+        {
+          "type": "frame",
+          "points": [
+            [
+              123,
+              112
+            ],
+            [
+              150,
+              100
+            ]
+          ]
+        },
+        {
+          "type": "pad",
+          "at": [
+            93,
+            108
+          ],
+          "width": 30,
+          "height": 9,
+          "layer": "front"
+        },
+        {
+          "type": "motion",
+          "d": "M84 182 L84 160 m-5 6 l5 -6 l5 6"
+        }
+      ]
+    }
+  ]
+}

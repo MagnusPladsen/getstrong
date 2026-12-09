@@ -1,0 +1,181 @@
+{
+  "id": "Dumbbell_Shrug",
+  "poses": [
+    {
+      "label": "standing tall, arms hanging with a dumbbell in each hand",
+      "ground": 190,
+      "body": {
+        "head": [
+          100,
+          34
+        ],
+        "neck": [
+          100,
+          52
+        ],
+        "hip": [
+          100,
+          104
+        ],
+        "near": {
+          "shoulder": [
+            102,
+            61
+          ],
+          "elbow": [
+            101,
+            91
+          ],
+          "hand": [
+            101,
+            120
+          ],
+          "knee": [
+            106,
+            145
+          ],
+          "ankle": [
+            100,
+            180
+          ],
+          "toes": "right"
+        },
+        "far": {
+          "shoulder": [
+            94,
+            61
+          ],
+          "elbow": [
+            93,
+            91
+          ],
+          "hand": [
+            93,
+            120
+          ],
+          "hip": [
+            95,
+            104
+          ],
+          "knee": [
+            101,
+            145
+          ],
+          "ankle": [
+            95,
+            180
+          ],
+          "toes": "right"
+        }
+      },
+      "equipment": [
+        {
+          "type": "dumbbell",
+          "at": [
+            93,
+            124
+          ],
+          "far": true,
+          "layer": "back"
+        },
+        {
+          "type": "dumbbell",
+          "at": [
+            101,
+            124
+          ]
+        }
+      ]
+    },
+    {
+      "label": "shoulders shrugged up toward the ears, arms still straight",
+      "ground": 190,
+      "body": {
+        "head": [
+          100,
+          34
+        ],
+        "neck": [
+          100,
+          52
+        ],
+        "hip": [
+          100,
+          104
+        ],
+        "near": {
+          "shoulder": [
+            102,
+            52
+          ],
+          "elbow": [
+            101,
+            82
+          ],
+          "hand": [
+            101,
+            111
+          ],
+          "knee": [
+            106,
+            145
+          ],
+          "ankle": [
+            100,
+            180
+          ],
+          "toes": "right"
+        },
+        "far": {
+          "shoulder": [
+            94,
+            52
+          ],
+          "elbow": [
+            93,
+            82
+          ],
+          "hand": [
+            93,
+            111
+          ],
+          "hip": [
+            95,
+            104
+          ],
+          "knee": [
+            101,
+            145
+          ],
+          "ankle": [
+            95,
+            180
+          ],
+          "toes": "right"
+        }
+      },
+      "equipment": [
+        {
+          "type": "dumbbell",
+          "at": [
+            93,
+            115
+          ],
+          "far": true,
+          "layer": "back"
+        },
+        {
+          "type": "dumbbell",
+          "at": [
+            101,
+            115
+          ]
+        },
+        {
+          "type": "motion",
+          "d": "M124 82 L124 60 M127 65 L124 60 L121 65"
+        }
+      ]
+    }
+  ]
+}

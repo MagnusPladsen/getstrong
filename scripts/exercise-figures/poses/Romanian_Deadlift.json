@@ -1,0 +1,74 @@
+{
+  "id": "Romanian_Deadlift",
+  "poses": [
+    {
+      "label": "standing tall, bar held at the thighs",
+      "ground": 190,
+      "body": {
+        "head": [100, 35],
+        "neck": [100, 52],
+        "hip": [100, 104],
+        "near": {
+          "shoulder": [100, 61.5],
+          "elbow": [98, 91.5],
+          "hand": [102, 120],
+          "knee": [106, 144.5],
+          "ankle": [100, 180],
+          "toes": "right"
+        },
+        "far": {
+          "shoulder": [95, 61.5],
+          "elbow": [93, 91.5],
+          "hand": [97, 120],
+          "hip": [95, 104],
+          "knee": [101, 144.5],
+          "ankle": [95, 180],
+          "toes": "right"
+        }
+      },
+      "equipment": [
+        {
+          "type": "plate",
+          "at": [102, 121]
+        }
+      ]
+    },
+    {
+      "label": "hips pushed back, bar slides down to just below the knees, back flat",
+      "ground": 190,
+      "body": {
+        "head": [134.5, 81],
+        "neck": [119, 88],
+        "hip": [72, 110],
+        "near": {
+          "shoulder": [110.5, 92],
+          "elbow": [106, 121.5],
+          "hand": [112, 150],
+          "knee": [94, 144.5],
+          "ankle": [100, 180],
+          "toes": "right"
+        },
+        "far": {
+          "shoulder": [105.5, 92],
+          "elbow": [101, 121.5],
+          "hand": [107, 150],
+          "hip": [67, 110],
+          "knee": [89, 144.5],
+          "ankle": [95, 180],
+          "toes": "right"
+        }
+      },
+      "equipment": [
+        {
+          "type": "plate",
+          "at": [102, 121],
+          "ghost": true
+        },
+        {
+          "type": "plate",
+          "at": [112, 150]
+        }
+      ]
+    }
+  ]
+}

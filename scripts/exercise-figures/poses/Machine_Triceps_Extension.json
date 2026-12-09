@@ -1,0 +1,271 @@
+{
+  "id": "Machine_Triceps_Extension",
+  "poses": [
+    {
+      "label": "upper arms on the pad, elbows bent, hands by the shoulders",
+      "ground": 190,
+      "body": {
+        "head": [
+          78,
+          71
+        ],
+        "neck": [
+          78,
+          88
+        ],
+        "hip": [
+          78,
+          140
+        ],
+        "near": {
+          "shoulder": [
+            78,
+            97
+          ],
+          "elbow": [
+            103,
+            114
+          ],
+          "hand": [
+            92,
+            87
+          ],
+          "knee": [
+            119,
+            144
+          ],
+          "ankle": [
+            120,
+            180
+          ],
+          "toes": "right"
+        },
+        "far": {
+          "shoulder": [
+            73,
+            97
+          ],
+          "elbow": [
+            98,
+            114
+          ],
+          "hand": [
+            87,
+            87
+          ],
+          "hip": [
+            82,
+            137
+          ],
+          "knee": [
+            123,
+            141
+          ],
+          "ankle": [
+            124,
+            177
+          ],
+          "toes": "right"
+        }
+      },
+      "equipment": [
+        {
+          "type": "pad",
+          "at": [
+            58,
+            148
+          ],
+          "width": 42,
+          "height": 9
+        },
+        {
+          "type": "frame",
+          "points": [
+            [
+              76,
+              190
+            ],
+            [
+              76,
+              158
+            ]
+          ]
+        },
+        {
+          "type": "frame",
+          "points": [
+            [
+              101,
+              124
+            ],
+            [
+              150,
+              132
+            ],
+            [
+              150,
+              190
+            ]
+          ]
+        },
+        {
+          "type": "pad",
+          "at": [
+            82,
+            103
+          ],
+          "width": 34,
+          "height": 9,
+          "angle": 35,
+          "layer": "middle"
+        },
+        {
+          "type": "bar",
+          "from": [
+            88,
+            80
+          ],
+          "to": [
+            96,
+            94
+          ]
+        }
+      ]
+    },
+    {
+      "label": "elbows straightened, hands pushed down and forward",
+      "ground": 190,
+      "body": {
+        "head": [
+          78,
+          71
+        ],
+        "neck": [
+          78,
+          88
+        ],
+        "hip": [
+          78,
+          140
+        ],
+        "near": {
+          "shoulder": [
+            78,
+            97
+          ],
+          "elbow": [
+            103,
+            114
+          ],
+          "hand": [
+            129,
+            125
+          ],
+          "knee": [
+            119,
+            144
+          ],
+          "ankle": [
+            120,
+            180
+          ],
+          "toes": "right"
+        },
+        "far": {
+          "shoulder": [
+            73,
+            97
+          ],
+          "elbow": [
+            98,
+            114
+          ],
+          "hand": [
+            124,
+            125
+          ],
+          "hip": [
+            82,
+            137
+          ],
+          "knee": [
+            123,
+            141
+          ],
+          "ankle": [
+            124,
+            177
+          ],
+          "toes": "right"
+        }
+      },
+      "equipment": [
+        {
+          "type": "pad",
+          "at": [
+            58,
+            148
+          ],
+          "width": 42,
+          "height": 9
+        },
+        {
+          "type": "frame",
+          "points": [
+            [
+              76,
+              190
+            ],
+            [
+              76,
+              158
+            ]
+          ]
+        },
+        {
+          "type": "frame",
+          "points": [
+            [
+              101,
+              124
+            ],
+            [
+              150,
+              132
+            ],
+            [
+              150,
+              190
+            ]
+          ]
+        },
+        {
+          "type": "pad",
+          "at": [
+            82,
+            103
+          ],
+          "width": 34,
+          "height": 9,
+          "angle": 35,
+          "layer": "middle"
+        },
+        {
+          "type": "bar",
+          "from": [
+            125,
+            118
+          ],
+          "to": [
+            133,
+            132
+          ]
+        },
+        {
+          "type": "motion",
+          "d": "M96 75 A40 40 0 0 1 142 121 M147 116 L142 121 L139 115"
+        }
+      ]
+    }
+  ]
+}

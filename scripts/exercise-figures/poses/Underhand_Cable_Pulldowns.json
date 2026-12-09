@@ -1,0 +1,331 @@
+{
+  "id": "Underhand_Cable_Pulldowns",
+  "poses": [
+    {
+      "label": "seated under the knee pad, arms straight up holding the bar palms toward you",
+      "ground": 186,
+      "body": {
+        "head": [
+          84.8,
+          67.4
+        ],
+        "neck": [
+          86.6,
+          84.3
+        ],
+        "hip": [
+          92,
+          136
+        ],
+        "near": {
+          "shoulder": [
+            89.5,
+            93.5
+          ],
+          "elbow": [
+            97.5,
+            64.6
+          ],
+          "hand": [
+            97.0,
+            35.6
+          ],
+          "knee": [
+            132.9,
+            138.9
+          ],
+          "ankle": [
+            129.1,
+            174.7
+          ],
+          "toes": "right"
+        },
+        "far": {
+          "shoulder": [
+            84.5,
+            93.5
+          ],
+          "elbow": [
+            92.5,
+            64.6
+          ],
+          "hand": [
+            92.0,
+            35.6
+          ],
+          "hip": [
+            87,
+            136
+          ],
+          "knee": [
+            127.9,
+            138.9
+          ],
+          "ankle": [
+            124.1,
+            174.7
+          ],
+          "toes": "right"
+        }
+      },
+      "equipment": [
+        {
+          "type": "frame",
+          "points": [
+            [
+              168,
+              186
+            ],
+            [
+              168,
+              6
+            ],
+            [
+              100,
+              6
+            ]
+          ]
+        },
+        {
+          "type": "pulley",
+          "at": [
+            100,
+            12
+          ]
+        },
+        {
+          "type": "pad",
+          "at": [
+            62,
+            145
+          ],
+          "width": 50,
+          "height": 9
+        },
+        {
+          "type": "frame",
+          "points": [
+            [
+              88,
+              154
+            ],
+            [
+              88,
+              186
+            ]
+          ]
+        },
+        {
+          "type": "pad",
+          "at": [
+            120,
+            118
+          ],
+          "width": 24,
+          "height": 9,
+          "layer": "front"
+        },
+        {
+          "type": "frame",
+          "points": [
+            [
+              144,
+              122
+            ],
+            [
+              168,
+              122
+            ]
+          ]
+        },
+        {
+          "type": "cable",
+          "from": [
+            100,
+            12
+          ],
+          "to": [
+            97.0,
+            35.6
+          ]
+        },
+        {
+          "type": "bar",
+          "from": [
+            89.0,
+            35.6
+          ],
+          "to": [
+            105.0,
+            35.6
+          ]
+        }
+      ]
+    },
+    {
+      "label": "bar pulled down to the upper chest, elbows driven down",
+      "ground": 186,
+      "body": {
+        "head": [
+          80.0,
+          68.0
+        ],
+        "neck": [
+          83.0,
+          84.8
+        ],
+        "hip": [
+          92,
+          136
+        ],
+        "near": {
+          "shoulder": [
+            86.6,
+            93.8
+          ],
+          "elbow": [
+            97.5,
+            121.7
+          ],
+          "hand": [
+            106,
+            94
+          ],
+          "knee": [
+            132.9,
+            138.9
+          ],
+          "ankle": [
+            129.1,
+            174.7
+          ],
+          "toes": "right"
+        },
+        "far": {
+          "shoulder": [
+            81.6,
+            93.8
+          ],
+          "elbow": [
+            92.5,
+            121.7
+          ],
+          "hand": [
+            101,
+            94
+          ],
+          "hip": [
+            87,
+            136
+          ],
+          "knee": [
+            127.9,
+            138.9
+          ],
+          "ankle": [
+            124.1,
+            174.7
+          ],
+          "toes": "right"
+        }
+      },
+      "equipment": [
+        {
+          "type": "frame",
+          "points": [
+            [
+              168,
+              186
+            ],
+            [
+              168,
+              6
+            ],
+            [
+              100,
+              6
+            ]
+          ]
+        },
+        {
+          "type": "pulley",
+          "at": [
+            100,
+            12
+          ]
+        },
+        {
+          "type": "pad",
+          "at": [
+            62,
+            145
+          ],
+          "width": 50,
+          "height": 9
+        },
+        {
+          "type": "frame",
+          "points": [
+            [
+              88,
+              154
+            ],
+            [
+              88,
+              186
+            ]
+          ]
+        },
+        {
+          "type": "pad",
+          "at": [
+            120,
+            118
+          ],
+          "width": 24,
+          "height": 9,
+          "layer": "front"
+        },
+        {
+          "type": "frame",
+          "points": [
+            [
+              144,
+              122
+            ],
+            [
+              168,
+              122
+            ]
+          ]
+        },
+        {
+          "type": "cable",
+          "from": [
+            100,
+            12
+          ],
+          "to": [
+            106,
+            94
+          ]
+        },
+        {
+          "type": "bar",
+          "from": [
+            98.0,
+            94.0
+          ],
+          "to": [
+            114.0,
+            94.0
+          ]
+        },
+        {
+          "type": "motion",
+          "d": "M111.0 43.6 L120.0 88.0 M114.1 83.1 L120.0 88.0 L123.5 81.2"
+        }
+      ]
+    }
+  ]
+}

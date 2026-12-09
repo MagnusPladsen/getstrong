@@ -1,0 +1,287 @@
+{
+  "id": "Machine_Shoulder_Military_Press",
+  "poses": [
+    {
+      "label": "seated against the pad, handles at shoulder height",
+      "ground": 190,
+      "body": {
+        "head": [
+          82,
+          71
+        ],
+        "neck": [
+          82,
+          88
+        ],
+        "hip": [
+          82,
+          140
+        ],
+        "near": {
+          "shoulder": [
+            82,
+            97
+          ],
+          "elbow": [
+            93,
+            125
+          ],
+          "hand": [
+            92,
+            96
+          ],
+          "knee": [
+            123,
+            144
+          ],
+          "ankle": [
+            124,
+            180
+          ],
+          "toes": "right"
+        },
+        "far": {
+          "shoulder": [
+            77,
+            97
+          ],
+          "elbow": [
+            88,
+            125
+          ],
+          "hand": [
+            87,
+            96
+          ],
+          "hip": [
+            86,
+            137
+          ],
+          "knee": [
+            127,
+            141
+          ],
+          "ankle": [
+            128,
+            177
+          ],
+          "toes": "right"
+        }
+      },
+      "equipment": [
+        {
+          "type": "frame",
+          "points": [
+            [
+              48,
+              190
+            ],
+            [
+              48,
+              20
+            ]
+          ]
+        },
+        {
+          "type": "pad",
+          "at": [
+            62,
+            148
+          ],
+          "width": 42,
+          "height": 9
+        },
+        {
+          "type": "frame",
+          "points": [
+            [
+              80,
+              190
+            ],
+            [
+              80,
+              158
+            ]
+          ]
+        },
+        {
+          "type": "pad",
+          "at": [
+            62,
+            74
+          ],
+          "width": 9,
+          "height": 70
+        },
+        {
+          "type": "frame",
+          "points": [
+            [
+              48,
+              30
+            ],
+            [
+              88,
+              96
+            ]
+          ],
+          "layer": "back"
+        },
+        {
+          "type": "bar",
+          "from": [
+            86,
+            96
+          ],
+          "to": [
+            100,
+            96
+          ]
+        }
+      ]
+    },
+    {
+      "label": "arms pressed straight up overhead",
+      "ground": 190,
+      "body": {
+        "head": [
+          82,
+          71
+        ],
+        "neck": [
+          82,
+          88
+        ],
+        "hip": [
+          82,
+          140
+        ],
+        "near": {
+          "shoulder": [
+            82,
+            97
+          ],
+          "elbow": [
+            94,
+            70
+          ],
+          "hand": [
+            90,
+            41
+          ],
+          "knee": [
+            123,
+            144
+          ],
+          "ankle": [
+            124,
+            180
+          ],
+          "toes": "right"
+        },
+        "far": {
+          "shoulder": [
+            77,
+            97
+          ],
+          "elbow": [
+            89,
+            70
+          ],
+          "hand": [
+            85,
+            41
+          ],
+          "hip": [
+            86,
+            137
+          ],
+          "knee": [
+            127,
+            141
+          ],
+          "ankle": [
+            128,
+            177
+          ],
+          "toes": "right"
+        }
+      },
+      "equipment": [
+        {
+          "type": "frame",
+          "points": [
+            [
+              48,
+              190
+            ],
+            [
+              48,
+              20
+            ]
+          ]
+        },
+        {
+          "type": "pad",
+          "at": [
+            62,
+            148
+          ],
+          "width": 42,
+          "height": 9
+        },
+        {
+          "type": "frame",
+          "points": [
+            [
+              80,
+              190
+            ],
+            [
+              80,
+              158
+            ]
+          ]
+        },
+        {
+          "type": "pad",
+          "at": [
+            62,
+            74
+          ],
+          "width": 9,
+          "height": 70
+        },
+        {
+          "type": "frame",
+          "points": [
+            [
+              48,
+              30
+            ],
+            [
+              86,
+              41
+            ]
+          ],
+          "layer": "back"
+        },
+        {
+          "type": "bar",
+          "from": [
+            84,
+            41
+          ],
+          "to": [
+            98,
+            41
+          ]
+        },
+        {
+          "type": "motion",
+          "d": "M120 92 L120 50 m-5 6 l5 -6 l5 6"
+        }
+      ]
+    }
+  ]
+}

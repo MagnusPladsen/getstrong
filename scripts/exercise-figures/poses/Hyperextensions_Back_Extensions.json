@@ -1,0 +1,143 @@
+{
+  "id": "Hyperextensions_Back_Extensions",
+  "poses": [
+    {
+      "label": "face down on the bench, body in one straight line",
+      "ground": 190,
+      "body": {
+        "head": [164, 56],
+        "neck": [149, 63],
+        "hip": [109, 97],
+        "near": {
+          "shoulder": [142, 69],
+          "elbow": [120, 89],
+          "hand": [146, 77],
+          "knee": [81, 126],
+          "ankle": [50, 146],
+          "toes": "right"
+        },
+        "far": {
+          "shoulder": [137, 69],
+          "elbow": [122, 95],
+          "hand": [143, 75],
+          "hip": [104, 97],
+          "knee": [76, 126],
+          "ankle": [45, 146],
+          "toes": "right"
+        }
+      },
+      "equipment": [
+        {
+          "type": "frame",
+          "points": [
+            [30, 188],
+            [150, 188]
+          ]
+        },
+        {
+          "type": "frame",
+          "points": [
+            [54, 160],
+            [64, 188]
+          ]
+        },
+        {
+          "type": "frame",
+          "points": [
+            [111, 122],
+            [120, 188]
+          ]
+        },
+        {
+          "type": "pad",
+          "at": [80, 132],
+          "width": 52,
+          "height": 12,
+          "angle": -40
+        },
+        {
+          "type": "pad",
+          "at": [40, 154],
+          "width": 28,
+          "height": 6
+        },
+        {
+          "type": "ball",
+          "at": [50, 135],
+          "radius": 6
+        }
+      ]
+    },
+    {
+      "label": "bent at the hips, upper body hanging down",
+      "ground": 190,
+      "body": {
+        "head": [119, 165],
+        "neck": [114, 148],
+        "hip": [109, 97],
+        "near": {
+          "shoulder": [113, 139],
+          "elbow": [109, 110],
+          "hand": [104, 138],
+          "knee": [81, 126],
+          "ankle": [50, 146],
+          "toes": "right"
+        },
+        "far": {
+          "shoulder": [108, 139],
+          "elbow": [113, 110],
+          "hand": [101, 136],
+          "hip": [104, 97],
+          "knee": [76, 126],
+          "ankle": [45, 146],
+          "toes": "right"
+        }
+      },
+      "equipment": [
+        {
+          "type": "frame",
+          "points": [
+            [30, 188],
+            [150, 188]
+          ]
+        },
+        {
+          "type": "frame",
+          "points": [
+            [54, 160],
+            [64, 188]
+          ]
+        },
+        {
+          "type": "frame",
+          "points": [
+            [111, 122],
+            [120, 188]
+          ]
+        },
+        {
+          "type": "pad",
+          "at": [80, 132],
+          "width": 52,
+          "height": 12,
+          "angle": -40
+        },
+        {
+          "type": "pad",
+          "at": [40, 154],
+          "width": 28,
+          "height": 6
+        },
+        {
+          "type": "ball",
+          "at": [50, 135],
+          "radius": 6
+        },
+        {
+          "type": "motion",
+          "d": "M168 72 A 62 62 0 0 1 150 150 m-2 -7 l2 7 l6 -4"
+        }
+      ]
+    }
+  ]
+}

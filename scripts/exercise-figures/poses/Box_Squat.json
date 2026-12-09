@@ -1,0 +1,161 @@
+{
+  "id": "Box_Squat",
+  "poses": [
+    {
+      "label": "standing tall in front of the box, bar on the upper back",
+      "ground": 190,
+      "body": {
+        "head": [
+          100,
+          34
+        ],
+        "neck": [
+          100,
+          52
+        ],
+        "hip": [
+          100,
+          104
+        ],
+        "near": {
+          "shoulder": [
+            100,
+            61
+          ],
+          "elbow": [
+            87,
+            88
+          ],
+          "hand": [
+            94,
+            60
+          ],
+          "knee": [
+            106,
+            145
+          ],
+          "ankle": [
+            100,
+            180
+          ],
+          "toes": "right"
+        },
+        "far": {
+          "hip": [
+            95,
+            104
+          ],
+          "knee": [
+            101,
+            145
+          ],
+          "ankle": [
+            95,
+            180
+          ],
+          "toes": "right"
+        }
+      },
+      "equipment": [
+        {
+          "type": "box",
+          "at": [
+            40,
+            150
+          ],
+          "width": 40,
+          "height": 40
+        },
+        {
+          "type": "plate",
+          "at": [
+            94,
+            60
+          ]
+        }
+      ]
+    },
+    {
+      "label": "hips sat back onto the box, shins near vertical, chest up",
+      "ground": 190,
+      "body": {
+        "head": [
+          104,
+          79
+        ],
+        "neck": [
+          100,
+          96
+        ],
+        "hip": [
+          72,
+          140
+        ],
+        "near": {
+          "shoulder": [
+            95,
+            104
+          ],
+          "elbow": [
+            70,
+            120
+          ],
+          "hand": [
+            90,
+            100
+          ],
+          "knee": [
+            113,
+            146
+          ],
+          "ankle": [
+            100,
+            180
+          ],
+          "toes": "right"
+        },
+        "far": {
+          "hip": [
+            67,
+            140
+          ],
+          "knee": [
+            108,
+            146
+          ],
+          "ankle": [
+            95,
+            180
+          ],
+          "toes": "right"
+        }
+      },
+      "equipment": [
+        {
+          "type": "box",
+          "at": [
+            40,
+            150
+          ],
+          "width": 40,
+          "height": 40
+        },
+        {
+          "type": "plate",
+          "at": [
+            94,
+            60
+          ],
+          "ghost": true
+        },
+        {
+          "type": "plate",
+          "at": [
+            90,
+            100
+          ]
+        }
+      ]
+    }
+  ]
+}

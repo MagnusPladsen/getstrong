@@ -1,0 +1,231 @@
+{
+  "id": "Smith_Machine_Overhead_Shoulder_Press",
+  "poses": [
+    {
+      "label": "seated under the bar, bar in front of the chin",
+      "ground": 190,
+      "scale": 0.8,
+      "body": {
+        "head": [
+          78,
+          71
+        ],
+        "neck": [
+          78,
+          88
+        ],
+        "hip": [
+          78,
+          140
+        ],
+        "near": {
+          "shoulder": [
+            78,
+            97
+          ],
+          "elbow": [
+            96,
+            121
+          ],
+          "hand": [
+            92,
+            92
+          ],
+          "knee": [
+            119,
+            144
+          ],
+          "ankle": [
+            122,
+            180
+          ],
+          "toes": "right"
+        },
+        "far": {
+          "shoulder": [
+            73,
+            97
+          ],
+          "elbow": [
+            91,
+            121
+          ],
+          "hand": [
+            87,
+            92
+          ],
+          "hip": [
+            82,
+            137
+          ],
+          "knee": [
+            123,
+            141
+          ],
+          "ankle": [
+            126,
+            177
+          ],
+          "toes": "right"
+        }
+      },
+      "equipment": [
+        {
+          "type": "frame",
+          "points": [
+            [
+              92,
+              190
+            ],
+            [
+              92,
+              -40
+            ]
+          ]
+        },
+        {
+          "type": "bench",
+          "at": [
+            44,
+            149
+          ],
+          "width": 56,
+          "height": 31
+        },
+        {
+          "type": "pad",
+          "at": [
+            58,
+            74
+          ],
+          "width": 9,
+          "height": 68
+        },
+        {
+          "type": "plate",
+          "at": [
+            92,
+            92
+          ]
+        }
+      ]
+    },
+    {
+      "label": "bar pressed straight up overhead",
+      "ground": 190,
+      "scale": 0.8,
+      "body": {
+        "head": [
+          78,
+          71
+        ],
+        "neck": [
+          78,
+          88
+        ],
+        "hip": [
+          78,
+          140
+        ],
+        "near": {
+          "shoulder": [
+            78,
+            97
+          ],
+          "elbow": [
+            85,
+            68
+          ],
+          "hand": [
+            92,
+            37
+          ],
+          "knee": [
+            119,
+            144
+          ],
+          "ankle": [
+            122,
+            180
+          ],
+          "toes": "right"
+        },
+        "far": {
+          "shoulder": [
+            73,
+            97
+          ],
+          "elbow": [
+            80,
+            68
+          ],
+          "hand": [
+            87,
+            37
+          ],
+          "hip": [
+            82,
+            137
+          ],
+          "knee": [
+            123,
+            141
+          ],
+          "ankle": [
+            126,
+            177
+          ],
+          "toes": "right"
+        }
+      },
+      "equipment": [
+        {
+          "type": "frame",
+          "points": [
+            [
+              92,
+              190
+            ],
+            [
+              92,
+              -40
+            ]
+          ]
+        },
+        {
+          "type": "bench",
+          "at": [
+            44,
+            149
+          ],
+          "width": 56,
+          "height": 31
+        },
+        {
+          "type": "pad",
+          "at": [
+            58,
+            74
+          ],
+          "width": 9,
+          "height": 68
+        },
+        {
+          "type": "plate",
+          "at": [
+            92,
+            92
+          ],
+          "ghost": true
+        },
+        {
+          "type": "plate",
+          "at": [
+            92,
+            37
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,199 @@
+{
+  "id": "Split_Squat_with_Dumbbells",
+  "poses": [
+    {
+      "label": "split stance, rear foot up on a bench, dumbbells at the sides",
+      "ground": 190,
+      "body": {
+        "head": [
+          108,
+          36
+        ],
+        "neck": [
+          108,
+          54
+        ],
+        "hip": [
+          108,
+          106
+        ],
+        "near": {
+          "shoulder": [
+            110,
+            63
+          ],
+          "elbow": [
+            109,
+            93
+          ],
+          "hand": [
+            109,
+            122
+          ],
+          "knee": [
+            122,
+            145
+          ],
+          "ankle": [
+            134,
+            180
+          ],
+          "toes": "right"
+        },
+        "far": {
+          "shoulder": [
+            105,
+            63
+          ],
+          "elbow": [
+            103,
+            93
+          ],
+          "hand": [
+            103,
+            122
+          ],
+          "hip": [
+            103,
+            106
+          ],
+          "knee": [
+            88,
+            144
+          ],
+          "ankle": [
+            52,
+            140
+          ],
+          "toes": "left"
+        }
+      },
+      "equipment": [
+        {
+          "type": "bench",
+          "at": [
+            26,
+            158
+          ],
+          "width": 44,
+          "height": 32
+        },
+        {
+          "type": "dumbbell",
+          "at": [
+            103,
+            126
+          ],
+          "far": true,
+          "layer": "back"
+        },
+        {
+          "type": "dumbbell",
+          "at": [
+            109,
+            126
+          ]
+        }
+      ]
+    },
+    {
+      "label": "lowered until the front thigh is level and the back knee nears the floor",
+      "ground": 190,
+      "body": {
+        "head": [
+          105,
+          70
+        ],
+        "neck": [
+          104,
+          88
+        ],
+        "hip": [
+          100,
+          140
+        ],
+        "near": {
+          "shoulder": [
+            105,
+            97
+          ],
+          "elbow": [
+            104,
+            127
+          ],
+          "hand": [
+            104,
+            156
+          ],
+          "knee": [
+            141,
+            145
+          ],
+          "ankle": [
+            134,
+            180
+          ],
+          "toes": "right"
+        },
+        "far": {
+          "shoulder": [
+            100,
+            97
+          ],
+          "elbow": [
+            98,
+            127
+          ],
+          "hand": [
+            98,
+            156
+          ],
+          "hip": [
+            95,
+            140
+          ],
+          "knee": [
+            69,
+            172
+          ],
+          "ankle": [
+            52,
+            140
+          ],
+          "toes": "left"
+        }
+      },
+      "equipment": [
+        {
+          "type": "bench",
+          "at": [
+            26,
+            158
+          ],
+          "width": 44,
+          "height": 32
+        },
+        {
+          "type": "dumbbell",
+          "at": [
+            98,
+            160
+          ],
+          "far": true,
+          "layer": "back"
+        },
+        {
+          "type": "dumbbell",
+          "at": [
+            104,
+            160
+          ]
+        },
+        {
+          "type": "motion",
+          "d": "M160 104 L160 136 M157 131 L160 136 L163 131"
+        }
+      ]
+    }
+  ]
+}

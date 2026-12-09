@@ -1,0 +1,181 @@
+{
+  "id": "One-Arm_Dumbbell_Row",
+  "poses": [
+    {
+      "label": "knee and hand on the bench, back flat, dumbbell hanging straight down",
+      "ground": 188,
+      "body": {
+        "head": [
+          143,
+          88
+        ],
+        "neck": [
+          126,
+          92
+        ],
+        "hip": [
+          75,
+          103
+        ],
+        "near": {
+          "shoulder": [
+            117,
+            94
+          ],
+          "elbow": [
+            117,
+            124
+          ],
+          "hand": [
+            117,
+            153
+          ],
+          "knee": [
+            78,
+            144
+          ],
+          "ankle": [
+            66,
+            178
+          ],
+          "toes": "right"
+        },
+        "far": {
+          "shoulder": [
+            120,
+            91
+          ],
+          "elbow": [
+            131,
+            119
+          ],
+          "hand": [
+            150,
+            141
+          ],
+          "hip": [
+            78,
+            100
+          ],
+          "knee": [
+            82,
+            142
+          ],
+          "ankle": [
+            46,
+            142
+          ],
+          "toes": "left"
+        }
+      },
+      "equipment": [
+        {
+          "type": "bench",
+          "at": [
+            38,
+            158
+          ],
+          "width": 120,
+          "height": 30
+        },
+        {
+          "type": "dumbbell",
+          "at": [
+            117,
+            157
+          ]
+        }
+      ]
+    },
+    {
+      "label": "dumbbell rowed up to the hip, elbow pulled high",
+      "ground": 188,
+      "body": {
+        "head": [
+          143,
+          88
+        ],
+        "neck": [
+          126,
+          92
+        ],
+        "hip": [
+          75,
+          103
+        ],
+        "near": {
+          "shoulder": [
+            117,
+            94
+          ],
+          "elbow": [
+            91,
+            79
+          ],
+          "hand": [
+            90,
+            108
+          ],
+          "knee": [
+            78,
+            144
+          ],
+          "ankle": [
+            66,
+            178
+          ],
+          "toes": "right"
+        },
+        "far": {
+          "shoulder": [
+            120,
+            91
+          ],
+          "elbow": [
+            131,
+            119
+          ],
+          "hand": [
+            150,
+            141
+          ],
+          "hip": [
+            78,
+            100
+          ],
+          "knee": [
+            82,
+            142
+          ],
+          "ankle": [
+            46,
+            142
+          ],
+          "toes": "left"
+        }
+      },
+      "equipment": [
+        {
+          "type": "bench",
+          "at": [
+            38,
+            158
+          ],
+          "width": 120,
+          "height": 30
+        },
+        {
+          "type": "dumbbell",
+          "at": [
+            90,
+            112
+          ]
+        },
+        {
+          "type": "motion",
+          "d": "M161 155 L161 102 M165 107 L161 102 L158 107"
+        }
+      ]
+    }
+  ]
+}

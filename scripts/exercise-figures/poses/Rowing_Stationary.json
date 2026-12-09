@@ -1,0 +1,293 @@
+{
+  "id": "Rowing_Stationary",
+  "poses": [
+    {
+      "label": "the catch: knees bent to the chest, leaning forward, arms long",
+      "ground": 186,
+      "body": {
+        "head": [
+          129,
+          92
+        ],
+        "neck": [
+          120,
+          107
+        ],
+        "hip": [
+          92,
+          151
+        ],
+        "near": {
+          "shoulder": [
+            115,
+            115
+          ],
+          "elbow": [
+            144,
+            122
+          ],
+          "hand": [
+            169,
+            136
+          ],
+          "knee": [
+            124,
+            125
+          ],
+          "ankle": [
+            146,
+            154
+          ],
+          "toes": "right"
+        },
+        "far": {
+          "shoulder": [
+            110,
+            115
+          ],
+          "elbow": [
+            139,
+            122
+          ],
+          "hand": [
+            164,
+            136
+          ],
+          "hip": [
+            96,
+            148
+          ],
+          "knee": [
+            128,
+            122
+          ],
+          "ankle": [
+            150,
+            151
+          ],
+          "toes": "right"
+        }
+      },
+      "equipment": [
+        {
+          "type": "frame",
+          "points": [
+            [
+              30,
+              186
+            ],
+            [
+              36,
+              166
+            ],
+            [
+              168,
+              166
+            ],
+            [
+              172,
+              186
+            ]
+          ]
+        },
+        {
+          "type": "ball",
+          "at": [
+            168,
+            146
+          ],
+          "radius": 14,
+          "layer": "back"
+        },
+        {
+          "type": "cable",
+          "from": [
+            169,
+            136
+          ],
+          "to": [
+            160,
+            140
+          ],
+          "layer": "back"
+        },
+        {
+          "type": "pad",
+          "at": [
+            78,
+            160
+          ],
+          "width": 28,
+          "height": 6
+        },
+        {
+          "type": "pad",
+          "at": [
+            154,
+            140
+          ],
+          "width": 7,
+          "height": 26,
+          "angle": 20
+        },
+        {
+          "type": "bar",
+          "from": [
+            169,
+            129
+          ],
+          "to": [
+            169,
+            143
+          ]
+        }
+      ]
+    },
+    {
+      "label": "the finish: legs pushed straight, leaning back, handle pulled to the ribs",
+      "ground": 186,
+      "body": {
+        "head": [
+          51,
+          85
+        ],
+        "neck": [
+          56,
+          102
+        ],
+        "hip": [
+          72,
+          151
+        ],
+        "near": {
+          "shoulder": [
+            59,
+            110
+          ],
+          "elbow": [
+            69,
+            138
+          ],
+          "hand": [
+            92,
+            120
+          ],
+          "knee": [
+            112,
+            142
+          ],
+          "ankle": [
+            146,
+            154
+          ],
+          "toes": "right"
+        },
+        "far": {
+          "shoulder": [
+            54,
+            110
+          ],
+          "elbow": [
+            64,
+            138
+          ],
+          "hand": [
+            87,
+            120
+          ],
+          "hip": [
+            76,
+            148
+          ],
+          "knee": [
+            116,
+            139
+          ],
+          "ankle": [
+            150,
+            151
+          ],
+          "toes": "right"
+        }
+      },
+      "equipment": [
+        {
+          "type": "frame",
+          "points": [
+            [
+              30,
+              186
+            ],
+            [
+              36,
+              166
+            ],
+            [
+              168,
+              166
+            ],
+            [
+              172,
+              186
+            ]
+          ]
+        },
+        {
+          "type": "ball",
+          "at": [
+            168,
+            146
+          ],
+          "radius": 14,
+          "layer": "back"
+        },
+        {
+          "type": "cable",
+          "from": [
+            92,
+            120
+          ],
+          "to": [
+            160,
+            140
+          ],
+          "layer": "back"
+        },
+        {
+          "type": "pad",
+          "at": [
+            58,
+            160
+          ],
+          "width": 28,
+          "height": 6
+        },
+        {
+          "type": "pad",
+          "at": [
+            154,
+            140
+          ],
+          "width": 7,
+          "height": 26,
+          "angle": 20
+        },
+        {
+          "type": "bar",
+          "from": [
+            92,
+            113
+          ],
+          "to": [
+            92,
+            127
+          ]
+        },
+        {
+          "type": "motion",
+          "d": "M110 178 L60 178 m6 -5 l-6 5 l6 5"
+        }
+      ]
+    }
+  ]
+}

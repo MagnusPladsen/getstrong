@@ -1,0 +1,133 @@
+{
+  "id": "Knee_Hip_Raise_On_Parallel_Bars",
+  "poses": [
+    {
+      "label": "back against the pad, forearms on the arm pads, legs hanging",
+      "ground": 192,
+      "body": {
+        "head": [100, 31],
+        "neck": [100, 48],
+        "hip": [100, 100],
+        "near": {
+          "shoulder": [100, 57],
+          "elbow": [100, 87],
+          "hand": [129, 88],
+          "knee": [107, 140],
+          "ankle": [101, 176],
+          "toes": "right"
+        },
+        "far": {
+          "shoulder": [95, 57],
+          "elbow": [95, 87],
+          "hand": [124, 88],
+          "hip": [95, 100],
+          "knee": [102, 140],
+          "ankle": [96, 176],
+          "toes": "right"
+        }
+      },
+      "equipment": [
+        {
+          "type": "frame",
+          "points": [
+            [70, 24],
+            [70, 190]
+          ]
+        },
+        {
+          "type": "frame",
+          "points": [
+            [56, 190],
+            [118, 190]
+          ]
+        },
+        {
+          "type": "frame",
+          "points": [
+            [70, 98],
+            [96, 98]
+          ]
+        },
+        {
+          "type": "pad",
+          "at": [76, 40],
+          "width": 11,
+          "height": 74
+        },
+        {
+          "type": "pad",
+          "at": [92, 93],
+          "width": 42,
+          "height": 7,
+          "layer": "back"
+        }
+      ]
+    },
+    {
+      "label": "knees lifted up toward the chest",
+      "ground": 192,
+      "body": {
+        "head": [100, 31],
+        "neck": [100, 48],
+        "hip": [100, 100],
+        "near": {
+          "shoulder": [100, 57],
+          "elbow": [100, 87],
+          "hand": [129, 88],
+          "knee": [136, 81],
+          "ankle": [131, 116],
+          "toes": "right"
+        },
+        "far": {
+          "shoulder": [95, 57],
+          "elbow": [95, 87],
+          "hand": [124, 88],
+          "hip": [95, 100],
+          "knee": [131, 81],
+          "ankle": [126, 116],
+          "toes": "right"
+        }
+      },
+      "equipment": [
+        {
+          "type": "frame",
+          "points": [
+            [70, 24],
+            [70, 190]
+          ]
+        },
+        {
+          "type": "frame",
+          "points": [
+            [56, 190],
+            [118, 190]
+          ]
+        },
+        {
+          "type": "frame",
+          "points": [
+            [70, 98],
+            [96, 98]
+          ]
+        },
+        {
+          "type": "pad",
+          "at": [76, 40],
+          "width": 11,
+          "height": 74
+        },
+        {
+          "type": "pad",
+          "at": [92, 93],
+          "width": 42,
+          "height": 7,
+          "layer": "back"
+        },
+        {
+          "type": "motion",
+          "d": "M123 162 A 66 66 0 0 0 164 83 m-6 5 l6 -5 l5 6"
+        }
+      ]
+    }
+  ]
+}

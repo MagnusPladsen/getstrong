@@ -1,0 +1,171 @@
+{
+  "id": "Barbell_Curl",
+  "poses": [
+    {
+      "label": "standing tall, arms straight holding the bar at the thighs",
+      "ground": 190,
+      "body": {
+        "head": [
+          100,
+          34
+        ],
+        "neck": [
+          100,
+          52
+        ],
+        "hip": [
+          100,
+          104
+        ],
+        "near": {
+          "shoulder": [
+            100,
+            61
+          ],
+          "elbow": [
+            98,
+            91
+          ],
+          "hand": [
+            103,
+            120
+          ],
+          "knee": [
+            106,
+            145
+          ],
+          "ankle": [
+            100,
+            180
+          ],
+          "toes": "right"
+        },
+        "far": {
+          "shoulder": [
+            95,
+            61
+          ],
+          "elbow": [
+            93,
+            91
+          ],
+          "hand": [
+            98,
+            120
+          ],
+          "hip": [
+            95,
+            104
+          ],
+          "knee": [
+            101,
+            145
+          ],
+          "ankle": [
+            95,
+            180
+          ],
+          "toes": "right"
+        }
+      },
+      "equipment": [
+        {
+          "type": "plate",
+          "at": [
+            103,
+            120
+          ]
+        }
+      ]
+    },
+    {
+      "label": "elbows still at the sides, bar curled up to the shoulders",
+      "ground": 190,
+      "body": {
+        "head": [
+          100,
+          34
+        ],
+        "neck": [
+          100,
+          52
+        ],
+        "hip": [
+          100,
+          104
+        ],
+        "near": {
+          "shoulder": [
+            100,
+            61
+          ],
+          "elbow": [
+            103,
+            91
+          ],
+          "hand": [
+            119,
+            67
+          ],
+          "knee": [
+            106,
+            145
+          ],
+          "ankle": [
+            100,
+            180
+          ],
+          "toes": "right"
+        },
+        "far": {
+          "shoulder": [
+            95,
+            61
+          ],
+          "elbow": [
+            98,
+            91
+          ],
+          "hand": [
+            114,
+            67
+          ],
+          "hip": [
+            95,
+            104
+          ],
+          "knee": [
+            101,
+            145
+          ],
+          "ankle": [
+            95,
+            180
+          ],
+          "toes": "right"
+        }
+      },
+      "equipment": [
+        {
+          "type": "plate",
+          "at": [
+            103,
+            120
+          ],
+          "ghost": true
+        },
+        {
+          "type": "plate",
+          "at": [
+            119,
+            67
+          ]
+        },
+        {
+          "type": "motion",
+          "d": "M152 122 a38 38 0 0 0 -16 -52 m-6 0 l6 0 l0 7"
+        }
+      ]
+    }
+  ]
+}

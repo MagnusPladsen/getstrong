@@ -1,0 +1,161 @@
+{
+  "id": "Air_Bike",
+  "poses": [
+    {
+      "label": "shoulders curled up, far knee pulled in toward the near elbow, near leg straight",
+      "ground": 172,
+      "body": {
+        "head": [
+          35,
+          122
+        ],
+        "neck": [
+          50,
+          131
+        ],
+        "hip": [
+          94,
+          159
+        ],
+        "near": {
+          "shoulder": [
+            58,
+            136
+          ],
+          "elbow": [
+            51,
+            107
+          ],
+          "hand": [
+            29,
+            126
+          ],
+          "knee": [
+            133,
+            145
+          ],
+          "ankle": [
+            167,
+            135
+          ],
+          "toes": "right"
+        },
+        "far": {
+          "shoulder": [
+            61,
+            133
+          ],
+          "elbow": [
+            54,
+            104
+          ],
+          "hand": [
+            32,
+            123
+          ],
+          "hip": [
+            98,
+            156
+          ],
+          "knee": [
+            83,
+            118
+          ],
+          "ankle": [
+            118,
+            111
+          ],
+          "toes": "right"
+        }
+      },
+      "equipment": [
+        {
+          "type": "mat",
+          "at": [
+            28,
+            172
+          ],
+          "width": 146
+        }
+      ]
+    },
+    {
+      "label": "switch: near knee pulled in toward the far elbow, far leg straight",
+      "ground": 172,
+      "body": {
+        "head": [
+          35,
+          122
+        ],
+        "neck": [
+          50,
+          131
+        ],
+        "hip": [
+          94,
+          159
+        ],
+        "near": {
+          "shoulder": [
+            58,
+            136
+          ],
+          "elbow": [
+            51,
+            107
+          ],
+          "hand": [
+            29,
+            126
+          ],
+          "knee": [
+            79,
+            121
+          ],
+          "ankle": [
+            114,
+            114
+          ],
+          "toes": "right"
+        },
+        "far": {
+          "shoulder": [
+            61,
+            133
+          ],
+          "elbow": [
+            54,
+            104
+          ],
+          "hand": [
+            32,
+            123
+          ],
+          "hip": [
+            98,
+            156
+          ],
+          "knee": [
+            137,
+            142
+          ],
+          "ankle": [
+            171,
+            132
+          ],
+          "toes": "right"
+        }
+      },
+      "equipment": [
+        {
+          "type": "mat",
+          "at": [
+            28,
+            172
+          ],
+          "width": 146
+        }
+      ]
+    }
+  ]
+}

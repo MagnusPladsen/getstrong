@@ -1,0 +1,79 @@
+{
+  "id": "Ab_Roller",
+  "poses": [
+    {
+      "label": "kneeling, hands on the roller under the shoulders",
+      "ground": 180,
+      "scale": 0.8,
+      "body": {
+        "head": [124, 106],
+        "neck": [107, 106],
+        "hip": [62, 132],
+        "near": {
+          "shoulder": [99, 111],
+          "elbow": [98, 140],
+          "hand": [105, 169],
+          "knee": [21, 134],
+          "ankle": [27, 170],
+          "toes": "left"
+        },
+        "far": {
+          "shoulder": [95, 109],
+          "elbow": [94, 138],
+          "hand": [101, 167],
+          "hip": [58, 130],
+          "knee": [17, 132],
+          "ankle": [23, 168],
+          "toes": "left"
+        }
+      },
+      "equipment": [
+        {
+          "type": "ball",
+          "at": [105, 170],
+          "radius": 10,
+          "layer": "middle"
+        }
+      ]
+    },
+    {
+      "label": "rolled forward, body stretched out long",
+      "ground": 180,
+      "scale": 0.8,
+      "body": {
+        "head": [165, 150],
+        "neck": [148, 146],
+        "hip": [97, 151],
+        "near": {
+          "shoulder": [140, 147],
+          "elbow": [165, 163],
+          "hand": [193, 170],
+          "knee": [56, 148],
+          "ankle": [27, 170],
+          "toes": "left"
+        },
+        "far": {
+          "shoulder": [136, 145],
+          "elbow": [161, 161],
+          "hand": [189, 168],
+          "hip": [93, 149],
+          "knee": [52, 146],
+          "ankle": [23, 168],
+          "toes": "left"
+        }
+      },
+      "equipment": [
+        {
+          "type": "ball",
+          "at": [193, 170],
+          "radius": 10,
+          "layer": "middle"
+        },
+        {
+          "type": "motion",
+          "d": "M105 186 L177 186 m-6 -5 l6 5 l-6 5"
+        }
+      ]
+    }
+  ]
+}

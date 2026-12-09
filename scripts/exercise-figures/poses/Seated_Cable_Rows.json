@@ -1,0 +1,279 @@
+{
+  "id": "Seated_Cable_Rows",
+  "poses": [
+    {
+      "label": "seated, feet on the platform, leaning forward with arms straight",
+      "ground": 180,
+      "body": {
+        "head": [
+          100.9,
+          89.3
+        ],
+        "neck": [
+          89.6,
+          101.9
+        ],
+        "hip": [
+          62,
+          146
+        ],
+        "near": {
+          "shoulder": [
+            84.8,
+            109.5
+          ],
+          "elbow": [
+            111.2,
+            123.7
+          ],
+          "hand": [
+            138,
+            138
+          ],
+          "knee": [
+            102.8,
+            142.3
+          ],
+          "ankle": [
+            138,
+            150
+          ],
+          "toes": "up"
+        },
+        "far": {
+          "shoulder": [
+            79.8,
+            109.5
+          ],
+          "elbow": [
+            106.2,
+            123.7
+          ],
+          "hand": [
+            133,
+            138
+          ],
+          "hip": [
+            57,
+            146
+          ],
+          "knee": [
+            97.9,
+            148.1
+          ],
+          "ankle": [
+            134,
+            150
+          ],
+          "toes": "up"
+        }
+      },
+      "equipment": [
+        {
+          "type": "box",
+          "at": [
+            40,
+            150
+          ],
+          "width": 50,
+          "height": 30
+        },
+        {
+          "type": "frame",
+          "points": [
+            [
+              150,
+              180
+            ],
+            [
+              150,
+              126
+            ]
+          ]
+        },
+        {
+          "type": "frame",
+          "points": [
+            [
+              166,
+              180
+            ],
+            [
+              166,
+              120
+            ]
+          ]
+        },
+        {
+          "type": "pulley",
+          "at": [
+            160,
+            150
+          ]
+        },
+        {
+          "type": "cable",
+          "from": [
+            160,
+            150
+          ],
+          "to": [
+            138,
+            138
+          ],
+          "layer": "middle"
+        },
+        {
+          "type": "bar",
+          "from": [
+            132,
+            139
+          ],
+          "to": [
+            144,
+            139
+          ]
+        }
+      ]
+    },
+    {
+      "label": "torso upright, handle pulled to the stomach, elbows back",
+      "ground": 180,
+      "body": {
+        "head": [
+          54.8,
+          77.4
+        ],
+        "neck": [
+          56.6,
+          94.3
+        ],
+        "hip": [
+          62,
+          146
+        ],
+        "near": {
+          "shoulder": [
+            57.5,
+            103.2
+          ],
+          "elbow": [
+            57.5,
+            133.2
+          ],
+          "hand": [
+            86,
+            128
+          ],
+          "knee": [
+            102.8,
+            142.3
+          ],
+          "ankle": [
+            138,
+            150
+          ],
+          "toes": "up"
+        },
+        "far": {
+          "shoulder": [
+            52.5,
+            103.2
+          ],
+          "elbow": [
+            52.5,
+            133.2
+          ],
+          "hand": [
+            81,
+            128
+          ],
+          "hip": [
+            57,
+            146
+          ],
+          "knee": [
+            97.9,
+            148.1
+          ],
+          "ankle": [
+            134,
+            150
+          ],
+          "toes": "up"
+        }
+      },
+      "equipment": [
+        {
+          "type": "box",
+          "at": [
+            40,
+            150
+          ],
+          "width": 50,
+          "height": 30
+        },
+        {
+          "type": "frame",
+          "points": [
+            [
+              150,
+              180
+            ],
+            [
+              150,
+              126
+            ]
+          ]
+        },
+        {
+          "type": "frame",
+          "points": [
+            [
+              166,
+              180
+            ],
+            [
+              166,
+              120
+            ]
+          ]
+        },
+        {
+          "type": "pulley",
+          "at": [
+            160,
+            150
+          ]
+        },
+        {
+          "type": "cable",
+          "from": [
+            160,
+            150
+          ],
+          "to": [
+            86,
+            128
+          ],
+          "layer": "middle"
+        },
+        {
+          "type": "bar",
+          "from": [
+            80,
+            129
+          ],
+          "to": [
+            92,
+            129
+          ]
+        },
+        {
+          "type": "motion",
+          "d": "M136 120 Q116 112 96 114 M100.9 110.5 L96 114 L101.5 116.5"
+        }
+      ]
+    }
+  ]
+}

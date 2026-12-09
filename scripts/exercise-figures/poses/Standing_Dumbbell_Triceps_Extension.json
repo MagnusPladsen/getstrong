@@ -1,0 +1,167 @@
+{
+  "id": "Standing_Dumbbell_Triceps_Extension",
+  "poses": [
+    {
+      "label": "standing, one dumbbell held overhead with both hands, arms straight",
+      "ground": 190,
+      "scale": 0.8,
+      "body": {
+        "head": [
+          100,
+          34
+        ],
+        "neck": [
+          100,
+          52
+        ],
+        "hip": [
+          100,
+          104
+        ],
+        "near": {
+          "shoulder": [
+            102,
+            61
+          ],
+          "elbow": [
+            105,
+            31
+          ],
+          "hand": [
+            107,
+            2
+          ],
+          "knee": [
+            106,
+            145
+          ],
+          "ankle": [
+            100,
+            180
+          ],
+          "toes": "right"
+        },
+        "far": {
+          "shoulder": [
+            94,
+            61
+          ],
+          "elbow": [
+            96,
+            31
+          ],
+          "hand": [
+            97,
+            2
+          ],
+          "hip": [
+            95,
+            104
+          ],
+          "knee": [
+            101,
+            145
+          ],
+          "ankle": [
+            95,
+            180
+          ],
+          "toes": "right"
+        }
+      },
+      "equipment": [
+        {
+          "type": "dumbbell",
+          "at": [
+            107,
+            -1
+          ],
+          "angle": 90
+        }
+      ]
+    },
+    {
+      "label": "elbows pointing up, dumbbell lowered behind the head",
+      "ground": 190,
+      "scale": 0.8,
+      "body": {
+        "head": [
+          100,
+          34
+        ],
+        "neck": [
+          100,
+          52
+        ],
+        "hip": [
+          100,
+          104
+        ],
+        "near": {
+          "shoulder": [
+            102,
+            61
+          ],
+          "elbow": [
+            97,
+            31
+          ],
+          "hand": [
+            80,
+            55
+          ],
+          "knee": [
+            106,
+            145
+          ],
+          "ankle": [
+            100,
+            180
+          ],
+          "toes": "right"
+        },
+        "far": {
+          "shoulder": [
+            94,
+            61
+          ],
+          "elbow": [
+            88,
+            32
+          ],
+          "hand": [
+            70,
+            55
+          ],
+          "hip": [
+            95,
+            104
+          ],
+          "knee": [
+            101,
+            145
+          ],
+          "ankle": [
+            95,
+            180
+          ],
+          "toes": "right"
+        }
+      },
+      "equipment": [
+        {
+          "type": "dumbbell",
+          "at": [
+            79,
+            58
+          ],
+          "angle": 90
+        },
+        {
+          "type": "motion",
+          "d": "M103 -6 A38 38 0 0 0 71 60 M65 59 L71 60 L70 54"
+        }
+      ]
+    }
+  ]
+}

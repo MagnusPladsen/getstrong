@@ -1,0 +1,281 @@
+{
+  "id": "Leg_Extensions",
+  "poses": [
+    {
+      "label": "seated, knees bent at 90 degrees, roller pad on the front of the shins",
+      "ground": 190,
+      "body": {
+        "head": [
+          60.0,
+          64.0
+        ],
+        "neck": [
+          63.0,
+          80.8
+        ],
+        "hip": [
+          72,
+          132
+        ],
+        "near": {
+          "shoulder": [
+            66.6,
+            89.8
+          ],
+          "elbow": [
+            63.4,
+            119.6
+          ],
+          "hand": [
+            84,
+            140
+          ],
+          "knee": [
+            113.0,
+            133.4
+          ],
+          "ankle": [
+            111.7,
+            169.4
+          ],
+          "toes": "right"
+        },
+        "far": {
+          "shoulder": [
+            61.6,
+            89.8
+          ],
+          "elbow": [
+            58.4,
+            119.6
+          ],
+          "hand": [
+            79,
+            140
+          ],
+          "hip": [
+            67,
+            132
+          ],
+          "knee": [
+            108.0,
+            133.4
+          ],
+          "ankle": [
+            106.7,
+            169.4
+          ],
+          "toes": "right"
+        }
+      },
+      "equipment": [
+        {
+          "type": "pad",
+          "at": [
+            46,
+            141
+          ],
+          "width": 50,
+          "height": 9
+        },
+        {
+          "type": "frame",
+          "points": [
+            [
+              70,
+              150
+            ],
+            [
+              70,
+              190
+            ]
+          ]
+        },
+        {
+          "type": "pad",
+          "at": [
+            53.0,
+            139.4
+          ],
+          "width": 66.0,
+          "height": 10,
+          "angle": -100.0
+        },
+        {
+          "type": "frame",
+          "points": [
+            [
+              113.0,
+              133.4
+            ],
+            [
+              120.7,
+              161.4
+            ]
+          ],
+          "layer": "back"
+        },
+        {
+          "type": "ball",
+          "at": [
+            120.7,
+            161.4
+          ],
+          "radius": 7,
+          "layer": "front"
+        },
+        {
+          "type": "bar",
+          "from": [
+            84.0,
+            134.0
+          ],
+          "to": [
+            84.0,
+            146.0
+          ]
+        }
+      ]
+    },
+    {
+      "label": "knees straightened until the legs are level",
+      "ground": 190,
+      "body": {
+        "head": [
+          60.0,
+          64.0
+        ],
+        "neck": [
+          63.0,
+          80.8
+        ],
+        "hip": [
+          72,
+          132
+        ],
+        "near": {
+          "shoulder": [
+            66.6,
+            89.8
+          ],
+          "elbow": [
+            63.4,
+            119.6
+          ],
+          "hand": [
+            84,
+            140
+          ],
+          "knee": [
+            113.0,
+            133.4
+          ],
+          "ankle": [
+            148.9,
+            130.9
+          ],
+          "toes": "up"
+        },
+        "far": {
+          "shoulder": [
+            61.6,
+            89.8
+          ],
+          "elbow": [
+            58.4,
+            119.6
+          ],
+          "hand": [
+            79,
+            140
+          ],
+          "hip": [
+            67,
+            132
+          ],
+          "knee": [
+            108.0,
+            133.4
+          ],
+          "ankle": [
+            143.9,
+            130.9
+          ],
+          "toes": "up"
+        }
+      },
+      "equipment": [
+        {
+          "type": "pad",
+          "at": [
+            46,
+            141
+          ],
+          "width": 50,
+          "height": 9
+        },
+        {
+          "type": "frame",
+          "points": [
+            [
+              70,
+              150
+            ],
+            [
+              70,
+              190
+            ]
+          ]
+        },
+        {
+          "type": "pad",
+          "at": [
+            53.0,
+            139.4
+          ],
+          "width": 66.0,
+          "height": 10,
+          "angle": -100.0
+        },
+        {
+          "type": "frame",
+          "points": [
+            [
+              113.0,
+              133.4
+            ],
+            [
+              142.9,
+              120.9
+            ]
+          ],
+          "layer": "back"
+        },
+        {
+          "type": "ball",
+          "at": [
+            142.9,
+            120.9
+          ],
+          "radius": 7,
+          "layer": "front"
+        },
+        {
+          "type": "bar",
+          "from": [
+            84.0,
+            134.0
+          ],
+          "to": [
+            84.0,
+            146.0
+          ]
+        },
+        {
+          "type": "motion",
+          "d": "M114.6 179.4 A46 46 0 0 0 158.9 136.6 M163.2 143.0 L158.9 136.6 L153.7 142.3"
+        }
+      ]
+    }
+  ]
+}

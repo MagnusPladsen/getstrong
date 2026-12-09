@@ -1,0 +1,80 @@
+{
+  "id": "Push_Press",
+  "poses": [
+    {
+      "label": "knees dipped, bar resting on the front of the shoulders",
+      "ground": 190,
+      "scale": 0.8,
+      "body": {
+        "head": [99, 45],
+        "neck": [97.5, 62],
+        "hip": [94, 114],
+        "near": {
+          "shoulder": [97, 71.5],
+          "elbow": [113, 97],
+          "hand": [111, 68],
+          "knee": [116.5, 148],
+          "ankle": [100, 180],
+          "toes": "right"
+        },
+        "far": {
+          "shoulder": [92, 71.5],
+          "elbow": [108, 97],
+          "hand": [106, 68],
+          "hip": [89, 114],
+          "knee": [111.5, 148],
+          "ankle": [95, 180],
+          "toes": "right"
+        }
+      },
+      "equipment": [
+        {
+          "type": "plate",
+          "at": [111, 68]
+        }
+      ]
+    },
+    {
+      "label": "legs drive up and the bar is pressed to locked arms overhead",
+      "ground": 190,
+      "scale": 0.8,
+      "body": {
+        "head": [108, 37],
+        "neck": [100, 52],
+        "hip": [100, 104],
+        "near": {
+          "shoulder": [100, 61.5],
+          "elbow": [91, 33],
+          "hand": [94, 4],
+          "knee": [106, 144.5],
+          "ankle": [100, 180],
+          "toes": "right"
+        },
+        "far": {
+          "shoulder": [95, 61.5],
+          "elbow": [86, 33],
+          "hand": [89, 4],
+          "hip": [95, 104],
+          "knee": [101, 144.5],
+          "ankle": [95, 180],
+          "toes": "right"
+        }
+      },
+      "equipment": [
+        {
+          "type": "plate",
+          "at": [111, 68],
+          "ghost": true
+        },
+        {
+          "type": "plate",
+          "at": [94, 4]
+        },
+        {
+          "type": "motion",
+          "d": "M136 66 Q142 36 124 10 M130.5 12.5 L124 10 L124 17"
+        }
+      ]
+    }
+  ]
+}

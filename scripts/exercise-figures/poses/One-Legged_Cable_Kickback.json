@@ -1,0 +1,213 @@
+{
+  "id": "One-Legged_Cable_Kickback",
+  "poses": [
+    {
+      "label": "holding the frame, cuffed foot beside the standing foot",
+      "ground": 190,
+      "body": {
+        "head": [
+          127.7,
+          43.9
+        ],
+        "neck": [
+          122.4,
+          60.1
+        ],
+        "hip": [
+          98,
+          106
+        ],
+        "near": {
+          "shoulder": [
+            118.2,
+            68
+          ],
+          "elbow": [
+            136.1,
+            92.1
+          ],
+          "hand": [
+            164,
+            84
+          ],
+          "knee": [
+            93.7,
+            146.8
+          ],
+          "ankle": [
+            85,
+            181.7
+          ],
+          "toes": "right"
+        },
+        "far": {
+          "shoulder": [
+            113.2,
+            68
+          ],
+          "elbow": [
+            135.6,
+            88
+          ],
+          "hand": [
+            164,
+            82
+          ],
+          "hip": [
+            93,
+            106
+          ],
+          "knee": [
+            107.9,
+            144.2
+          ],
+          "ankle": [
+            104,
+            180
+          ],
+          "toes": "right"
+        }
+      },
+      "equipment": [
+        {
+          "type": "frame",
+          "points": [
+            [
+              170,
+              190
+            ],
+            [
+              170,
+              30
+            ]
+          ]
+        },
+        {
+          "type": "pulley",
+          "at": [
+            162,
+            182
+          ]
+        },
+        {
+          "type": "cable",
+          "from": [
+            162,
+            182
+          ],
+          "to": [
+            85,
+            181.7
+          ],
+          "layer": "back"
+        }
+      ]
+    },
+    {
+      "label": "working leg kicked back and up, hips square",
+      "ground": 190,
+      "body": {
+        "head": [
+          127.7,
+          43.9
+        ],
+        "neck": [
+          122.4,
+          60.1
+        ],
+        "hip": [
+          98,
+          106
+        ],
+        "near": {
+          "shoulder": [
+            118.2,
+            68
+          ],
+          "elbow": [
+            136.1,
+            92.1
+          ],
+          "hand": [
+            164,
+            84
+          ],
+          "knee": [
+            61.8,
+            125.2
+          ],
+          "ankle": [
+            34.2,
+            148.4
+          ],
+          "toes": "right"
+        },
+        "far": {
+          "shoulder": [
+            113.2,
+            68
+          ],
+          "elbow": [
+            135.6,
+            88
+          ],
+          "hand": [
+            164,
+            82
+          ],
+          "hip": [
+            93,
+            106
+          ],
+          "knee": [
+            107.9,
+            144.2
+          ],
+          "ankle": [
+            104,
+            180
+          ],
+          "toes": "right"
+        }
+      },
+      "equipment": [
+        {
+          "type": "frame",
+          "points": [
+            [
+              170,
+              190
+            ],
+            [
+              170,
+              30
+            ]
+          ]
+        },
+        {
+          "type": "pulley",
+          "at": [
+            162,
+            182
+          ]
+        },
+        {
+          "type": "cable",
+          "from": [
+            162,
+            182
+          ],
+          "to": [
+            34.2,
+            148.4
+          ],
+          "layer": "back"
+        },
+        {
+          "type": "motion",
+          "d": "M87.2 167.1 A62 62 0 0 1 51.9 147.5 M57.6 149.3 L51.9 147.5 L53.2 153.4"
+        }
+      ]
+    }
+  ]
+}

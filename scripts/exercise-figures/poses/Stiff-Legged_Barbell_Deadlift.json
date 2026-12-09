@@ -1,0 +1,74 @@
+{
+  "id": "Stiff-Legged_Barbell_Deadlift",
+  "poses": [
+    {
+      "label": "standing tall, bar held at the thighs, knees soft",
+      "ground": 190,
+      "body": {
+        "head": [100, 35],
+        "neck": [100, 52],
+        "hip": [100, 104],
+        "near": {
+          "shoulder": [100, 61.5],
+          "elbow": [98, 91.5],
+          "hand": [102, 120],
+          "knee": [106, 144.5],
+          "ankle": [100, 180],
+          "toes": "right"
+        },
+        "far": {
+          "shoulder": [95, 61.5],
+          "elbow": [93, 91.5],
+          "hand": [97, 120],
+          "hip": [95, 104],
+          "knee": [101, 144.5],
+          "ankle": [95, 180],
+          "toes": "right"
+        }
+      },
+      "equipment": [
+        {
+          "type": "plate",
+          "at": [102, 121]
+        }
+      ]
+    },
+    {
+      "label": "bending at the hips with legs nearly straight, bar lowered to the feet",
+      "ground": 190,
+      "body": {
+        "head": [148.5, 102.5],
+        "neck": [132, 106],
+        "hip": [80, 106],
+        "near": {
+          "shoulder": [122.5, 106],
+          "elbow": [120, 136],
+          "hand": [123, 164.5],
+          "knee": [94, 144.5],
+          "ankle": [100, 180],
+          "toes": "right"
+        },
+        "far": {
+          "shoulder": [117.5, 106],
+          "elbow": [115, 136],
+          "hand": [118, 164.5],
+          "hip": [75, 106],
+          "knee": [89, 144.5],
+          "ankle": [95, 180],
+          "toes": "right"
+        }
+      },
+      "equipment": [
+        {
+          "type": "plate",
+          "at": [102, 121],
+          "ghost": true
+        },
+        {
+          "type": "plate",
+          "at": [123, 166]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,77 @@
+{
+  "id": "Hanging_Leg_Raise",
+  "poses": [
+    {
+      "label": "hanging from the bar, arms straight, legs straight down",
+      "scale": 0.82,
+      "body": {
+        "head": [84, 47],
+        "neck": [84, 64],
+        "hip": [84, 116],
+        "near": {
+          "shoulder": [84, 74],
+          "elbow": [91, 44.8],
+          "hand": [88, 16],
+          "knee": [88.3, 156.8],
+          "ankle": [90.8, 192.7],
+          "toes": "right"
+        },
+        "far": {
+          "shoulder": [79, 74],
+          "elbow": [86, 44.8],
+          "hand": [83, 16],
+          "hip": [79, 116],
+          "knee": [81.9, 156.9],
+          "ankle": [83.1, 192.9],
+          "toes": "right"
+        }
+      },
+      "equipment": [
+        {
+          "type": "bar",
+          "from": [44, 14],
+          "to": [130, 14],
+          "layer": "back"
+        }
+      ]
+    },
+    {
+      "label": "straight legs raised until they are level with the hips",
+      "scale": 0.82,
+      "body": {
+        "head": [85.2, 45.2],
+        "neck": [86.4, 62.1],
+        "hip": [90, 114],
+        "near": {
+          "shoulder": [87.1, 72.1],
+          "elbow": [96.7, 43.7],
+          "hand": [88, 16],
+          "knee": [131, 114],
+          "ankle": [167, 114],
+          "toes": "up"
+        },
+        "far": {
+          "shoulder": [82.1, 72.1],
+          "elbow": [91.7, 43.7],
+          "hand": [83, 16],
+          "hip": [85, 114],
+          "knee": [126, 115.4],
+          "ankle": [162, 116.7],
+          "toes": "up"
+        }
+      },
+      "equipment": [
+        {
+          "type": "bar",
+          "from": [44, 14],
+          "to": [130, 14],
+          "layer": "back"
+        },
+        {
+          "type": "motion",
+          "d": "M112 192 Q160 186 168 140 M163.5 145.4 L168 140 L170.4 146.6"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,141 @@
+{
+  "id": "Rope_Jumping",
+  "poses": [
+    {
+      "label": "on the balls of the feet, rope swinging over the head",
+      "ground": 190,
+      "body": {
+        "head": [100, 37],
+        "neck": [100, 54],
+        "hip": [100, 106],
+        "near": {
+          "shoulder": [100, 63],
+          "elbow": [99, 93],
+          "hand": [117, 116],
+          "knee": [111, 145],
+          "ankle": [101, 180],
+          "toes": "right"
+        },
+        "far": {
+          "shoulder": [95, 63],
+          "elbow": [94, 93],
+          "hand": [112, 116],
+          "hip": [95, 106],
+          "knee": [106, 145],
+          "ankle": [96, 180],
+          "toes": "right"
+        }
+      },
+      "equipment": [
+        {
+          "type": "cable",
+          "from": [117, 116],
+          "to": [127, 97]
+        },
+        {
+          "type": "cable",
+          "from": [127, 97],
+          "to": [133, 80]
+        },
+        {
+          "type": "cable",
+          "from": [133, 80],
+          "to": [136, 64]
+        },
+        {
+          "type": "cable",
+          "from": [136, 64],
+          "to": [135, 51]
+        },
+        {
+          "type": "cable",
+          "from": [135, 51],
+          "to": [131, 39]
+        },
+        {
+          "type": "cable",
+          "from": [131, 39],
+          "to": [123, 29]
+        },
+        {
+          "type": "cable",
+          "from": [123, 29],
+          "to": [111, 20]
+        },
+        {
+          "type": "cable",
+          "from": [111, 20],
+          "to": [96, 14]
+        }
+      ]
+    },
+    {
+      "label": "small hop, rope passing under the feet",
+      "ground": 190,
+      "body": {
+        "head": [100, 25],
+        "neck": [100, 42],
+        "hip": [100, 94],
+        "near": {
+          "shoulder": [100, 51],
+          "elbow": [99, 81],
+          "hand": [117, 104],
+          "knee": [111, 133],
+          "ankle": [101, 168],
+          "toes": "right"
+        },
+        "far": {
+          "shoulder": [95, 51],
+          "elbow": [94, 81],
+          "hand": [112, 104],
+          "hip": [95, 94],
+          "knee": [106, 133],
+          "ankle": [96, 168],
+          "toes": "right"
+        }
+      },
+      "equipment": [
+        {
+          "type": "cable",
+          "from": [117, 104],
+          "to": [128, 125]
+        },
+        {
+          "type": "cable",
+          "from": [128, 125],
+          "to": [135, 144]
+        },
+        {
+          "type": "cable",
+          "from": [135, 144],
+          "to": [138, 159]
+        },
+        {
+          "type": "cable",
+          "from": [138, 159],
+          "to": [135, 171]
+        },
+        {
+          "type": "cable",
+          "from": [135, 171],
+          "to": [128, 179]
+        },
+        {
+          "type": "cable",
+          "from": [128, 179],
+          "to": [117, 185]
+        },
+        {
+          "type": "cable",
+          "from": [117, 185],
+          "to": [101, 187]
+        },
+        {
+          "type": "cable",
+          "from": [101, 187],
+          "to": [80, 186]
+        }
+      ]
+    }
+  ]
+}

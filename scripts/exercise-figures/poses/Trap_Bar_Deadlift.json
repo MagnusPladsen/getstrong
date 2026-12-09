@@ -1,0 +1,68 @@
+{
+  "id": "Trap_Bar_Deadlift",
+  "poses": [
+    {
+      "label": "standing inside the trap bar, hips down, chest up, gripping the handles",
+      "ground": 190,
+      "body": {
+        "head": [131, 98],
+        "neck": [115, 101],
+        "hip": [76, 136],
+        "near": {
+          "shoulder": [108, 107],
+          "elbow": [103, 137],
+          "hand": [110, 165],
+          "knee": [115, 149],
+          "ankle": [97, 180],
+          "toes": "right"
+        },
+        "far": {
+          "hip": [71, 136],
+          "knee": [110, 149],
+          "ankle": [92, 180],
+          "toes": "right"
+        }
+      },
+      "equipment": [
+        {
+          "type": "plate",
+          "at": [110, 167]
+        }
+      ]
+    },
+    {
+      "label": "standing tall with the bar at arms length",
+      "ground": 190,
+      "body": {
+        "head": [100, 35],
+        "neck": [100, 52],
+        "hip": [100, 104],
+        "near": {
+          "shoulder": [100, 61],
+          "elbow": [97, 91],
+          "hand": [101, 119],
+          "knee": [106, 145],
+          "ankle": [100, 180],
+          "toes": "right"
+        },
+        "far": {
+          "hip": [95, 104],
+          "knee": [101, 145],
+          "ankle": [95, 180],
+          "toes": "right"
+        }
+      },
+      "equipment": [
+        {
+          "type": "plate",
+          "at": [110, 167],
+          "ghost": true
+        },
+        {
+          "type": "plate",
+          "at": [101, 125]
+        }
+      ]
+    }
+  ]
+}
