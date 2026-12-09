@@ -11,6 +11,7 @@ import { formatMuscleLabel } from './muscles'
 import { StickyNoteEditor } from './StickyNoteEditor'
 import { ExerciseHistorySection } from './ExerciseHistorySection'
 import { ExerciseThumb } from './ExerciseThumb'
+import { CustomBadge } from './CustomBadge'
 import { BackButton } from '@/components/BackButton'
 import { NotFoundMessage } from '@/components/NotFoundMessage'
 
@@ -70,7 +71,10 @@ export default function ExerciseDetailPage() {
       </div>
       <header className="flex items-center gap-3 lg:col-span-2">
         <ExerciseThumb exerciseId={exercise.id} name={exercise.name} muscles={exercise.primaryMuscles} className="size-16 rounded-xl" />
-        <h1 className="flex-1 text-2xl font-bold">{exercise.name}</h1>
+        <div className="flex flex-1 flex-col items-start gap-1">
+          <h1 className="text-2xl font-bold">{exercise.name}</h1>
+          {exercise.isCustom && <CustomBadge />}
+        </div>
         {exercise.isCustom && (
           <Link
             to={`/exercises/${exercise.id}/edit`}

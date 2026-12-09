@@ -65,6 +65,17 @@ test('detail omits "How to" when there are no instructions and hides Edit for se
   expect(screen.queryByRole('link', { name: 'Edit' })).not.toBeInTheDocument()
 })
 
+test('should mark only custom exercises as Custom in the list', async () => {
+  renderAt('/exercises')
+  expect(within(await screen.findByRole('link', { name: /Cable Curl/ })).getByText('Custom')).toBeInTheDocument()
+  expect(within(screen.getByRole('link', { name: /Push Press/ })).queryByText('Custom')).not.toBeInTheDocument()
+})
+
+test('should mark a custom exercise as Custom on its detail page', async () => {
+  renderAt('/exercises/curl')
+  expect(await screen.findByText('Custom')).toBeInTheDocument()
+})
+
 test('detail shows instructions and Edit for custom exercises', async () => {
   renderAt('/exercises/curl')
   expect(await screen.findByText('Curl the handle up.')).toBeInTheDocument()
