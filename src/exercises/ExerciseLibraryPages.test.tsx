@@ -84,6 +84,25 @@ test('should reveal the start and end figure when View figure is pressed', async
   expect(screen.getByRole('img', { name: 'Barbell Squat: start and end position' })).toHaveAttribute('src', '/exercise-figures/Barbell_Squat.svg')
 })
 
+test('should recommend a spotter for the barbell bench press', async () => {
+  await db.exercises.add({ ...pushPress, id: 'Barbell_Bench_Press_-_Medium_Grip', name: 'Barbell Bench Press' })
+  renderAt('/exercises/Barbell_Bench_Press_-_Medium_Grip')
+  const recommended = await screen.findByRole('region', { name: 'Recommended' })
+  expect(within(recommended).getByText('Use a spotter')).toBeInTheDocument()
+})
+
+test('should flag an advanced exercise as for experienced lifters', async () => {
+  await db.exercises.add({ ...pushPress, id: 'Good_Morning', name: 'Good Morning' })
+  renderAt('/exercises/Good_Morning')
+  expect(await screen.findByText('For experienced lifters.')).toBeInTheDocument()
+})
+
+test('should not show recommendations when an exercise has none', async () => {
+  renderAt('/exercises/push-press')
+  await screen.findByRole('heading', { name: 'Push Press' })
+  expect(screen.queryByRole('region', { name: 'Recommended' })).not.toBeInTheDocument()
+})
+
 test('should not offer a figure for a custom exercise', async () => {
   renderAt('/exercises/curl')
   await screen.findByText('Curl the handle up.')

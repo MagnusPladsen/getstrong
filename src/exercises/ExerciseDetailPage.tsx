@@ -14,6 +14,8 @@ import { ExerciseThumb } from './ExerciseThumb'
 import { CustomBadge } from './CustomBadge'
 import { ExerciseFigure } from './ExerciseFigure'
 import { hasExerciseFigure } from './exercise-figures'
+import { getExerciseAdvice } from './exercise-advice'
+import { ExerciseAdviceList } from './ExerciseAdviceList'
 import { BackButton } from '@/components/BackButton'
 import { NotFoundMessage } from '@/components/NotFoundMessage'
 
@@ -66,7 +68,8 @@ export default function ExerciseDetailPage() {
   if (exercise === undefined) return null
   if (exercise === null) return <NotFoundMessage title="Exercise not found" backTo="/exercises" backLabel="Back to exercises" />
   const hasFigure = !exercise.isCustom && hasExerciseFigure(exercise.id)
-  const hasHowTo = hasFigure || exercise.instructions.length > 0
+  const advice = exercise.isCustom ? undefined : getExerciseAdvice(exercise.id)
+  const hasHowTo = hasFigure || advice !== undefined || exercise.instructions.length > 0
 
   return (
     <main className="mx-auto flex max-w-xl flex-col gap-4 p-4 lg:grid lg:max-w-5xl lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-start lg:gap-x-10">
@@ -100,6 +103,7 @@ export default function ExerciseDetailPage() {
           <section id="exercise-how-to" aria-label="How to" className="flex scroll-mt-4 flex-col gap-2">
             <h2 className="text-lg font-semibold">How to</h2>
             {hasFigure && <ExerciseFigure exerciseId={exercise.id} name={exercise.name} />}
+            {advice && <ExerciseAdviceList advice={advice} />}
             <ol className="flex list-decimal flex-col gap-2 pl-5">
               {exercise.instructions.map((step, index) => (
                 <li key={index}>{step}</li>
