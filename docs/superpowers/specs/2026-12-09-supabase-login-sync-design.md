@@ -1,6 +1,6 @@
 # Supabase login and sync — design (draft)
 
-Status: draft, waiting on approval and a free Supabase project slot.
+Status: approved 2026-12-09. Project GetStrong (`lkizlpqujvyixrmnsrlb`, eu-north-1) created.
 
 ## Intent
 
@@ -46,10 +46,12 @@ stats (popular exercises and templates), which only ever read server-side aggreg
 ### Database
 
 - Migrations live in `supabase/migrations/*.sql`, applied with `supabase db push`.
-- One Postgres table per synced Dexie table, same columns in snake_case, plus `user_id uuid`
-  (default `auth.uid()`), `updated_at timestamptz`, `deleted_at timestamptz`.
-- Primary key `(user_id, id)`; the built-in exercise catalogue is not synced, only custom
-  exercises and per-exercise sticky notes.
+- Builder's call: one `records` table holds every synced row as jsonb, keyed by
+  `(user_id, table_name, record_key)`, with a `deleted` flag as the tombstone. Local schema changes
+  then need no server migration, and community stats can still aggregate with SQL over jsonb.
+- The built-in exercise catalogue is not synced, only custom exercises and sticky notes.
+- Conflicts resolve in a `push_records` RPC: a row is written only when its client timestamp is
+  newer than the stored one.
 - RLS on every table: select, insert, update only where `user_id = auth.uid()`.
 - A trigger sets `updated_at = now()` server side, so device clocks don't decide the pull cursor.
 
@@ -57,9 +59,9 @@ stats (popular exercises and templates), which only ever read server-side aggreg
 
 - `src/sync/supabase-client.ts`: the one client, created from `VITE_SUPABASE_URL` and
   `VITE_SUPABASE_ANON_KEY` (anon key only; set in Vercel env, never committed).
-- Dexie version 3 adds `updatedAt` and `deletedAt` to every synced table, an index on
-  `updatedAt`, and a `syncState` table (last pull cursor per table).
-- Deletes become tombstones (`deletedAt` set), and all reads filter them out.
+- Builder's call: Dexie version 3 adds an `outbox` table filled by a change-tracking middleware,
+  instead of tombstone columns on every table, so existing reads stay unchanged. A `syncState`
+  table holds the pull cursor.
 - Sync loop: on sign-in, on app focus, after a workout finishes, and every few minutes while
   online. Push rows with `updatedAt > lastPushedAt`, then pull rows with
   `updated_at > lastPulledAt`, applying a pulled row only if it is newer than the local one.
@@ -77,7 +79,3 @@ stats (popular exercises and templates), which only ever read server-side aggreg
 - Retry and back-off details, batch sizes, and how sync errors show in the UI.
 - Whether sync uses one `sync` RPC or per-table upserts.
 
-## Needs a decision
-
-- A free Supabase project: the free plan allows two active projects and both are in use
-  (CVApp, DameDev Studio). Pause one, or upgrade the plan.
