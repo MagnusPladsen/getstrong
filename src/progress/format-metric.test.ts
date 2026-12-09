@@ -5,8 +5,8 @@ describe('formatMetricValue', () => {
     expect(formatMetricValue('topWeight', 100, 'kg')).toBe('100 kg')
   })
 
-  it('should round estimated 1RM to two decimals', () => {
-    expect(formatMetricValue('estimatedOneRepMax', 116.666666, 'kg')).toBe('116.67 kg')
+  it('should round estimated 1RM to one decimal', () => {
+    expect(formatMetricValue('estimatedOneRepMax', 116.666666, 'kg')).toBe('116.7 kg')
   })
 
   it('should show long distances in km', () => {

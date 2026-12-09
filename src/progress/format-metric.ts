@@ -22,7 +22,7 @@ export function formatMetricValue(metric: ProgressMetric, value: number, unit: W
     case 'topWeight':
     case 'estimatedOneRepMax':
     case 'leastAssistance':
-      return `${kgToDisplay(value, unit)} ${unit}`
+      return `${Math.round(kgToDisplay(value, unit) * 10) / 10} ${unit}`
     case 'volume':
       return `${Math.round(kgToDisplay(value, unit)).toLocaleString('en-US')} ${unit}`
     case 'maxReps':
