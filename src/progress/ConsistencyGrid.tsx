@@ -4,9 +4,10 @@ import { buildConsistencyWeeks, CONSISTENCY_WEEKS, countWeekStreak, localDayKey 
 interface ConsistencyGridProps {
   trainedDays: Set<string>
   now: number
+  isStreakShown?: boolean
 }
 
-export function ConsistencyGrid({ trainedDays, now }: ConsistencyGridProps) {
+export function ConsistencyGrid({ trainedDays, now, isStreakShown = true }: ConsistencyGridProps) {
   const weeks = buildConsistencyWeeks(now)
   const daysTrained = weeks.flat().filter((day) => trainedDays.has(localDayKey(day))).length
   return (
@@ -27,7 +28,8 @@ export function ConsistencyGrid({ trainedDays, now }: ConsistencyGridProps) {
         ))}
       </div>
       <p className="text-sm text-muted-foreground">
-        {daysTrained} training days in {CONSISTENCY_WEEKS} weeks · {countWeekStreak(trainedDays, now)} week streak
+        {daysTrained} training days in {CONSISTENCY_WEEKS} weeks
+        {isStreakShown && ` · ${countWeekStreak(trainedDays, now)} week streak`}
       </p>
     </div>
   )

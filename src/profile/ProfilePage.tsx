@@ -6,7 +6,6 @@ import { db } from '@/db/db'
 import { shareText } from '@/lib/share-text'
 import type { WeightUnit } from '@/lib/units'
 import { cn } from '@/lib/utils'
-import { BarChart } from '@/progress/BarChart'
 import { startOfWeek } from '@/progress/weekly-muscle-sets'
 import { getSetting } from '@/settings/settings-repo'
 import { useXpProfile } from '@/xp/load-xp'
@@ -100,9 +99,9 @@ function StreakCard({ profile, now }: { profile: XpProfile; now: number }) {
   return (
     <Link to="/profile/streak" className="flex items-center gap-4 rounded-2xl bg-card p-4 hover:bg-secondary">
       <Flame aria-hidden="true" className={cn('size-9 shrink-0', weeks > 0 ? 'fill-primary text-primary motion-safe:animate-pulse' : 'text-muted-foreground')} />
-      <span className="flex w-24 flex-col">
-        <span className="font-display text-2xl font-bold leading-none">{weeks} {weeks === 1 ? 'week' : 'weeks'}</span>
-        <span className="mt-1 text-xs text-muted-foreground">streak · {profile.currentDayStreak} {profile.currentDayStreak === 1 ? 'day' : 'days'}</span>
+      <span className="flex w-20 shrink-0 flex-col">
+        <span className="font-display text-3xl font-bold leading-none">{weeks}</span>
+        <span className="mt-1 text-xs text-muted-foreground">{weeks === 1 ? 'week' : 'weeks'} streak</span>
       </span>
       <span aria-label={`${profile.thisWeekWorkouts} of ${profile.weeklyGoal} workouts this week`} className="flex flex-1 justify-between">
         {weekDots(profile, now).map((dot) => (
@@ -113,6 +112,24 @@ function StreakCard({ profile, now }: { profile: XpProfile; now: number }) {
         ))}
       </span>
     </Link>
+  )
+}
+
+function WeekBars({ bars, goal }: { bars: { key: string; label: string; value: number }[]; goal: number }) {
+  const max = Math.max(goal, ...bars.map((bar) => bar.value))
+  const goalHeight = `${(goal / max) * 100}%`
+  return (
+    <span role="img" aria-label={`Workouts per week: ${bars.map((bar) => `${bar.label} ${bar.value}`).join(', ')}`} className="relative mt-2 flex h-14 items-end gap-1.5">
+      <span aria-hidden="true" className="absolute inset-x-0 border-t border-dashed border-border" style={{ bottom: goalHeight }} />
+      {bars.map((bar, index) => (
+        <span
+          key={bar.key}
+          aria-hidden="true"
+          className={cn('flex-1 rounded-t-md', index === bars.length - 1 ? 'bg-primary' : bar.value >= goal ? 'bg-primary/60' : 'bg-muted')}
+          style={{ height: `${Math.max(6, (bar.value / max) * 100)}%` }}
+        />
+      ))}
+    </span>
   )
 }
 
@@ -190,8 +207,11 @@ export default function ProfilePage() {
       </section>
       <Totals profile={profile} unit={unit} />
       <Link to="/progress" className="flex flex-col gap-1 rounded-2xl bg-card p-4 hover:bg-secondary">
-        <span className="font-semibold">Workouts per week</span>
-        <BarChart bars={weeklyBars(profile, now)} label="Workouts per week" formatValue={(value) => `${value}`} />
+        <span className="flex justify-between">
+          <span className="font-semibold">Workouts per week</span>
+          <span className="text-sm text-muted-foreground">Last {CHART_WEEKS} weeks ›</span>
+        </span>
+        <WeekBars bars={weeklyBars(profile, now)} goal={profile.weeklyGoal} />
       </Link>
       <AchievementsPreview profile={profile} />
       <button type="button" onClick={() => void handleShare()} className="flex min-h-12 items-center justify-center gap-2 rounded-xl bg-primary font-semibold text-primary-foreground">

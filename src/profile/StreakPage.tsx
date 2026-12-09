@@ -31,7 +31,7 @@ export default function StreakPage() {
             : `${left} more ${left === 1 ? 'workout' : 'workouts'} this week: +${nextBonus} XP`}
         </p>
       </section>
-      <ConsistencyGrid trainedDays={new Set(profile.countedStarts.map(localDayKey))} now={now} />
+      <ConsistencyGrid trainedDays={new Set(profile.countedStarts.map(localDayKey))} now={now} isStreakShown={false} />
       <section aria-label="Streak records" className="grid grid-cols-3 gap-2">
         {stats.map((stat) => (
           <div key={stat.label} className="rounded-2xl bg-card p-3">

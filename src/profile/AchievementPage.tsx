@@ -52,10 +52,12 @@ export default function AchievementPage() {
           </div>
         )}
       </section>
-      <section className="rounded-2xl bg-card p-4">
-        <h3 className="text-sm text-muted-foreground">How to get it</h3>
-        <p className="mt-1">{achievement.tip}</p>
-      </section>
+      {!state.isEarned && (
+        <section className="rounded-2xl bg-card p-4">
+          <h3 className="text-sm text-muted-foreground">How to get it</h3>
+          <p className="mt-1">{achievement.tip}</p>
+        </section>
+      )}
       {series.length > 1 && (
         <section className="flex flex-col gap-2 rounded-2xl bg-card p-4">
           <h3 className="text-sm text-muted-foreground">Part of {achievement.series}</h3>
