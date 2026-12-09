@@ -359,3 +359,9 @@ test('should swap the exercise when another is picked from Replace exercise', as
   expect(await screen.findByRole('region', { name: 'Dumbbell Press' })).toBeInTheDocument()
   expect(screen.queryByRole('region', { name: 'Bench Press' })).not.toBeInTheDocument()
 })
+
+test('should link the exercise name to its how-to and muscles page', async () => {
+  await startWithBench()
+  renderWorkout()
+  expect(await screen.findByRole('link', { name: 'Bench Press' })).toHaveAttribute('href', `/exercises/${bench.id}`)
+})

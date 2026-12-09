@@ -11,6 +11,7 @@ import InstallAppSection from './InstallAppSection'
 import RestPushSection from './RestPushSection'
 import { exportWorkoutCsv } from './csv-export'
 import { getSetting, setSetting } from './settings-repo'
+import { SwitchRow } from '@/components/SwitchRow'
 import { BackButton } from '@/components/BackButton'
 import { formatDuration } from '@/lib/parse-number'
 import { DEFAULT_REST_SETTING, getDefaultRest, REST_OPTIONS } from '@/rest-timer/rest-options'
@@ -200,22 +201,16 @@ export default function SettingsPage() {
         <UnitToggle unit={preferences.unit} />
       </Section>
       <Section title="Workout">
-        <label className="flex min-h-11 items-center justify-between gap-3">
-          <span className="flex flex-col">
-            Track RPE
-            <span className="text-sm text-muted-foreground">How hard each set felt, from 6 to 10</span>
-          </span>
-          <input
-            type="checkbox"
-            checked={preferences.showRpe}
-            onChange={(event) => void setSetting(db, 'showRpe', event.target.checked)}
-            className="size-6 accent-primary"
-          />
-        </label>
+        <SwitchRow
+          label="Track RPE"
+          description="RPE means how hard a set felt. Adds a column to rate each set: 10 = nothing left, 8 = two more reps left."
+          isOn={preferences.showRpe}
+          onChange={(isOn) => void setSetting(db, 'showRpe', isOn)}
+        />
       </Section>
       <Section title="Rest timer">
         <RestDefaultSelect seconds={preferences.restSeconds} />
-        <RestPushSection actionButtonClass={actionButtonClass} />
+        <RestPushSection />
       </Section>
       <BackupSection />
       <StorageSection />

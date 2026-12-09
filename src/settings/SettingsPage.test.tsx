@@ -39,3 +39,14 @@ test('shows a readable error when the export fails', async () => {
   await user.click(await screen.findByRole('button', { name: 'Export backup' }))
   expect(await screen.findByRole('alert')).toHaveTextContent("Couldn't export the backup")
 })
+
+test('should turn RPE tracking on with its switch', async () => {
+  const user = userEvent.setup()
+  render(
+    <MemoryRouter initialEntries={['/settings']}>
+      <App />
+    </MemoryRouter>,
+  )
+  await user.click(await screen.findByRole('switch', { name: 'Track RPE' }))
+  await waitFor(async () => expect(await getSetting(db, 'showRpe', false)).toBe(true))
+})

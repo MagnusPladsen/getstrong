@@ -16,8 +16,11 @@ describe('detectInstallPlatform', () => {
     expect(detectInstallPlatform({ ...browser, userAgent: MAC_UA, maxTouchPoints: 5 })).toBe('ios')
   })
 
-  it('treats Android and desktop Mac as other', () => {
-    expect(detectInstallPlatform({ ...browser, userAgent: ANDROID_UA })).toBe('other')
+  it('should detect android when the browser is on Android', () => {
+    expect(detectInstallPlatform({ ...browser, userAgent: ANDROID_UA })).toBe('android')
+  })
+
+  it('should treat desktop Mac as other', () => {
     expect(detectInstallPlatform({ ...browser, userAgent: MAC_UA })).toBe('other')
   })
 })

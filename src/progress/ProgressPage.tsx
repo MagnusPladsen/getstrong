@@ -8,7 +8,6 @@ import { MeasurementsSection } from './MeasurementsSection'
 import { StatsSection } from './StatsSection'
 import { WeeklyMusclesSection } from './WeeklyMusclesSection'
 import { listTrainedExercises } from './progress-data'
-import { BackButton } from '@/components/BackButton'
 import { ExerciseThumb } from '@/exercises/ExerciseThumb'
 
 async function loadProgressList() {
@@ -26,7 +25,6 @@ export default function ProgressPage() {
 
   return (
     <main className="mx-auto flex max-w-xl flex-col gap-3 p-4">
-      <BackButton fallback="/profile" label="Profile" />
       <h1 className="text-2xl font-bold">Progress</h1>
       <h2 className="text-lg font-semibold">Graphs</h2>
       <StatsSection />

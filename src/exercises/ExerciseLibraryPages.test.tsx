@@ -157,3 +157,10 @@ test('should show rep maxes estimated from the best logged set', async () => {
   expect(within(section).getByText('1 rep').nextSibling).toHaveTextContent('120')
   expect(within(section).getByText('10 reps').nextSibling).toHaveTextContent('90')
 })
+
+test('should show a History jump link and an empty history when the exercise was never logged', async () => {
+  await Promise.all([db.sessions.clear(), db.sessionExercises.clear(), db.sets.clear()])
+  renderAt('/exercises/push-press')
+  expect(await screen.findByRole('button', { name: 'History' })).toBeInTheDocument()
+  expect(await screen.findByText('No workouts with this exercise yet.')).toBeInTheDocument()
+})

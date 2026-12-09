@@ -21,16 +21,19 @@ export function ExerciseHistorySection({ exercise }: { exercise: Exercise }) {
     }),
     [exercise.id],
   )
-  if (data === undefined || data.sessions.length === 0) return null
+  if (data === undefined) return null
   const visible = isShowingAll ? data.sessions : data.sessions.slice(0, INITIAL_SESSIONS)
   const hiddenCount = data.sessions.length - visible.length
 
   return (
-    <section aria-labelledby="exercise-history-heading" className="flex flex-col gap-3">
+    <section id="exercise-history" aria-labelledby="exercise-history-heading" className="flex scroll-mt-4 flex-col gap-3">
       <div className="flex items-baseline justify-between">
         <h2 id="exercise-history-heading" className="text-lg font-semibold">History</h2>
-        {WEIGHTED_SET_TYPES.has(exercise.setType) && <p className="text-sm text-muted-foreground">Weights in {data.unit}</p>}
+        {data.sessions.length > 0 && WEIGHTED_SET_TYPES.has(exercise.setType) && <p className="text-sm text-muted-foreground">Weights in {data.unit}</p>}
       </div>
+      {data.sessions.length === 0 && (
+        <p className="text-sm text-muted-foreground">No workouts with this exercise yet.</p>
+      )}
       <ul className="flex flex-col gap-2">
         {visible.map((session) => (
           <li key={session.sessionId}>

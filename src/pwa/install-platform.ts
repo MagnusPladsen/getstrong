@@ -1,4 +1,4 @@
-export type InstallPlatform = 'installed' | 'ios' | 'other'
+export type InstallPlatform = 'installed' | 'ios' | 'android' | 'other'
 
 interface PlatformSignals {
   userAgent: string
@@ -11,7 +11,8 @@ export function detectInstallPlatform(signals: PlatformSignals): InstallPlatform
   if (signals.isStandaloneDisplay || signals.isIosStandalone) return 'installed'
   const isIphoneOrIpad = /iPhone|iPad|iPod/.test(signals.userAgent)
   const isIpadDesktopMode = /Macintosh/.test(signals.userAgent) && signals.maxTouchPoints > 1
-  return isIphoneOrIpad || isIpadDesktopMode ? 'ios' : 'other'
+  if (isIphoneOrIpad || isIpadDesktopMode) return 'ios'
+  return /Android/.test(signals.userAgent) ? 'android' : 'other'
 }
 
 export function readPlatformSignals(): PlatformSignals {

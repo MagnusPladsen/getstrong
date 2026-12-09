@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router'
 import { db } from '@/db/db'
 import { formatSessionDay } from '@/history/format-session'
 import { useToday } from '@/lib/use-today'
+import { InstallCard } from './InstallCard'
 import { QuoteCard } from '@/motivation/QuoteCard'
 import ElapsedTimer from '@/session/ElapsedTimer'
 import { getActiveSession, listFinishedSessions } from '@/session/session-repo'
@@ -28,12 +29,13 @@ export default function HomePage() {
   const navigate = useNavigate()
   const home = useLiveQuery(loadHome, [])
   const today = useToday()
-  const { requestStart, dialog } = useStartWorkout(() => navigate('/workout'))
+  const { openTemplate, dialog } = useStartWorkout(() => navigate('/workout'))
   if (home === undefined) return null
 
   return (
     <main className="mx-auto flex max-w-xl flex-col gap-6 p-4 lg:max-w-3xl">
       <h1 className="text-2xl font-bold">Home</h1>
+      <InstallCard />
       <QuoteCard seed={today} />
       {home.activeSession ? (
         <Link
@@ -66,11 +68,13 @@ export default function HomePage() {
               <li key={template.id}>
                 <button
                   type="button"
-                  onClick={() => requestStart(template.id)}
+                  onClick={() => openTemplate(template.id)}
                   className="flex min-h-14 w-full items-center justify-between rounded-xl border border-border bg-card px-4 text-left"
                 >
                   <span className="font-medium">{template.name}</span>
-                  <span className="text-sm text-muted-foreground">Start</span>
+                  <span className="text-sm text-muted-foreground">
+                    {template.exercises.length} {template.exercises.length === 1 ? 'exercise' : 'exercises'}
+                  </span>
                 </button>
               </li>
             ))}

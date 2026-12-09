@@ -75,7 +75,7 @@ function formatSessionDate(timestamp: number): string {
 
 function StartWorkoutPanel() {
   const templates = useLiveQuery(() => listTemplates(db), [])
-  const { requestStart, dialog } = useStartWorkout()
+  const { requestStart, openTemplate, dialog } = useStartWorkout()
 
   return (
     <main className="mx-auto flex max-w-xl flex-col gap-4 p-4 lg:max-w-2xl">
@@ -100,7 +100,7 @@ function StartWorkoutPanel() {
             <li key={template.id}>
               <button
                 type="button"
-                onClick={() => requestStart(template.id)}
+                onClick={() => openTemplate(template.id)}
                 className="flex min-h-14 w-full flex-col justify-center rounded-xl border border-border bg-card px-4 py-2 text-left"
               >
                 <span className="font-medium">{template.name}</span>

@@ -1,4 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
+import { BookOpen, History } from 'lucide-react'
 import { Link, useParams } from 'react-router'
 import { db } from '@/db/db'
 import { ProgressSection } from '@/progress/ProgressSection'
@@ -25,6 +26,29 @@ function MuscleChips({ title, muscles }: { title: string; muscles: Muscle[] }) {
         ))}
       </ul>
     </section>
+  )
+}
+
+const JUMP_LINK_CLASS = 'flex min-h-11 items-center gap-2 rounded-full border border-border bg-card px-4 text-sm font-medium'
+
+function scrollToSection(sectionId: string) {
+  document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+}
+
+function JumpLinks({ hasInstructions }: { hasInstructions: boolean }) {
+  return (
+    <nav aria-label="Jump to" className="flex flex-wrap gap-2 lg:col-span-2">
+      {hasInstructions && (
+        <button type="button" onClick={() => scrollToSection('exercise-how-to')} className={JUMP_LINK_CLASS}>
+          <BookOpen aria-hidden="true" className="size-4" />
+          How to
+        </button>
+      )}
+      <button type="button" onClick={() => scrollToSection('exercise-history')} className={JUMP_LINK_CLASS}>
+        <History aria-hidden="true" className="size-4" />
+        History
+      </button>
+    </nav>
   )
 }
 
@@ -55,6 +79,7 @@ export default function ExerciseDetailPage() {
           </Link>
         )}
       </header>
+      <JumpLinks hasInstructions={exercise.instructions.length > 0} />
       <div className="flex flex-col gap-4 lg:sticky lg:top-6">
         <MuscleDiagram primary={exercise.primaryMuscles} secondary={exercise.secondaryMuscles} />
         <MuscleChips title="Primary muscles" muscles={exercise.primaryMuscles} />
@@ -62,11 +87,8 @@ export default function ExerciseDetailPage() {
       </div>
       <div className="flex flex-col gap-4">
         <StickyNoteEditor key={exercise.id} exerciseId={exercise.id} />
-        <ProgressSection key={`progress-${exercise.id}`} exercise={exercise} />
-        <RepMaxSection key={`rep-max-${exercise.id}`} exercise={exercise} />
-        <ExerciseHistorySection key={`history-${exercise.id}`} exercise={exercise} />
         {exercise.instructions.length > 0 && (
-          <section aria-label="How to" className="flex flex-col gap-2">
+          <section id="exercise-how-to" aria-label="How to" className="flex scroll-mt-4 flex-col gap-2">
             <h2 className="text-lg font-semibold">How to</h2>
             <ol className="flex list-decimal flex-col gap-2 pl-5">
               {exercise.instructions.map((step, index) => (
@@ -75,6 +97,9 @@ export default function ExerciseDetailPage() {
             </ol>
           </section>
         )}
+        <ProgressSection key={`progress-${exercise.id}`} exercise={exercise} />
+        <RepMaxSection key={`rep-max-${exercise.id}`} exercise={exercise} />
+        <ExerciseHistorySection key={`history-${exercise.id}`} exercise={exercise} />
       </div>
     </main>
   )

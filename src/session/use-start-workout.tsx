@@ -1,13 +1,24 @@
 import { useState, type ReactNode } from 'react'
 import { db } from '@/db/db'
 import { JOG_WARMUP_EXERCISE_ID } from '@/exercises/default-templates'
+import TemplateSheet from '@/templates/TemplateSheet'
 import ExercisePicker from './ExercisePicker'
 import { startSession, templateStartsWithCardio } from './session-repo'
 import WarmupDialog from './WarmupDialog'
 
-type Step = { kind: 'idle' } | { kind: 'asking'; templateId?: string } | { kind: 'picking'; templateId?: string }
+type Step =
+  | { kind: 'idle' }
+  | { kind: 'previewing'; templateId: string }
+  | { kind: 'asking'; templateId?: string }
+  | { kind: 'picking'; templateId?: string }
 
-export function useStartWorkout(onStarted?: () => void): { requestStart: (templateId?: string) => void; dialog: ReactNode } {
+interface StartWorkout {
+  requestStart: (templateId?: string) => void
+  openTemplate: (templateId: string) => void
+  dialog: ReactNode
+}
+
+export function useStartWorkout(onStarted?: () => void): StartWorkout {
   const [step, setStep] = useState<Step>({ kind: 'idle' })
 
   async function start(templateId: string | undefined, warmupExerciseId?: string) {
@@ -22,7 +33,13 @@ export function useStartWorkout(onStarted?: () => void): { requestStart: (templa
   }
 
   const dialog =
-    step.kind === 'asking' ? (
+    step.kind === 'previewing' ? (
+      <TemplateSheet
+        templateId={step.templateId}
+        onStart={() => void requestStart(step.templateId)}
+        onClose={() => setStep({ kind: 'idle' })}
+      />
+    ) : step.kind === 'asking' ? (
       <WarmupDialog
         onJog={() => void start(step.templateId, JOG_WARMUP_EXERCISE_ID)}
         onOtherCardio={() => setStep({ kind: 'picking', templateId: step.templateId })}
@@ -38,5 +55,9 @@ export function useStartWorkout(onStarted?: () => void): { requestStart: (templa
       />
     ) : null
 
-  return { requestStart: (templateId) => void requestStart(templateId), dialog }
+  return {
+    requestStart: (templateId) => void requestStart(templateId),
+    openTemplate: (templateId) => setStep({ kind: 'previewing', templateId }),
+    dialog,
+  }
 }

@@ -1,4 +1,5 @@
-import { Disc3, Pin, Plus } from 'lucide-react'
+import { Disc3, Info, Pin, Plus } from 'lucide-react'
+import { Link } from 'react-router'
 import { useEffect, useId, useState } from 'react'
 import { OverflowMenu } from '@/components/OverflowMenu'
 import { db } from '@/db/db'
@@ -150,7 +151,15 @@ export default function ExerciseCard({
           {supersetLabel && (
             <p className="text-xs font-bold uppercase tracking-wide text-primary">{supersetLabel}</p>
           )}
-          <h2 id={headingId} className="text-lg font-bold text-primary">{exercise.name}</h2>
+          <h2 id={headingId} className="text-lg font-bold text-primary">
+            <Link
+              to={`/exercises/${exercise.id}`}
+              className="inline-flex items-center gap-1.5 underline-offset-4 hover:underline"
+            >
+              {exercise.name}
+              <Info aria-hidden="true" className="size-4 shrink-0 opacity-70" />
+            </Link>
+          </h2>
           <div className="flex items-center justify-between gap-2">
             <ul className="flex flex-wrap gap-1">
               {exercise.primaryMuscles.map((muscle) => (
