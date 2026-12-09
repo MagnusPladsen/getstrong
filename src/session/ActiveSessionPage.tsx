@@ -142,7 +142,7 @@ function ActiveWorkoutView({ workout, onSetCompleted }: ActiveWorkoutViewProps) 
     if (!window.confirm(buildFinishPrompt(droppedCount))) return
     await finishSession(db, session.id)
     restTimer.skip()
-    navigate(`/history/${session.id}`, { state: { isJustFinished: true } })
+    navigate(`/done/${session.id}`, { replace: true })
   }
 
   function handleDiscard() {

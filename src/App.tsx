@@ -17,6 +17,13 @@ const HelpPage = lazy(() => import('@/help/HelpPage'))
 const JournalEntryPage = lazy(() => import('@/journal/JournalEntryPage'))
 const JournalPage = lazy(() => import('@/journal/JournalPage'))
 const ProgressPage = lazy(() => import('@/progress/ProgressPage'))
+const AchievementPage = lazy(() => import('@/profile/AchievementPage'))
+const AchievementsPage = lazy(() => import('@/profile/AchievementsPage'))
+const LevelPage = lazy(() => import('@/profile/LevelPage'))
+const LiftedPage = lazy(() => import('@/profile/LiftedPage'))
+const RecordsPage = lazy(() => import('@/profile/RecordsPage'))
+const StreakPage = lazy(() => import('@/profile/StreakPage'))
+const FinishPage = lazy(() => import('@/finish/FinishPage'))
 const SettingsPage = lazy(() => import('@/settings/SettingsPage'))
 const TemplateEditorPage = lazy(() => import('@/templates/TemplateEditorPage'))
 const TemplatesPage = lazy(() => import('@/templates/TemplatesPage'))
@@ -30,6 +37,7 @@ export default function App() {
             <Route path="/" element={<ActiveSessionPage />} />
             <Route path="/history" element={<HistoryPage />} />
             <Route path="/history/:sessionId" element={<SessionDetailPage />} />
+            <Route path="/done/:sessionId" element={<FinishPage />} />
             <Route path="/workout" element={<Navigate to="/" replace />} />
             <Route path="*" element={<NotFoundMessage title="Page not found" backTo="/" backLabel="Go to Start" />} />
             <Route path="/exercises" element={<ExerciseListPage />} />
@@ -44,6 +52,12 @@ export default function App() {
             <Route path="/journal/:date" element={<JournalEntryPage />} />
             <Route path="/progress" element={<ProgressPage />} />
             <Route path="/profile" element={<ProfilePage />} />
+            <Route path="/profile/level" element={<LevelPage />} />
+            <Route path="/profile/streak" element={<StreakPage />} />
+            <Route path="/profile/achievements" element={<AchievementsPage />} />
+            <Route path="/profile/achievements/:achievementId" element={<AchievementPage />} />
+            <Route path="/profile/lifted" element={<LiftedPage />} />
+            <Route path="/profile/records" element={<RecordsPage />} />
             <Route path="/settings" element={<SettingsPage />} />
           </Routes>
         </Suspense>

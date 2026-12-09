@@ -153,7 +153,7 @@ test('saves the exercise note and the workout comment on blur', async () => {
   })
 })
 
-test('finish removes untouched rows and navigates to the session in history', async () => {
+test('finish removes untouched rows and navigates to the finish screen', async () => {
   const user = userEvent.setup()
   vi.spyOn(window, 'confirm').mockReturnValue(true)
   const { session, sessionExercise } = await startWithBench()
@@ -166,7 +166,7 @@ test('finish removes untouched rows and navigates to the session in history', as
 
   await user.click(screen.getByRole('button', { name: 'Finish' }))
   expect(window.confirm).toHaveBeenCalledWith('Finish workout? 1 unticked set will be removed.')
-  expect(await screen.findByRole('button', { name: 'Delete workout' })).toBeInTheDocument()
+  expect(await screen.findByRole('heading', { name: 'Workout done!' })).toBeInTheDocument()
   const sets = await db.sets.where('sessionId').equals(session.id).toArray()
   expect(sets).toHaveLength(1)
   expect(sets[0]).toMatchObject({ weightKg: 60, reps: 8, done: true })

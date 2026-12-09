@@ -1,0 +1,138 @@
+import { useLiveQuery } from 'dexie-react-hooks'
+import { Share2 } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { Link, useParams } from 'react-router'
+import { NotFoundMessage } from '@/components/NotFoundMessage'
+import { db } from '@/db/db'
+import { buildWorkoutSummary } from '@/history/workout-summary'
+import { formatDurationMinutes, formatVolume } from '@/history/format-session'
+import { shareText } from '@/lib/share-text'
+import type { WeightUnit } from '@/lib/units'
+import { cn } from '@/lib/utils'
+import { pickFunFact } from '@/motivation/fun-facts'
+import { getSessionDetail } from '@/session/session-repo'
+import { getSetting } from '@/settings/settings-repo'
+import { Confetti } from './Confetti'
+import { loadFinishData, type FinishData } from './finish-data'
+import { buildStorySlides, percentChange, slideIndexForTile, type FinishTile } from './story-slides'
+import { WorkoutStory } from './WorkoutStory'
+import { XpCard } from './XpCard'
+
+type Loaded = { status: 'loading' } | { status: 'missing' } | { status: 'ready'; data: FinishData; unit: WeightUnit }
+
+function useFinishData(sessionId: string): Loaded {
+  const [loaded, setLoaded] = useState<Loaded>({ status: 'loading' })
+  useEffect(() => {
+    let isCurrent = true
+    void (async () => {
+      const data = await loadFinishData(db, sessionId)
+      const unit = await getSetting<WeightUnit>(db, 'unit', 'kg')
+      if (isCurrent) setLoaded(data ? { status: 'ready', data, unit } : { status: 'missing' })
+    })()
+    return () => {
+      isCurrent = false
+    }
+  }, [sessionId])
+  return loaded
+}
+
+interface Tile {
+  key: FinishTile
+  label: string
+  value: string
+  note?: string
+}
+
+function buildTiles(data: FinishData, unit: WeightUnit): Tile[] {
+  const volumeChange = data.previous && percentChange(data.totals.volumeKg, data.previous.volumeKg)
+  return [
+    { key: 'time', label: 'Time', value: formatDurationMinutes(data.totals.durationMs) },
+    {
+      key: 'volume',
+      label: 'Volume',
+      value: formatVolume(data.totals.volumeKg, unit),
+      note: volumeChange !== undefined && volumeChange !== 0 ? `${volumeChange > 0 ? '+' : ''}${volumeChange}%` : undefined,
+    },
+    { key: 'sets', label: 'Sets', value: `${data.totals.sets}` },
+    { key: 'records', label: 'Records', value: `${data.workoutXp.records.length}` },
+  ]
+}
+
+export default function FinishPage() {
+  const { sessionId = '' } = useParams()
+  const loaded = useFinishData(sessionId)
+  const detail = useLiveQuery(() => getSessionDetail(db, sessionId).catch(() => undefined), [sessionId])
+  const [storyStart, setStoryStart] = useState<number>()
+  const [shareMessage, setShareMessage] = useState<string>()
+  if (loaded.status === 'loading') return null
+  if (loaded.status === 'missing') return <NotFoundMessage title="Workout not found" backTo="/history" backLabel="Back to history" />
+  const { data, unit } = loaded
+  const slides = buildStorySlides(data)
+  const funFact = pickFunFact(data.session.id, data.totals.volumeKg, data.totals.durationMs / 60_000)
+
+  async function handleShare() {
+    if (!detail) return
+    const outcome = await shareText(data.session.name, buildWorkoutSummary(detail, unit))
+    setShareMessage(outcome === 'copied' ? 'Workout copied. Paste it anywhere.' : outcome === 'failed' ? 'Couldn’t share this workout.' : undefined)
+  }
+
+  return (
+    <main className="relative mx-auto flex max-w-xl flex-col gap-4 overflow-hidden p-4 lg:max-w-2xl">
+      <Confetti />
+      <header className="pt-4 text-center">
+        <h1 className="font-display text-4xl font-bold motion-safe:animate-[gs-pop_600ms_ease-out]">Workout done!</h1>
+        <p className="mt-1 text-muted-foreground">
+          {data.session.name} · {formatDurationMinutes(data.totals.durationMs)}
+        </p>
+      </header>
+      <XpCard workoutXp={data.workoutXp} />
+      <section aria-label="Workout stats" className="grid grid-cols-2 gap-2">
+        {buildTiles(data, unit).map((tile) => (
+          <button
+            key={tile.key}
+            type="button"
+            onClick={() => setStoryStart(slideIndexForTile(slides, tile.key))}
+            className="flex flex-col items-start rounded-2xl bg-card p-4 text-left hover:bg-secondary"
+          >
+            <span className="text-xs text-muted-foreground">{tile.label}</span>
+            <span className="flex flex-wrap items-baseline gap-x-2">
+              <span className={cn('whitespace-nowrap font-display text-2xl font-bold', tile.key === 'records' && data.workoutXp.records.length > 0 && 'text-primary')}>
+                {tile.value}
+              </span>
+              {tile.note && <span className="text-sm font-bold text-primary">{tile.note}</span>}
+            </span>
+          </button>
+        ))}
+      </section>
+      {funFact && <p className="rounded-2xl bg-card p-4 text-sm">{funFact}</p>}
+      <button
+        type="button"
+        onClick={() => setStoryStart(0)}
+        className="relative flex min-h-14 items-center justify-center gap-3 overflow-hidden rounded-2xl bg-card p-[2px] font-semibold"
+      >
+        <span
+          aria-hidden="true"
+          className="absolute inset-[-50%] bg-[conic-gradient(var(--gs-accent),transparent_35%,var(--gs-accent)_70%,transparent)] motion-safe:animate-[gs-spin_3s_linear_infinite]"
+        />
+        <span className="relative flex size-full min-h-[52px] items-center justify-center rounded-[14px] bg-card">Watch your workout story</span>
+      </button>
+      <div className="grid grid-cols-2 gap-2">
+        <button
+          type="button"
+          onClick={() => void handleShare()}
+          className="flex min-h-12 items-center justify-center gap-2 rounded-xl border border-border bg-card font-medium"
+        >
+          <Share2 aria-hidden="true" className="size-5" />
+          Share
+        </button>
+        <Link to={`/history/${data.session.id}`} replace className="flex min-h-12 items-center justify-center rounded-xl bg-primary font-semibold text-primary-foreground">
+          Done
+        </Link>
+      </div>
+      {shareMessage && <p role="status" className="text-sm text-muted-foreground">{shareMessage}</p>}
+      {storyStart !== undefined && (
+        <WorkoutStory data={data} unit={unit} slides={slides} startIndex={storyStart} onClose={() => setStoryStart(undefined)} />
+      )}
+    </main>
+  )
+}

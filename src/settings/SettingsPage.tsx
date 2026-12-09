@@ -12,6 +12,7 @@ import InstallAppSection from './InstallAppSection'
 import RestPushSection from './RestPushSection'
 import { exportWorkoutCsv } from './csv-export'
 import { getSetting, setSetting } from './settings-repo'
+import { DEFAULT_WEEKLY_GOAL, WEEKLY_GOAL_KEY } from '@/xp/load-xp'
 import { SwitchRow } from '@/components/SwitchRow'
 import { WATER_INTERVAL_MIN, WATER_REMINDER_SETTING } from '@/session/water-reminder'
 import { BackButton } from '@/components/BackButton'
@@ -105,6 +106,30 @@ function RestDefaultSelect({ seconds }: { seconds: number }) {
   )
 }
 
+const WEEKLY_GOAL_OPTIONS = [1, 2, 3, 4, 5, 6, 7]
+
+function WeeklyGoalSelect({ goal }: { goal: number }) {
+  return (
+    <label className="flex items-center justify-between gap-3">
+      <span className="flex flex-col">
+        Weekly goal
+        <span className="text-sm text-muted-foreground">Workouts a week for your week streak and its bonus XP.</span>
+      </span>
+      <select
+        value={goal}
+        onChange={(event) => void setSetting(db, WEEKLY_GOAL_KEY, Number(event.target.value))}
+        className="min-h-11 rounded-lg border border-border bg-card px-3"
+      >
+        {WEEKLY_GOAL_OPTIONS.map((option) => (
+          <option key={option} value={option}>
+            {option} a week
+          </option>
+        ))}
+      </select>
+    </label>
+  )
+}
+
 function BackupSection() {
   const [message, setMessage] = useState<{ text: string; isError: boolean } | null>(null)
 
@@ -187,6 +212,7 @@ export default function SettingsPage() {
     restSeconds: await getDefaultRest(db),
     showRpe: await getSetting<boolean>(db, 'showRpe', false),
     hasWaterReminders: await getSetting<boolean>(db, WATER_REMINDER_SETTING, true),
+    weeklyGoal: await getSetting<number>(db, WEEKLY_GOAL_KEY, DEFAULT_WEEKLY_GOAL),
   }), [])
   if (preferences === undefined) return null
 
@@ -204,6 +230,7 @@ export default function SettingsPage() {
         <UnitToggle unit={preferences.unit} />
       </Section>
       <Section title="Workout">
+        <WeeklyGoalSelect goal={preferences.weeklyGoal} />
         <SwitchRow
           label="Track RPE"
           description="RPE means how hard a set felt. Adds a column to rate each set: 10 = nothing left, 8 = two more reps left."

@@ -1,17 +1,204 @@
-import { BookOpen, ChevronRight, CircleHelp, LayoutList, Settings } from 'lucide-react'
+import { useLiveQuery } from 'dexie-react-hooks'
+import { BookOpen, ChevronRight, CircleHelp, Flame, LayoutList, Settings, Share2 } from 'lucide-react'
+import { useState } from 'react'
 import { Link } from 'react-router'
+import { db } from '@/db/db'
+import { shareText } from '@/lib/share-text'
+import type { WeightUnit } from '@/lib/units'
+import { cn } from '@/lib/utils'
+import { BarChart } from '@/progress/BarChart'
+import { startOfWeek } from '@/progress/weekly-muscle-sets'
+import { getSetting } from '@/settings/settings-repo'
+import { useXpProfile } from '@/xp/load-xp'
+import { dayNumber, type XpProfile } from '@/xp/xp-engine'
+import { closestAchievements, formatLifted, goalFromAchievement, type UpNextGoal } from './xp-format'
+import { AchievementBadge, LevelRing, UpNextRail, XpBar } from './xp-parts'
 
 const LINKS = [
   { to: '/templates', label: 'Templates', description: 'Plan and edit your workouts', Icon: LayoutList },
   { to: '/journal', label: 'Journal', description: 'Mood, energy, sleep and bodyweight', Icon: BookOpen },
-  { to: '/settings', label: 'Settings', description: 'Theme, units, rest timer and backup', Icon: Settings },
+  { to: '/settings', label: 'Settings', description: 'Theme, units, weekly goal and backup', Icon: Settings },
   { to: '/help', label: 'Help', description: 'How GetStrong works', Icon: CircleHelp },
 ]
 
-export default function ProfilePage() {
+const DAY_MS = 86_400_000
+const WEEKDAY_LETTERS = ['M', 'T', 'W', 'T', 'F', 'S', 'S']
+const CHART_WEEKS = 8
+
+function weekDots(profile: XpProfile, now: number): { key: number; letter: string; isTrained: boolean }[] {
+  const trained = new Set(profile.countedStarts.map(dayNumber))
+  const monday = startOfWeek(now)
+  return WEEKDAY_LETTERS.map((letter, index) => {
+    const day = monday + index * DAY_MS + DAY_MS / 2
+    return { key: day, letter, isTrained: trained.has(dayNumber(day)) }
+  })
+}
+
+function weeklyBars(profile: XpProfile, now: number) {
+  const thisWeek = startOfWeek(now)
+  return Array.from({ length: CHART_WEEKS }, (_, index) => {
+    const start = startOfWeek(thisWeek - (CHART_WEEKS - 1 - index) * 7 * DAY_MS + DAY_MS / 2)
+    const end = start + 7 * DAY_MS
+    const label = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short' }).format(start)
+    return { key: String(start), label, value: profile.countedStarts.filter((time) => time >= start && time < end).length }
+  })
+}
+
+function upNextGoals(profile: XpProfile): UpNextGoal[] {
+  const goals = closestAchievements(profile, 4).map(goalFromAchievement)
+  const left = profile.weeklyGoal - profile.thisWeekWorkouts
+  if (left > 0) {
+    goals.splice(1, 0, {
+      key: 'weekly-goal',
+      icon: `${profile.currentWeekStreak}wk`,
+      fill: 'var(--gs-accent)',
+      ink: 'var(--gs-on-accent)',
+      title: profile.currentWeekStreak > 0 ? 'Keep the streak' : 'Weekly goal',
+      left: `${left} ${left === 1 ? 'workout' : 'workouts'} left`,
+      reward: 'Bonus XP',
+      fraction: profile.thisWeekWorkouts / profile.weeklyGoal,
+      to: '/profile/streak',
+    })
+  }
+  return goals.slice(0, 4)
+}
+
+function profileSummary(profile: XpProfile, unit: WeightUnit): string {
+  const earned = profile.achievements.filter((state) => state.isEarned).length
+  return [
+    `Level ${profile.level.level} · ${profile.level.rank.name} on GetStrong`,
+    `${profile.stats.workouts} workouts · ${formatLifted(profile.stats.volumeKg, unit)} lifted · ${profile.stats.records} records`,
+    `${profile.currentWeekStreak}-week streak · ${earned} achievements`,
+  ].join('\n')
+}
+
+function Header({ profile }: { profile: XpProfile }) {
+  const { level } = profile
+  const xpText = level.levelCostXp === 0 ? 'Max level' : `${level.xpIntoLevel.toLocaleString('en-US')} / ${level.levelCostXp.toLocaleString('en-US')} XP`
   return (
-    <main className="mx-auto flex max-w-xl flex-col gap-3 p-4">
-      <h1 className="text-2xl font-bold">Profile</h1>
+    <header className="flex items-center gap-3">
+      <Link to="/profile/level" className="flex flex-1 items-center gap-4 rounded-2xl focus-visible:outline-2 focus-visible:outline-primary">
+        <LevelRing fraction={level.fraction} className="size-20">
+          <span className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground">Level</span>
+          <span className="font-display text-3xl font-bold leading-none">{level.level}</span>
+        </LevelRing>
+        <span className="flex min-w-0 flex-1 flex-col gap-1.5">
+          <span className="font-display text-2xl font-bold">{level.rank.name}</span>
+          <span className="text-sm text-muted-foreground">{xpText}</span>
+          <XpBar fraction={level.fraction} />
+        </span>
+      </Link>
+      <Link to="/settings" aria-label="Settings" className="flex size-11 shrink-0 items-center justify-center rounded-full border border-border bg-card">
+        <Settings aria-hidden="true" className="size-5" />
+      </Link>
+    </header>
+  )
+}
+
+function StreakCard({ profile, now }: { profile: XpProfile; now: number }) {
+  const weeks = profile.currentWeekStreak
+  return (
+    <Link to="/profile/streak" className="flex items-center gap-4 rounded-2xl bg-card p-4 hover:bg-secondary">
+      <Flame aria-hidden="true" className={cn('size-9 shrink-0', weeks > 0 ? 'fill-primary text-primary motion-safe:animate-pulse' : 'text-muted-foreground')} />
+      <span className="flex w-24 flex-col">
+        <span className="font-display text-2xl font-bold leading-none">{weeks} {weeks === 1 ? 'week' : 'weeks'}</span>
+        <span className="mt-1 text-xs text-muted-foreground">streak · {profile.currentDayStreak} {profile.currentDayStreak === 1 ? 'day' : 'days'}</span>
+      </span>
+      <span aria-label={`${profile.thisWeekWorkouts} of ${profile.weeklyGoal} workouts this week`} className="flex flex-1 justify-between">
+        {weekDots(profile, now).map((dot) => (
+          <span key={dot.key} aria-hidden="true" className="flex flex-col items-center gap-1">
+            <span className={cn('size-3.5 rounded-full', dot.isTrained ? 'bg-primary' : 'border-2 border-border')} />
+            <span className="text-[10px] text-muted-foreground">{dot.letter}</span>
+          </span>
+        ))}
+      </span>
+    </Link>
+  )
+}
+
+function Totals({ profile, unit }: { profile: XpProfile; unit: WeightUnit }) {
+  const tiles = [
+    { to: '/history', value: profile.stats.workouts.toLocaleString('en-US'), label: 'Workouts' },
+    { to: '/profile/lifted', value: formatLifted(profile.stats.volumeKg, unit), label: 'Lifted' },
+    { to: '/profile/records', value: profile.stats.records.toLocaleString('en-US'), label: 'Records', isAccent: true },
+  ]
+  return (
+    <section aria-label="Totals" className="grid grid-cols-3 gap-2">
+      {tiles.map((tile) => (
+        <Link key={tile.to} to={tile.to} className="flex flex-col rounded-2xl bg-card p-3 hover:bg-secondary">
+          <span className={cn('truncate font-display text-2xl font-bold', tile.isAccent && 'text-primary')}>{tile.value}</span>
+          <span className="text-xs text-muted-foreground">{tile.label} ›</span>
+        </Link>
+      ))}
+    </section>
+  )
+}
+
+function AchievementsPreview({ profile }: { profile: XpProfile }) {
+  const earned = profile.achievements.filter((state) => state.isEarned).sort((first, second) => (second.earnedAt ?? 0) - (first.earnedAt ?? 0))
+  const shown = (earned.length > 0 ? earned : closestAchievements(profile, 4)).slice(0, 4)
+  return (
+    <section className="flex flex-col gap-2">
+      <div className="flex items-center justify-between">
+        <h2 className="font-semibold">Achievements</h2>
+        <Link to="/profile/achievements" className="flex min-h-11 items-center text-sm font-semibold text-primary">
+          {earned.length} of {profile.achievements.length} ›
+        </Link>
+      </div>
+      {shown.length === 0 ? (
+        <p className="text-sm text-muted-foreground">Finish a workout to earn your first one.</p>
+      ) : (
+        <ul className="grid grid-cols-4 gap-2 text-center">
+          {shown.map((state) => (
+            <li key={state.achievement.id}>
+              <Link to={`/profile/achievements/${state.achievement.id}`} className="flex flex-col items-center gap-1.5 rounded-xl py-1">
+                <AchievementBadge state={state} size="sm" />
+                <span className="line-clamp-2 text-[11px] leading-tight text-muted-foreground">{state.achievement.name}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  )
+}
+
+export default function ProfilePage() {
+  const profile = useXpProfile()
+  const unit = useLiveQuery(() => getSetting<WeightUnit>(db, 'unit', 'kg'), [])
+  const [shareMessage, setShareMessage] = useState<string>()
+  const [now] = useState(() => Date.now())
+  if (!profile || !unit) return null
+
+  async function handleShare() {
+    if (!profile || !unit) return
+    const outcome = await shareText('My GetStrong profile', profileSummary(profile, unit))
+    setShareMessage(outcome === 'copied' ? 'Profile copied. Paste it anywhere.' : outcome === 'failed' ? 'Couldn’t share your profile.' : undefined)
+  }
+
+  return (
+    <main className="mx-auto flex max-w-xl flex-col gap-4 p-4 lg:max-w-2xl">
+      <h1 className="sr-only">Profile</h1>
+      <Header profile={profile} />
+      <StreakCard profile={profile} now={now} />
+      <section className="flex flex-col gap-2">
+        <div className="flex items-center justify-between">
+          <h2 className="font-semibold">Up next</h2>
+          <Link to="/profile/achievements" className="flex min-h-11 items-center text-sm font-semibold text-primary">See all ›</Link>
+        </div>
+        <UpNextRail goals={upNextGoals(profile)} label="Up next" />
+      </section>
+      <Totals profile={profile} unit={unit} />
+      <Link to="/progress" className="flex flex-col gap-1 rounded-2xl bg-card p-4 hover:bg-secondary">
+        <span className="font-semibold">Workouts per week</span>
+        <BarChart bars={weeklyBars(profile, now)} label="Workouts per week" formatValue={(value) => `${value}`} />
+      </Link>
+      <AchievementsPreview profile={profile} />
+      <button type="button" onClick={() => void handleShare()} className="flex min-h-12 items-center justify-center gap-2 rounded-xl bg-primary font-semibold text-primary-foreground">
+        <Share2 aria-hidden="true" className="size-5" />
+        Share profile
+      </button>
+      {shareMessage && <p role="status" className="text-sm text-muted-foreground">{shareMessage}</p>}
       <ul className="flex flex-col">
         {LINKS.map(({ to, label, description, Icon }) => (
           <li key={to}>
