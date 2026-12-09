@@ -7,6 +7,7 @@ import { cn } from '@/lib/utils'
 import { THEMES, type ThemeName } from '@/theme/themes'
 import { useTheme } from '@/theme/use-theme'
 import { exportData, importData, saveBackup } from './backup'
+import ImportOtherAppSection from './ImportOtherAppSection'
 import InstallAppSection from './InstallAppSection'
 import RestPushSection from './RestPushSection'
 import { exportWorkoutCsv } from './csv-export'
@@ -213,6 +214,9 @@ export default function SettingsPage() {
         <RestPushSection />
       </Section>
       <BackupSection />
+      <Section title="Import from another app">
+        <ImportOtherAppSection actionButtonClass={actionButtonClass} />
+      </Section>
       <StorageSection />
     </main>
   )

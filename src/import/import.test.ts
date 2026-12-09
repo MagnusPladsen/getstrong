@@ -1,0 +1,157 @@
+import { createDb, type GetStrongDb } from '@/db/db'
+import type { Exercise } from '@/db/types'
+import { parseCsv } from './csv-parse'
+import { parseHevyCsv } from './hevy-csv'
+import { guessGroup, importWorkouts, inferSetType } from './import-workouts'
+import { parseStrongCsv, parseStrongDurationSec } from './strong-csv'
+
+const STRONG_CLASSIC = `Date,Workout Name,Duration,Exercise Name,Set Order,Weight,Reps,Distance,Seconds,Notes,Workout Notes,RPE
+2024-01-15 08:30:00,"Push, heavy",1h 5m,Bench Press (Barbell),W,40,10,0,0,,Felt good,
+2024-01-15 08:30:00,"Push, heavy",1h 5m,Bench Press (Barbell),1,100,5,0,0,Paused reps,Felt good,8
+2024-01-15 08:30:00,"Push, heavy",1h 5m,Bench Press (Barbell),Rest Timer,0,0,0,90,,Felt good,
+2024-01-15 08:30:00,"Push, heavy",1h 5m,Plank,1,0,0,0,60,,Felt good,
+`
+
+const STRONG_NEW = `Workout #;Date;Workout Name;Duration (sec);Exercise Name;Set Order;Weight (lbs);Reps;RPE;Distance (meters);Seconds;Notes;Workout Notes
+1;2024-02-01 18:00:00;Legs;3600;Squat (Barbell);1;225;5;;;;;
+`
+
+const HEVY = `"title","start_time","end_time","description","exercise_title","superset_id","exercise_notes","set_index","set_type","weight_kg","reps","distance_km","duration_seconds","rpe"
+"Pull","15 Jan 2024, 18:00","15 Jan 2024, 19:10","","Lat Pulldown (Cable)","0","","0","warmup","30","12","","",""
+"Pull","15 Jan 2024, 18:00","15 Jan 2024, 19:10","","Lat Pulldown (Cable)","0","","1","normal","60","10","","","8.5"
+"Pull","15 Jan 2024, 18:00","15 Jan 2024, 19:10","","Bicep Curl (Dumbbell)","0","","0","dropset","12","10","","",""
+`
+
+describe('parseCsv', () => {
+  it('should keep quoted commas and escaped quotes inside a cell', () => {
+    expect(parseCsv('a,b\n"x, ""y""",2\n')).toEqual([['a', 'b'], ['x, "y"', '2']])
+  })
+
+  it('should split on semicolons when the header uses them', () => {
+    expect(parseCsv('a;b\r\n1;2')).toEqual([['a', 'b'], ['1', '2']])
+  })
+})
+
+describe('parseStrongCsv', () => {
+  it('should group rows into one workout with its duration and notes', () => {
+    const [workout] = parseStrongCsv(STRONG_CLASSIC, 'kg')
+    expect(workout).toMatchObject({ name: 'Push, heavy', comment: 'Felt good', endedAt: workout.startedAt + 65 * 60_000 })
+  })
+
+  it('should read warm-ups, RPE and set notes and skip rest timer rows', () => {
+    const [workout] = parseStrongCsv(STRONG_CLASSIC, 'kg')
+    expect(workout.exercises[0]).toMatchObject({
+      name: 'Bench Press (Barbell)',
+      note: 'Paused reps',
+      sets: [{ kind: 'warmup', weightKg: 40, reps: 10 }, { kind: 'normal', weightKg: 100, reps: 5, rpe: 8 }],
+    })
+  })
+
+  it('should keep a timed exercise with only seconds', () => {
+    const [workout] = parseStrongCsv(STRONG_CLASSIC, 'kg')
+    expect(workout.exercises[1].sets).toEqual([expect.objectContaining({ durationSec: 60 })])
+  })
+
+  it('should convert pounds when the header says lbs', () => {
+    const [workout] = parseStrongCsv(STRONG_NEW, 'kg')
+    expect(workout.exercises[0].sets[0].weightKg).toBeCloseTo(102.06, 1)
+  })
+
+  it('should read duration in seconds when the header says sec', () => {
+    const [workout] = parseStrongCsv(STRONG_NEW, 'kg')
+    expect(workout.endedAt - workout.startedAt).toBe(3_600_000)
+  })
+
+  it('should reject a file that is not a Strong export', () => {
+    expect(() => parseStrongCsv(HEVY, 'kg')).toThrow(/Strong export/)
+  })
+
+  it('should read hours and minutes from a duration text', () => {
+    expect(parseStrongDurationSec('1h 5m', false)).toBe(3900)
+  })
+})
+
+describe('parseHevyCsv', () => {
+  it('should read start and end times', () => {
+    const [workout] = parseHevyCsv(HEVY)
+    expect(workout.endedAt - workout.startedAt).toBe(70 * 60_000)
+  })
+
+  it('should map set types and keep the superset key', () => {
+    const [workout] = parseHevyCsv(HEVY)
+    expect(workout.exercises.map((exercise) => [exercise.sets[0].kind, exercise.supersetKey])).toEqual([
+      ['warmup', '0'],
+      ['drop', '0'],
+    ])
+  })
+
+  it('should reject a file that is not a Hevy export', () => {
+    expect(() => parseHevyCsv(STRONG_CLASSIC)).toThrow(/Hevy export/)
+  })
+})
+
+describe('inferSetType and guessGroup', () => {
+  it('should infer weight and reps', () => {
+    expect(inferSetType([{ kind: 'normal', weightKg: 20, reps: 5 }])).toBe('weight_reps')
+  })
+
+  it('should infer time when only seconds are logged', () => {
+    expect(inferSetType([{ kind: 'normal', durationSec: 60 }])).toBe('time')
+  })
+
+  it('should guess arms for a curl', () => {
+    expect(guessGroup('Bicep Curl (Dumbbell)')).toBe('arms')
+  })
+})
+
+describe('importWorkouts', () => {
+  let db: GetStrongDb
+  const bench: Exercise = {
+    id: 'bench',
+    name: 'Barbell Bench Press',
+    group: 'chest',
+    equipment: 'barbell',
+    primaryMuscles: ['chest'],
+    secondaryMuscles: [],
+    instructions: [],
+    setType: 'weight_reps',
+    isCustom: false,
+    archived: false,
+  }
+
+  beforeEach(async () => {
+    db = createDb(`import-${crypto.randomUUID()}`)
+    await db.exercises.add(bench)
+  })
+
+  afterEach(() => db.close())
+
+  it('should match "Bench Press (Barbell)" to the built-in Barbell Bench Press', async () => {
+    await importWorkouts(db, parseStrongCsv(STRONG_CLASSIC, 'kg'))
+    expect(await db.sets.where('exerciseId').equals('bench').count()).toBe(2)
+  })
+
+  it('should create a custom exercise for an unknown name', async () => {
+    const result = await importWorkouts(db, parseStrongCsv(STRONG_CLASSIC, 'kg'))
+    const plank = (await db.exercises.toArray()).find((exercise) => exercise.name === 'Plank')
+    expect([result.newExercises, plank?.setType, plank?.isCustom]).toEqual([1, 'time', true])
+  })
+
+  it('should save finished sessions with done sets', async () => {
+    await importWorkouts(db, parseStrongCsv(STRONG_CLASSIC, 'kg'))
+    const sets = await db.sets.toArray()
+    expect(sets.every((set) => set.done)).toBe(true)
+  })
+
+  it('should skip workouts that were imported before', async () => {
+    const workouts = parseStrongCsv(STRONG_CLASSIC, 'kg')
+    await importWorkouts(db, workouts)
+    expect(await importWorkouts(db, workouts)).toEqual({ workouts: 0, skipped: 1, newExercises: 0 })
+  })
+
+  it('should link Hevy supersets with one shared id', async () => {
+    await importWorkouts(db, parseHevyCsv(HEVY))
+    const supersetIds = (await db.sessionExercises.toArray()).map((row) => row.supersetId)
+    expect(new Set(supersetIds).size).toBe(1)
+  })
+})

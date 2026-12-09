@@ -50,3 +50,16 @@ test('should turn RPE tracking on with its switch', async () => {
   await user.click(await screen.findByRole('switch', { name: 'Track RPE' }))
   await waitFor(async () => expect(await getSetting(db, 'showRpe', false)).toBe(true))
 })
+
+test('should import a Strong CSV and report how many workouts were added', async () => {
+  const user = userEvent.setup()
+  await Promise.all([db.sessions.clear(), db.sessionExercises.clear(), db.sets.clear()])
+  render(
+    <MemoryRouter initialEntries={['/settings']}>
+      <App />
+    </MemoryRouter>,
+  )
+  const csv = 'Date,Workout Name,Duration,Exercise Name,Set Order,Weight,Reps,Distance,Seconds,Notes,Workout Notes,RPE\n2024-01-15 08:30:00,Push,45m,Mystery Press,1,50,8,0,0,,,\n'
+  await user.upload(await screen.findByLabelText('Choose Strong CSV'), new File([csv], 'strong.csv', { type: 'text/csv' }))
+  expect(await screen.findByText('Imported 1 workout, added 1 new exercise.')).toBeInTheDocument()
+})
