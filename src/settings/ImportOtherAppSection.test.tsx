@@ -49,9 +49,15 @@ describe('ImportOtherAppSection', () => {
     expect(await db.sets.where('exerciseId').equals('bench').count()).toBe(2)
   })
 
+  it('should keep Import disabled until every unmatched exercise has a choice', async () => {
+    await chooseFile()
+    expect(await screen.findByRole('button', { name: 'Import' })).toBeDisabled()
+  })
+
   it('should report what was imported when it finishes', async () => {
     const user = await chooseFile()
-    await user.click(await screen.findByRole('button', { name: 'Import' }))
+    await user.selectOptions(await screen.findByRole('combobox', { name: 'Zercher Carry' }), 'new')
+    await user.click(screen.getByRole('button', { name: 'Import' }))
     const dialog = await screen.findByRole('dialog', { name: 'Import complete' })
     expect(within(dialog).getByText('1 workout added')).toBeInTheDocument()
     expect(within(dialog).getByText('1 new exercise created')).toBeInTheDocument()
@@ -60,6 +66,7 @@ describe('ImportOtherAppSection', () => {
   it('should import nothing new when new workouts are unticked', async () => {
     const user = await chooseFile()
     await user.click(await screen.findByRole('checkbox', { name: /New workouts/ }))
+    await user.selectOptions(screen.getByRole('combobox', { name: 'Zercher Carry' }), 'new')
     await user.click(screen.getByRole('button', { name: 'Import' }))
     await screen.findByRole('dialog', { name: 'Import complete' })
     expect(await db.sessions.count()).toBe(0)

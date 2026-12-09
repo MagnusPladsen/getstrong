@@ -61,6 +61,7 @@ test('should import a Strong CSV and report how many workouts were added', async
   )
   const csv = 'Date,Workout Name,Duration,Exercise Name,Set Order,Weight,Reps,Distance,Seconds,Notes,Workout Notes,RPE\n2024-01-15 08:30:00,Push,45m,Mystery Press,1,50,8,0,0,,,\n'
   await user.upload(await screen.findByLabelText('Choose Strong CSV'), new File([csv], 'strong.csv', { type: 'text/csv' }))
-  await user.click(await screen.findByRole('button', { name: 'Import' }))
+  await user.selectOptions(await screen.findByRole('combobox', { name: 'Mystery Press' }), 'new')
+  await user.click(screen.getByRole('button', { name: 'Import' }))
   expect(await screen.findByText('1 workout added')).toBeInTheDocument()
 })

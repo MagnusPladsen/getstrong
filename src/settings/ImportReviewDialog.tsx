@@ -64,6 +64,11 @@ function ExerciseChoice({ summary, exercises, value, onChange }: { summary: Impo
         onChange={(event) => onChange(event.target.value)}
         className="min-h-11 rounded-lg border border-border bg-background px-3"
       >
+        {value === UNCHOSEN && (
+          <option value={UNCHOSEN} disabled>
+            Choose a match or create new
+          </option>
+        )}
         <option value={NEW_EXERCISE}>{summary.earlierImportId ? `Keep as my exercise “${summary.name}”` : `New exercise “${summary.name}”`}</option>
         {suggested.length > 0 && (
           <optgroup label="Closest matches">
@@ -86,9 +91,13 @@ function ExerciseChoice({ summary, exercises, value, onChange }: { summary: Impo
   )
 }
 
+/** Not yet chosen: an exercise without a match waits for the person to pick one. */
+const UNCHOSEN = ''
+
 function initialChoices(plan: ImportPlan): Record<string, string> {
   return Object.fromEntries(
     plan.exercises.map((summary) => {
+      if (summary.match.confidence === 'none' && !summary.earlierImportId) return [summary.name, UNCHOSEN]
       const choice = automaticChoice(summary)
       return [summary.name, choice === summary.earlierImportId ? NEW_EXERCISE : choice]
     }),
@@ -116,6 +125,7 @@ export function ImportReview({ sourceLabel, workoutTotal, plan, onImport, onCanc
   const [isAddingWorkouts, setIsAddingWorkouts] = useState(plan.newWorkoutCount > 0)
   const [isKeepingNotes, setIsKeepingNotes] = useState(true)
   const [isRelinkingEarlierImports, setIsRelinkingEarlierImports] = useState(true)
+  const unchosenCount = Object.values(choices).filter((choice) => choice === UNCHOSEN).length
   const hasEarlierImports = plan.exercises.some((summary) => summary.earlierImportId)
   const ordered = [...plan.exercises].sort((first, second) => NEEDS_CHECK_FIRST[first.match.confidence] - NEEDS_CHECK_FIRST[second.match.confidence])
 
@@ -129,8 +139,9 @@ export function ImportReview({ sourceLabel, workoutTotal, plan, onImport, onCanc
           </button>
           <button
             type="button"
+            disabled={unchosenCount > 0}
             onClick={() => onImport({ choices, isAddingWorkouts, isKeepingNotes, isRelinkingEarlierImports })}
-            className="min-h-11 flex-1 rounded-full bg-primary font-semibold text-primary-foreground"
+            className="min-h-11 flex-1 rounded-full bg-primary font-semibold text-primary-foreground disabled:opacity-50"
           >
             Import
           </button>
@@ -151,6 +162,11 @@ export function ImportReview({ sourceLabel, workoutTotal, plan, onImport, onCanc
       <section aria-label="Exercises" className="flex flex-col gap-2">
         <h3 className="font-semibold">Exercises</h3>
         <p className="text-sm text-muted-foreground">Linking to a GetStrong exercise counts these workouts toward its progress and records.</p>
+        {unchosenCount > 0 && (
+          <p role="status" className="text-sm font-medium text-primary">
+            {unchosenCount} {unchosenCount === 1 ? 'exercise needs' : 'exercises need'} a match before importing.
+          </p>
+        )}
         <ul className="flex flex-col gap-2">
           {ordered.map((summary) => (
             <ExerciseChoice
