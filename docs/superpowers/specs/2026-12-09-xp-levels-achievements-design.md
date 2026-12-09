@@ -38,7 +38,7 @@ Make training feel rewarding from the first week and keep giving goals for years
 | Beat your last time | 20 | Volume above the last session of the same template |
 | Day streak | 10 × streak day, max 50 | From day 2. Up to 2 rest days in a row keep the streak alive |
 | Weekly goal hit | 75 + 25 × (streak weeks − 1), max 275 | Paid once, when the week's goal is reached |
-| Achievement | 50 / 150 / 400 / 1,000 / 2,500 | Bronze / Silver / Gold / Platinum / Diamond |
+| Achievement | 50 / 150 / 400 / 1,000 / 2,500 | Common / Uncommon / Rare / Epic / Legendary |
 
 A typical workout is worth 200–250 XP: 50 for finishing, 16 sets (80), 5 exercises (50), a record and beating last time. Streak and achievement bonuses come on top.
 
@@ -93,25 +93,25 @@ Each rank gives a name to a band of levels, so there is always a long-range goal
 
 ## Achievements
 
-About 86 achievements, each with a tier that sets its XP. Most Bronze and Silver ones fall in the first month (about 25–30 of them), and the higher tiers spread out over years.
+About 86 achievements, each with a tier that sets its XP and colour: Common (grey, 50), Uncommon (lime, 150), Rare (blue, 400), Epic (purple, 1,000), Legendary (gold, 2,500). Most Common and Uncommon ones fall in the first month (about 25–30 of them), and the higher tiers spread out over years.
 
 | Group | Steps (tier) |
 |---|---|
 | Getting started | First workout, first template, first custom exercise, profile photo, first bodyweight log, first journal note, first timed set, first full week goal, sign in to sync (all Bronze) |
-| Workouts finished | 5, 10 (B) · 25 (S) · 50, 100 (G) · 250 (P) · 500, 1,000 (D) |
-| Sets completed | 50, 100 (B) · 500 (S) · 1k, 2.5k (G) · 5k (P) · 10k, 25k (D) |
-| Total lifted | 1 t, 5 t (B) · 10 t (S) · 25 t, 50 t (G) · 100 t, 250 t (P) · 500 t, 1,000 t (D) |
-| Personal records | 1, 5 (B) · 10 (S) · 25 (G) · 50, 100 (P) · 250 (D) |
-| Weekly goal streak | 2 (B) · 4 (S) · 8, 12 (G) · 26 (P) · 52, 104 (D) |
-| Day streak | 3, 5 (B) · 7 (S) · 14 (G) · 30 (P) |
-| Exercise variety | 5, 10 (B) · 25 (S) · 50 (G) · 100 (P) |
-| Time trained | 10 h (B) · 50 h (S) · 100 h (G) · 500 h (P) |
-| Strength vs bodyweight | Bench 1× BW (G) · Squat 1.5× BW (G) · Deadlift 2× BW (G) · Bench 1.5× / Squat 2× / Deadlift 2.5× BW (P) |
-| Strength clubs | Bench 100 kg, squat 140 kg, deadlift 180 kg (G) · total 500 kg (P) |
-| Habits | Early bird ×10 (before 07:00), night owl ×10 (after 21:00), double day, comeback after 14+ days off, full week of all major muscle groups (S) |
-| Body | Log bodyweight 7 days, 30 times (B/S) |
+| Workouts finished | 5, 10 (C) · 25 (U) · 50, 100 (R) · 250 (E) · 500, 1,000 (L) |
+| Sets completed | 50, 100 (C) · 500 (U) · 1k, 2.5k (R) · 5k (E) · 10k, 25k (L) |
+| Total lifted | 1 t, 5 t (C) · 10 t (U) · 25 t, 50 t (R) · 100 t, 250 t (E) · 500 t, 1,000 t (L) |
+| Personal records | 1, 5 (C) · 10 (U) · 25 (R) · 50, 100 (E) · 250 (L) |
+| Weekly goal streak | 2 (C) · 4 (U) · 8, 12 (R) · 26 (E) · 52, 104 (L) |
+| Day streak | 3, 5 (C) · 7 (U) · 14 (R) · 30 (E) |
+| Exercise variety | 5, 10 (C) · 25 (U) · 50 (R) · 100 (E) |
+| Time trained | 10 h (C) · 50 h (U) · 100 h (R) · 500 h (E) |
+| Strength vs bodyweight | Bench 1× BW (R) · Squat 1.5× BW (R) · Deadlift 2× BW (R) · Bench 1.5× / Squat 2× / Deadlift 2.5× BW (E) |
+| Strength clubs | Bench 100 kg, squat 140 kg, deadlift 180 kg (R) · total 500 kg (E) |
+| Habits | Early bird ×10 (before 07:00), night owl ×10 (after 21:00), double day, comeback after 14+ days off, full week of all major muscle groups (U) |
+| Body | Log bodyweight 7 days, 30 times (C/U) |
 
-Each achievement shows its name, what to do, its tier and XP, and progress toward it, or the date it was earned. The profile shows the newest earned ones plus the next one close to unlock.
+Every achievement is clickable and opens its own screen, earned or not. It shows the badge in its tier colour, tier and XP, what to do, how to get it, the date earned or a progress bar with what is left, and the series it belongs to. An all-achievements page lists every one with filters (all, earned, close to it, locked) and a tier legend. The profile shows the newest earned ones plus the next one close to unlock.
 
 ## Screens
 
