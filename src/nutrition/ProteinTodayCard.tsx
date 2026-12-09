@@ -18,7 +18,7 @@ async function loadProteinToday(today: string) {
 
 interface ProteinTodayCardProps {
   /** Home shows the card only once a target is set; the journal has its own Log food button. */
-  placement: 'home' | 'journal'
+  placement: 'home' | 'journal' | 'body'
 }
 
 /** Today's protein against the daily target, with a shortcut to log food. */
@@ -40,7 +40,7 @@ export function ProteinTodayCard({ placement }: ProteinTodayCardProps) {
             {targetGrams === undefined ? `${eatenGrams} g logged` : `${eatenGrams} of ${targetGrams} g`}
           </span>
         </span>
-        {placement === 'home' && (
+        {placement !== 'journal' && (
           <Link
             to={`/journal/${today}/food`}
             className="flex min-h-11 items-center gap-1 rounded-xl bg-primary px-3 text-sm font-semibold text-primary-foreground"

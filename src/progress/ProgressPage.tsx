@@ -10,6 +10,8 @@ import { StatsSection } from './StatsSection'
 import { WeeklyMusclesSection } from './WeeklyMusclesSection'
 import { listTrainedExercises } from './progress-data'
 import { ExerciseThumb } from '@/exercises/ExerciseThumb'
+import { ProteinTodayCard } from '@/nutrition/ProteinTodayCard'
+import { useToday } from '@/lib/use-today'
 
 async function loadProgressList() {
   const trained = await listTrainedExercises(db)
@@ -36,7 +38,7 @@ function NoWorkoutsYet() {
 const TABS = [
   { key: 'overview', label: 'Overview' },
   { key: 'exercises', label: 'Exercises' },
-  { key: 'body', label: 'Body' },
+  { key: 'body', label: 'Body & food' },
 ] as const
 type ProgressTab = (typeof TABS)[number]['key']
 
@@ -88,18 +90,28 @@ function ExerciseList({ entries }: { entries: ProgressEntry[] }) {
   )
 }
 
+function BodyPanel() {
+  const today = useToday()
+  const actionClass = 'flex min-h-11 flex-1 items-center justify-center rounded-xl border border-border bg-card px-3 text-sm font-semibold'
+  return (
+    <>
+      <div className="flex gap-2">
+        <Link to={`/journal/${today}`} className={actionClass}>
+          Log weigh-in
+        </Link>
+        <Link to="/protein" className={actionClass}>
+          Protein calculator
+        </Link>
+      </div>
+      <ProteinTodayCard placement="body" />
+      <BodyweightSection />
+      <MeasurementsSection />
+    </>
+  )
+}
+
 function TabPanel({ tab, entries }: { tab: ProgressTab; entries: ProgressEntry[] }) {
-  if (tab === 'body') {
-    return (
-      <>
-        <BodyweightSection />
-        <MeasurementsSection />
-        <p className="text-sm text-muted-foreground">
-          Log bodyweight and measurements in the <Link to="/journal" className="font-medium text-primary">Journal</Link>.
-        </p>
-      </>
-    )
-  }
+  if (tab === 'body') return <BodyPanel />
   if (entries.length === 0) return <NoWorkoutsYet />
   if (tab === 'exercises') return <ExerciseList entries={entries} />
   return (

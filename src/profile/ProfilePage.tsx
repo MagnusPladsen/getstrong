@@ -1,5 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { BookOpen, Calculator, CalendarCheck, ChevronRight, CircleHelp, Flame, LayoutList, MessageSquarePlus, Settings, Share2 } from 'lucide-react'
+import { BookOpen, Calculator, CalendarCheck, ChevronRight, CircleHelp, Flame, MessageSquarePlus, Settings, Share2 } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { db } from '@/db/db'
@@ -16,13 +16,22 @@ import { buildWeekRecap } from './week-recap'
 import { WeekRecapCard } from './WeekRecapCard'
 import { AchievementBadge, LevelRing, UpNextRail, XpBar } from './xp-parts'
 
-const LINKS = [
-  { to: '/templates', label: 'Templates', description: 'Plan and edit your workouts', Icon: LayoutList },
-  { to: '/journal', label: 'Journal', description: 'Mood, sleep, bodyweight and food', Icon: BookOpen },
-  { to: '/protein', label: 'Protein calculator', description: 'How much protein you need each day', Icon: Calculator },
-  { to: '/settings', label: 'Settings', description: 'Theme, units, weekly goal and backup', Icon: Settings },
-  { to: '/help', label: 'Help', description: 'How GetStrong works', Icon: CircleHelp },
-  { to: '/feedback', label: 'Send feedback', description: 'Report a bug or ask for a feature', Icon: MessageSquarePlus },
+const LINK_GROUPS = [
+  {
+    title: 'You',
+    links: [
+      { to: '/journal', label: 'Journal', description: 'Mood, sleep, bodyweight and food', Icon: BookOpen },
+      { to: '/protein', label: 'Protein calculator', description: 'How much protein you need each day', Icon: Calculator },
+    ],
+  },
+  {
+    title: 'App',
+    links: [
+      { to: '/settings', label: 'Settings', description: 'Account, units, goals and backup', Icon: Settings },
+      { to: '/help', label: 'Help', description: 'How GetStrong works', Icon: CircleHelp },
+      { to: '/feedback', label: 'Send feedback', description: 'Report a bug or ask for a feature', Icon: MessageSquarePlus },
+    ],
+  },
 ]
 
 const DAY_MS = 86_400_000
@@ -227,20 +236,25 @@ export default function ProfilePage() {
         Share profile
       </button>
       {shareMessage && <p role="status" className="text-sm text-muted-foreground">{shareMessage}</p>}
-      <ul className="flex flex-col">
-        {LINKS.map(({ to, label, description, Icon }) => (
-          <li key={to}>
-            <Link to={to} className="flex min-h-16 items-center gap-3 border-b border-border py-2">
-              <Icon aria-hidden="true" className="size-5 shrink-0 text-primary" />
-              <span className="flex flex-1 flex-col">
-                <span className="font-medium">{label}</span>
-                <span className="text-sm text-muted-foreground">{description}</span>
-              </span>
-              <ChevronRight aria-hidden="true" className="size-5 shrink-0 text-muted-foreground" />
-            </Link>
-          </li>
-        ))}
-      </ul>
+      {LINK_GROUPS.map((group) => (
+        <nav key={group.title} aria-label={group.title} className="flex flex-col">
+          <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">{group.title}</h2>
+          <ul className="flex flex-col">
+            {group.links.map(({ to, label, description, Icon }) => (
+              <li key={to}>
+                <Link to={to} className="flex min-h-16 items-center gap-3 border-b border-border py-2">
+                  <Icon aria-hidden="true" className="size-5 shrink-0 text-primary" />
+                  <span className="flex flex-1 flex-col">
+                    <span className="font-medium">{label}</span>
+                    <span className="text-sm text-muted-foreground">{description}</span>
+                  </span>
+                  <ChevronRight aria-hidden="true" className="size-5 shrink-0 text-muted-foreground" />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      ))}
     </main>
   )
 }

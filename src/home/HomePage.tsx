@@ -48,9 +48,6 @@ export default function HomePage() {
       >
         Start empty workout
       </button>
-      <ProteinTodayCard placement="home" />
-      <StartTips />
-      <QuoteCard seed={today} />
       <section aria-label="Templates" className="flex flex-col gap-2">
         <div className="flex items-center justify-between">
           <h2 className="text-lg font-semibold">Templates</h2>
@@ -79,6 +76,8 @@ export default function HomePage() {
           ))}
         </ul>
       </section>
+      <ProteinTodayCard placement="home" />
+      <StartTips />
       {community && <PopularExercises items={community.exercises} />}
       {home.recentSessions.length > 0 && (
         <section aria-label="Recent workouts" className="flex flex-col gap-2">
@@ -98,6 +97,7 @@ export default function HomePage() {
           </ul>
         </section>
       )}
+      <QuoteCard seed={today} />
       {dialog}
     </main>
   )
