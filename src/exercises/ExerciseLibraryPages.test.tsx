@@ -76,6 +76,20 @@ test('should mark a custom exercise as Custom on its detail page', async () => {
   expect(await screen.findByText('Custom')).toBeInTheDocument()
 })
 
+test('should reveal the start and end figure when View figure is pressed', async () => {
+  await db.exercises.add({ ...pushPress, id: 'Barbell_Squat', name: 'Barbell Squat' })
+  const user = userEvent.setup()
+  renderAt('/exercises/Barbell_Squat')
+  await user.click(await screen.findByRole('button', { name: 'View figure' }))
+  expect(screen.getByRole('img', { name: 'Barbell Squat: start and end position' })).toHaveAttribute('src', '/exercise-figures/Barbell_Squat.svg')
+})
+
+test('should not offer a figure for a custom exercise', async () => {
+  renderAt('/exercises/curl')
+  await screen.findByText('Curl the handle up.')
+  expect(screen.queryByRole('button', { name: 'View figure' })).not.toBeInTheDocument()
+})
+
 test('detail shows instructions and Edit for custom exercises', async () => {
   renderAt('/exercises/curl')
   expect(await screen.findByText('Curl the handle up.')).toBeInTheDocument()

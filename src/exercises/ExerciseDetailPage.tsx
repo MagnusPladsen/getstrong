@@ -12,6 +12,8 @@ import { StickyNoteEditor } from './StickyNoteEditor'
 import { ExerciseHistorySection } from './ExerciseHistorySection'
 import { ExerciseThumb } from './ExerciseThumb'
 import { CustomBadge } from './CustomBadge'
+import { ExerciseFigure } from './ExerciseFigure'
+import { hasExerciseFigure } from './exercise-figures'
 import { BackButton } from '@/components/BackButton'
 import { NotFoundMessage } from '@/components/NotFoundMessage'
 
@@ -63,6 +65,8 @@ export default function ExerciseDetailPage() {
 
   if (exercise === undefined) return null
   if (exercise === null) return <NotFoundMessage title="Exercise not found" backTo="/exercises" backLabel="Back to exercises" />
+  const hasFigure = !exercise.isCustom && hasExerciseFigure(exercise.id)
+  const hasHowTo = hasFigure || exercise.instructions.length > 0
 
   return (
     <main className="mx-auto flex max-w-xl flex-col gap-4 p-4 lg:grid lg:max-w-5xl lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-start lg:gap-x-10">
@@ -84,7 +88,7 @@ export default function ExerciseDetailPage() {
           </Link>
         )}
       </header>
-      <JumpLinks hasInstructions={exercise.instructions.length > 0} />
+      <JumpLinks hasInstructions={hasHowTo} />
       <div className="flex flex-col gap-4 lg:sticky lg:top-6">
         <MuscleDiagram primary={exercise.primaryMuscles} secondary={exercise.secondaryMuscles} />
         <MuscleChips title="Primary muscles" muscles={exercise.primaryMuscles} />
@@ -92,9 +96,10 @@ export default function ExerciseDetailPage() {
       </div>
       <div className="flex flex-col gap-4">
         <StickyNoteEditor key={exercise.id} exerciseId={exercise.id} />
-        {exercise.instructions.length > 0 && (
+        {hasHowTo && (
           <section id="exercise-how-to" aria-label="How to" className="flex scroll-mt-4 flex-col gap-2">
             <h2 className="text-lg font-semibold">How to</h2>
+            {hasFigure && <ExerciseFigure exerciseId={exercise.id} name={exercise.name} />}
             <ol className="flex list-decimal flex-col gap-2 pl-5">
               {exercise.instructions.map((step, index) => (
                 <li key={index}>{step}</li>
