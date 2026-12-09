@@ -19,6 +19,11 @@ const DAMAGED_ERROR_NAMES = new Set(['DataError', 'ConstraintError', 'BulkError'
 const SCHEMA_VERSION = 2
 const TABLE_ADDED_IN_VERSION: Record<string, number> = { journal: 2 }
 const TRANSIENT_SETTING_KEYS = ['activeRest']
+const DEVICE_ONLY_TABLES = ['outbox', 'syncState']
+
+function backupTables(db: GetStrongDb) {
+  return db.tables.filter((table) => !DEVICE_ONLY_TABLES.includes(table.name))
+}
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
@@ -26,8 +31,8 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 export async function exportData(db: GetStrongDb): Promise<BackupFile> {
   const tables: Record<string, unknown[]> = {}
-  await db.transaction('r', db.tables, async () => {
-    for (const table of db.tables) tables[table.name] = await table.toArray()
+  await db.transaction('r', backupTables(db), async () => {
+    for (const table of backupTables(db)) tables[table.name] = await table.toArray()
   })
   tables.settings = (tables.settings as { key: string }[]).filter((row) => !TRANSIENT_SETTING_KEYS.includes(row.key))
   return { app: 'getstrong', schemaVersion: SCHEMA_VERSION, exportedAt: new Date().toISOString(), tables }
@@ -53,7 +58,7 @@ function parseBackup(db: GetStrongDb, json: string): Record<string, unknown[]> {
   if (typeof backupVersion !== 'number') throw new Error(NOT_A_BACKUP)
   if (backupVersion > SCHEMA_VERSION) throw new Error(NEWER_VERSION)
   const tables: Record<string, unknown[]> = {}
-  for (const { name } of db.tables) {
+  for (const { name } of backupTables(db)) {
     const rows = parsed.tables[name]
     const isNewerThanBackup = (TABLE_ADDED_IN_VERSION[name] ?? 1) > backupVersion
     if (Array.isArray(rows)) tables[name] = rows
@@ -63,8 +68,8 @@ function parseBackup(db: GetStrongDb, json: string): Record<string, unknown[]> {
 }
 
 function replaceAllTables(db: GetStrongDb, tables: Record<string, unknown[]>): Promise<void> {
-  return db.transaction('rw', db.tables, async () => {
-    for (const table of db.tables) {
+  return db.transaction('rw', backupTables(db), async () => {
+    for (const table of backupTables(db)) {
       if (!(table.name in tables)) continue
       await table.clear()
       await table.bulkAdd(tables[table.name])

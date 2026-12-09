@@ -14,18 +14,20 @@ afterEach(async () => {
 })
 
 describe('createDb', () => {
-  it('opens with all eight tables', async () => {
+  it('opens with all eight data tables and the two sync tables', async () => {
     openDb = createDb('db-test-tables')
     await openDb.open()
     expect(openDb.tables.map((table) => table.name).sort()).toEqual([
       'exercises',
       'journal',
+      'outbox',
       'sessionExercises',
       'sessions',
       'settings',
       'stickyNotes',
       'templates',
       'sets',
+      'syncState',
     ].sort())
   })
 

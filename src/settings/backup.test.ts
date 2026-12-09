@@ -57,6 +57,12 @@ function validBackup(overrides: Record<string, unknown> = {}): string {
   return JSON.stringify({ app: 'getstrong', schemaVersion: 2, exportedAt: 'now', tables, ...overrides })
 }
 
+const SYNC_TABLES = ['outbox', 'syncState']
+
+function dataTableNames(db: GetStrongDb): string[] {
+  return db.tables.map((table) => table.name).filter((name) => !SYNC_TABLES.includes(name))
+}
+
 describe('exportData', () => {
   it('exports every table and leaves out the transient activeRest row', async () => {
     await seed(source)
@@ -64,7 +70,7 @@ describe('exportData', () => {
     expect(file.app).toBe('getstrong')
     expect(file.schemaVersion).toBe(2)
     expect(new Date(file.exportedAt).toISOString()).toBe(file.exportedAt)
-    expect(Object.keys(file.tables).sort()).toEqual(source.tables.map((table) => table.name).sort())
+    expect(Object.keys(file.tables).sort()).toEqual(dataTableNames(source).sort())
     expect(file.tables.settings).toEqual([
       { key: 'exerciseSeedVersion', value: EXERCISE_SEED_VERSION },
       { key: 'unit', value: 'lb' },
@@ -78,7 +84,7 @@ describe('round trip', () => {
     const file = await exportData(source)
     const counts = await importData(target, JSON.stringify(file))
     expect(counts).toEqual({ sessions: 1, exercises: 1 })
-    for (const table of source.tables) {
+    for (const table of source.tables.filter((candidate) => dataTableNames(source).includes(candidate.name))) {
       const expected = (await table.toArray()).filter((row) => !(table.name === 'settings' && row.key === 'activeRest'))
       expect(await target.table(table.name).toArray()).toEqual(expected)
     }

@@ -1,4 +1,5 @@
 import Dexie, { type EntityTable } from 'dexie'
+import { installChangeTracking, type OutboxEntry } from '@/sync/change-tracker'
 import type {
   Exercise,
   JournalEntry,
@@ -19,6 +20,8 @@ export class GetStrongDb extends Dexie {
   stickyNotes!: EntityTable<StickyNote, 'exerciseId'>
   settings!: EntityTable<Setting, 'key'>
   journal!: EntityTable<JournalEntry, 'date'>
+  outbox!: Dexie.Table<OutboxEntry, [string, string]>
+  syncState!: EntityTable<Setting, 'key'>
 
   constructor(name: string) {
     super(name)
@@ -32,6 +35,8 @@ export class GetStrongDb extends Dexie {
       settings: 'key',
     })
     this.version(2).stores({ journal: 'date' })
+    this.version(3).stores({ outbox: '[tableName+recordKey], at', syncState: 'key' })
+    installChangeTracking(this)
   }
 }
 
