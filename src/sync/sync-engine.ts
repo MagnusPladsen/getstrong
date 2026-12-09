@@ -51,15 +51,25 @@ async function applyPulled(db: GetStrongDb, records: RemoteRecord[]): Promise<vo
   )
 }
 
+/** Rows can commit a little after rows stamped later, so each sync re-reads a short window before the cursor. */
+const PULL_OVERLAP_MS = 60_000
+
+function withOverlap(cursor: string | undefined): string | undefined {
+  return cursor === undefined ? undefined : new Date(new Date(cursor).getTime() - PULL_OVERLAP_MS).toISOString()
+}
+
 async function pullChanges(db: GetStrongDb, remote: SyncRemote): Promise<number> {
   let cursor = (await db.syncState.get(PULL_CURSOR_KEY))?.value as string | undefined
+  let since = withOverlap(cursor)
   let pulled = 0
   for (;;) {
-    const page = await remote.pull(cursor, SYNC_BATCH_SIZE)
+    const page = await remote.pull(since, SYNC_BATCH_SIZE)
     if (page.length === 0) break
     await applyPulled(db, page)
     pulled += page.length
-    cursor = page[page.length - 1].updatedAt
+    const pageEnd = page[page.length - 1].updatedAt
+    if (cursor === undefined || pageEnd > cursor) cursor = pageEnd
+    since = pageEnd
     await db.syncState.put({ key: PULL_CURSOR_KEY, value: cursor })
     if (page.length < SYNC_BATCH_SIZE) break
   }

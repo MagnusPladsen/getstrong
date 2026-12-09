@@ -134,6 +134,16 @@ describe('syncNow', () => {
     expect(await db.outbox.count()).toBe(1)
   })
 
+  it('should pick up a row that committed late with a slightly older server time', async () => {
+    const laptop = await newDevice()
+    const remote = new FakeRemote()
+    remote.rows.set('sessions/new', { tableName: 'sessions', recordKey: 'new', data: session('new'), clientUpdatedAt: 2, isDeleted: false, updatedAt: '2026-12-09T10:00:10.000Z' })
+    await syncNow(laptop, remote)
+    remote.rows.set('sessions/late', { tableName: 'sessions', recordKey: 'late', data: session('late'), clientUpdatedAt: 1, isDeleted: false, updatedAt: '2026-12-09T10:00:05.000Z' })
+    await syncNow(laptop, remote)
+    expect(await laptop.sessions.get('late')).toBeDefined()
+  })
+
   it('should pull more rows than one page', async () => {
     const [phone, laptop] = [await newDevice(), await newDevice()]
     const remote = new FakeRemote()
