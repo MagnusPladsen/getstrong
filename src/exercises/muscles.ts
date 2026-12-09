@@ -21,9 +21,26 @@ export const MUSCLE_TO_DIAGRAM: Record<Muscle, string[]> = {
 }
 
 export const DIAGRAM_COLORS = {
-  light: 'rgba(239, 68, 68, 0.3)',
-  medium: 'rgba(239, 68, 68, 0.5)',
-  full: '#EF4444',
+  body: 'color-mix(in srgb, var(--foreground) 16%, transparent)',
+  light: 'color-mix(in srgb, var(--gs-accent) 30%, transparent)',
+  medium: 'color-mix(in srgb, var(--gs-accent) 55%, transparent)',
+  full: 'var(--gs-accent)',
+}
+
+export const MUSCLE_SUBGROUPS: Partial<Record<MuscleGroup, Muscle[]>> = {
+  arms: ['biceps', 'triceps', 'forearms'],
+  back: ['lats', 'middle_back', 'lower_back', 'traps'],
+  legs: ['quadriceps', 'hamstrings', 'glutes', 'calves'],
+}
+
+const SUBGROUP_LABELS: Partial<Record<Muscle, string>> = {
+  lats: 'Lats',
+  middle_back: 'Upper back',
+  quadriceps: 'Quads',
+}
+
+export function formatSubgroupLabel(muscle: Muscle): string {
+  return SUBGROUP_LABELS[muscle] ?? formatMuscleLabel(muscle)
 }
 
 function capitalize(text: string): string {

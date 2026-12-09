@@ -3,6 +3,7 @@ import type { Exercise, Muscle, MuscleGroup, SetType } from '@/db/types'
 
 export interface ExerciseFilters {
   group?: MuscleGroup
+  muscle?: Muscle
   equipment?: string
 }
 
@@ -16,6 +17,7 @@ export async function searchExercises(
   return exercises
     .filter((exercise) => !exercise.archived)
     .filter((exercise) => !filters.group || exercise.group === filters.group)
+    .filter((exercise) => !filters.muscle || exercise.primaryMuscles.includes(filters.muscle))
     .filter((exercise) => !filters.equipment || exercise.equipment === filters.equipment)
     .filter((exercise) => words.every((word) => exercise.name.toLowerCase().includes(word)))
     .sort((first, second) => first.name.localeCompare(second.name))

@@ -26,6 +26,6 @@ async function loadArrangedExercises(query: string, filters: ExerciseFilters): P
 export function useArrangedExercises(query: string, filters: ExerciseFilters): ArrangedExercises | undefined {
   return useLiveQuery(
     () => loadArrangedExercises(query, filters),
-    [query, filters.group, filters.equipment],
+    [query, filters.group, filters.muscle, filters.equipment],
   )
 }

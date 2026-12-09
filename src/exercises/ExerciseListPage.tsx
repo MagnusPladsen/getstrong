@@ -3,18 +3,17 @@ import { Plus } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { db } from '@/db/db'
-import type { MuscleGroup } from '@/db/types'
 import { ExerciseSummary } from './ExerciseSummary'
-import GroupChips from './GroupChips'
+import GroupChips, { useGroupFilter } from './GroupChips'
 import { ExerciseSectionList, ExerciseSortSelect } from './ExerciseSectionList'
 import { listEquipment } from './exercise-repo'
 import { useArrangedExercises } from './use-arranged-exercises'
 
 export default function ExerciseListPage() {
   const [query, setQuery] = useState('')
-  const [group, setGroup] = useState<MuscleGroup | undefined>()
+  const groupFilter = useGroupFilter()
   const [equipment, setEquipment] = useState('')
-  const arranged = useArrangedExercises(query, { group, equipment: equipment || undefined })
+  const arranged = useArrangedExercises(query, { group: groupFilter.group, muscle: groupFilter.muscle, equipment: equipment || undefined })
   const equipmentOptions = useLiveQuery(() => listEquipment(db), [], [])
 
   return (
@@ -37,7 +36,7 @@ export default function ExerciseListPage() {
         onChange={(event) => setQuery(event.target.value)}
         className="min-h-11 rounded-lg border border-border bg-card px-3"
       />
-      <GroupChips selected={group} onSelect={setGroup} />
+      <GroupChips filter={groupFilter} />
       <div className="grid grid-cols-2 gap-2">
         <select
           aria-label="Equipment"

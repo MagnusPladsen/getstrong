@@ -67,10 +67,10 @@ export function WeeklyMusclesSection() {
         <>
           <div aria-hidden="true" className="flex justify-center gap-4">
             <div className="w-32">
-              <Model type="anterior" data={data} highlightedColors={HEAT_COLORS} />
+              <Model type="anterior" data={data} highlightedColors={HEAT_COLORS} bodyColor={DIAGRAM_COLORS.body} />
             </div>
             <div className="w-32">
-              <Model type="posterior" data={data} highlightedColors={HEAT_COLORS} />
+              <Model type="posterior" data={data} highlightedColors={HEAT_COLORS} bodyColor={DIAGRAM_COLORS.body} />
             </div>
           </div>
           <MuscleSetList counts={counts} />

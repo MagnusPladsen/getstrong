@@ -3,7 +3,7 @@ import { X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import type { Exercise, MuscleGroup } from '@/db/types'
 import { ExerciseSectionList, ExerciseSortSelect } from '@/exercises/ExerciseSectionList'
-import GroupChips from '@/exercises/GroupChips'
+import GroupChips, { useGroupFilter } from '@/exercises/GroupChips'
 import { useArrangedExercises } from '@/exercises/use-arranged-exercises'
 
 interface ExercisePickerProps {
@@ -15,8 +15,8 @@ interface ExercisePickerProps {
 
 export default function ExercisePicker({ onPick, onClose, title = 'Add exercise', initialGroup }: ExercisePickerProps) {
   const [query, setQuery] = useState('')
-  const [group, setGroup] = useState<MuscleGroup | undefined>(initialGroup)
-  const arranged = useArrangedExercises(query, { group })
+  const groupFilter = useGroupFilter(initialGroup)
+  const arranged = useArrangedExercises(query, { group: groupFilter.group, muscle: groupFilter.muscle })
 
   useEffect(() => {
     function handleKeyDown(event: KeyboardEvent) {
@@ -53,7 +53,7 @@ export default function ExercisePicker({ onPick, onClose, title = 'Add exercise'
           onChange={(event) => setQuery(event.target.value)}
           className="min-h-11 rounded-lg border border-border bg-card px-3"
         />
-        <GroupChips selected={group} onSelect={setGroup} />
+        <GroupChips filter={groupFilter} />
         {arranged && <ExerciseSortSelect sort={arranged.sort} />}
         {arranged && (
           <ExerciseSectionList

@@ -164,3 +164,13 @@ test('should show a History jump link and an empty history when the exercise was
   expect(await screen.findByRole('button', { name: 'History' })).toBeInTheDocument()
   expect(await screen.findByText('No workouts with this exercise yet.')).toBeInTheDocument()
 })
+
+test('should narrow Arms to a muscle when a subgroup chip is picked', async () => {
+  const user = userEvent.setup()
+  await db.exercises.add({ ...curl, id: 'pushdown', name: 'Triceps Pushdown', primaryMuscles: ['triceps'] })
+  renderAt('/exercises')
+  await user.click(await screen.findByRole('button', { name: 'Arms' }))
+  await user.click(await screen.findByRole('button', { name: 'Triceps' }))
+  expect(await screen.findByRole('link', { name: /Triceps Pushdown/ })).toBeInTheDocument()
+  await waitFor(() => expect(screen.queryByRole('link', { name: /Cable Curl/ })).not.toBeInTheDocument())
+})

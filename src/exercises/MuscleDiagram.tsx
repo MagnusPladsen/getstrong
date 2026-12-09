@@ -29,20 +29,36 @@ function buildLabel(primary: Muscle[], secondary: Muscle[]): string {
   return names.length > 0 ? `Worked muscles: ${names.join(', ')}` : 'No muscles highlighted'
 }
 
+function DiagramView({ type, label, data }: { type: 'anterior' | 'posterior'; label: string; data: IExerciseData[] }) {
+  return (
+    <figure aria-hidden="true" className="flex w-32 flex-col items-center gap-2">
+      <Model type={type} data={data} highlightedColors={HIGHLIGHT_COLORS} bodyColor={DIAGRAM_COLORS.body} />
+      <figcaption className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{label}</figcaption>
+    </figure>
+  )
+}
+
+function LegendItem({ color, label }: { color: string; label: string }) {
+  return (
+    <li className="flex items-center gap-1.5">
+      <span aria-hidden="true" className="size-3 rounded-full" style={{ background: color }} />
+      {label}
+    </li>
+  )
+}
+
 export function MuscleDiagram({ primary, secondary }: MuscleDiagramProps) {
   const data = buildDiagramData(primary, secondary)
   return (
-    <div
-      role="img"
-      aria-label={buildLabel(primary, secondary)}
-      className="flex justify-center gap-4"
-    >
-      <div aria-hidden="true" className="w-32">
-        <Model type="anterior" data={data} highlightedColors={HIGHLIGHT_COLORS} />
+    <div className="flex flex-col items-center gap-3 rounded-2xl border border-border bg-card px-4 py-5">
+      <div role="img" aria-label={buildLabel(primary, secondary)} className="flex justify-center gap-6">
+        <DiagramView type="anterior" label="Front" data={data} />
+        <DiagramView type="posterior" label="Back" data={data} />
       </div>
-      <div aria-hidden="true" className="w-32">
-        <Model type="posterior" data={data} highlightedColors={HIGHLIGHT_COLORS} />
-      </div>
+      <ul aria-hidden="true" className="flex gap-4 text-xs text-muted-foreground">
+        <LegendItem color={DIAGRAM_COLORS.full} label="Primary" />
+        {secondary.length > 0 && <LegendItem color={DIAGRAM_COLORS.medium} label="Secondary" />}
+      </ul>
     </div>
   )
 }
