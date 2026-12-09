@@ -3,6 +3,8 @@ import { estimateOneRepMax } from './progress-data'
 
 export const REP_MAX_REPS = [1, 2, 3, 4, 5, 6, 8, 10, 12] as const
 const MAX_REPS_FOR_ESTIMATE = 12
+/** The max arrives rounded to 0.01, so allow that much before rounding down a step. */
+const DISPLAY_ROUNDING_SLACK = 0.01
 
 export interface RepMaxRow {
   reps: number
@@ -21,6 +23,6 @@ export function bestOneRepMax(sets: SetEntry[]): number {
 export function buildRepMaxTable(oneRepMax: number, step: number): RepMaxRow[] {
   return REP_MAX_REPS.map((reps) => {
     const exact = reps === 1 ? oneRepMax : oneRepMax / (1 + reps / 30)
-    return { reps, weight: Math.floor(exact / step + 1e-9) * step }
+    return { reps, weight: Math.floor((exact + DISPLAY_ROUNDING_SLACK) / step) * step }
   })
 }

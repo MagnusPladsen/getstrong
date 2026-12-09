@@ -46,6 +46,12 @@ describe('searchExercises', () => {
     expect(names).toContain('Lat Pulldown')
   })
 
+  test('should find Pullups when searching with a hyphen', async () => {
+    await db.exercises.bulkAdd([makeExercise({ name: 'Pullups' }), makeExercise({ name: 'Assisted Pull-Up (Machine)' })])
+    const names = (await searchExercises(db, 'pull-up')).map((exercise) => exercise.name)
+    expect(names).toEqual(['Assisted Pull-Up (Machine)', 'Pullups'])
+  })
+
   test('filters by group and equipment and hides archived', async () => {
     await db.exercises.bulkAdd([
       makeExercise({ name: 'Bench Press', group: 'chest', equipment: 'barbell' }),

@@ -16,6 +16,11 @@ describe('bestOneRepMax', () => {
 })
 
 describe('buildRepMaxTable', () => {
+  it('should not drop below the set it was estimated from when the max was rounded for display', () => {
+    const oneRepMax = Math.round(bestOneRepMax([makeSet(80, 5)]) * 100) / 100
+    expect(buildRepMaxTable(oneRepMax, 2.5).find((row) => row.reps === 5)).toEqual({ reps: 5, weight: 80 })
+  })
+
   it('should start at the one-rep max and round down to the loading step', () => {
     const table = buildRepMaxTable(120, 2.5)
     expect(table[0]).toEqual({ reps: 1, weight: 120 })

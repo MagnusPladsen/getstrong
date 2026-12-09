@@ -58,7 +58,7 @@ export default function TemplatesPage() {
 
   return (
     <main className="mx-auto flex max-w-xl flex-col gap-3 p-4">
-      <BackButton fallback="/profile" label="Profile" />
+      <BackButton fallback="/workout" label="Workout" />
       <header className="flex items-center justify-between">
         <h1 className="text-2xl font-bold">Templates</h1>
         <button

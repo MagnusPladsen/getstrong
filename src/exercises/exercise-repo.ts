@@ -7,19 +7,24 @@ export interface ExerciseFilters {
   equipment?: string
 }
 
+/** Lowercase letters and digits only, so "pull-up", "pull up" and "Pullups" match each other. */
+function toSearchKey(text: string): string {
+  return text.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '')
+}
+
 export async function searchExercises(
   db: GetStrongDb,
   query: string,
   filters: ExerciseFilters = {},
 ): Promise<Exercise[]> {
-  const words = query.toLowerCase().split(/\s+/).filter(Boolean)
+  const words = query.split(/\s+/).map(toSearchKey).filter(Boolean)
   const exercises = await db.exercises.toArray()
   return exercises
     .filter((exercise) => !exercise.archived)
     .filter((exercise) => !filters.group || exercise.group === filters.group)
     .filter((exercise) => !filters.muscle || exercise.primaryMuscles.includes(filters.muscle))
     .filter((exercise) => !filters.equipment || exercise.equipment === filters.equipment)
-    .filter((exercise) => words.every((word) => exercise.name.toLowerCase().includes(word)))
+    .filter((exercise) => words.every((word) => toSearchKey(exercise.name).includes(word)))
     .sort((first, second) => first.name.localeCompare(second.name))
 }
 

@@ -10,8 +10,10 @@ interface BackButtonProps {
 export function BackButton({ fallback, label = 'Back' }: BackButtonProps) {
   const navigate = useNavigate()
 
+  const isGoingBack = hasInAppHistory()
+
   function handleClick() {
-    if (hasInAppHistory()) void navigate(-1)
+    if (isGoingBack) void navigate(-1)
     else void navigate(fallback)
   }
 
@@ -22,7 +24,7 @@ export function BackButton({ fallback, label = 'Back' }: BackButtonProps) {
       className="-ml-2 flex min-h-11 items-center gap-1 self-start rounded-full pr-3 text-sm font-medium text-muted-foreground hover:text-foreground"
     >
       <ChevronLeft aria-hidden="true" className="size-5" />
-      {label}
+      {isGoingBack ? 'Back' : label}
     </button>
   )
 }
