@@ -27,7 +27,9 @@ function FavoriteButton({ exercise, isFavorite }: { exercise: Exercise; isFavori
   )
 }
 
-export function ExerciseSortSelect({ sort }: { sort: ExerciseSort }) {
+/** The Popular option only shows once community stats exist. */
+export function ExerciseSortSelect({ sort, hasPopularSort }: { sort: ExerciseSort; hasPopularSort: boolean }) {
+  const options = EXERCISE_SORTS.filter((option) => option !== 'popular' || hasPopularSort || sort === 'popular')
   return (
     <select
       aria-label="Sort exercises"
@@ -35,7 +37,7 @@ export function ExerciseSortSelect({ sort }: { sort: ExerciseSort }) {
       onChange={(event) => void setExerciseSort(db, event.target.value as ExerciseSort)}
       className="min-h-11 rounded-lg border border-border bg-card px-3"
     >
-      {EXERCISE_SORTS.map((option) => (
+      {options.map((option) => (
         <option key={option} value={option}>
           Sort: {EXERCISE_SORT_LABELS[option]}
         </option>

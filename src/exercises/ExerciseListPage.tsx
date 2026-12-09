@@ -53,7 +53,7 @@ export default function ExerciseListPage() {
             </option>
           ))}
         </select>
-        {arranged && <ExerciseSortSelect sort={arranged.sort} />}
+        {arranged && <ExerciseSortSelect sort={arranged.sort} hasPopularSort={arranged.hasPopularSort} />}
       </div>
       {arranged && (
         <ExerciseSectionList

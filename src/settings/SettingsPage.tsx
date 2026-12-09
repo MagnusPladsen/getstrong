@@ -13,6 +13,7 @@ import RestPushSection from './RestPushSection'
 import { getSetting, setSetting } from './settings-repo'
 import { DEFAULT_WEEKLY_GOAL, WEEKLY_GOAL_KEY } from '@/xp/load-xp'
 import { SwitchRow } from '@/components/SwitchRow'
+import { SHARE_COMMUNITY_STATS_SETTING } from '@/community/community-stats'
 import { WATER_INTERVAL_MIN, WATER_REMINDER_SETTING } from '@/session/water-reminder'
 import { BackButton } from '@/components/BackButton'
 import { formatDuration } from '@/lib/parse-number'
@@ -158,6 +159,7 @@ export default function SettingsPage() {
     showRpe: await getSetting<boolean>(db, 'showRpe', false),
     hasWaterReminders: await getSetting<boolean>(db, WATER_REMINDER_SETTING, true),
     weeklyGoal: await getSetting<number>(db, WEEKLY_GOAL_KEY, DEFAULT_WEEKLY_GOAL),
+    isSharingStats: await getSetting<boolean>(db, SHARE_COMMUNITY_STATS_SETTING, true),
   }), [])
   if (preferences === undefined) return null
 
@@ -168,6 +170,14 @@ export default function SettingsPage() {
       <JumpLinks />
       <SettingsGroup id="account">
         <AccountSection />
+        <Section title="Community">
+          <SwitchRow
+            label="Share my training in community stats"
+            description="When you sync, the exercises and built-in templates you use add to the Popular lists for everyone. Only totals are shown, never who did what, and custom exercises are never shared."
+            isOn={preferences.isSharingStats}
+            onChange={(isOn) => void setSetting(db, SHARE_COMMUNITY_STATS_SETTING, isOn)}
+          />
+        </Section>
         <Section title="Install app">
           <InstallAppSection actionButtonClass={actionButtonClass} />
         </Section>

@@ -1,12 +1,13 @@
 import type { Exercise } from '@/db/types'
 
-export const EXERCISE_SORTS = ['name', 'mostUsed', 'lastUsed'] as const
+export const EXERCISE_SORTS = ['name', 'mostUsed', 'lastUsed', 'popular'] as const
 export type ExerciseSort = (typeof EXERCISE_SORTS)[number]
 
 export const EXERCISE_SORT_LABELS: Record<ExerciseSort, string> = {
   name: 'A–Z',
   mostUsed: 'Most used',
   lastUsed: 'Last used',
+  popular: 'Popular with others',
 }
 
 export const RECENT_LIMIT = 6
@@ -27,6 +28,8 @@ interface ArrangeOptions {
   usage: ReadonlyMap<string, ExerciseUsage>
   sort: ExerciseSort
   isSearching: boolean
+  /** Community rank per exercise id, 1 = most popular. */
+  popularRanks?: ReadonlyMap<string, number>
 }
 
 function byName(first: Exercise, second: Exercise): number {
@@ -38,7 +41,13 @@ function compareBy(usage: ReadonlyMap<string, ExerciseUsage>, field: keyof Exerc
     (usage.get(second.id)?.[field] ?? 0) - (usage.get(first.id)?.[field] ?? 0) || byName(first, second)
 }
 
-function sortRest(exercises: Exercise[], { usage, sort, isSearching }: ArrangeOptions): Exercise[] {
+function byPopularity(ranks: ReadonlyMap<string, number>) {
+  return (first: Exercise, second: Exercise) =>
+    (ranks.get(first.id) ?? Infinity) - (ranks.get(second.id) ?? Infinity) || byName(first, second)
+}
+
+function sortRest(exercises: Exercise[], { usage, sort, isSearching, popularRanks = new Map() }: ArrangeOptions): Exercise[] {
+  if (sort === 'popular' && !isSearching) return [...exercises].sort(byPopularity(popularRanks))
   if (sort === 'lastUsed') return [...exercises].sort(compareBy(usage, 'lastDate'))
   if (sort === 'mostUsed' || isSearching) return [...exercises].sort(compareBy(usage, 'sessionCount'))
   return [...exercises].sort(byName)

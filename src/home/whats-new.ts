@@ -9,6 +9,7 @@ export interface WhatsNewItem {
  * rotates through the newest WHATS_NEW_COUNT, one per visit.
  */
 export const WHATS_NEW: WhatsNewItem[] = [
+  { id: 'community', text: 'Popular exercises and templates from other GetStrong users now show up as more people sync.', to: '/templates' },
   { id: 'protein', text: 'Work out your daily protein and log food and supplements in the journal.', to: '/protein' },
   { id: 'advice', text: 'Exercise tips are now checked against trusted sources, with spotter advice.', to: '/exercises' },
   { id: 'figures', text: 'See the start and end position for almost every exercise.', to: '/exercises' },

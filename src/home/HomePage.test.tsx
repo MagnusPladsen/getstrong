@@ -12,6 +12,7 @@ beforeEach(async () => {
     db.sets.clear(),
     db.templates.clear(),
     db.exercises.clear(),
+    db.settings.delete('communityStats'),
   ])
 })
 
@@ -121,4 +122,25 @@ test('should keep the install tip hidden after it is dismissed', async () => {
   await screen.findByRole('button', { name: 'Start empty workout' })
   expect(screen.queryByRole('region', { name: 'Install GetStrong' })).not.toBeInTheDocument()
   userAgent.mockRestore()
+})
+
+test('should show popular exercises and mark popular templates from community stats', async () => {
+  await db.exercises.add({
+    id: 'Barbell_Squat', name: 'Barbell Squat', group: 'legs', equipment: 'barbell', primaryMuscles: [], secondaryMuscles: [],
+    instructions: [], setType: 'weight_reps', isCustom: false, archived: false,
+  })
+  await db.templates.add({ id: 'default-leg-day', name: 'Leg Day', exercises: [], isDefault: true, archived: false, updatedAt: 1 })
+  await db.settings.put({
+    key: 'communityStats',
+    value: { fetchedAt: Date.now(), exercises: [{ id: 'Barbell_Squat', rank: 1 }], templates: [{ id: 'default-leg-day', rank: 1 }] },
+  })
+  render(
+    <MemoryRouter initialEntries={['/']}>
+      <App />
+    </MemoryRouter>,
+  )
+
+  const strip = await screen.findByRole('region', { name: 'Popular with others' })
+  expect(within(strip).getByText('Barbell Squat')).toBeInTheDocument()
+  expect(screen.getByText('Popular')).toBeInTheDocument()
 })

@@ -14,6 +14,7 @@ export const SYNCED_SETTING_KEYS = [
   'barWeight',
   'weeklyGoal',
   'proteinTarget',
+  'shareCommunityStats',
 ]
 
 const KEY_PATHS: Record<SyncedTable, string> = {

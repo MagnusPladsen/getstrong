@@ -55,7 +55,7 @@ export default function ExercisePicker({ onPick, onClose, title = 'Add exercise'
           className="min-h-11 rounded-lg border border-border bg-card px-3"
         />
         <GroupChips filter={groupFilter} />
-        {arranged && <ExerciseSortSelect sort={arranged.sort} />}
+        {arranged && <ExerciseSortSelect sort={arranged.sort} hasPopularSort={arranged.hasPopularSort} />}
         {arranged && (
           <ExerciseSectionList
             arranged={arranged}
