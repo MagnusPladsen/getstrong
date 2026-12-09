@@ -7,7 +7,7 @@ const MAX_MESSAGE = 4000
 const MAX_PER_HOUR = 5
 /** Past this, feedback is still saved but no longer emailed, so a flood can't block real reports or fill the inbox. */
 const MAX_EMAILS_PER_HOUR = 50
-/** Hard ceiling on saved feedback, so a flood can't grow the table without bound. */
+/** Hard ceiling on anonymous feedback, so a flood can't grow the table; signed-in users only have their own limit. */
 const MAX_SAVED_PER_HOUR = 500
 const HOUR_MS = 3_600_000
 
@@ -94,7 +94,7 @@ Deno.serve(async (request) => {
   const since = new Date(Date.now() - HOUR_MS).toISOString()
   const countRecent = () => admin.from('feedback').select('id', { count: 'exact', head: true }).gte('created_at', since)
   const [{ count: senderCount }, { count: totalCount }] = await Promise.all([countRecent().eq('sender_hash', senderHash), countRecent()])
-  if ((senderCount ?? 0) >= MAX_PER_HOUR || (totalCount ?? 0) >= MAX_SAVED_PER_HOUR) return reply(429, { error: 'Thanks! You’ve sent a lot at once. Try again in an hour.' })
+  if ((senderCount ?? 0) >= MAX_PER_HOUR || (!user && (totalCount ?? 0) >= MAX_SAVED_PER_HOUR)) return reply(429, { error: 'Thanks! You’ve sent a lot at once. Try again in an hour.' })
   const isOverEmailCap = (totalCount ?? 0) >= MAX_EMAILS_PER_HOUR
 
   const userAgent = (request.headers.get('user-agent') ?? '').slice(0, 500)
