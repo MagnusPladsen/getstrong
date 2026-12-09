@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(12);
+select plan(13);
 
 insert into auth.users (id, email) values
   ('11111111-1111-1111-1111-111111111111', 'one@example.test'),
@@ -21,6 +21,7 @@ select results_eq($$select username from public.get_public_profile('ANNA')$$, $$
 select is_empty($$select * from public.get_public_profile('cleo')$$, 'should hide a private profile');
 select is_empty($$select * from public.public_profiles$$, 'should not let anyone read the table directly');
 select throws_ok($$select public.send_friend_request('bodil')$$, '42501', null, 'should not let signed-out people send requests');
+select throws_ok($$select * from public.list_friends()$$, '42501', null, 'should not let signed-out people list friends');
 
 set local role authenticated;
 set local request.jwt.claims to '{"sub":"11111111-1111-1111-1111-111111111111"}';
