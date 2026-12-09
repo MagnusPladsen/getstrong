@@ -166,3 +166,13 @@ test('should show an error and stay in edit mode when the duration is zero', asy
   await user.click(screen.getByRole('button', { name: 'Save' }))
   expect(await screen.findByRole('alert')).toHaveTextContent('Duration must be 1 to 1440 minutes.')
 })
+
+test('should copy the workout summary when the browser has no share sheet', async () => {
+  const user = userEvent.setup()
+  const writeText = vi.spyOn(navigator.clipboard, 'writeText').mockResolvedValue()
+  const sessionId = await seedFinished('Push', Date.now() - 60 * MINUTE_MS)
+  renderAt(`/history/${sessionId}`)
+  await user.click(await screen.findByRole('button', { name: 'Share workout' }))
+  expect(await screen.findByText('Workout copied. Paste it anywhere.')).toBeInTheDocument()
+  expect(writeText.mock.calls[0][0]).toContain('Bench Press\n1. 100 × 5')
+})
