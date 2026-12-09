@@ -109,8 +109,8 @@ export function UpNextRail({ goals, label }: { goals: UpNextGoal[]; label: strin
             <span aria-hidden="true" className="block h-1 overflow-hidden rounded-full bg-muted">
               <span className="block h-full rounded-full" style={{ width: `${Math.round(goal.fraction * 100)}%`, background: goal.fill }} />
             </span>
-            <span className="flex items-baseline justify-between gap-2 text-xs">
-              <span className="truncate text-muted-foreground">{goal.left}</span>
+            <span className="flex items-end justify-between gap-2 text-xs">
+              <span className="line-clamp-2 text-muted-foreground">{goal.left}</span>
               <span className="shrink-0 whitespace-nowrap font-bold text-primary">{goal.reward}</span>
             </span>
           </Link>
