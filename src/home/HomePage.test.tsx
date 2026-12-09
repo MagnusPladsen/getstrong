@@ -71,3 +71,17 @@ test('should show popular exercises from community stats', async () => {
   const strip = await screen.findByRole('region', { name: 'Popular with others' })
   expect(within(strip).getByText('Barbell Squat')).toBeInTheDocument()
 })
+
+test('should guide a brand-new user instead of showing what is new', async () => {
+  localStorage.clear()
+  renderHome()
+  expect(await screen.findByRole('region', { name: 'How GetStrong works' })).toBeInTheDocument()
+  expect(screen.queryByRole('link', { name: /^New:/ })).not.toBeInTheDocument()
+})
+
+test('should show what is new once a workout is finished', async () => {
+  localStorage.clear()
+  await db.sessions.add({ id: 'done', name: 'Workout', startedAt: 1_000, endedAt: 2_000, comment: '' })
+  renderHome()
+  expect(await screen.findByRole('link', { name: /^New:/ })).toBeInTheDocument()
+})

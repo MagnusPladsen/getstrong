@@ -3,7 +3,7 @@ import { Plus } from 'lucide-react'
 import { Link, useNavigate } from 'react-router'
 import { db } from '@/db/db'
 import type { Template } from '@/db/types'
-import { createTemplate, listTemplates } from './template-repo'
+import { createTemplate, listTemplates, NEW_TEMPLATE_NAME } from './template-repo'
 import { BackButton } from '@/components/BackButton'
 import { popularTemplateIds } from '@/community/community-stats'
 import { PopularBadge } from '@/community/PopularBadge'
@@ -52,7 +52,7 @@ export default function TemplatesPage() {
     .sort((first, second) => (templateRanks.get(first.id) ?? Infinity) - (templateRanks.get(second.id) ?? Infinity))
 
   async function handleCreate() {
-    const template = await createTemplate(db, 'New template')
+    const template = await createTemplate(db, NEW_TEMPLATE_NAME)
     navigate(`/templates/${template.id}`)
   }
 

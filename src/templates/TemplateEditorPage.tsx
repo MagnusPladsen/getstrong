@@ -1,7 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { confirmAction } from '@/lib/confirm-action'
 import { ArrowDown, ArrowUp, Link2, Minus, Plus, Trash2, Unlink } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router'
 import { db, newId } from '@/db/db'
 import type { Exercise, Muscle, Template } from '@/db/types'
@@ -13,6 +13,7 @@ import { dropLoneSupersets, labelSupersets, leaveEntrySuperset, linkEntryWithNex
 import {
   archiveTemplate,
   changeTemplateExercises,
+  discardUntouchedTemplate,
   duplicateTemplate,
   MAX_TEMPLATE_SETS,
   MIN_TEMPLATE_SETS,
@@ -169,9 +170,22 @@ function TemplateEditor({ template }: EditorProps) {
   )
 }
 
+/** Editors on screen; a remount right after unmount (StrictMode) must not count as leaving. */
+const openEditorIds = new Set<string>()
+
 export default function TemplateEditorPage() {
   const { templateId = '' } = useParams()
   const template = useLiveQuery(async () => (await db.templates.get(templateId)) ?? null, [templateId])
+
+  useEffect(() => {
+    openEditorIds.add(templateId)
+    return () => {
+      openEditorIds.delete(templateId)
+      setTimeout(() => {
+        if (!openEditorIds.has(templateId)) void discardUntouchedTemplate(db, templateId)
+      })
+    }
+  }, [templateId])
 
   if (template === undefined) return null
   if (template === null || template.archived) {

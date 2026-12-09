@@ -16,6 +16,7 @@ import { useStartWorkout } from '@/session/use-start-workout'
 import { listTemplates } from '@/templates/template-repo'
 import { useXpProfile } from '@/xp/load-xp'
 import { FriendActivityCard } from '@/social/FriendActivityCard'
+import { HowItWorksCard } from './HowItWorksCard'
 import { StartTips } from './StartTips'
 import { WhatsNewBanner } from './WhatsNewBanner'
 import { greetingFor, pickRecentTemplates } from './home-data'
@@ -29,6 +30,7 @@ async function loadHome() {
   const [active, templates, sessions] = await Promise.all([getActiveSession(db), listTemplates(db), db.sessions.toArray()])
   return {
     activeName: active?.name,
+    hasWorkouts: sessions.some((session) => session.endedAt !== undefined),
     quickTemplates: pickRecentTemplates(templates, sessions, QUICK_TEMPLATE_COUNT),
   }
 }
@@ -123,13 +125,14 @@ export default function HomePage() {
   return (
     <main className="mx-auto flex max-w-xl flex-col gap-4 p-4 lg:max-w-3xl">
       <h1 className="text-2xl font-bold">{greeting}</h1>
-      <WhatsNewBanner />
+      {home.hasWorkouts && <WhatsNewBanner />}
       <StartCard
         activeName={home.activeName}
         quickTemplates={home.quickTemplates}
         onStartEmpty={() => requestStart()}
         onOpenTemplate={openTemplate}
       />
+      {!home.hasWorkouts && <HowItWorksCard />}
       <ProteinTodayCard placement="home" />
       <WeekCard />
       <FriendActivityCard />

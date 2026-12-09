@@ -4,7 +4,7 @@ import { useState } from 'react'
 const DISMISSED_KEY = 'getstrong.howItWorksDismissed'
 
 const STEPS = [
-  { Icon: Dumbbell, title: 'Start a workout', text: 'Pick a template below or start empty and add exercises.' },
+  { Icon: Dumbbell, title: 'Start a workout', text: 'Start empty and add exercises, or pick a template.' },
   { Icon: CircleCheck, title: 'Tick off each set', text: 'Weights fill in from last time. The rest timer starts on its own.' },
   { Icon: Trophy, title: 'Finish to level up', text: 'Earn XP, records and achievements. Progress shows your graphs.' },
 ]

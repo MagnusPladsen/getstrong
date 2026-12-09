@@ -4,6 +4,8 @@ import {
   archiveTemplate,
   createTemplate,
   createTemplateFromSession,
+  discardUntouchedTemplate,
+  NEW_TEMPLATE_NAME,
   duplicateTemplate,
   listTemplates,
   updateTemplate,
@@ -162,4 +164,18 @@ test('should keep supersets with fresh ids and dissolve lone ones when saving a 
 
 test('should reject saving a missing workout as a template', async () => {
   await expect(createTemplateFromSession(db, 'missing')).rejects.toThrow('Workout not found')
+})
+
+describe('discardUntouchedTemplate', () => {
+  it('should archive a new template that was left empty and unnamed', async () => {
+    const template = await createTemplate(db, NEW_TEMPLATE_NAME)
+    await discardUntouchedTemplate(db, template.id)
+    expect(await listTemplates(db)).toEqual([])
+  })
+
+  it('should keep a new template once it has a name of its own', async () => {
+    const template = await createTemplate(db, 'Leg day')
+    await discardUntouchedTemplate(db, template.id)
+    expect((await listTemplates(db)).map((item) => item.name)).toEqual(['Leg day'])
+  })
 })

@@ -75,6 +75,16 @@ export async function archiveTemplate(db: GetStrongDb, id: string): Promise<void
   await db.templates.update(id, { archived: true, updatedAt: Date.now() })
 }
 
+export const NEW_TEMPLATE_NAME = 'New template'
+
+/** Archives a template that was created but never named or given exercises. */
+export async function discardUntouchedTemplate(db: GetStrongDb, id: string): Promise<void> {
+  const template = await db.templates.get(id)
+  if (!template || template.archived || template.isDefault) return
+  if (template.name !== NEW_TEMPLATE_NAME || template.exercises.length > 0) return
+  await archiveTemplate(db, id)
+}
+
 export function createTemplateFromSession(db: GetStrongDb, sessionId: string): Promise<Template> {
   return db.transaction('rw', [db.sessions, db.sessionExercises, db.sets, db.templates], async () => {
     const { session, entries } = await loadSessionPlan(db, sessionId)
