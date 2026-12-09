@@ -109,6 +109,16 @@ describe('buildPrefilledSet', () => {
 })
 
 describe('formatPrevious', () => {
+  it.each([
+    ['weight_reps', { weightKg: 115, reps: 8 }, 'kg', '115 kg × 8'],
+    ['weight_reps', { weightKg: 100, reps: 5 }, 'lb', '220.46 lb × 5'],
+    ['bodyweight_reps', { weightKg: 10, reps: 6 }, 'kg', '+10 kg × 6'],
+  ] as const)('should add the unit to %s sets when asked', (setType, values, unit, expected) => {
+    const set = { id: 's', sessionId: 'x', sessionExerciseId: 'y', exerciseId: 'z', order: 0, done: true, ...values }
+    expect(formatPrevious(set, setType, unit, { isShowingUnit: true })).toBe(expected)
+  })
+
+
   it('returns an em dash for no set', () => {
     expect(formatPrevious(undefined, 'weight_reps', 'kg')).toBe('—')
   })

@@ -106,7 +106,7 @@ test('detail page edits a set value and saves the comment', async () => {
 test('should show a finished workout read-only until Edit workout is pressed', async () => {
   const id = await seedFinished('Push Day', Date.now())
   renderAt(`/history/${id}`)
-  expect(await screen.findByText('100 × 5')).toBeInTheDocument()
+  expect(await screen.findByText('100 kg × 5')).toBeInTheDocument()
   expect(screen.queryByLabelText('Workout comment')).not.toBeInTheDocument()
 })
 

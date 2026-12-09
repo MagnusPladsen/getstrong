@@ -107,21 +107,27 @@ function formatNumber(value: number): string {
   return String(value)
 }
 
-function formatWeight(weightKg: number, unit: WeightUnit): string {
-  return formatNumber(kgToDisplay(weightKg, unit))
+interface FormatOptions {
+  /** Adds "kg" or "lb" after weights, for places without a unit column. */
+  isShowingUnit?: boolean
 }
 
-function formatWeightReps(set: SetEntry, unit: WeightUnit): string {
-  const weight = set.weightKg === undefined ? undefined : formatWeight(set.weightKg, unit)
+function formatWeight(weightKg: number, unit: WeightUnit, options: FormatOptions = {}): string {
+  const weight = formatNumber(kgToDisplay(weightKg, unit))
+  return options.isShowingUnit ? `${weight} ${unit}` : weight
+}
+
+function formatWeightReps(set: SetEntry, unit: WeightUnit, options: FormatOptions): string {
+  const weight = set.weightKg === undefined ? undefined : formatWeight(set.weightKg, unit, options)
   if (weight !== undefined && set.reps !== undefined) return `${weight} ${TIMES} ${set.reps}`
   if (weight !== undefined) return weight
   return set.reps === undefined ? NO_PREVIOUS : `${TIMES} ${set.reps}`
 }
 
-function formatBodyweight(set: SetEntry, unit: WeightUnit): string {
+function formatBodyweight(set: SetEntry, unit: WeightUnit, options: FormatOptions): string {
   if (set.reps === undefined) return NO_PREVIOUS
   if (set.weightKg === undefined || set.weightKg <= 0) return `${TIMES} ${set.reps}`
-  return `+${formatWeight(set.weightKg, unit)} ${TIMES} ${set.reps}`
+  return `+${formatWeight(set.weightKg, unit, options)} ${TIMES} ${set.reps}`
 }
 
 function formatDistanceTime(set: SetEntry): string {
@@ -131,25 +137,25 @@ function formatDistanceTime(set: SetEntry): string {
   return parts.length === 0 ? NO_PREVIOUS : parts.join(` ${SEPARATOR} `)
 }
 
-function formatWeightDistance(set: SetEntry, unit: WeightUnit): string {
+function formatWeightDistance(set: SetEntry, unit: WeightUnit, options: FormatOptions): string {
   const parts: string[] = []
-  if (set.weightKg !== undefined) parts.push(formatWeight(set.weightKg, unit))
+  if (set.weightKg !== undefined) parts.push(formatWeight(set.weightKg, unit, options))
   if (set.distanceM !== undefined) parts.push(`${set.distanceM} m`)
   return parts.length === 0 ? NO_PREVIOUS : parts.join(` ${TIMES} `)
 }
 
-export function formatPrevious(set: SetEntry | undefined, setType: SetType, unit: WeightUnit): string {
+export function formatPrevious(set: SetEntry | undefined, setType: SetType, unit: WeightUnit, options: FormatOptions = {}): string {
   if (!set) return NO_PREVIOUS
   switch (setType) {
     case 'weight_reps':
-      return formatWeightReps(set, unit)
+      return formatWeightReps(set, unit, options)
     case 'bodyweight_reps':
-      return formatBodyweight(set, unit)
+      return formatBodyweight(set, unit, options)
     case 'time':
       return set.durationSec === undefined ? NO_PREVIOUS : formatDuration(set.durationSec)
     case 'distance_time':
       return formatDistanceTime(set)
     case 'weight_distance':
-      return formatWeightDistance(set, unit)
+      return formatWeightDistance(set, unit, options)
   }
 }

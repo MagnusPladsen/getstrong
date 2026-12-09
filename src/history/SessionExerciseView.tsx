@@ -34,7 +34,7 @@ export function SessionExerciseView({ sessionExercise, exercise, sets, unit, sho
           {doneSets.map((set, index) => (
             <li key={set.id} className="flex items-center gap-3 text-sm">
               <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-secondary text-xs font-bold tabular-nums">{badges[index]}</span>
-              <span className="tabular-nums">{formatPrevious(set, exercise.setType, unit)}</span>
+              <span className="tabular-nums">{formatPrevious(set, exercise.setType, unit, { isShowingUnit: true })}</span>
               {showRpe && set.rpe !== undefined && <span className="ml-auto text-xs text-muted-foreground">RPE {set.rpe}</span>}
             </li>
           ))}
