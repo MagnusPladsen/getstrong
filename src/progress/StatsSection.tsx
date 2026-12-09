@@ -108,7 +108,7 @@ function RangePicker({ range, onChange }: { range: StatsRange; onChange: (range:
           type="button"
           aria-pressed={option === range}
           onClick={() => onChange(option)}
-          className={cn('min-h-11 rounded-full text-sm font-medium', option === range && 'bg-primary text-primary-foreground')}
+          className={cn('min-h-11 rounded-full text-sm font-medium', option === range ? 'bg-primary/15 text-primary' : 'text-muted-foreground')}
         >
           {STATS_RANGE_LABELS[option]}
         </button>

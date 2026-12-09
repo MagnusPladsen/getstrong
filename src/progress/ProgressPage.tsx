@@ -62,7 +62,7 @@ function ProgressTabs({ selected, onSelect }: { selected: ProgressTab; onSelect:
           aria-selected={tab.key === selected}
           aria-controls="progress-panel"
           onClick={() => onSelect(tab.key)}
-          className={cn('min-h-11 rounded-full text-sm font-semibold', tab.key === selected ? 'bg-primary text-primary-foreground' : 'text-muted-foreground')}
+          className={cn('min-h-11 rounded-full text-sm font-semibold', tab.key === selected ? 'bg-secondary text-foreground' : 'text-muted-foreground')}
         >
           {tab.label}
         </button>
