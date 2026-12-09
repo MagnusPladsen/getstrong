@@ -96,11 +96,33 @@ test('detail page deletes the workout after confirmation and returns to history'
 test('detail page edits a set value and saves the comment', async () => {
   const id = await seedFinished('Push Day', Date.now())
   renderAt(`/history/${id}`)
-  expect(await screen.findByRole('heading', { name: 'Push Day' })).toBeInTheDocument()
+  await userEvent.click(await screen.findByRole('button', { name: 'Edit workout' }))
 
   await userEvent.type(screen.getByLabelText('Workout comment'), 'Felt strong')
   await userEvent.tab()
   await waitFor(async () => expect((await db.sessions.get(id))?.comment).toBe('Felt strong'))
+})
+
+test('should show a finished workout read-only until Edit workout is pressed', async () => {
+  const id = await seedFinished('Push Day', Date.now())
+  renderAt(`/history/${id}`)
+  expect(await screen.findByText('100 × 5')).toBeInTheDocument()
+  expect(screen.queryByLabelText('Workout comment')).not.toBeInTheDocument()
+})
+
+test('should show the muscles a finished workout trained', async () => {
+  const id = await seedFinished('Push Day', Date.now())
+  renderAt(`/history/${id}`)
+  expect(await screen.findByRole('region', { name: 'Muscles worked' })).toHaveTextContent('Chest · 1 set')
+})
+
+test('should leave edit mode when Done is pressed', async () => {
+  const user = userEvent.setup()
+  const id = await seedFinished('Push Day', Date.now())
+  renderAt(`/history/${id}`)
+  await user.click(await screen.findByRole('button', { name: 'Edit workout' }))
+  await user.click(screen.getByRole('button', { name: 'Done editing' }))
+  expect(screen.getByRole('button', { name: 'Edit workout' })).toBeInTheDocument()
 })
 
 test('detail page saves the workout as a template and opens it in the editor', async () => {
@@ -148,7 +170,8 @@ test('should rename a finished workout from its detail page', async () => {
   const user = userEvent.setup()
   const sessionId = await seedFinished('Push', Date.now() - 60 * MINUTE_MS)
   renderAt(`/history/${sessionId}`)
-  await user.click(await screen.findByRole('button', { name: 'Edit name, date and duration' }))
+  await user.click(await screen.findByRole('button', { name: 'Edit workout' }))
+  await user.click(screen.getByRole('button', { name: 'Edit name, date and duration' }))
   const form = screen.getByRole('form', { name: 'Edit workout' })
   await user.clear(within(form).getByRole('textbox', { name: 'Name' }))
   await user.type(within(form).getByRole('textbox', { name: 'Name' }), 'Heavy Push')
@@ -160,7 +183,8 @@ test('should show an error and stay in edit mode when the duration is zero', asy
   const user = userEvent.setup()
   const sessionId = await seedFinished('Push', Date.now() - 60 * MINUTE_MS)
   renderAt(`/history/${sessionId}`)
-  await user.click(await screen.findByRole('button', { name: 'Edit name, date and duration' }))
+  await user.click(await screen.findByRole('button', { name: 'Edit workout' }))
+  await user.click(screen.getByRole('button', { name: 'Edit name, date and duration' }))
   const minutes = screen.getByRole('spinbutton', { name: 'Minutes' })
   await user.clear(minutes)
   await user.type(minutes, '0')

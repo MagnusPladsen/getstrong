@@ -41,6 +41,11 @@ function renderEditor() {
   )
 }
 
+test('should show the muscles a template trains', async () => {
+  renderEditor()
+  expect(await screen.findByRole('region', { name: 'Muscles worked' })).toHaveTextContent('Shoulders · 3 sets')
+})
+
 test('adds an exercise through the picker, changes sets and reorders', async () => {
   const user = userEvent.setup()
   renderEditor()

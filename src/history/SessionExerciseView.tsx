@@ -1,0 +1,45 @@
+import { Link } from 'react-router'
+import type { Exercise, SessionExercise, SetEntry } from '@/db/types'
+import type { WeightUnit } from '@/lib/units'
+import { formatPrevious } from '@/session/prefill'
+import { buildSetBadges } from '@/session/set-kind'
+
+interface SessionExerciseViewProps {
+  sessionExercise: SessionExercise
+  exercise: Exercise
+  sets: SetEntry[]
+  unit: WeightUnit
+  showRpe: boolean
+  supersetLabel?: string
+}
+
+/** Read-only card for one exercise of a finished workout: its done sets and note. */
+export function SessionExerciseView({ sessionExercise, exercise, sets, unit, showRpe, supersetLabel }: SessionExerciseViewProps) {
+  const doneSets = sets.filter((set) => set.done)
+  const badges = buildSetBadges(doneSets)
+  const note = sessionExercise.note?.trim()
+  return (
+    <section aria-label={exercise.name} className="flex flex-col gap-2 rounded-2xl bg-card p-4">
+      <div className="flex items-baseline justify-between gap-2">
+        <Link to={`/exercises/${exercise.id}`} className="font-semibold hover:underline">
+          {exercise.name}
+        </Link>
+        {supersetLabel && <span className="shrink-0 text-xs font-medium text-muted-foreground">{supersetLabel}</span>}
+      </div>
+      {note && <p className="text-sm text-muted-foreground">{note}</p>}
+      {doneSets.length === 0 ? (
+        <p className="text-sm text-muted-foreground">No sets completed</p>
+      ) : (
+        <ol className="flex flex-col gap-1">
+          {doneSets.map((set, index) => (
+            <li key={set.id} className="flex items-center gap-3 text-sm">
+              <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-secondary text-xs font-bold tabular-nums">{badges[index]}</span>
+              <span className="tabular-nums">{formatPrevious(set, exercise.setType, unit)}</span>
+              {showRpe && set.rpe !== undefined && <span className="ml-auto text-xs text-muted-foreground">RPE {set.rpe}</span>}
+            </li>
+          ))}
+        </ol>
+      )}
+    </section>
+  )
+}

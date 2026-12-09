@@ -30,6 +30,14 @@ export function countMuscleSets(sets: SetEntry[], exercises: Map<string, Exercis
   return [...totals].map(([muscle, count]) => ({ muscle, sets: count })).sort((a, b) => b.sets - a.sets)
 }
 
+/** Sets per muscle a template plans, counting its working sets the same way as finished ones. */
+export function countPlannedMuscleSets(entries: { exerciseId: string; sets: number }[], exercises: Map<string, Exercise>): MuscleSetCount[] {
+  const sets = entries.flatMap((entry, index) =>
+    Array.from({ length: entry.sets }, (_, order): SetEntry => ({ id: `${index}-${order}`, sessionId: '', sessionExerciseId: '', exerciseId: entry.exerciseId, order, done: true })),
+  )
+  return countMuscleSets(sets, exercises)
+}
+
 export async function loadWeeklyMuscleSets(db: GetStrongDb, now: number = Date.now()): Promise<MuscleSetCount[]> {
   const weekStart = startOfWeek(now)
   const sets = await db.sets.filter((set) => set.done && (set.completedAt ?? 0) >= weekStart).toArray()

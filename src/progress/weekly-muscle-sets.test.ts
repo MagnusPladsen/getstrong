@@ -1,5 +1,5 @@
 import type { Exercise, SetEntry } from '@/db/types'
-import { countMuscleSets, startOfWeek } from './weekly-muscle-sets'
+import { countMuscleSets, countPlannedMuscleSets, startOfWeek } from './weekly-muscle-sets'
 
 const bench = { id: 'bench', primaryMuscles: ['chest'], secondaryMuscles: ['triceps'] } as Exercise
 const exercises = new Map([[bench.id, bench]])
@@ -19,6 +19,15 @@ describe('countMuscleSets', () => {
 
   it('should leave out warm-ups and sets not done', () => {
     expect(countMuscleSets([set({ kind: 'warmup' }), set({ done: false })], exercises)).toEqual([])
+  })
+})
+
+describe('countPlannedMuscleSets', () => {
+  it('should count each planned working set of a template entry', () => {
+    expect(countPlannedMuscleSets([{ exerciseId: 'bench', sets: 3 }], exercises)).toEqual([
+      { muscle: 'chest', sets: 3 },
+      { muscle: 'triceps', sets: 1.5 },
+    ])
   })
 })
 

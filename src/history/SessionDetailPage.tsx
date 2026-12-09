@@ -1,7 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { confirmAction } from '@/lib/confirm-action'
 import { describeDeletionImpact, loadSessionDeletionImpact } from '@/xp/deletion-impact'
-import { CopyPlus, Pencil, RotateCcw, Share2 } from 'lucide-react'
+import { CalendarClock, Check, CopyPlus, Pencil, RotateCcw, Share2 } from 'lucide-react'
 import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router'
 import { db } from '@/db/db'
@@ -24,6 +24,10 @@ import { createTemplateFromSession } from '@/templates/template-repo'
 import { formatDurationMinutes, formatSessionDay, formatVolume } from './format-session'
 import { BackButton } from '@/components/BackButton'
 import { EditSessionForm } from './EditSessionForm'
+import { SessionExerciseView } from './SessionExerciseView'
+import { MuscleSummarySection } from '@/finish/MuscleSummarySection'
+import { countMuscleSets } from '@/progress/weekly-muscle-sets'
+import { cn } from '@/lib/utils'
 import { buildWorkoutSummary } from './workout-summary'
 import { shareText, type ShareOutcome } from '@/lib/share-text'
 import { NotFoundMessage } from '@/components/NotFoundMessage'
@@ -70,7 +74,8 @@ export default function SessionDetailPage() {
   const { sessionId = '' } = useParams()
   const navigate = useNavigate()
   const loaded = useLiveQuery(() => loadSession(sessionId), [sessionId])
-  const [isEditing, setIsEditing] = useState(false)
+  const [isEditingDetails, setIsEditingDetails] = useState(false)
+  const [isEditMode, setIsEditMode] = useState(false)
   const [shareMessage, setShareMessage] = useState<string | undefined>()
   if (loaded === undefined) return null
   if (loaded.status !== 'finished') return <NotFound isActive={loaded.status === 'active'} />
@@ -113,8 +118,8 @@ export default function SessionDetailPage() {
   return (
     <main className="mx-auto flex max-w-xl flex-col gap-4 p-4 lg:max-w-2xl">
       <BackButton fallback="/history" label="History" />
-      {isEditing ? (
-        <EditSessionForm session={session} onDone={() => setIsEditing(false)} />
+      {isEditingDetails ? (
+        <EditSessionForm session={session} onDone={() => setIsEditingDetails(false)} />
       ) : (
         <header className="flex items-start gap-3">
           <div className="flex flex-1 flex-col gap-1">
@@ -132,32 +137,65 @@ export default function SessionDetailPage() {
           >
             <Share2 aria-hidden="true" className="size-4" />
           </button>
+          {isEditMode && (
+            <button
+              type="button"
+              aria-label="Edit name, date and duration"
+              onClick={() => setIsEditingDetails(true)}
+              className="flex size-11 shrink-0 items-center justify-center rounded-full border border-border"
+            >
+              <CalendarClock aria-hidden="true" className="size-4" />
+            </button>
+          )}
           <button
             type="button"
-            aria-label="Edit name, date and duration"
-            onClick={() => setIsEditing(true)}
-            className="flex size-11 shrink-0 items-center justify-center rounded-full border border-border"
+            aria-label={isEditMode ? 'Done editing' : 'Edit workout'}
+            onClick={() => setIsEditMode((current) => !current)}
+            className={cn(
+              'flex size-11 shrink-0 items-center justify-center rounded-full border',
+              isEditMode ? 'border-primary bg-primary text-primary-foreground' : 'border-border',
+            )}
           >
-            <Pencil aria-hidden="true" className="size-4" />
+            {isEditMode ? <Check aria-hidden="true" className="size-4" /> : <Pencil aria-hidden="true" className="size-4" />}
           </button>
         </header>
       )}
       {shareMessage && <p role="status" className="text-sm text-muted-foreground">{shareMessage}</p>}
       <PersonalRecordsSection entries={records} unit={unit} />
-      {detail.exercises.map((entry) => (
-        <ExerciseCard
-          key={entry.sessionExercise.id}
-          sessionExercise={entry.sessionExercise}
-          exercise={entry.exercise}
-          sets={entry.sets}
-          previousSets={[]}
-          stickyNote=""
-          unit={unit}
-          showRpe={showRpe}
-          supersetLabel={supersetLabels.get(entry.sessionExercise.id)}
-        />
-      ))}
-      <SessionCommentField session={session} />
+      {isEditMode ? (
+        <>
+          {detail.exercises.map((entry) => (
+            <ExerciseCard
+              key={entry.sessionExercise.id}
+              sessionExercise={entry.sessionExercise}
+              exercise={entry.exercise}
+              sets={entry.sets}
+              previousSets={[]}
+              stickyNote=""
+              unit={unit}
+              showRpe={showRpe}
+              supersetLabel={supersetLabels.get(entry.sessionExercise.id)}
+            />
+          ))}
+          <SessionCommentField session={session} />
+        </>
+      ) : (
+        <>
+          {detail.exercises.map((entry) => (
+            <SessionExerciseView
+              key={entry.sessionExercise.id}
+              sessionExercise={entry.sessionExercise}
+              exercise={entry.exercise}
+              sets={entry.sets}
+              unit={unit}
+              showRpe={showRpe}
+              supersetLabel={supersetLabels.get(entry.sessionExercise.id)}
+            />
+          ))}
+          {session.comment?.trim() && <p className="whitespace-pre-line rounded-2xl bg-card p-4 text-sm">{session.comment.trim()}</p>}
+        </>
+      )}
+      <MuscleSummarySection counts={countMuscleSets(detail.exercises.flatMap((entry) => entry.sets), new Map(detail.exercises.map((entry) => [entry.exercise.id, entry.exercise])))} />
       <div className="grid grid-cols-2 gap-2">
         <button
           type="button"

@@ -5,6 +5,8 @@ import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router'
 import { db, newId } from '@/db/db'
 import type { Exercise, Muscle, Template } from '@/db/types'
+import { MuscleSummarySection } from '@/finish/MuscleSummarySection'
+import { countPlannedMuscleSets } from '@/progress/weekly-muscle-sets'
 import ExercisePicker from '@/session/ExercisePicker'
 import { defaultSetPlan } from '@/session/prefill'
 import { dropLoneSupersets, labelSupersets, leaveEntrySuperset, linkEntryWithNext } from '@/session/superset'
@@ -159,6 +161,7 @@ function TemplateEditor({ template }: EditorProps) {
         ))}
       </ul>
       <button type="button" onClick={() => setIsPickerOpen(true)} className="min-h-11 rounded-lg bg-primary px-4 font-medium text-primary-foreground">Add exercise</button>
+      <MuscleSummarySection counts={countPlannedMuscleSets(template.exercises, exercisesById)} />
       <button type="button" onClick={duplicate} className="min-h-11 rounded-lg border border-border px-4">Duplicate</button>
       <button type="button" onClick={archive} className="min-h-11 rounded-lg border border-border px-4">Archive template</button>
       {isPickerOpen && <ExercisePicker onPick={addExercise} onClose={() => setIsPickerOpen(false)} />}
