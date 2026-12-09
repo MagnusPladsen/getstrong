@@ -1,11 +1,16 @@
 import { newId, type GetStrongDb } from '@/db/db'
 import type { Exercise, MuscleGroup, SessionExercise, SetEntry, SetType } from '@/db/types'
+import { mergeExercises } from '@/db/exercise-sync'
+import { matchExercise, normalizeName, type ExerciseMatch } from './exercise-matching'
 import type { ImportedExercise, ImportedSet, ImportedWorkout } from './imported-workout'
 
 export interface ImportResult {
   workouts: number
   skipped: number
   newExercises: number
+  /** Custom exercises from an earlier import that were merged into the exercise now chosen. */
+  relinkedExercises: number
+  relinkedWorkouts: number
 }
 
 const GROUP_KEYWORDS: [MuscleGroup, RegExp][] = [
@@ -19,30 +24,6 @@ const GROUP_KEYWORDS: [MuscleGroup, RegExp][] = [
 ]
 
 const EQUIPMENT_WORDS = ['barbell', 'dumbbell', 'cable', 'machine', 'kettlebell']
-
-function normalizeName(name: string): string {
-  return name.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim()
-}
-
-function sortedWords(name: string): string {
-  return normalizeName(name).split(' ').sort().join(' ')
-}
-
-/** "Bench Press (Barbell)" → ["Bench Press (Barbell)", "Barbell Bench Press", "Bench Press"]. */
-function candidateNames(name: string): string[] {
-  const match = /^(.*?)\s*\(([^)]+)\)\s*$/.exec(name)
-  return match ? [name, `${match[2]} ${match[1]}`, match[1]] : [name]
-}
-
-function findExercise(exercises: Exercise[], name: string): Exercise | undefined {
-  for (const candidate of candidateNames(name)) {
-    const exact = exercises.find((exercise) => normalizeName(exercise.name) === normalizeName(candidate))
-    if (exact) return exact
-    const reordered = exercises.find((exercise) => sortedWords(exercise.name) === sortedWords(candidate))
-    if (reordered) return reordered
-  }
-  return undefined
-}
 
 export function inferSetType(sets: ImportedSet[]): SetType {
   const has = (key: keyof ImportedSet) => sets.some((set) => set[key] !== undefined && set[key] !== 0)
@@ -95,53 +76,146 @@ function buildSets(imported: ImportedExercise, sessionExercise: SessionExercise,
   }))
 }
 
-async function resolveExercise(db: GetStrongDb, exercises: Exercise[], imported: ImportedExercise): Promise<{ exercise: Exercise; isNew: boolean }> {
-  const found = findExercise(exercises, imported.name)
-  if (found) return { exercise: found, isNew: false }
-  const exercise = buildCustomExercise(imported)
-  await db.exercises.add(exercise)
-  exercises.push(exercise)
-  return { exercise, isNew: true }
+/** Picks which exercise an imported name links to: "new" or an exercise id. */
+export const NEW_EXERCISE = 'new'
+
+export interface ImportOptions {
+  /** Imported exercise name → exercise id, or NEW_EXERCISE. Names left out use the automatic match. */
+  choices: Readonly<Record<string, string>>
+  isAddingWorkouts: boolean
+  isRelinkingEarlierImports: boolean
+  isKeepingNotes: boolean
 }
 
-/** Saves one workout as a finished session and returns how many exercises it had to create. */
-async function addWorkout(db: GetStrongDb, workout: ImportedWorkout, exercises: Exercise[]): Promise<number> {
-  const sessionId = newId()
-  await db.sessions.add({ id: sessionId, name: workout.name, startedAt: workout.startedAt, endedAt: workout.endedAt, comment: workout.comment })
-  const supersetIds = new Map<string, string>()
-  let newExercises = 0
-  for (const [order, imported] of workout.exercises.entries()) {
-    const { exercise, isNew } = await resolveExercise(db, exercises, imported)
-    if (isNew) newExercises += 1
-    const supersetId = imported.supersetKey ? (supersetIds.get(imported.supersetKey) ?? newId()) : undefined
-    if (imported.supersetKey && supersetId) supersetIds.set(imported.supersetKey, supersetId)
-    const sessionExercise: SessionExercise = { id: newId(), sessionId, exerciseId: exercise.id, order, note: imported.note, supersetId }
-    await db.sessionExercises.add(sessionExercise)
-    await db.sets.bulkAdd(buildSets(imported, sessionExercise, workout.endedAt))
-  }
-  return newExercises
+export interface ImportedExerciseSummary {
+  name: string
+  workoutCount: number
+  match: ExerciseMatch
+  /** A custom exercise an earlier import created under this same name. */
+  earlierImportId?: string
+}
+
+export interface ImportPlan {
+  newWorkoutCount: number
+  existingWorkoutCount: number
+  exercises: ImportedExerciseSummary[]
 }
 
 function workoutKey(name: string, startedAt: number): string {
   return `${name}|${Math.floor(startedAt / 60_000)}`
 }
 
-/** Adds imported workouts as finished sessions; skips ones already present (same name and start minute). */
-export function importWorkouts(db: GetStrongDb, workouts: ImportedWorkout[]): Promise<ImportResult> {
-  return db.transaction('rw', [db.sessions, db.sessionExercises, db.sets, db.exercises], async () => {
-    const exercises = (await db.exercises.toArray()).filter((exercise) => !exercise.archived)
+function summarizeExercises(workouts: ImportedWorkout[], exercises: Exercise[]): ImportedExerciseSummary[] {
+  const counts = new Map<string, number>()
+  for (const workout of workouts) for (const name of new Set(workout.exercises.map((entry) => entry.name))) counts.set(name, (counts.get(name) ?? 0) + 1)
+  return [...counts].map(([name, workoutCount]) => ({
+    name,
+    workoutCount,
+    match: matchExercise(name, exercises),
+    earlierImportId: exercises.find((exercise) => exercise.isCustom && !exercise.archived && normalizeName(exercise.name) === normalizeName(name))?.id,
+  }))
+}
+
+/** What an import would do, for the person to review before anything is saved. */
+export async function planImport(db: GetStrongDb, workouts: ImportedWorkout[]): Promise<ImportPlan> {
+  const existing = new Set((await db.sessions.toArray()).map((session) => workoutKey(session.name, session.startedAt)))
+  const existingWorkoutCount = workouts.filter((workout) => existing.has(workoutKey(workout.name, workout.startedAt))).length
+  return {
+    newWorkoutCount: workouts.length - existingWorkoutCount,
+    existingWorkoutCount,
+    exercises: summarizeExercises(workouts, await db.exercises.toArray()),
+  }
+}
+
+export function automaticChoice(summary: ImportedExerciseSummary): string {
+  return summary.match.exerciseId ?? summary.earlierImportId ?? NEW_EXERCISE
+}
+
+/** Imported name → the exercise id it links to; brand-new exercises are created when first used. */
+class ExerciseLinker {
+  private readonly linked = new Map<string, string>()
+  private readonly db: GetStrongDb
+  private readonly summaries: Map<string, ImportedExerciseSummary>
+  private readonly choices: Readonly<Record<string, string>>
+  newExercises = 0
+
+  constructor(db: GetStrongDb, summaries: Map<string, ImportedExerciseSummary>, choices: Readonly<Record<string, string>>) {
+    this.db = db
+    this.summaries = summaries
+    this.choices = choices
+  }
+
+  chosenId(name: string): string {
+    const summary = this.summaries.get(name)
+    const choice = this.choices[name] ?? (summary ? automaticChoice(summary) : NEW_EXERCISE)
+    return choice === NEW_EXERCISE ? (summary?.earlierImportId ?? NEW_EXERCISE) : choice
+  }
+
+  async idFor(imported: ImportedExercise): Promise<string> {
+    const known = this.linked.get(imported.name)
+    if (known) return known
+    let id = this.chosenId(imported.name)
+    if (id === NEW_EXERCISE) {
+      const exercise = buildCustomExercise(imported)
+      await this.db.exercises.add(exercise)
+      this.newExercises += 1
+      id = exercise.id
+    }
+    this.linked.set(imported.name, id)
+    return id
+  }
+}
+
+/** Saves one workout as a finished session. */
+async function addWorkout(db: GetStrongDb, workout: ImportedWorkout, linker: ExerciseLinker, isKeepingNotes: boolean): Promise<void> {
+  const sessionId = newId()
+  await db.sessions.add({ id: sessionId, name: workout.name, startedAt: workout.startedAt, endedAt: workout.endedAt, comment: isKeepingNotes ? workout.comment : '' })
+  const supersetIds = new Map<string, string>()
+  for (const [order, imported] of workout.exercises.entries()) {
+    const exerciseId = await linker.idFor(imported)
+    const supersetId = imported.supersetKey ? (supersetIds.get(imported.supersetKey) ?? newId()) : undefined
+    if (imported.supersetKey && supersetId) supersetIds.set(imported.supersetKey, supersetId)
+    const note = isKeepingNotes ? imported.note : ''
+    const sessionExercise: SessionExercise = { id: newId(), sessionId, exerciseId, order, note, supersetId }
+    await db.sessionExercises.add(sessionExercise)
+    await db.sets.bulkAdd(buildSets(imported, sessionExercise, workout.endedAt))
+  }
+}
+
+/** Moves workouts off custom exercises an earlier import created, onto the exercise now chosen for that name. */
+async function relinkEarlierImports(db: GetStrongDb, summaries: ImportedExerciseSummary[], linker: ExerciseLinker): Promise<Pick<ImportResult, 'relinkedExercises' | 'relinkedWorkouts'>> {
+  const merges: Record<string, string> = {}
+  for (const summary of summaries) {
+    const target = linker.chosenId(summary.name)
+    if (summary.earlierImportId && target !== NEW_EXERCISE && target !== summary.earlierImportId) merges[summary.earlierImportId] = target
+  }
+  const entries = await db.sessionExercises.where('exerciseId').anyOf(Object.keys(merges)).toArray()
+  await mergeExercises(db, merges)
+  return { relinkedExercises: Object.keys(merges).length, relinkedWorkouts: new Set(entries.map((entry) => entry.sessionId)).size }
+}
+
+const DEFAULT_OPTIONS: ImportOptions = { choices: {}, isAddingWorkouts: true, isRelinkingEarlierImports: true, isKeepingNotes: true }
+
+/** Adds imported workouts as finished sessions, skipping ones already present (same name and start minute). */
+export function importWorkouts(db: GetStrongDb, workouts: ImportedWorkout[], options: ImportOptions = DEFAULT_OPTIONS): Promise<ImportResult> {
+  const tables = [db.sessions, db.sessionExercises, db.sets, db.exercises, db.templates, db.stickyNotes, db.settings]
+  return db.transaction('rw', tables, async () => {
+    const exercises = await db.exercises.toArray()
+    const summaries = summarizeExercises(workouts, exercises)
+    const linker = new ExerciseLinker(db, new Map(summaries.map((summary) => [summary.name, summary])), options.choices)
+    const relinked = options.isRelinkingEarlierImports ? await relinkEarlierImports(db, summaries, linker) : { relinkedExercises: 0, relinkedWorkouts: 0 }
     const existing = new Set((await db.sessions.toArray()).map((session) => workoutKey(session.name, session.startedAt)))
-    const result: ImportResult = { workouts: 0, skipped: 0, newExercises: 0 }
+    const result: ImportResult = { workouts: 0, skipped: 0, newExercises: 0, ...relinked }
     for (const workout of workouts) {
       const key = workoutKey(workout.name, workout.startedAt)
-      if (existing.has(key)) {
-        result.skipped += 1
-        continue
+      if (existing.has(key)) result.skipped += 1
+      else if (options.isAddingWorkouts) {
+        existing.add(key)
+        await addWorkout(db, workout, linker, options.isKeepingNotes)
+        result.workouts += 1
       }
-      existing.add(key)
-      result.newExercises += await addWorkout(db, workout, exercises)
-      result.workouts += 1
     }
+    result.newExercises = linker.newExercises
     return result
   })
 }

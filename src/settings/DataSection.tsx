@@ -7,6 +7,7 @@ import { cn } from '@/lib/utils'
 import { useAuth } from '@/sync/use-auth'
 import { exportData, importData, saveBackup } from './backup'
 import { exportWorkoutCsv } from './csv-export'
+import { ImportOutcome } from './ImportReviewDialog'
 import { getSetting } from './settings-repo'
 
 const SIGNED_OUT_STORAGE: Record<PersistenceStatus, string> = {
@@ -45,6 +46,7 @@ export default function DataSection({ actionButtonClass }: { actionButtonClass: 
   const auth = useAuth()
   const isSignedIn = auth.status === 'signedIn'
   const [message, setMessage] = useState<{ text: string; isError: boolean } | null>(null)
+  const [outcome, setOutcome] = useState<{ lines?: string[]; error?: string } | null>(null)
 
   async function handleFile(event: ChangeEvent<HTMLInputElement>) {
     const input = event.target
@@ -60,9 +62,9 @@ export default function DataSection({ actionButtonClass }: { actionButtonClass: 
     if (!isConfirmed) return
     try {
       const counts = await importData(db, json)
-      setMessage({ text: `Imported ${counts.sessions} workouts`, isError: false })
+      setOutcome({ lines: [`${counts.sessions} ${counts.sessions === 1 ? 'workout' : 'workouts'} restored`, `${counts.exercises} exercises restored`] })
     } catch (error) {
-      setMessage({ text: error instanceof Error ? error.message : 'Import failed', isError: true })
+      setOutcome({ error: error instanceof Error ? error.message : 'Import failed' })
     }
   }
 
@@ -102,6 +104,7 @@ export default function DataSection({ actionButtonClass }: { actionButtonClass: 
         <input type="file" accept="application/json,.json" onChange={(event) => void handleFile(event)} className="sr-only" />
       </label>
       {message && <p role={message.isError ? 'alert' : 'status'}>{message.text}</p>}
+      {outcome && <ImportOutcome lines={outcome.lines} error={outcome.error} onClose={() => setOutcome(null)} />}
     </section>
   )
 }

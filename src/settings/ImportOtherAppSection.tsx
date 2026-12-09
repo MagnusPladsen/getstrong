@@ -1,11 +1,13 @@
 import { useState, type ChangeEvent } from 'react'
 import { db } from '@/db/db'
 import { parseHevyCsv } from '@/import/hevy-csv'
-import { importWorkouts, type ImportResult } from '@/import/import-workouts'
+import { importWorkouts, planImport, type ImportOptions, type ImportPlan, type ImportResult } from '@/import/import-workouts'
 import type { ImportedWorkout, ImportSource } from '@/import/imported-workout'
 import { parseStrongCsv } from '@/import/strong-csv'
 import type { WeightUnit } from '@/lib/units'
 import { cn } from '@/lib/utils'
+import { ImportOutcome, ImportReview } from './ImportReviewDialog'
+import { resultLines } from './import-result-lines'
 import { getSetting } from './settings-repo'
 
 const SOURCES: { value: ImportSource; label: string; hint: string }[] = [
@@ -18,16 +20,19 @@ async function parseExport(source: ImportSource, text: string): Promise<Imported
   return parseStrongCsv(text, await getSetting<WeightUnit>(db, 'unit', 'kg'))
 }
 
-function describeResult({ workouts, skipped, newExercises }: ImportResult): string {
-  const parts = [`Imported ${workouts} ${workouts === 1 ? 'workout' : 'workouts'}`]
-  if (skipped > 0) parts.push(`skipped ${skipped} already here`)
-  if (newExercises > 0) parts.push(`added ${newExercises} new ${newExercises === 1 ? 'exercise' : 'exercises'}`)
-  return `${parts.join(', ')}.`
+type ImportStep =
+  | { kind: 'idle' }
+  | { kind: 'review'; workouts: ImportedWorkout[]; plan: ImportPlan }
+  | { kind: 'done'; result: ImportResult }
+  | { kind: 'failed'; error: string }
+
+function errorText(error: unknown): string {
+  return error instanceof Error ? error.message : 'Import failed'
 }
 
 export default function ImportOtherAppSection({ actionButtonClass }: { actionButtonClass: string }) {
   const [source, setSource] = useState<ImportSource>('strong')
-  const [message, setMessage] = useState<{ text: string; isError: boolean } | null>(null)
+  const [step, setStep] = useState<ImportStep>({ kind: 'idle' })
   const selected = SOURCES.find((entry) => entry.value === source) ?? SOURCES[0]
 
   async function handleFile(event: ChangeEvent<HTMLInputElement>) {
@@ -35,15 +40,24 @@ export default function ImportOtherAppSection({ actionButtonClass }: { actionBut
     const file = input.files?.[0]
     input.value = ''
     if (!file) return
-    setMessage(null)
     try {
       const workouts = await parseExport(source, await file.text())
       if (workouts.length === 0) throw new Error('No workouts found in this file.')
-      setMessage({ text: describeResult(await importWorkouts(db, workouts)), isError: false })
+      setStep({ kind: 'review', workouts, plan: await planImport(db, workouts) })
     } catch (error) {
-      setMessage({ text: error instanceof Error ? error.message : 'Import failed', isError: true })
+      setStep({ kind: 'failed', error: errorText(error) })
     }
   }
+
+  async function handleImport(workouts: ImportedWorkout[], options: ImportOptions) {
+    try {
+      setStep({ kind: 'done', result: await importWorkouts(db, workouts, options) })
+    } catch (error) {
+      setStep({ kind: 'failed', error: errorText(error) })
+    }
+  }
+
+  const close = () => setStep({ kind: 'idle' })
 
   return (
     <div className="flex flex-col gap-2">
@@ -61,12 +75,22 @@ export default function ImportOtherAppSection({ actionButtonClass }: { actionBut
           ))}
         </select>
       </label>
-      <p className="text-sm text-muted-foreground">{selected.hint} Your current data stays; workouts already here are skipped.</p>
+      <p className="text-sm text-muted-foreground">{selected.hint} You review the exercises before anything is saved.</p>
       <label className={cn(actionButtonClass, 'cursor-pointer')}>
         Choose {selected.label} CSV
         <input type="file" accept="text/csv,.csv" onChange={(event) => void handleFile(event)} className="sr-only" />
       </label>
-      {message && <p role={message.isError ? 'alert' : 'status'}>{message.text}</p>}
+      {step.kind === 'review' && (
+        <ImportReview
+          sourceLabel={selected.label}
+          workoutTotal={step.workouts.length}
+          plan={step.plan}
+          onImport={(options) => void handleImport(step.workouts, options)}
+          onCancel={close}
+        />
+      )}
+      {step.kind === 'done' && <ImportOutcome lines={resultLines(step.result)} onClose={close} />}
+      {step.kind === 'failed' && <ImportOutcome error={step.error} onClose={close} />}
     </div>
   )
 }

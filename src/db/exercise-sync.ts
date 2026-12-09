@@ -26,10 +26,6 @@ export const EXERCISE_MERGES: Readonly<Record<string, string>> = {
   'Barbell_Step_Ups': 'Dumbbell_Step_Ups',
 }
 
-function mergedId(exerciseId: string): string {
-  return EXERCISE_MERGES[exerciseId] ?? exerciseId
-}
-
 async function mergeStickyNotes(db: GetStrongDb, fromId: string, toId: string): Promise<void> {
   const from = await db.stickyNotes.get(fromId)
   if (!from) return
@@ -39,15 +35,18 @@ async function mergeStickyNotes(db: GetStrongDb, fromId: string, toId: string): 
   await db.stickyNotes.delete(fromId)
 }
 
-async function remapFavorites(db: GetStrongDb): Promise<void> {
+async function remapFavorites(db: GetStrongDb, mergedId: (id: string) => string): Promise<void> {
   const row = await db.settings.get(FAVORITES_SETTING)
   if (!Array.isArray(row?.value)) return
   const ids = row.value.filter((id): id is string => typeof id === 'string').map(mergedId)
   await db.settings.put({ key: FAVORITES_SETTING, value: [...new Set(ids)] })
 }
 
-export async function applyExerciseMerges(db: GetStrongDb): Promise<void> {
-  const fromIds = Object.keys(EXERCISE_MERGES)
+/** Moves every set, workout entry, template entry, sticky note and favourite from each key exercise to its value, then deletes the key exercises. */
+export async function mergeExercises(db: GetStrongDb, merges: Readonly<Record<string, string>>): Promise<void> {
+  const fromIds = Object.keys(merges)
+  if (fromIds.length === 0) return
+  const mergedId = (exerciseId: string) => merges[exerciseId] ?? exerciseId
   await db.sets.where('exerciseId').anyOf(fromIds).modify((set) => {
     set.exerciseId = mergedId(set.exerciseId)
   })
@@ -57,9 +56,13 @@ export async function applyExerciseMerges(db: GetStrongDb): Promise<void> {
   await db.templates.toCollection().modify((template) => {
     template.exercises = template.exercises.map((entry) => ({ ...entry, exerciseId: mergedId(entry.exerciseId) }))
   })
-  for (const fromId of fromIds) await mergeStickyNotes(db, fromId, EXERCISE_MERGES[fromId])
-  await remapFavorites(db)
+  for (const fromId of fromIds) await mergeStickyNotes(db, fromId, merges[fromId])
+  await remapFavorites(db, mergedId)
   await db.exercises.bulkDelete(fromIds)
+}
+
+export function applyExerciseMerges(db: GetStrongDb): Promise<void> {
+  return mergeExercises(db, EXERCISE_MERGES)
 }
 
 const LEGACY_DEFAULT_TEMPLATES: Readonly<Record<string, string[]>> = {

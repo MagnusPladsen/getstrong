@@ -2,7 +2,7 @@ import { createDb, type GetStrongDb } from '@/db/db'
 import type { Exercise } from '@/db/types'
 import { parseCsv } from './csv-parse'
 import { parseHevyCsv } from './hevy-csv'
-import { guessGroup, importWorkouts, inferSetType } from './import-workouts'
+import { guessGroup, importWorkouts, inferSetType, NEW_EXERCISE, planImport } from './import-workouts'
 import { parseStrongCsv, parseStrongDurationSec } from './strong-csv'
 
 const STRONG_CLASSIC = `Date,Workout Name,Duration,Exercise Name,Set Order,Weight,Reps,Distance,Seconds,Notes,Workout Notes,RPE
@@ -146,12 +146,97 @@ describe('importWorkouts', () => {
   it('should skip workouts that were imported before', async () => {
     const workouts = parseStrongCsv(STRONG_CLASSIC, 'kg')
     await importWorkouts(db, workouts)
-    expect(await importWorkouts(db, workouts)).toEqual({ workouts: 0, skipped: 1, newExercises: 0 })
+    expect(await importWorkouts(db, workouts)).toEqual({ workouts: 0, skipped: 1, newExercises: 0, relinkedExercises: 0, relinkedWorkouts: 0 })
   })
 
   it('should link Hevy supersets with one shared id', async () => {
     await importWorkouts(db, parseHevyCsv(HEVY))
     const supersetIds = (await db.sessionExercises.toArray()).map((row) => row.supersetId)
     expect(new Set(supersetIds).size).toBe(1)
+  })
+
+  async function addEarlierImport(name: string): Promise<void> {
+    await db.exercises.add({ ...bench, id: 'earlier-custom', name, isCustom: true })
+    await db.sessions.add({ id: 'old-session', name: 'Push, heavy', startedAt: 1, endedAt: 2, comment: '' })
+    await db.sessionExercises.add({ id: 'old-entry', sessionId: 'old-session', exerciseId: 'earlier-custom', order: 0, note: '' })
+    await db.sets.add({ id: 'old-set', sessionId: 'old-session', sessionExerciseId: 'old-entry', exerciseId: 'earlier-custom', order: 0, done: true })
+  }
+
+  it('should move workouts from an exercise an earlier import created onto the matched app exercise', async () => {
+    await addEarlierImport('Bench Press (Barbell)')
+    const result = await importWorkouts(db, parseStrongCsv(STRONG_CLASSIC, 'kg'))
+    expect([result.relinkedExercises, result.relinkedWorkouts, (await db.sets.get('old-set'))?.exerciseId, await db.exercises.get('earlier-custom')]).toEqual([
+      1,
+      1,
+      'bench',
+      undefined,
+    ])
+  })
+
+  it('should link an imported exercise to the one the person picked', async () => {
+    await importWorkouts(db, parseStrongCsv(STRONG_CLASSIC, 'kg'), {
+      choices: { 'Bench Press (Barbell)': 'bench', Plank: 'bench' },
+      isAddingWorkouts: true,
+      isRelinkingEarlierImports: true,
+      isKeepingNotes: true,
+    })
+    expect(await db.exercises.count()).toBe(1)
+  })
+
+  it('should reuse the earlier imported exercise instead of a duplicate when the person picks new', async () => {
+    await addEarlierImport('Plank')
+    await importWorkouts(db, parseStrongCsv(STRONG_CLASSIC, 'kg'), {
+      choices: { 'Bench Press (Barbell)': 'bench', Plank: NEW_EXERCISE },
+      isAddingWorkouts: true,
+      isRelinkingEarlierImports: true,
+      isKeepingNotes: true,
+    })
+    expect((await db.exercises.toArray()).filter((exercise) => exercise.name === 'Plank')).toHaveLength(1)
+  })
+
+  it('should only relink earlier imports when adding workouts is turned off', async () => {
+    const result = await importWorkouts(db, parseStrongCsv(STRONG_CLASSIC, 'kg'), {
+      choices: {},
+      isAddingWorkouts: false,
+      isRelinkingEarlierImports: true,
+      isKeepingNotes: true,
+    })
+    expect([result.workouts, await db.sessions.count()]).toEqual([0, 0])
+  })
+
+  it('should leave out notes when the person turns them off', async () => {
+    await importWorkouts(db, parseStrongCsv(STRONG_CLASSIC, 'kg'), {
+      choices: {},
+      isAddingWorkouts: true,
+      isRelinkingEarlierImports: true,
+      isKeepingNotes: false,
+    })
+    expect((await db.sessions.toArray())[0].comment).toBe('')
+  })
+})
+
+describe('planImport', () => {
+  let db: GetStrongDb
+
+  beforeEach(async () => {
+    db = createDb(`plan-${crypto.randomUUID()}`)
+    await db.exercises.add({ id: 'bench', name: 'Barbell Bench Press', group: 'chest', equipment: 'barbell', primaryMuscles: [], secondaryMuscles: [], instructions: [], setType: 'weight_reps', isCustom: false, archived: false })
+  })
+
+  afterEach(() => db.close())
+
+  it('should list each imported exercise once with how many workouts use it and its match', async () => {
+    const plan = await planImport(db, parseStrongCsv(STRONG_CLASSIC, 'kg'))
+    expect(plan.exercises.map(({ name, workoutCount, match }) => [name, workoutCount, match.exerciseId])).toEqual([
+      ['Bench Press (Barbell)', 1, 'bench'],
+      ['Plank', 1, undefined],
+    ])
+  })
+
+  it('should count workouts already on this device separately from new ones', async () => {
+    const workouts = parseStrongCsv(STRONG_CLASSIC, 'kg')
+    await importWorkouts(db, workouts)
+    const plan = await planImport(db, workouts)
+    expect([plan.newWorkoutCount, plan.existingWorkoutCount]).toEqual([0, 1])
   })
 })

@@ -3,6 +3,8 @@ import userEvent from '@testing-library/user-event'
 import { ConfirmHost } from '@/components/ConfirmHost'
 import { answerConfirm } from '@/test/confirm-dialog'
 import type { AuthState } from '@/sync/use-auth'
+import { db } from '@/db/db'
+import { exportData } from './backup'
 import DataSection from './DataSection'
 
 const auth = vi.hoisted(() => ({ state: { status: 'signedOut' } as AuthState }))
@@ -53,5 +55,20 @@ describe('DataSection', () => {
     await chooseBackupFile(user)
     expect(await screen.findByText('This replaces all workouts on this device.')).toBeInTheDocument()
     await answerConfirm(user, 'cancel')
+  })
+
+  it('should show the result of a restored backup in a dialog', async () => {
+    const user = renderSection()
+    const backup = JSON.stringify(await exportData(db))
+    await user.upload(screen.getByLabelText('Import backup'), new File([backup], 'getstrong-backup.json', { type: 'application/json' }))
+    await answerConfirm(user, 'confirm')
+    expect(await screen.findByRole('dialog', { name: 'Import complete' })).toBeInTheDocument()
+  })
+
+  it('should show a failed restore in a dialog', async () => {
+    const user = renderSection()
+    await user.upload(screen.getByLabelText('Import backup'), new File(['{"nope":1}'], 'other.json', { type: 'application/json' }))
+    await answerConfirm(user, 'confirm')
+    expect(await screen.findByRole('dialog', { name: 'Import failed' })).toBeInTheDocument()
   })
 })
