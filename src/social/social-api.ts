@@ -1,0 +1,124 @@
+import type { GetStrongDb } from '@/db/db'
+import { getSupabase } from '@/sync/supabase-client'
+import { buildProfileSnapshot, parseProfileSnapshot, type ProfileSnapshot } from './profile-snapshot'
+
+export const USERNAME_PATTERN = /^[a-z0-9_]{3,20}$/
+
+export interface MyProfile {
+  username: string
+  isPublic: boolean
+}
+
+export interface PublicProfile {
+  username: string
+  snapshot: ProfileSnapshot
+  updatedAt: string
+}
+
+export interface Friend {
+  id: string
+  username: string
+  status: 'pending' | 'accepted'
+  isIncoming: boolean
+  snapshot?: ProfileSnapshot
+}
+
+function requireClient() {
+  const client = getSupabase()
+  if (!client) throw new Error('Sign-in is not available in this build.')
+  return client
+}
+
+async function currentUserId(): Promise<string | undefined> {
+  const { data } = await requireClient().auth.getSession()
+  return data.session?.user.id
+}
+
+export function publicProfileUrl(username: string): string {
+  return `${window.location.origin}/u/${username}`
+}
+
+export async function getMyProfile(): Promise<MyProfile | null> {
+  const { data, error } = await requireClient().from('public_profiles').select('username, is_public').maybeSingle()
+  if (error) throw new Error(error.message)
+  return data ? { username: data.username as string, isPublic: data.is_public as boolean } : null
+}
+
+/** Creates or updates the signed-in person's profile, publishing a fresh snapshot. */
+export async function saveMyProfile(db: GetStrongDb, profile: MyProfile): Promise<void> {
+  const username = profile.username.trim().toLowerCase()
+  if (!USERNAME_PATTERN.test(username)) throw new Error('Use 3–20 letters, numbers or _.')
+  const userId = await currentUserId()
+  if (!userId) throw new Error('Sign in first.')
+  const snapshot = await buildProfileSnapshot(db)
+  const { error } = await requireClient()
+    .from('public_profiles')
+    .upsert({ user_id: userId, username, is_public: profile.isPublic, snapshot, updated_at: new Date().toISOString() })
+  if (error) throw new Error(error.code === '23505' ? 'That username is taken.' : error.message)
+}
+
+/** Refreshes the published snapshot after a sync; does nothing without a public profile. */
+export async function publishSnapshotIfPublic(db: GetStrongDb): Promise<void> {
+  const client = getSupabase()
+  const userId = client ? await currentUserId() : undefined
+  if (!client || !userId) return
+  const snapshot = await buildProfileSnapshot(db)
+  await client
+    .from('public_profiles')
+    .update({ snapshot, updated_at: new Date().toISOString() })
+    .eq('user_id', userId)
+    .eq('is_public', true)
+}
+
+export async function getPublicProfile(username: string): Promise<PublicProfile | null> {
+  const { data, error } = await requireClient().rpc('get_public_profile', { p_username: username })
+  if (error) throw new Error(error.message)
+  const row = (data as { username: string; snapshot: unknown; updated_at: string }[] | null)?.[0]
+  const snapshot = row ? parseProfileSnapshot(row.snapshot) : undefined
+  return row && snapshot ? { username: row.username, snapshot, updatedAt: row.updated_at } : null
+}
+
+export async function sendFriendRequest(username: string): Promise<'pending' | 'accepted'> {
+  const { data, error } = await requireClient().rpc('send_friend_request', { p_username: username.trim() })
+  if (error) throw new Error(error.message)
+  return data === 'accepted' ? 'accepted' : 'pending'
+}
+
+export async function acceptFriendRequest(id: string): Promise<void> {
+  const { error } = await requireClient().rpc('accept_friend_request', { p_id: id })
+  if (error) throw new Error(error.message)
+}
+
+/** Declines, cancels or unfriends. */
+export async function removeFriendship(id: string): Promise<void> {
+  const { error } = await requireClient().from('friendships').delete().eq('id', id)
+  if (error) throw new Error(error.message)
+}
+
+interface FriendRow {
+  id: string
+  username: string
+  status: string
+  is_incoming: boolean
+  snapshot: unknown
+}
+
+export async function listFriends(): Promise<Friend[]> {
+  const { data, error } = await requireClient().rpc('list_friends')
+  if (error) throw new Error(error.message)
+  return ((data as FriendRow[] | null) ?? []).map((row) => ({
+    id: row.id,
+    username: row.username,
+    status: row.status === 'accepted' ? 'accepted' : 'pending',
+    isIncoming: row.is_incoming,
+    snapshot: parseProfileSnapshot(row.snapshot),
+  }))
+}
+
+/** Accepted friends with a public profile, most recently active first. */
+export function friendsByLatestWorkout(friends: Friend[]): (Friend & { snapshot: ProfileSnapshot })[] {
+  const latest = (friend: { snapshot: ProfileSnapshot }) => friend.snapshot.recentWorkouts[0]?.startedAt ?? 0
+  return friends
+    .filter((friend): friend is Friend & { snapshot: ProfileSnapshot } => friend.status === 'accepted' && friend.snapshot !== undefined)
+    .sort((first, second) => latest(second) - latest(first))
+}

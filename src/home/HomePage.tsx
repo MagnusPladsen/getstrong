@@ -14,6 +14,7 @@ import { getActiveSession } from '@/session/session-repo'
 import { useStartWorkout } from '@/session/use-start-workout'
 import { listTemplates } from '@/templates/template-repo'
 import { useXpProfile } from '@/xp/load-xp'
+import { FriendActivityCard } from '@/social/FriendActivityCard'
 import { StartTips } from './StartTips'
 import { WhatsNewBanner } from './WhatsNewBanner'
 import { greetingFor, pickRecentTemplates } from './home-data'
@@ -130,6 +131,7 @@ export default function HomePage() {
       />
       <ProteinTodayCard placement="home" />
       <WeekCard />
+      <FriendActivityCard />
       <StartTips />
       {community && <PopularExercises items={community.exercises} />}
       <QuoteCard seed={today} />

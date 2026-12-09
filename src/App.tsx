@@ -33,6 +33,9 @@ const FinishPage = lazy(() => import('@/finish/FinishPage'))
 const SettingsPage = lazy(() => import('@/settings/SettingsPage'))
 const TemplateEditorPage = lazy(() => import('@/templates/TemplateEditorPage'))
 const TemplatesPage = lazy(() => import('@/templates/TemplatesPage'))
+const PublicProfilePage = lazy(() => import('@/social/PublicProfilePage'))
+const FriendsPage = lazy(() => import('@/social/FriendsPage'))
+const FriendActivityPage = lazy(() => import('@/social/FriendActivityPage'))
 
 export default function App() {
   useSync()
@@ -69,6 +72,9 @@ export default function App() {
             <Route path="/profile/lifted" element={<LiftedPage />} />
             <Route path="/profile/records" element={<RecordsPage />} />
             <Route path="/settings" element={<SettingsPage />} />
+            <Route path="/u/:username" element={<PublicProfilePage />} />
+            <Route path="/friends" element={<FriendsPage />} />
+            <Route path="/friends/:username" element={<FriendActivityPage />} />
           </Routes>
         </Suspense>
         <ConfirmHost />

@@ -1,5 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { BookOpen, Calculator, CalendarCheck, ChevronRight, Flame, Settings, Share2 } from 'lucide-react'
+import { BookOpen, Calculator, CalendarCheck, ChevronRight, Flame, Settings, Share2, Users } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { db } from '@/db/db'
@@ -12,6 +12,8 @@ import { loadXpInput, useXpProfile } from '@/xp/load-xp'
 import { dayNumber, type XpProfile } from '@/xp/xp-engine'
 import { closestAchievements, formatLifted, goalFromAchievement, type UpNextGoal } from './xp-format'
 import { buildWeekRecap } from './week-recap'
+import { getMyProfile, publicProfileUrl } from '@/social/social-api'
+import { useAuth } from '@/sync/use-auth'
 import { WeekRecapCard } from './WeekRecapCard'
 import { AchievementBadge, LevelRing, UpNextRail, XpBar } from './xp-parts'
 
@@ -19,6 +21,7 @@ const LINK_GROUPS = [
   {
     title: 'You',
     links: [
+      { to: '/friends', label: 'Friends', description: 'Friend activity and requests', Icon: Users },
       { to: '/journal', label: 'Journal', description: 'Mood, sleep, bodyweight and food', Icon: BookOpen },
       { to: '/protein', label: 'Protein calculator', description: 'How much protein you need each day', Icon: Calculator },
     ],
@@ -193,13 +196,16 @@ export default function ProfilePage() {
   const profile = useXpProfile()
   const unit = useLiveQuery(() => getSetting<WeightUnit>(db, 'unit', 'kg'), [])
   const [shareMessage, setShareMessage] = useState<string>()
+  const auth = useAuth()
   const [now] = useState(() => Date.now())
   const recap = useLiveQuery(async () => (profile ? buildWeekRecap((await loadXpInput(db, now)).workouts, profile, now) : undefined), [profile, now])
   if (!profile || !unit) return null
 
   async function handleShare() {
     if (!profile || !unit) return
-    const outcome = await shareText('My GetStrong profile', profileSummary(profile, unit))
+    const mine = auth.status === 'signedIn' ? await getMyProfile().catch(() => null) : null
+    const text = mine?.isPublic ? publicProfileUrl(mine.username) : profileSummary(profile, unit)
+    const outcome = await shareText('My GetStrong profile', text)
     setShareMessage(outcome === 'copied' ? 'Profile copied. Paste it anywhere.' : outcome === 'failed' ? 'Couldn’t share your profile.' : undefined)
   }
 
@@ -225,7 +231,7 @@ export default function ProfilePage() {
         <WeekBars bars={weeklyBars(profile, now)} goal={profile.weeklyGoal} />
       </Link>
       <AchievementsPreview profile={profile} />
-      <button type="button" onClick={() => void handleShare()} className="flex min-h-12 items-center justify-center gap-2 rounded-xl bg-primary font-semibold text-primary-foreground">
+      <button type="button" onClick={() => void handleShare()} className="flex min-h-12 items-center justify-center gap-2 rounded-xl border border-primary font-semibold text-primary">
         <Share2 aria-hidden="true" className="size-5" />
         Share profile
       </button>

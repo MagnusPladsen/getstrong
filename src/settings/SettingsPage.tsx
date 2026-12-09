@@ -8,6 +8,7 @@ import { cn } from '@/lib/utils'
 import { THEMES, type ThemeName } from '@/theme/themes'
 import { useTheme } from '@/theme/use-theme'
 import AccountSection from './AccountSection'
+import { PublicProfileSection } from './PublicProfileSection'
 import DataSection from './DataSection'
 import ImportOtherAppSection from './ImportOtherAppSection'
 import InstallAppSection from './InstallAppSection'
@@ -197,6 +198,9 @@ export default function SettingsPage() {
       <JumpLinks />
       <SettingsGroup id="account">
         <AccountSection />
+        <Section title="Public profile">
+          <PublicProfileSection />
+        </Section>
         <Section title="Community">
           <SwitchRow
             label="Share my training in community stats"

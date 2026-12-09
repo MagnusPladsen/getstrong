@@ -5,6 +5,7 @@ import { getSupabase } from './supabase-client'
 import { createSupabaseRemote } from './supabase-remote'
 import { PULL_CURSOR_KEY, queueEverythingForUpload, syncNow, UPLOADED_USER_KEY } from './sync-engine'
 import { useAuth } from './use-auth'
+import { publishSnapshotIfPublic } from '@/social/social-api'
 
 const SYNC_INTERVAL_MS = 5 * 60_000
 const LAST_SYNCED_KEY = 'lastSyncedAt'
@@ -40,6 +41,7 @@ async function runSync(userId: string): Promise<void> {
   try {
     await prepareForUser(userId)
     await syncNow(db, createSupabaseRemote(supabase))
+    await publishSnapshotIfPublic(db)
     await db.syncState.bulkPut([{ key: LAST_SYNCED_KEY, value: Date.now() }])
     await db.syncState.delete(LAST_ERROR_KEY)
   } catch (error) {
