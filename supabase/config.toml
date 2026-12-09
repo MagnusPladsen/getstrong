@@ -242,7 +242,7 @@ host = "smtp.resend.com"
 port = 465
 user = "resend"
 pass = "env(RESEND_API_KEY)"
-admin_email = "login@pladsen.dev"
+admin_email = "getstrong@pladsen.dev"
 sender_name = "GetStrong"
 
 [auth.email.template.magic_link]
@@ -428,3 +428,11 @@ enabled = true
 # formatted with uppercase keywords, indent 2, max width 180, trailing commas,
 # and column/key alignment. Set to "null" to emit raw, unformatted SQL.
 # format_options = "{\"keywordCase\":\"upper\",\"indent\":2,\"maxWidth\":180,\"commaStyle\":\"trailing\"}"
+
+[functions.send-feedback]
+# Anyone may send feedback, signed in or not; the function checks the token itself.
+verify_jwt = false
+
+[functions.forward-email]
+# Called by Resend; the function checks the webhook signature itself.
+verify_jwt = false

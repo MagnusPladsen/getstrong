@@ -3,6 +3,7 @@ import { Link } from 'react-router'
 import { HELP_ARTICLES } from './help-content'
 import { HelplineList } from './HelplineList'
 import { BackButton } from '@/components/BackButton'
+import { CONTACT_EMAIL } from '@/lib/contact'
 
 export default function HelpPage() {
   return (
@@ -25,6 +26,13 @@ export default function HelpPage() {
           </li>
         ))}
       </ul>
+      <Link to="/feedback" className="flex min-h-14 items-center justify-between gap-3 rounded-xl bg-card p-4">
+        <span className="flex flex-col">
+          <span className="font-medium">Didn’t find your answer?</span>
+          <span className="text-sm text-muted-foreground">Report a bug or ask for a feature, or email {CONTACT_EMAIL}</span>
+        </span>
+        <ChevronRight aria-hidden="true" className="size-5 shrink-0 text-muted-foreground" />
+      </Link>
       <HelplineList />
     </main>
   )
