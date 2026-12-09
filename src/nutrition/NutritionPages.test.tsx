@@ -60,3 +60,56 @@ test('should offer both a journal note and food logging on the journal page', as
   expect(await screen.findByRole('link', { name: 'Journal note' })).toBeInTheDocument()
   expect(screen.getByRole('link', { name: 'Log food' })).toBeInTheDocument()
 })
+
+test('should link to weekly protein history from the journal', async () => {
+  renderAt('/journal')
+  expect(await screen.findByRole('link', { name: 'Weekly protein history ›' })).toHaveAttribute('href', '/protein/history')
+})
+
+function food(id: string, proteinG: number) {
+  return { id, kind: 'food' as const, proteinG, loggedAt: 0 }
+}
+
+test('should show how much protein is left when logging food', async () => {
+  const today = toDateKey(new Date())
+  await db.settings.put({ key: 'proteinTarget', value: { goal: 'muscle', bodyweightKg: 80 } })
+  await db.journal.put({ date: today, notes: '', updatedAt: 0, foods: [food('a', 50)] })
+  renderAt(`/journal/${today}/food`)
+  expect(await screen.findByText('80 g to go')).toBeInTheDocument()
+})
+
+test('should send someone without a target to set their bodyweight when logging food', async () => {
+  renderAt(`/journal/${toDateKey(new Date())}/food`)
+  expect(await screen.findByRole('link', { name: 'Set your bodyweight to see how much you need' })).toHaveAttribute('href', '/protein')
+})
+
+test('should show today’s protein and a Log food link on the calculator', async () => {
+  const today = toDateKey(new Date())
+  await db.settings.put({ key: 'proteinTarget', value: { goal: 'muscle', bodyweightKg: 80 } })
+  await db.journal.put({ date: today, notes: '', updatedAt: 0, foods: [food('a', 30)] })
+  renderAt('/protein')
+  expect(await screen.findByText('30 of 130 g protein')).toBeInTheDocument()
+  expect(screen.getByRole('link', { name: 'Log food' })).toHaveAttribute('href', `/journal/${today}/food`)
+})
+
+test('should step back a week in protein history and not past the current week', async () => {
+  const user = userEvent.setup()
+  await db.journal.put({ date: '2026-01-05', notes: '', updatedAt: 0, foods: [food('a', 40)] })
+  renderAt('/protein/history')
+  expect(await screen.findByRole('heading', { name: 'Protein history' })).toBeInTheDocument()
+  expect(screen.getByRole('button', { name: 'Next week' })).toBeDisabled()
+  await user.click(screen.getByRole('button', { name: 'Previous week' }))
+  expect(screen.getByText('Last week')).toBeInTheDocument()
+})
+
+test('should list journal entries one week at a time', async () => {
+  const user = userEvent.setup()
+  const today = toDateKey(new Date())
+  await db.journal.put({ date: today, notes: 'Felt strong', updatedAt: 0 })
+  await db.journal.put({ date: '2026-01-05', notes: 'Old note', updatedAt: 0 })
+  renderAt('/journal')
+  expect(await screen.findByRole('heading', { name: 'History' })).toBeInTheDocument()
+  expect(screen.getAllByRole('link').some((link) => link.getAttribute('href') === '/journal/2026-01-05')).toBe(false)
+  await user.click(screen.getByRole('button', { name: 'Previous week' }))
+  expect(screen.getByText('Nothing logged this week.')).toBeInTheDocument()
+})

@@ -9,6 +9,7 @@ export interface WhatsNewItem {
  * rotates through the newest WHATS_NEW_COUNT, one per visit.
  */
 export const WHATS_NEW: WhatsNewItem[] = [
+  { id: 'protein-history', text: 'See protein left for the day and step through your protein and journal history week by week.', to: '/protein/history' },
   { id: 'friends', text: 'Make a public profile, add friends and see what they train.', to: '/friends' },
   { id: 'home-tab', text: 'A new Home tab for your day, with Start and History together under Workout.', to: '/workout' },
   { id: 'pinned-lifts', text: 'Pin the lifts you care about to the top of Progress.', to: '/progress?tab=exercises' },

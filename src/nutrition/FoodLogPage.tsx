@@ -10,6 +10,7 @@ import { addFoodLog, isDateKey } from '@/journal/journal-repo'
 import { parseNumberInput } from '@/lib/parse-number'
 import { cn } from '@/lib/utils'
 import { FOOD_KIND_INFO } from './food-kinds'
+import { ProteinStatus } from './ProteinStatus'
 
 const inputClass = 'min-h-11 w-full rounded-lg border border-border bg-card px-3'
 
@@ -106,6 +107,7 @@ export default function FoodLogPage() {
       <BackButton fallback="/journal" label="Journal" />
       <h1 className="text-2xl font-bold">Log food</h1>
       <p className="-mt-2 text-muted-foreground">{formatJournalDay(date)}</p>
+      <ProteinStatus date={date} />
       <FoodLogForm date={date} />
     </main>
   )

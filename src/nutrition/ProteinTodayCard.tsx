@@ -66,6 +66,11 @@ export function ProteinTodayCard({ placement }: ProteinTodayCardProps) {
           <div className="h-full rounded-full bg-primary transition-[width] duration-300" style={{ width: `${percent}%` }} />
         </div>
       )}
+      {placement !== 'home' && (
+        <Link to="/protein/history" className="flex min-h-11 items-center text-sm font-semibold text-primary">
+          Weekly protein history ›
+        </Link>
+      )}
     </section>
   )
 }

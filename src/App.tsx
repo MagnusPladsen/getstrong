@@ -22,6 +22,7 @@ const JournalEntryPage = lazy(() => import('@/journal/JournalEntryPage'))
 const JournalPage = lazy(() => import('@/journal/JournalPage'))
 const FoodLogPage = lazy(() => import('@/nutrition/FoodLogPage'))
 const ProteinPage = lazy(() => import('@/nutrition/ProteinPage'))
+const ProteinHistoryPage = lazy(() => import('@/nutrition/ProteinHistoryPage'))
 const ProgressPage = lazy(() => import('@/progress/ProgressPage'))
 const AchievementPage = lazy(() => import('@/profile/AchievementPage'))
 const AchievementsPage = lazy(() => import('@/profile/AchievementsPage'))
@@ -63,6 +64,7 @@ export default function App() {
             <Route path="/journal/:date" element={<JournalEntryPage />} />
             <Route path="/journal/:date/food" element={<FoodLogPage />} />
             <Route path="/protein" element={<ProteinPage />} />
+            <Route path="/protein/history" element={<ProteinHistoryPage />} />
             <Route path="/progress" element={<ProgressPage />} />
             <Route path="/profile" element={<ProfilePage />} />
             <Route path="/profile/level" element={<LevelPage />} />

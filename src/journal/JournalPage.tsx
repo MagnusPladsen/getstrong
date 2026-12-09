@@ -1,6 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { ChevronRight, NotebookPen, Utensils } from 'lucide-react'
-import { Link } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
 import { db } from '@/db/db'
 import type { WeightUnit } from '@/lib/units'
 import { getSetting } from '@/settings/settings-repo'
@@ -10,12 +10,58 @@ import { listJournalEntries } from './journal-repo'
 import { BackButton } from '@/components/BackButton'
 import { FoodLogList } from '@/nutrition/FoodLogList'
 import { ProteinTodayCard } from '@/nutrition/ProteinTodayCard'
+import { WeekSelector } from '@/components/WeekSelector'
+import { isDateKey } from './journal-repo'
+import { shiftWeek, weekStartKey } from '@/lib/weeks'
+import type { JournalEntry } from '@/db/types'
 
 async function loadJournal() {
   return {
     entries: await listJournalEntries(db),
     unit: await getSetting<WeightUnit>(db, 'unit', 'kg'),
   }
+}
+
+function JournalHistory({ entries, unit, today }: { entries: JournalEntry[]; unit: WeightUnit; today: string }) {
+  const [params, setParams] = useSearchParams()
+  const latestWeekStart = weekStartKey(today)
+  const requested = params.get('week') ?? ''
+  const weekStart = isDateKey(requested) && requested <= latestWeekStart ? weekStartKey(requested) : latestWeekStart
+  const oldest = entries.reduce((earliest, entry) => (entry.date < earliest ? entry.date : earliest), today)
+  const weekEnd = shiftWeek(weekStart, 1)
+  const weekEntries = entries.filter((entry) => entry.date >= weekStart && entry.date < weekEnd)
+
+  return (
+    <section aria-labelledby="journal-history-heading" className="flex flex-col gap-3">
+      <h2 id="journal-history-heading" className="text-lg font-semibold">History</h2>
+      <WeekSelector
+        weekStart={weekStart}
+        latestWeekStart={latestWeekStart}
+        earliestWeekStart={weekStartKey(oldest)}
+        onChange={(next) => setParams({ week: next }, { replace: true })}
+      />
+      {weekEntries.length === 0 ? (
+        <p className="text-muted-foreground">Nothing logged this week.</p>
+      ) : (
+        <ul className="flex flex-col">
+          {weekEntries.map((entry) => (
+            <li key={entry.date}>
+              <Link
+                to={`/journal/${entry.date}`}
+                className="flex min-h-14 items-center justify-between gap-3 border-b border-border py-2"
+              >
+                <span className="flex min-w-0 flex-col">
+                  <span className="font-medium">{formatJournalDay(entry.date)}</span>
+                  <span className="truncate text-sm text-muted-foreground">{summarizeJournalEntry(entry, unit)}</span>
+                </span>
+                <ChevronRight aria-hidden="true" className="size-5 shrink-0 text-muted-foreground" />
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  )
 }
 
 export default function JournalPage() {
@@ -53,24 +99,7 @@ export default function JournalPage() {
           Track mood, energy, sleep, bodyweight and what you eat to see how they line up with your training.
         </p>
       ) : (
-        <ul className="flex flex-col">
-          {journal.entries.map((entry) => (
-            <li key={entry.date}>
-              <Link
-                to={`/journal/${entry.date}`}
-                className="flex min-h-14 items-center justify-between gap-3 border-b border-border py-2"
-              >
-                <span className="flex min-w-0 flex-col">
-                  <span className="font-medium">{formatJournalDay(entry.date)}</span>
-                  <span className="truncate text-sm text-muted-foreground">
-                    {summarizeJournalEntry(entry, journal.unit)}
-                  </span>
-                </span>
-                <ChevronRight aria-hidden="true" className="size-5 shrink-0 text-muted-foreground" />
-              </Link>
-            </li>
-          ))}
-        </ul>
+        <JournalHistory entries={journal.entries} unit={journal.unit} today={today} />
       )}
     </main>
   )

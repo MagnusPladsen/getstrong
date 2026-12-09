@@ -1,4 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks'
+import { useToday } from '@/lib/use-today'
+import { ProteinStatus } from './ProteinStatus'
 import { hasInAppHistory } from '@/lib/in-app-history'
 import { useState } from 'react'
 import { useNavigate } from 'react-router'
@@ -114,11 +116,13 @@ function ProteinForm({ target, weighInKg, unit }: ProteinFormProps) {
 
 export default function ProteinPage() {
   const data = useLiveQuery(loadProtein, [])
+  const today = useToday()
   if (data === undefined) return null
   return (
     <main className="mx-auto flex max-w-xl flex-col gap-4 p-4">
       <BackButton fallback="/journal" label="Journal" />
       <h1 className="text-2xl font-bold">Protein calculator</h1>
+      <ProteinStatus date={today} hasLogFoodLink />
       <ProteinForm target={data.target} weighInKg={data.weighInKg} unit={data.unit} />
     </main>
   )
