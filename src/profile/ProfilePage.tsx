@@ -1,5 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { BookOpen, ChevronRight, CircleHelp, Flame, LayoutList, Settings, Share2 } from 'lucide-react'
+import { BookOpen, CalendarCheck, ChevronRight, CircleHelp, Flame, LayoutList, Settings, Share2 } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { db } from '@/db/db'
@@ -50,7 +50,7 @@ function upNextGoals(profile: XpProfile): UpNextGoal[] {
   if (left > 0) {
     goals.splice(1, 0, {
       key: 'weekly-goal',
-      icon: `${profile.currentWeekStreak}wk`,
+      Icon: CalendarCheck,
       fill: 'var(--gs-accent)',
       ink: 'var(--gs-on-accent)',
       title: profile.currentWeekStreak > 0 ? 'Keep the streak' : 'Weekly goal',
@@ -171,7 +171,7 @@ function AchievementsPreview({ profile }: { profile: XpProfile }) {
             <li key={state.achievement.id}>
               <Link to={`/profile/achievements/${state.achievement.id}`} className="flex flex-col items-center gap-1.5 rounded-xl py-1">
                 <AchievementBadge state={state} size="sm" />
-                <span className="line-clamp-2 text-[11px] leading-tight text-muted-foreground">{state.achievement.name}</span>
+                <span className="line-clamp-2 min-h-[2lh] text-[11px] leading-tight text-muted-foreground">{state.achievement.name}</span>
               </Link>
             </li>
           ))}

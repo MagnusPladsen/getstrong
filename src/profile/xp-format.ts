@@ -1,4 +1,6 @@
+import type { LucideIcon } from 'lucide-react'
 import { kgToDisplay, type WeightUnit } from '@/lib/units'
+import { achievementIcon } from './achievement-icons'
 import { TIER_INFO } from '@/xp/achievements'
 import type { AchievementState, XpProfile } from '@/xp/xp-engine'
 
@@ -9,7 +11,7 @@ export function achievementLeft(state: AchievementState): string {
 
 export interface UpNextGoal {
   key: string
-  icon: string
+  Icon: LucideIcon
   fill: string
   ink: string
   title: string
@@ -23,7 +25,7 @@ export function goalFromAchievement(state: AchievementState): UpNextGoal {
   const tier = TIER_INFO[state.achievement.tier]
   return {
     key: state.achievement.id,
-    icon: state.achievement.short,
+    Icon: achievementIcon(state.achievement),
     fill: tier.fill,
     ink: tier.ink,
     title: state.achievement.name,

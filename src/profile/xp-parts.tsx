@@ -1,7 +1,8 @@
-import type { ReactNode } from 'react'
+import { createElement, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { BackButton } from '@/components/BackButton'
 import { cn } from '@/lib/utils'
+import { achievementIcon, badgeValue } from './achievement-icons'
 import { TIER_INFO } from '@/xp/achievements'
 import type { AchievementState } from '@/xp/xp-engine'
 import type { UpNextGoal } from './xp-format'
@@ -48,7 +49,11 @@ export function XpBar({ fraction, className }: { fraction: number; className?: s
   )
 }
 
-const BADGE_SIZES = { sm: 'size-12 text-xs', md: 'size-16 text-sm', lg: 'size-28 text-3xl' } as const
+const BADGE_SIZES = {
+  sm: { circle: 'size-12', icon: 'size-5', value: undefined },
+  md: { circle: 'size-16', icon: 'size-6', value: 'text-[11px]' },
+  lg: { circle: 'size-28', icon: 'size-11', value: 'text-lg' },
+} as const
 
 interface AchievementBadgeProps {
   state: AchievementState
@@ -58,6 +63,8 @@ interface AchievementBadgeProps {
 /** Round badge in the tier colour; dashed outline while still locked. */
 export function AchievementBadge({ state, size = 'md' }: AchievementBadgeProps) {
   const tier = TIER_INFO[state.achievement.tier]
+  const sizing = BADGE_SIZES[size]
+  const value = sizing.value ? badgeValue(state.achievement.short) : ''
   const style = state.isEarned
     ? { background: tier.fill, color: tier.ink, boxShadow: size === 'lg' ? `0 0 40px ${tier.fill}66` : undefined }
     : { borderColor: tier.fill, color: tier.fill }
@@ -66,12 +73,13 @@ export function AchievementBadge({ state, size = 'md' }: AchievementBadgeProps) 
       aria-hidden="true"
       style={style}
       className={cn(
-        'mx-auto flex shrink-0 items-center justify-center rounded-full font-display font-bold',
-        BADGE_SIZES[size],
+        'mx-auto flex shrink-0 flex-col items-center justify-center gap-0.5 rounded-full font-display font-bold leading-none',
+        sizing.circle,
         !state.isEarned && 'border-2 border-dashed opacity-75',
       )}
     >
-      {state.achievement.short}
+      {createElement(achievementIcon(state.achievement), { className: sizing.icon, strokeWidth: 2.25 })}
+      {value && <span className={cn('tabular-nums', sizing.value)}>{value}</span>}
     </span>
   )
 }
@@ -88,26 +96,22 @@ export function TierChip({ state }: { state: AchievementState }) {
 export function UpNextRail({ goals, label }: { goals: UpNextGoal[]; label: string }) {
   if (goals.length === 0) return null
   return (
-    <ul aria-label={label} className="-mx-4 flex snap-x gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
+    <ul aria-label={label} className="-mx-4 flex snap-x items-stretch gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none]">
       {goals.map((goal) => (
-        <li key={goal.key} className="shrink-0 snap-start">
-          <Link to={goal.to} className="flex w-40 flex-col gap-2 rounded-2xl bg-card p-3 hover:bg-secondary focus-visible:outline-2 focus-visible:outline-primary">
+        <li key={goal.key} className="flex shrink-0 snap-start">
+          <Link to={goal.to} className="flex w-40 flex-col justify-between gap-2 rounded-2xl bg-card p-3 hover:bg-secondary focus-visible:outline-2 focus-visible:outline-primary">
             <span className="flex items-center gap-2">
-              <span
-                aria-hidden="true"
-                style={{ background: goal.fill, color: goal.ink }}
-                className="flex size-8 shrink-0 items-center justify-center rounded-full font-display text-[11px] font-bold"
-              >
-                {goal.icon}
+              <span aria-hidden="true" style={{ background: goal.fill, color: goal.ink }} className="flex size-8 shrink-0 items-center justify-center rounded-full">
+                <goal.Icon className="size-4" strokeWidth={2.25} />
               </span>
-              <span className="text-sm font-semibold leading-tight">{goal.title}</span>
+              <span className="line-clamp-2 text-sm font-semibold leading-tight">{goal.title}</span>
             </span>
             <span aria-hidden="true" className="block h-1 overflow-hidden rounded-full bg-muted">
               <span className="block h-full rounded-full" style={{ width: `${Math.round(goal.fraction * 100)}%`, background: goal.fill }} />
             </span>
-            <span className="flex justify-between gap-2 text-xs">
-              <span className="text-muted-foreground">{goal.left}</span>
-              <span className="font-bold text-primary">{goal.reward}</span>
+            <span className="flex items-baseline justify-between gap-2 text-xs">
+              <span className="truncate text-muted-foreground">{goal.left}</span>
+              <span className="shrink-0 whitespace-nowrap font-bold text-primary">{goal.reward}</span>
             </span>
           </Link>
         </li>

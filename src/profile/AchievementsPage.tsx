@@ -74,7 +74,7 @@ export default function AchievementsPage() {
             <li key={state.achievement.id}>
               <Link to={`/profile/achievements/${state.achievement.id}`} className="flex flex-col items-center gap-1 rounded-xl p-1 hover:bg-card">
                 <AchievementBadge state={state} />
-                <span className="text-xs font-medium leading-tight">{state.achievement.name}</span>
+                <span className="line-clamp-2 min-h-[2lh] text-xs font-medium leading-tight">{state.achievement.name}</span>
                 <span className="text-[11px] text-muted-foreground">{statusText(state)}</span>
               </Link>
             </li>
