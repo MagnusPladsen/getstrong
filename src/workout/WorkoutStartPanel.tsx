@@ -1,0 +1,73 @@
+import { useLiveQuery } from 'dexie-react-hooks'
+import { Link } from 'react-router'
+import { db } from '@/db/db'
+import { popularTemplateIds } from '@/community/community-stats'
+import { PopularBadge } from '@/community/PopularBadge'
+import { useCommunityStats } from '@/community/use-community-stats'
+import { HowItWorksCard } from '@/home/HowItWorksCard'
+import { pickStartTemplates } from '@/home/start-templates'
+import { useStartWorkout } from '@/session/use-start-workout'
+import { listTemplates } from '@/templates/template-repo'
+import { WorkoutHeader } from './WorkoutTabs'
+
+async function loadStartPanel() {
+  const templates = await listTemplates(db)
+  const sessions = await db.sessions.toArray()
+  return {
+    templates: pickStartTemplates(templates, sessions),
+    templateCount: templates.length,
+    hasWorkouts: sessions.some((session) => session.endedAt !== undefined),
+  }
+}
+
+/** The Workout tab when nothing is running: start empty or from a template. */
+export default function WorkoutStartPanel() {
+  const panel = useLiveQuery(loadStartPanel, [])
+  const { requestStart, openTemplate, dialog } = useStartWorkout()
+  const community = useCommunityStats()
+  if (panel === undefined) return null
+  const popularIds = popularTemplateIds(community ?? null)
+
+  return (
+    <main className="mx-auto flex max-w-xl flex-col gap-6 p-4 lg:max-w-3xl">
+      <WorkoutHeader />
+      {!panel.hasWorkouts && <HowItWorksCard />}
+      <button
+        type="button"
+        onClick={() => requestStart()}
+        className="min-h-14 rounded-xl bg-primary px-4 font-semibold text-primary-foreground"
+      >
+        Start empty workout
+      </button>
+      <section aria-label="Templates" className="flex flex-col gap-2">
+        <div className="flex items-center justify-between">
+          <h2 className="text-lg font-semibold">Templates</h2>
+          <Link to="/templates" className="flex min-h-11 items-center text-sm font-medium text-primary">
+            All templates ({panel.templateCount})
+          </Link>
+        </div>
+        {panel.templates.length === 0 && <p className="text-muted-foreground">No templates yet</p>}
+        <ul className="flex flex-col gap-2 lg:grid lg:grid-cols-2">
+          {panel.templates.map((template) => (
+            <li key={template.id}>
+              <button
+                type="button"
+                onClick={() => openTemplate(template.id)}
+                className="flex min-h-14 w-full items-center justify-between rounded-xl border border-border bg-card px-4 text-left"
+              >
+                <span className="flex items-center gap-2 font-medium">
+                  {template.name}
+                  {popularIds.has(template.id) && <PopularBadge />}
+                </span>
+                <span className="shrink-0 text-sm text-muted-foreground">
+                  {template.exercises.length} {template.exercises.length === 1 ? 'exercise' : 'exercises'}
+                </span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      </section>
+      {dialog}
+    </main>
+  )
+}

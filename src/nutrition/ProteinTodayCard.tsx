@@ -43,7 +43,7 @@ export function ProteinTodayCard({ placement }: ProteinTodayCardProps) {
         {placement !== 'journal' && (
           <Link
             to={`/journal/${today}/food`}
-            className="flex min-h-11 items-center gap-1 rounded-xl bg-primary px-3 text-sm font-semibold text-primary-foreground"
+            className="flex min-h-11 items-center gap-1 rounded-xl border border-primary px-3 text-sm font-semibold text-primary"
           >
             <Plus aria-hidden="true" className="size-4" />
             Log food

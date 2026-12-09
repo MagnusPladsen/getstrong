@@ -181,7 +181,7 @@ test('should show not found for an unknown id and link an active workout to the 
 
   const active = await startSession(db, {})
   renderAt(`/history/${active.id}`)
-  expect(await screen.findByRole('link', { name: 'Go to workout' })).toHaveAttribute('href', '/')
+  expect(await screen.findByRole('link', { name: 'Go to workout' })).toHaveAttribute('href', '/workout')
 })
 
 test('should rename a finished workout from its detail page', async () => {

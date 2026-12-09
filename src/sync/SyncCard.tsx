@@ -33,7 +33,7 @@ export function SyncCard() {
   }
 
   return (
-    <section aria-labelledby="sync-card-title" className="flex flex-col gap-3 rounded-xl border border-primary bg-card p-4">
+    <section aria-labelledby="sync-card-title" className="flex flex-col gap-3 rounded-xl border border-border bg-card p-4">
       <div className="flex items-start gap-3">
         <CloudUpload aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-primary" />
         <div className="flex flex-1 flex-col gap-1">

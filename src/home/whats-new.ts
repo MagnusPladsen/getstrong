@@ -9,6 +9,7 @@ export interface WhatsNewItem {
  * rotates through the newest WHATS_NEW_COUNT, one per visit.
  */
 export const WHATS_NEW: WhatsNewItem[] = [
+  { id: 'home-tab', text: 'A new Home tab for your day, with Start and History together under Workout.', to: '/workout' },
   { id: 'pinned-lifts', text: 'Pin the lifts you care about to the top of Progress.', to: '/progress?tab=exercises' },
   { id: 'community', text: 'Popular exercises and templates from other GetStrong users now show up as more people sync.', to: '/templates' },
   { id: 'protein', text: 'Work out your daily protein and log food and supplements in the journal.', to: '/protein' },

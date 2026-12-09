@@ -1,9 +1,10 @@
-import { ChevronRight } from 'lucide-react'
+import { ChevronRight, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
-import { pickWhatsNew } from './whats-new'
+import { pickWhatsNew, WHATS_NEW } from './whats-new'
 
 const VISIT_KEY = 'getstrong.whatsNewVisit'
+const DISMISSED_KEY = 'getstrong.whatsNewDismissed'
 
 function readVisit(): number {
   try {
@@ -13,30 +14,51 @@ function readVisit(): number {
   }
 }
 
-function saveVisit(visit: number): void {
+function saveItem(key: string, value: string): void {
   try {
-    localStorage.setItem(VISIT_KEY, String(visit))
+    localStorage.setItem(key, value)
   } catch {
     // Storage can be blocked; the banner then always shows the newest item.
+  }
+}
+
+/** Hidden until something newer than the item that was newest when it was dismissed ships. */
+function readIsDismissed(): boolean {
+  try {
+    return localStorage.getItem(DISMISSED_KEY) === WHATS_NEW[0]?.id
+  } catch {
+    return false
   }
 }
 
 /** A small "New" banner on Start that shows a different recent feature on each visit. */
 export function WhatsNewBanner() {
   const [visit] = useState(readVisit)
-  useEffect(() => saveVisit(visit + 1), [visit])
+  const [isDismissed, setIsDismissed] = useState(readIsDismissed)
+  useEffect(() => saveItem(VISIT_KEY, String(visit + 1)), [visit])
   const item = pickWhatsNew(visit)
-  if (!item) return null
+  if (!item || isDismissed) return null
+
+  function handleDismiss() {
+    saveItem(DISMISSED_KEY, WHATS_NEW[0]?.id ?? '')
+    setIsDismissed(true)
+  }
 
   return (
-    <Link
-      to={item.to}
-      aria-label={`New: ${item.text}`}
-      className="flex min-h-11 items-center gap-3 rounded-xl border border-primary/40 bg-primary/10 px-3 py-2 text-sm hover:bg-primary/15"
-    >
-      <span className="shrink-0 rounded-md bg-primary px-1.5 py-0.5 text-xs font-bold uppercase text-primary-foreground">New</span>
-      <span className="flex-1">{item.text}</span>
-      <ChevronRight aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
-    </Link>
+    <div className="flex items-center rounded-xl bg-primary/10 text-sm">
+      <Link to={item.to} aria-label={`New: ${item.text}`} className="flex min-h-11 flex-1 items-center gap-2 py-1.5 pl-3">
+        <span className="shrink-0 rounded-md bg-primary px-1.5 py-0.5 text-[10px] font-bold uppercase text-primary-foreground">New</span>
+        <span className="flex-1">{item.text}</span>
+        <ChevronRight aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
+      </Link>
+      <button
+        type="button"
+        aria-label="Hide what's new"
+        onClick={handleDismiss}
+        className="flex size-11 shrink-0 items-center justify-center rounded-full text-muted-foreground"
+      >
+        <X aria-hidden="true" className="size-4" />
+      </button>
+    </div>
   )
 }

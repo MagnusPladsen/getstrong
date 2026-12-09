@@ -11,7 +11,7 @@ import { getDefaultRest, getExerciseRests, REST_OFF } from '@/rest-timer/rest-op
 import { useRestTimerControls } from '@/rest-timer/rest-timer-context'
 import { getSetting } from '@/settings/settings-repo'
 import { QuoteCard } from '@/motivation/QuoteCard'
-import HomePage from '@/home/HomePage'
+import WorkoutStartPanel from '@/workout/WorkoutStartPanel'
 import ElapsedTimer from './ElapsedTimer'
 import { WaterReminder } from './WaterReminder'
 import { WATER_REMINDER_SETTING } from './water-reminder'
@@ -244,6 +244,6 @@ interface ActiveSessionPageProps {
 export default function ActiveSessionPage({ onSetCompleted }: ActiveSessionPageProps) {
   const workout = useLiveQuery(loadActiveWorkout, [])
   if (workout === undefined) return null
-  if (workout === null) return <HomePage />
+  if (workout === null) return <WorkoutStartPanel />
   return <ActiveWorkoutView workout={workout} onSetCompleted={onSetCompleted} />
 }

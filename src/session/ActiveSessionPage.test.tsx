@@ -299,7 +299,7 @@ test('a rest that finishes after navigating to another tab still alerts', async 
   await db.settings.put({ key: 'activeRest', value: { startedAt, endsAt: startedAt + 800, durationSec: 1 } })
   renderWorkout()
   await screen.findByRole('region', { name: 'Rest timer' })
-  await user.click(screen.getByRole('link', { name: /History/ }))
+  await user.click(within(screen.getByRole('navigation', { name: 'Main' })).getByRole('link', { name: 'Exercises' }))
   expect(screen.queryByRole('button', { name: 'Finish' })).not.toBeInTheDocument()
   await waitFor(() => expect(playRestAlert).toHaveBeenCalledTimes(1), { timeout: 3000 })
 })

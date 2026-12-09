@@ -34,7 +34,7 @@ beforeEach(async () => {
 
 test('should show one empty state with a start link when no workout is finished', async () => {
   renderProgress()
-  expect(await screen.findByRole('link', { name: 'Start a workout' })).toHaveAttribute('href', '/')
+  expect(await screen.findByRole('link', { name: 'Start a workout' })).toHaveAttribute('href', '/workout')
 })
 
 test('should list trained exercises once a workout is finished', async () => {

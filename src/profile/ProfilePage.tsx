@@ -11,7 +11,6 @@ import { getSetting } from '@/settings/settings-repo'
 import { loadXpInput, useXpProfile } from '@/xp/load-xp'
 import { dayNumber, type XpProfile } from '@/xp/xp-engine'
 import { closestAchievements, formatLifted, goalFromAchievement, type UpNextGoal } from './xp-format'
-import { SyncCard } from '@/sync/SyncCard'
 import { buildWeekRecap } from './week-recap'
 import { WeekRecapCard } from './WeekRecapCard'
 import { AchievementBadge, LevelRing, UpNextRail, XpBar } from './xp-parts'
@@ -208,7 +207,6 @@ export default function ProfilePage() {
     <main className="mx-auto flex max-w-xl flex-col gap-4 p-4 lg:max-w-2xl">
       <h1 className="sr-only">Profile</h1>
       <Header profile={profile} />
-      <SyncCard />
       <StreakCard profile={profile} now={now} />
       {recap && <WeekRecapCard recap={recap} unit={unit} />}
       <section className="flex flex-col gap-2">

@@ -63,7 +63,7 @@ function NotFound({ isActive }: { isActive: boolean }) {
   return (
     <NotFoundMessage
       title="Workout not found"
-      backTo={isActive ? '/' : '/history'}
+      backTo={isActive ? '/workout' : '/history'}
       backLabel={isActive ? 'Go to workout' : 'Back to history'}
     >
       {isActive && <p className="text-muted-foreground">This workout is still in progress.</p>}
@@ -103,7 +103,7 @@ export default function SessionDetailPage() {
       return
     }
     await startSession(db, { repeatSessionId: session.id })
-    navigate('/')
+    navigate('/workout')
   }
 
   async function handleShare() {

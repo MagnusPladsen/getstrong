@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react'
-import { Navigate, Route, Routes } from 'react-router'
+import { Route, Routes } from 'react-router'
 import TabBar from '@/components/TabBar'
 import { ConfirmHost } from '@/components/ConfirmHost'
 import { useSync } from '@/sync/use-sync'
@@ -10,6 +10,7 @@ import SessionDetailPage from '@/history/SessionDetailPage'
 import ProfilePage from '@/profile/ProfilePage'
 import RestTimerProvider from '@/rest-timer/RestTimerProvider'
 import ActiveSessionPage from '@/session/ActiveSessionPage'
+import HomePage from '@/home/HomePage'
 import { NotFoundMessage } from '@/components/NotFoundMessage'
 
 const EditExercisePage = lazy(() => import('@/exercises/EditExercisePage'))
@@ -40,12 +41,12 @@ export default function App() {
       <div className="min-h-dvh bg-background pt-[env(safe-area-inset-top)] lg:pl-[var(--gs-sidebar-width)] lg:pt-6 pb-[calc(var(--gs-tab-bar-height)+var(--gs-rest-banner-height,0px)+env(safe-area-inset-bottom))] text-foreground">
         <Suspense fallback={null}>
           <Routes>
-            <Route path="/" element={<ActiveSessionPage />} />
+            <Route path="/" element={<HomePage />} />
+            <Route path="/workout" element={<ActiveSessionPage />} />
             <Route path="/history" element={<HistoryPage />} />
             <Route path="/history/:sessionId" element={<SessionDetailPage />} />
             <Route path="/done/:sessionId" element={<FinishPage />} />
-            <Route path="/workout" element={<Navigate to="/" replace />} />
-            <Route path="*" element={<NotFoundMessage title="Page not found" backTo="/" backLabel="Go to Workout" />} />
+            <Route path="*" element={<NotFoundMessage title="Page not found" backTo="/" backLabel="Go to Home" />} />
             <Route path="/exercises" element={<ExerciseListPage />} />
             <Route path="/exercises/new" element={<NewExercisePage />} />
             <Route path="/exercises/:exerciseId" element={<ExerciseDetailPage />} />

@@ -32,7 +32,7 @@ function NoWorkoutsYet() {
       <ChartColumn aria-hidden="true" className="size-8 text-muted-foreground" />
       <p className="font-medium">No progress yet</p>
       <p className="text-sm text-muted-foreground">Finish a workout to see volume graphs, muscles trained this week and progress per exercise.</p>
-      <Link to="/" className="flex min-h-11 items-center rounded-full bg-primary px-5 font-semibold text-primary-foreground">
+      <Link to="/workout" className="flex min-h-11 items-center rounded-full bg-primary px-5 font-semibold text-primary-foreground">
         Start a workout
       </Link>
     </div>

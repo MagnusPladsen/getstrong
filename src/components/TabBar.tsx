@@ -1,10 +1,12 @@
 import type { ReactNode } from 'react'
-import { NavLink } from 'react-router'
+import { NavLink, useLocation } from 'react-router'
 import { cn } from '@/lib/utils'
 
 interface TabDefinition {
   label: string
   path: string
+  /** Other routes that belong to this tab, e.g. History under Workout. */
+  alsoActiveOn?: string[]
   icon: ReactNode
 }
 
@@ -28,21 +30,21 @@ function TabIcon({ children }: { children: ReactNode }) {
 
 const TABS: TabDefinition[] = [
   {
-    label: 'Workout',
+    label: 'Home',
     path: '/',
     icon: (
       <TabIcon>
-        <path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12" />
+        <path d="M3 11l9-7 9 7M5 10v10h14V10" />
       </TabIcon>
     ),
   },
   {
-    label: 'History',
-    path: '/history',
+    label: 'Workout',
+    path: '/workout',
+    alsoActiveOn: ['/history', '/templates'],
     icon: (
       <TabIcon>
-        <circle cx="12" cy="12" r="9" />
-        <path d="M12 7v5l3 2" />
+        <path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12" />
       </TabIcon>
     ),
   },
@@ -76,7 +78,12 @@ const TABS: TabDefinition[] = [
   },
 ]
 
+function isUnder(pathname: string, prefix: string): boolean {
+  return pathname === prefix || pathname.startsWith(`${prefix}/`)
+}
+
 export default function TabBar() {
+  const { pathname } = useLocation()
   return (
     <nav
       aria-label="Main"
@@ -88,13 +95,14 @@ export default function TabBar() {
           key={tab.path}
           to={tab.path}
           end={tab.path === '/'}
-          className={({ isActive }) =>
-            cn(
+          className={({ isActive: isOnPath }) => {
+            const isActive = isOnPath || (tab.alsoActiveOn ?? []).some((prefix) => isUnder(pathname, prefix))
+            return cn(
               'flex min-h-11 flex-1 flex-col items-center justify-center gap-1 text-xs font-medium transition-colors duration-150',
               'lg:min-h-12 lg:flex-none lg:flex-row lg:justify-start lg:gap-3 lg:rounded-xl lg:px-3 lg:text-base lg:hover:bg-muted',
               isActive ? 'text-primary lg:bg-muted' : 'text-muted-foreground lg:hover:text-foreground',
             )
-          }
+          }}
         >
           {tab.icon}
           {tab.label}
