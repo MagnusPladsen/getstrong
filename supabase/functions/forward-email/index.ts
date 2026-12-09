@@ -12,11 +12,11 @@ interface ReceivedEmail {
   subject?: string
   html?: string | null
   text?: string | null
-  headers?: Record<string, string>
+  authentication?: { spf?: string; dkim?: string; dmarc?: string } | null
   attachments?: { filename?: string }[]
 }
 
-function base64ToBytes(base64: string): Uint8Array {
+function base64ToBytes(base64: string): Uint8Array<ArrayBuffer> {
   return Uint8Array.from(atob(base64), (character) => character.charCodeAt(0))
 }
 
@@ -33,6 +33,11 @@ async function isSignedByResend(request: Request, body: string, secret: string):
   return signatures.split(' ').some((entry) => entry.split(',')[1] === expected)
 }
 
+/** "Name <a@b.c>" or "a@b.c" → "a@b.c", lower case. */
+function bareAddress(address: string): string {
+  return (address.match(/<([^>]+)>/)?.[1] ?? address).trim().toLowerCase()
+}
+
 async function resend(path: string, apiKey: string, init?: RequestInit): Promise<Response> {
   return fetch(`https://api.resend.com${path}`, { ...init, headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json' } })
 }
@@ -41,7 +46,8 @@ async function forward(emailId: string, apiKey: string, to: string): Promise<voi
   const response = await resend(`/emails/receiving/${emailId}`, apiKey)
   if (!response.ok) throw new Error(`fetch failed: ${response.status}`)
   const email = (await response.json()) as ReceivedEmail
-  const sender = email.headers?.from ?? email.from
+  const isVerified = email.authentication?.dmarc === 'pass' || (email.authentication?.spf === 'pass' && email.authentication?.dkim === 'pass')
+  const sender = `${email.from}${isVerified ? '' : ' (unverified sender)'}`
   const attachmentNote = email.attachments?.length ? `\n\n(${email.attachments.length} attachment(s) not forwarded. Open them in Resend.)` : ''
   const sent = await resend('/emails', apiKey, {
     method: 'POST',
@@ -49,9 +55,9 @@ async function forward(emailId: string, apiKey: string, to: string): Promise<voi
       from: `GetStrong inbox <${FORWARDED_ADDRESS}>`,
       to: [to],
       reply_to: email.from,
-      subject: `Fwd: ${email.subject ?? '(no subject)'}`,
+      subject: `${isVerified ? '' : '[Unverified] '}Fwd: ${email.subject ?? '(no subject)'}`,
       text: `From: ${sender}\n\n${email.text ?? ''}${attachmentNote}`,
-      ...(email.html ? { html: `<p style="color:#71717a;font-size:12px">From: ${sender.replace(/[<>&]/g, '')}</p>${email.html}` } : {}),
+      ...(email.html ? { html: `<p style="color:#71717a;font-size:12px">From: ${sender.replace(/[<>&"']/g, '')}</p><hr>${email.html}` } : {}),
     }),
   })
   if (!sent.ok) throw new Error(`send failed: ${sent.status}`)
@@ -67,8 +73,8 @@ Deno.serve(async (request) => {
   if (!(await isSignedByResend(request, body, secret))) return new Response('Bad signature.', { status: 401 })
 
   const event = JSON.parse(body) as ReceivedEvent
-  const recipients = [...(event.data.to ?? []), ...(event.data.received_for ?? [])].map((address) => address.toLowerCase())
-  if (event.type !== 'email.received' || !recipients.some((address) => address.includes(FORWARDED_ADDRESS))) return new Response('Ignored.')
+  const recipients = [...(event.data.to ?? []), ...(event.data.received_for ?? [])].map(bareAddress)
+  if (event.type !== 'email.received' || !recipients.includes(FORWARDED_ADDRESS)) return new Response('Ignored.')
   try {
     await forward(event.data.email_id, apiKey, to)
   } catch (error) {

@@ -1,10 +1,11 @@
 // Saves a bug report or feature request and emails it to the GetStrong owner.
-import { createClient } from 'npm:@supabase/supabase-js@2.49.4'
+import { createClient } from 'npm:@supabase/supabase-js@2.120.0'
 
 const KINDS = { bug: 'Bug', feature: 'Missing feature', other: 'Other' } as const
 type Kind = keyof typeof KINDS
 const MAX_MESSAGE = 4000
 const MAX_PER_HOUR = 5
+const MAX_TOTAL_PER_HOUR = 50
 const HOUR_MS = 3_600_000
 
 const CORS_HEADERS = {
@@ -33,9 +34,16 @@ function parseFeedback(input: unknown): Feedback | undefined {
   return { kind: kind as Kind, message: message.trim(), contactEmail: email, page: typeof page === 'string' ? page.slice(0, 200) : undefined }
 }
 
-async function hashSender(request: Request): Promise<string> {
-  const ip = request.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ?? 'unknown'
-  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`getstrong-feedback:${ip}`))
+/** The signed-in user, or the client IP as the gateway sees it (not the spoofable left end of x-forwarded-for). */
+function senderKey(request: Request, userId?: string): string {
+  if (userId) return `user:${userId}`
+  const forwarded = request.headers.get('x-forwarded-for')?.split(',').map((part) => part.trim()).filter(Boolean)
+  const ip = request.headers.get('cf-connecting-ip') ?? request.headers.get('x-real-ip') ?? forwarded?.at(-1) ?? 'unknown'
+  return `ip:${ip}`
+}
+
+async function hashSender(key: string): Promise<string> {
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`getstrong-feedback:${key}`))
   return [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, '0')).join('').slice(0, 64)
 }
 
@@ -78,11 +86,14 @@ Deno.serve(async (request) => {
   const token = request.headers.get('authorization')?.replace(/^Bearer\s+/i, '') ?? ''
   const { data: userData } = await admin.auth.getUser(token)
   const user = userData.user ?? undefined
-  const senderHash = await hashSender(request)
+  const senderHash = await hashSender(senderKey(request, user?.id))
 
   const since = new Date(Date.now() - HOUR_MS).toISOString()
-  const { count } = await admin.from('feedback').select('id', { count: 'exact', head: true }).eq('sender_hash', senderHash).gte('created_at', since)
-  if ((count ?? 0) >= MAX_PER_HOUR) return reply(429, { error: 'Thanks! You’ve sent a lot at once. Try again in an hour.' })
+  const countRecent = () => admin.from('feedback').select('id', { count: 'exact', head: true }).gte('created_at', since)
+  const [{ count: senderCount }, { count: totalCount }] = await Promise.all([countRecent().eq('sender_hash', senderHash), countRecent()])
+  if ((senderCount ?? 0) >= MAX_PER_HOUR || (totalCount ?? 0) >= MAX_TOTAL_PER_HOUR) {
+    return reply(429, { error: 'Thanks! Lots of messages right now. Try again in an hour.' })
+  }
 
   const userAgent = (request.headers.get('user-agent') ?? '').slice(0, 500)
   const { error } = await admin.from('feedback').insert({
