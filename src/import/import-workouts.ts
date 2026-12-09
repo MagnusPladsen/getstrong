@@ -99,20 +99,34 @@ export interface ImportPlan {
   newWorkoutCount: number
   existingWorkoutCount: number
   exercises: ImportedExerciseSummary[]
+  /** Custom exercises an earlier import of these exercises created. */
+  earlierImportIds: string[]
 }
 
 function workoutKey(name: string, startedAt: number): string {
   return `${name}|${Math.floor(startedAt / 60_000)}`
 }
 
-function summarizeExercises(workouts: ImportedWorkout[], exercises: Exercise[]): ImportedExerciseSummary[] {
+function findEarlierImport(name: string, exercises: Exercise[]): Exercise | undefined {
+  return exercises.find((exercise) => exercise.isCustom && !exercise.archived && normalizeName(exercise.name) === normalizeName(name))
+}
+
+function countWorkoutsPerExercise(workouts: ImportedWorkout[]): Map<string, number> {
   const counts = new Map<string, number>()
   for (const workout of workouts) for (const name of new Set(workout.exercises.map((entry) => entry.name))) counts.set(name, (counts.get(name) ?? 0) + 1)
+  return counts
+}
+
+/** Earlier imports are what is being fixed, so they never count as a match for the file. */
+function summarizeExercises(workouts: ImportedWorkout[], exercises: Exercise[]): ImportedExerciseSummary[] {
+  const counts = countWorkoutsPerExercise(workouts)
+  const earlierImportIds = new Set([...counts.keys()].map((name) => findEarlierImport(name, exercises)?.id))
+  const matchable = exercises.filter((exercise) => !earlierImportIds.has(exercise.id))
   return [...counts].map(([name, workoutCount]) => ({
     name,
     workoutCount,
-    match: matchExercise(name, exercises),
-    earlierImportId: exercises.find((exercise) => exercise.isCustom && !exercise.archived && normalizeName(exercise.name) === normalizeName(name))?.id,
+    match: matchExercise(name, matchable),
+    earlierImportId: findEarlierImport(name, exercises)?.id,
   }))
 }
 
@@ -120,10 +134,12 @@ function summarizeExercises(workouts: ImportedWorkout[], exercises: Exercise[]):
 export async function planImport(db: GetStrongDb, workouts: ImportedWorkout[]): Promise<ImportPlan> {
   const existing = new Set((await db.sessions.toArray()).map((session) => workoutKey(session.name, session.startedAt)))
   const existingWorkoutCount = workouts.filter((workout) => existing.has(workoutKey(workout.name, workout.startedAt))).length
+  const exercises = summarizeExercises(workouts, await db.exercises.toArray())
   return {
     newWorkoutCount: workouts.length - existingWorkoutCount,
     existingWorkoutCount,
-    exercises: summarizeExercises(workouts, await db.exercises.toArray()),
+    exercises,
+    earlierImportIds: exercises.flatMap((summary) => (summary.earlierImportId ? [summary.earlierImportId] : [])),
   }
 }
 

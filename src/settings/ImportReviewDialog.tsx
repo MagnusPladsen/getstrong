@@ -106,8 +106,11 @@ interface ReviewProps {
 /** Lets the person choose what to import and which GetStrong exercise each imported exercise becomes. */
 export function ImportReview({ sourceLabel, workoutTotal, plan, onImport, onCancel }: ReviewProps) {
   const exercises = useLiveQuery(
-    async () => (await db.exercises.toArray()).filter((exercise) => !exercise.archived).sort((first, second) => first.name.localeCompare(second.name)),
-    [],
+    async () =>
+      (await db.exercises.toArray())
+        .filter((exercise) => !exercise.archived && !plan.earlierImportIds.includes(exercise.id))
+        .sort((first, second) => first.name.localeCompare(second.name)),
+    [plan],
   )
   const [choices, setChoices] = useState(() => initialChoices(plan))
   const [isAddingWorkouts, setIsAddingWorkouts] = useState(plan.newWorkoutCount > 0)

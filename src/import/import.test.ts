@@ -239,4 +239,15 @@ describe('planImport', () => {
     const plan = await planImport(db, workouts)
     expect([plan.newWorkoutCount, plan.existingWorkoutCount]).toEqual([0, 1])
   })
+
+  it('should not suggest an exercise an earlier import created as a match for the file', async () => {
+    await db.exercises.add({ id: 'earlier-plank', name: 'Plank', group: 'core', equipment: 'body only', primaryMuscles: [], secondaryMuscles: [], instructions: [], setType: 'time', isCustom: true, archived: false })
+    const plan = await planImport(db, parseStrongCsv(STRONG_CLASSIC, 'kg'))
+    expect(plan.exercises.flatMap((summary) => [summary.match.exerciseId, ...summary.match.candidateIds]).includes('earlier-plank')).toBe(false)
+  })
+
+  it('should list which exercises came from an earlier import', async () => {
+    await db.exercises.add({ id: 'earlier-plank', name: 'Plank', group: 'core', equipment: 'body only', primaryMuscles: [], secondaryMuscles: [], instructions: [], setType: 'time', isCustom: true, archived: false })
+    expect((await planImport(db, parseStrongCsv(STRONG_CLASSIC, 'kg'))).earlierImportIds).toEqual(['earlier-plank'])
+  })
 })
