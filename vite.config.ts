@@ -7,6 +7,8 @@ import { VitePWA } from 'vite-plugin-pwa'
 import { manifest } from './pwa-manifest.ts'
 
 export default defineConfig({
+  // NEXT_PUBLIC_ is the Vercel Supabase integration's public prefix; secret keys have no public prefix and stay server-side.
+  envPrefix: ['VITE_', 'NEXT_PUBLIC_'],
   plugins: [
     react(),
     tailwindcss(),
@@ -28,7 +30,7 @@ export default defineConfig({
     environment: 'jsdom',
     globals: true,
     setupFiles: ['src/test/setup.ts'],
-    env: { VITE_SUPABASE_URL: '', VITE_SUPABASE_ANON_KEY: '' },
+    env: { VITE_SUPABASE_URL: '', VITE_SUPABASE_ANON_KEY: '', NEXT_PUBLIC_SUPABASE_URL: '', NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: '' },
     include: ['src/**/*.test.{ts,tsx}', 'scripts/**/*.test.ts', 'push-worker/src/**/*.test.ts'],
   },
 })
