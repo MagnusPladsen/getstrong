@@ -2,6 +2,7 @@ import { lazy, Suspense } from 'react'
 import { Navigate, Route, Routes } from 'react-router'
 import TabBar from '@/components/TabBar'
 import { ConfirmHost } from '@/components/ConfirmHost'
+import { useSync } from '@/sync/use-sync'
 import ExerciseDetailPage from '@/exercises/ExerciseDetailPage'
 import ExerciseListPage from '@/exercises/ExerciseListPage'
 import HistoryPage from '@/history/HistoryPage'
@@ -30,6 +31,7 @@ const TemplateEditorPage = lazy(() => import('@/templates/TemplateEditorPage'))
 const TemplatesPage = lazy(() => import('@/templates/TemplatesPage'))
 
 export default function App() {
+  useSync()
   return (
     <RestTimerProvider>
       <div className="min-h-dvh bg-background pt-[env(safe-area-inset-top)] lg:pl-[var(--gs-sidebar-width)] lg:pt-6 pb-[calc(var(--gs-tab-bar-height)+var(--gs-rest-banner-height,0px)+env(safe-area-inset-bottom))] text-foreground">

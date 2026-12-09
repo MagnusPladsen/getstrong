@@ -8,6 +8,7 @@ import { cn } from '@/lib/utils'
 import { THEMES, type ThemeName } from '@/theme/themes'
 import { useTheme } from '@/theme/use-theme'
 import { exportData, importData, saveBackup } from './backup'
+import AccountSection from './AccountSection'
 import ImportOtherAppSection from './ImportOtherAppSection'
 import InstallAppSection from './InstallAppSection'
 import RestPushSection from './RestPushSection'
@@ -222,6 +223,7 @@ export default function SettingsPage() {
     <main className="mx-auto flex max-w-xl flex-col gap-6 p-4 lg:max-w-2xl">
       <BackButton fallback="/profile" label="Profile" />
       <h1 className="text-2xl font-bold">Settings</h1>
+      <AccountSection />
       <Section title="Install app">
         <InstallAppSection actionButtonClass={actionButtonClass} />
       </Section>

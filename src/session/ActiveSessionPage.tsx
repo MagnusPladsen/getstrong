@@ -1,4 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
+import { requestSync } from '@/sync/use-sync'
 import { confirmAction } from '@/lib/confirm-action'
 import { Plus } from 'lucide-react'
 import { useEffect, useState } from 'react'
@@ -144,6 +145,7 @@ function ActiveWorkoutView({ workout, onSetCompleted }: ActiveWorkoutViewProps) 
     if (!isConfirmed) return
     await finishSession(db, session.id)
     restTimer.skip()
+    requestSync()
     navigate(`/done/${session.id}`, { replace: true })
   }
 
