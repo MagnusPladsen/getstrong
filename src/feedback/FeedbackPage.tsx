@@ -99,7 +99,7 @@ export default function FeedbackPage() {
             />
           </label>
           {isSignedIn ? (
-            <p className="text-sm text-muted-foreground">We can reply to {auth.email}.</p>
+            <p className="text-sm text-muted-foreground">Sent with your account email, {auth.email}, so we can reply.</p>
           ) : (
             <label className="flex flex-col gap-2">
               <span className="font-medium">
