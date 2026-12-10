@@ -20,6 +20,7 @@ const NewExercisePage = lazy(() => import('@/exercises/NewExercisePage'))
 const HelpArticlePage = lazy(() => import('@/help/HelpArticlePage'))
 const HelpPage = lazy(() => import('@/help/HelpPage'))
 const ArticlesPage = lazy(() => import('@/help/ArticlesPage'))
+const NotificationsPage = lazy(() => import('@/social/NotificationsPage'))
 const FeedbackPage = lazy(() => import('@/feedback/FeedbackPage'))
 const JournalEntryPage = lazy(() => import('@/journal/JournalEntryPage'))
 const JournalPage = lazy(() => import('@/journal/JournalPage'))
@@ -82,6 +83,7 @@ export default function App() {
               <Route path="/settings" element={<SettingsPage />} />
               <Route path="/u/:username" element={<PublicProfilePage />} />
               <Route path="/friends" element={<FriendsPage />} />
+              <Route path="/notifications" element={<NotificationsPage />} />
               <Route path="/friends/:username" element={<FriendActivityPage />} />
             </Routes>
           </Suspense>

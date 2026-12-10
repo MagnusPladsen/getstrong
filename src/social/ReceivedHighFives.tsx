@@ -8,7 +8,7 @@ const SHOWN_COUNT = 3
 
 /** High-fives friends gave you in the last week. Renders nothing when there are none. */
 export function ReceivedHighFives() {
-  const { state } = useHighFives()
+  const state = useHighFives()
   const [now] = useState(() => Date.now())
   if (state.status !== 'ready') return null
   const received = receivedHighFives(state.highFives, now)

@@ -1,6 +1,6 @@
 import type { GetStrongDb } from '@/db/db'
 import { getSupabase } from '@/sync/supabase-client'
-import { parseHighFiveRows, type HighFive, type HighFiveTarget } from './high-fives'
+import { parseHighFiveCounts, parseHighFiveRows, type HighFive, type HighFiveTarget } from './high-fives'
 import { buildProfileSnapshot, parseProfileSnapshot, type ProfileSnapshot } from './profile-snapshot'
 
 export const USERNAME_PATTERN = /^[a-z0-9_]{3,20}$/
@@ -139,4 +139,11 @@ export async function setHighFive(friendId: string, target: HighFiveTarget, isGi
   const name = isGiving ? 'give_high_five' : 'take_back_high_five'
   const { error } = await (await requireClient()).rpc(name, { p_friendship: friendId, p_kind: target.kind, p_at: target.at })
   if (error) throw new Error(error.message)
+}
+
+/** High-five totals on friends' workouts and milestones; empty if the server does not have counts yet. */
+export async function listHighFiveCounts(): Promise<Record<string, number>> {
+  const { data, error } = await (await requireClient()).rpc('high_five_counts')
+  if (error) return {}
+  return parseHighFiveCounts(data)
 }

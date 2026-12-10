@@ -1,43 +1,72 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useEffect, useSyncExternalStore } from 'react'
 import { useAuth } from '@/sync/use-auth'
-import { isHighFived, type HighFive, type HighFiveTarget } from './high-fives'
-import { listHighFives, setHighFive } from './social-api'
+import { highFiveKey, isHighFived, type HighFive, type HighFiveTarget } from './high-fives'
+import { listHighFiveCounts, listHighFives, setHighFive } from './social-api'
 
-export type HighFivesState = { status: 'loading' } | { status: 'unavailable' } | { status: 'ready'; highFives: HighFive[] }
+export type HighFivesState =
+  | { status: 'loading' }
+  | { status: 'unavailable' }
+  | { status: 'ready'; highFives: HighFive[]; counts: Record<string, number> }
 
-function withToggled(highFives: HighFive[], friendId: string, target: HighFiveTarget, isGiving: boolean): HighFive[] {
-  const others = highFives.filter((item) => !(item.isMine && item.friendId === friendId && item.kind === target.kind && item.at === target.at))
-  return isGiving ? [{ ...target, friendId, isMine: true, username: '', createdAt: Date.now() }, ...others] : others
+const REFRESH_INTERVAL_MS = 30_000
+const SIGNED_OUT: HighFivesState = { status: 'unavailable' }
+
+let state: HighFivesState = { status: 'loading' }
+let lastRefreshAt = Number.NEGATIVE_INFINITY
+const listeners = new Set<() => void>()
+
+function setState(next: HighFivesState): void {
+  state = next
+  listeners.forEach((listener) => listener())
 }
 
-/** High-fives you gave and got; toggling updates at once and rolls back if the server refuses. */
-export function useHighFives(): { state: HighFivesState; toggle: (friendId: string, target: HighFiveTarget) => void } {
-  const auth = useAuth()
-  const isSignedIn = auth.status === 'signedIn'
-  const [state, setState] = useState<HighFivesState>({ status: 'loading' })
+function subscribe(listener: () => void): () => void {
+  listeners.add(listener)
+  return () => listeners.delete(listener)
+}
+
+function refresh(): void {
+  lastRefreshAt = Date.now()
+  Promise.all([listHighFives(), listHighFiveCounts()]).then(
+    ([highFives, counts]) => setState({ status: 'ready', highFives, counts }),
+    () => setState({ status: 'unavailable' }),
+  )
+}
+
+function refreshIfStale(): void {
+  if (Date.now() - lastRefreshAt >= REFRESH_INTERVAL_MS) refresh()
+}
+
+function withToggled(current: Extract<HighFivesState, { status: 'ready' }>, friendId: string, target: HighFiveTarget, isGiving: boolean) {
+  const key = highFiveKey(friendId, target)
+  const others = current.highFives.filter((item) => !(item.isMine && highFiveKey(item.friendId, item) === key))
+  const highFives = isGiving ? [{ ...target, friendId, isMine: true, username: '', createdAt: Date.now() }, ...others] : others
+  const total = Math.max(0, (current.counts[key] ?? 0) + (isGiving ? 1 : -1))
+  return { status: 'ready' as const, highFives, counts: { ...current.counts, [key]: total } }
+}
+
+/** Gives or takes back a high-five at once, rolling back if the server refuses. */
+export function toggleHighFive(friendId: string, target: HighFiveTarget): void {
+  if (state.status !== 'ready') return
+  const isGiving = !isHighFived(state.highFives, friendId, target)
+  setState(withToggled(state, friendId, target, isGiving))
+  setHighFive(friendId, target, isGiving).catch(() => {
+    if (state.status === 'ready') setState(withToggled(state, friendId, target, !isGiving))
+  })
+}
+
+/** High-fives you gave and got, plus totals on friends' items; shared by every screen, refreshed on open and on return. */
+export function useHighFives(): HighFivesState {
+  const isSignedIn = useAuth().status === 'signedIn'
+  const current = useSyncExternalStore(subscribe, () => state)
 
   useEffect(() => {
     if (!isSignedIn) return
-    let isActive = true
-    listHighFives().then(
-      (highFives) => isActive && setState({ status: 'ready', highFives }),
-      () => isActive && setState({ status: 'unavailable' }),
-    )
-    return () => {
-      isActive = false
-    }
+    refreshIfStale()
+    const handleVisible = () => document.visibilityState === 'visible' && refreshIfStale()
+    document.addEventListener('visibilitychange', handleVisible)
+    return () => document.removeEventListener('visibilitychange', handleVisible)
   }, [isSignedIn])
 
-  const toggle = useCallback((friendId: string, target: HighFiveTarget) => {
-    setState((current) => {
-      if (current.status !== 'ready') return current
-      const isGiving = !isHighFived(current.highFives, friendId, target)
-      setHighFive(friendId, target, isGiving).catch(() =>
-        setState((latest) => (latest.status === 'ready' ? { status: 'ready', highFives: withToggled(latest.highFives, friendId, target, !isGiving) } : latest)),
-      )
-      return { status: 'ready', highFives: withToggled(current.highFives, friendId, target, isGiving) }
-    })
-  }, [])
-
-  return { state: isSignedIn ? state : { status: 'unavailable' }, toggle }
+  return isSignedIn ? current : SIGNED_OUT
 }

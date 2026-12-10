@@ -69,3 +69,28 @@ export function highFiversForWorkout(highFives: HighFive[], startedAt: number): 
     .map((item) => item.username)
   return [...new Set(usernames)]
 }
+
+export function highFiveKey(friendId: string, target: HighFiveTarget): string {
+  return `${friendId}|${target.kind}|${target.at}`
+}
+
+function toCountEntry(row: unknown): [string, number][] {
+  if (!isRecord(row) || typeof row.friendship_id !== 'string') return []
+  const kind = KINDS.find((item) => item === row.target_kind)
+  const at = Number(row.target_at)
+  const total = Number(row.total)
+  if (!kind || !Number.isFinite(at) || !Number.isInteger(total) || total <= 0) return []
+  return [[highFiveKey(row.friendship_id, { kind, at }), total]]
+}
+
+/** Reads rows from high_five_counts into totals keyed by highFiveKey. */
+export function parseHighFiveCounts(rows: unknown): Record<string, number> {
+  return Object.fromEntries(Array.isArray(rows) ? rows.flatMap(toCountEntry) : [])
+}
+
+/** "You and 2 others", "3 high-fives" or nothing. */
+export function describeHighFiveCount(total: number, isGiven: boolean): string {
+  if (total <= 0) return ''
+  if (isGiven) return total === 1 ? 'You high-fived' : `You and ${total - 1} ${total === 2 ? 'other' : 'others'}`
+  return `${total} ${total === 1 ? 'high-five' : 'high-fives'}`
+}

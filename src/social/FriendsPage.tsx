@@ -2,11 +2,11 @@ import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
 import { BackButton } from '@/components/BackButton'
 import { FriendActivityLink } from './FriendActivityLink'
-import { acceptFriendRequest, friendsByLatestActivity, removeFriendship, sendFriendRequest, type Friend } from './social-api'
+import { RequestRow, SMALL_BUTTON_CLASS } from './RequestRow'
+import { friendsByLatestActivity, sendFriendRequest, type Friend } from './social-api'
 import { useFriends } from './use-friends'
 
 const inputClass = 'min-h-11 flex-1 rounded-xl border border-border bg-card px-3 text-base'
-const smallButtonClass = 'flex min-h-11 items-center rounded-full border border-border px-4 text-sm font-medium'
 
 function AddFriendForm({ onAdded }: { onAdded: () => void }) {
   const [username, setUsername] = useState('')
@@ -36,28 +36,10 @@ function AddFriendForm({ onAdded }: { onAdded: () => void }) {
           maxLength={20}
           className={inputClass}
         />
-        <button type="submit" disabled={username.trim() === ''} className={`${smallButtonClass} disabled:opacity-50`}>Add</button>
+        <button type="submit" disabled={username.trim() === ''} className={`${SMALL_BUTTON_CLASS} disabled:opacity-50`}>Add</button>
       </span>
       {message && <p role="status" className="text-sm text-muted-foreground">{message}</p>}
     </form>
-  )
-}
-
-function RequestRow({ friend, onChanged }: { friend: Friend; onChanged: () => void }) {
-  return (
-    <li className="flex items-center justify-between gap-2 rounded-xl border border-border bg-card px-4 py-2">
-      <span className="font-medium">@{friend.username}</span>
-      <span className="flex gap-2">
-        {friend.isIncoming && (
-          <button type="button" onClick={() => void acceptFriendRequest(friend.id).then(onChanged)} className={`${smallButtonClass} border-primary text-primary`}>
-            Accept
-          </button>
-        )}
-        <button type="button" onClick={() => void removeFriendship(friend.id).then(onChanged)} className={smallButtonClass}>
-          {friend.isIncoming ? 'Decline' : 'Cancel'}
-        </button>
-      </span>
-    </li>
   )
 }
 

@@ -1,0 +1,21 @@
+import { Bell } from 'lucide-react'
+import { Link } from 'react-router'
+import { CountBadge } from '@/components/CountBadge'
+import { useAuth } from '@/sync/use-auth'
+import { formatNotificationCount, useNotificationCount } from './notifications'
+
+/** Bell linking to Notifications, with a count of what is new. Only for signed-in people. */
+export function NotificationBell() {
+  const count = useNotificationCount()
+  if (useAuth().status !== 'signedIn') return null
+  return (
+    <Link
+      to="/notifications"
+      aria-label={count > 0 ? `Notifications, ${formatNotificationCount(count)}` : 'Notifications'}
+      className="relative flex size-11 shrink-0 items-center justify-center rounded-full border border-border hover:bg-secondary"
+    >
+      <Bell aria-hidden="true" className="size-5" />
+      <CountBadge count={count} className="absolute -right-1 -top-1" />
+    </Link>
+  )
+}

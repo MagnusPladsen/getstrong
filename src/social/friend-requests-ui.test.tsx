@@ -8,7 +8,12 @@ import type { Friend } from './social-api'
 const friends = vi.hoisted(() => ({ list: [] as Friend[] }))
 
 vi.mock('@/sync/use-auth', () => ({ useAuth: () => ({ status: 'signedIn', email: 'me@example.test', userId: 'u1' }) }))
-vi.mock('./social-api', async (importOriginal) => ({ ...(await importOriginal<typeof import('./social-api')>()), listFriends: async () => friends.list }))
+vi.mock('./social-api', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('./social-api')>()),
+  listFriends: async () => friends.list,
+  listHighFives: async () => [{ friendId: 'a', isMine: false, username: 'anna', kind: 'workout', at: 1, createdAt: Date.now() }],
+  listHighFiveCounts: async () => ({}),
+}))
 
 function request(id: string, isIncoming: boolean): Friend {
   return { id, username: id, status: 'pending', isIncoming }
@@ -20,10 +25,10 @@ afterEach(() => {
 })
 
 describe('friend request alerts', () => {
-  it('should label the Profile tab with the number of waiting requests', async () => {
+  it('should count waiting requests and new high-fives on the Home tab', async () => {
     friends.list = [request('a', true), request('b', true)]
     render(<MemoryRouter><TabBar /></MemoryRouter>)
-    expect(await screen.findByRole('link', { name: 'Profile, 2 friend requests' })).toBeInTheDocument()
+    expect(await screen.findByRole('link', { name: 'Home, 3 new notifications' })).toBeInTheDocument()
   })
 
   it('should show waiting requests on the Home friend card', async () => {

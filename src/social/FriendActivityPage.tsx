@@ -4,10 +4,8 @@ import { BackButton } from '@/components/BackButton'
 import { NotFoundMessage } from '@/components/NotFoundMessage'
 import { confirmAction } from '@/lib/confirm-action'
 import { describeMilestone, type SharedMilestone } from './milestones'
-import { HighFiveButton } from './HighFiveButton'
-import { isHighFived, type HighFiveTarget } from './high-fives'
+import { HighFiveControl } from './HighFiveControl'
 import { MilestoneList } from './MilestoneList'
-import { useHighFives } from './use-high-fives'
 import { removeFriendship } from './social-api'
 import { SharedWorkoutRow } from './SharedWorkoutRow'
 import { useFriends } from './use-friends'
@@ -17,7 +15,6 @@ export default function FriendActivityPage() {
   const { username = '' } = useParams()
   const navigate = useNavigate()
   const { state } = useFriends()
-  const highFives = useHighFives()
   if (state.status === 'loading') return null
   const friend = state.status === 'ready' ? state.friends.find((item) => item.username === username && item.status === 'accepted') : undefined
   if (!friend) return <NotFoundMessage title="Friend not found" backTo="/friends" backLabel="Back to friends" />
@@ -28,20 +25,10 @@ export default function FriendActivityPage() {
     void navigate('/friends', { replace: true })
   }
 
-  function renderHighFive(target: HighFiveTarget, label: string) {
-    if (!friend || highFives.state.status !== 'ready') return null
-    const friendId = friend.id
-    return (
-      <HighFiveButton
-        isGiven={isHighFived(highFives.state.highFives, friendId, target)}
-        label={label}
-        onToggle={() => highFives.toggle(friendId, target)}
-      />
-    )
-  }
-
-  const renderMilestoneHighFive = (milestone: SharedMilestone) =>
-    renderHighFive({ kind: milestone.kind, at: milestone.at }, describeMilestone(milestone).toLowerCase())
+  const friendId = friend.id
+  const renderMilestoneHighFive = (milestone: SharedMilestone) => (
+    <HighFiveControl friendId={friendId} target={{ kind: milestone.kind, at: milestone.at }} label={describeMilestone(milestone).toLowerCase()} />
+  )
 
   return (
     <main className="mx-auto flex max-w-xl flex-col gap-4 p-4 lg:max-w-2xl">
@@ -66,7 +53,7 @@ export default function FriendActivityPage() {
                 key={workout.startedAt}
                 workout={workout}
                 isShowingExercises
-                action={renderHighFive({ kind: 'workout', at: workout.startedAt }, `the ${workout.name} workout`)}
+                action={<HighFiveControl friendId={friendId} target={{ kind: 'workout', at: workout.startedAt }} label={`the ${workout.name} workout`} />}
               />
             ))}
           </ul>

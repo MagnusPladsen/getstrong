@@ -2,6 +2,7 @@ import { ChevronRight, Trophy } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { formatSessionDay } from '@/history/format-session'
+import { HighFiveSummary } from './HighFiveSummary'
 import { describeMilestone } from './milestones'
 import type { Friend } from './social-api'
 
@@ -19,12 +20,14 @@ export function FriendActivityLink({ friend }: { friend: Friend }) {
         <span className="text-sm text-muted-foreground">
           {latest ? `${latest.name} · ${formatSessionDay(latest.startedAt)}` : friend.snapshot ? 'No workouts yet' : 'Profile is private'}
         </span>
+        {latest && <HighFiveSummary friendId={friend.id} target={{ kind: 'workout', at: latest.startedAt }} />}
         {milestone && (
           <span className="flex items-center gap-1 text-sm font-medium text-primary">
             <Trophy aria-hidden="true" className="size-4 shrink-0" />
             {describeMilestone(milestone)} · {formatSessionDay(milestone.at)}
           </span>
         )}
+        {milestone && <HighFiveSummary friendId={friend.id} target={{ kind: milestone.kind, at: milestone.at }} />}
       </span>
       <ChevronRight aria-hidden="true" className="size-4 text-muted-foreground" />
     </Link>

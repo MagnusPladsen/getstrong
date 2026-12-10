@@ -1,4 +1,4 @@
-import { describeReceivedHighFive, highFiversForWorkout, isHighFived, parseHighFiveRows, receivedHighFives, type HighFive } from './high-fives'
+import { describeHighFiveCount, describeReceivedHighFive, highFiveKey, highFiversForWorkout, isHighFived, parseHighFiveCounts, parseHighFiveRows, receivedHighFives, type HighFive } from './high-fives'
 
 const DAY = 86_400_000
 const NOW = 100 * DAY
@@ -53,5 +53,19 @@ describe('highFiversForWorkout', () => {
       highFive({ username: 'me', kind: 'workout', at: 5, isMine: true }),
     ]
     expect(highFiversForWorkout(highFives, 5)).toEqual(['anna', 'bodil'])
+  })
+})
+
+describe('describeHighFiveCount', () => {
+  it('should say you and how many others', () => {
+    expect([describeHighFiveCount(0, false), describeHighFiveCount(1, true), describeHighFiveCount(2, true), describeHighFiveCount(4, true), describeHighFiveCount(3, false)])
+      .toEqual(['', 'You high-fived', 'You and 1 other', 'You and 3 others', '3 high-fives'])
+  })
+})
+
+describe('parseHighFiveCounts', () => {
+  it('should key totals by friend and target, dropping bad rows', () => {
+    const rows = [{ friendship_id: 'f1', target_kind: 'workout', target_at: '5', total: 2 }, { friendship_id: 'f1', target_kind: 'hack', target_at: 1, total: 1 }]
+    expect(parseHighFiveCounts(rows)).toEqual({ [highFiveKey('f1', { kind: 'workout', at: 5 })]: 2 })
   })
 })

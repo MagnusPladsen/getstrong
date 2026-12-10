@@ -17,6 +17,7 @@ import { listTemplates } from '@/templates/template-repo'
 import { useXpProfile } from '@/xp/load-xp'
 import { FriendActivityCard } from '@/social/FriendActivityCard'
 import { HowItWorksCard } from './HowItWorksCard'
+import { NotificationBell } from '@/social/NotificationBell'
 import { ReadCard } from './ReadCard'
 import { StartTips } from './StartTips'
 import { WhatsNewBanner } from './WhatsNewBanner'
@@ -125,7 +126,10 @@ export default function HomePage() {
 
   return (
     <main className="mx-auto flex max-w-xl flex-col gap-4 p-4 lg:max-w-3xl">
-      <h1 className="text-2xl font-bold">{greeting}</h1>
+      <header className="flex items-center justify-between gap-3">
+        <h1 className="text-2xl font-bold">{greeting}</h1>
+        <NotificationBell />
+      </header>
       {home.hasWorkouts && <WhatsNewBanner />}
       <StartCard
         activeName={home.activeName}
