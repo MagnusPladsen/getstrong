@@ -208,4 +208,52 @@ export const HEALTH_ARTICLES: HelpArticle[] = [
       { label: 'NHS. Sprains and strains', url: 'https://www.nhs.uk/conditions/sprains-and-strains/' },
     ],
   },
+  {
+    slug: 'strength-training-for-women',
+    category: 'health',
+    title: 'Strength training for women: what the evidence says',
+    summary: 'Lifting builds strength, supports bone and long-term health, and women respond to it much like men do.',
+    isMentalHealth: false,
+    sections: [
+      {
+        heading: 'The "bulky" worry',
+        paragraphs: [
+          'A review of studies that gave men and women the same programme found similar relative gains in muscle size and leg strength. Women actually gained more upper-body strength relative to where they started.',
+          'So women respond well to lifting. Muscle builds slowly for everyone, and you choose how you train, so you decide where it goes.',
+        ],
+      },
+      {
+        heading: 'Benefits beyond the mirror',
+        paragraphs: [
+          'The WHO recommends regular muscle-strengthening activity for adults of every age. Across large population studies, people who did strength work had a 10 to 17 percent lower risk of early death, heart disease, cancer and type 2 diabetes.',
+          'Those studies show a link, not proof of cause, and the biggest benefit showed up at around 30 to 60 minutes a week. That’s two short sessions.',
+          'Bone matters too. In a trial of women past menopause with low bone density, eight months of supervised heavy lifting and jumping work twice a week improved bone density at the spine and hip compared with light home exercise.',
+        ],
+      },
+      {
+        heading: 'Your programme doesn’t need to be different',
+        paragraphs: [
+          'The basics are the same for everyone: lift with good form, add weight or reps over time, and train each muscle group regularly. A general strength template works fine.',
+          'What about your cycle? A large review found performance may dip slightly in the first days of a period, but the effect was trivial and the studies were mostly low quality. Another expert review concluded there isn’t enough evidence that cycle phase meaningfully changes strength or muscle gains.',
+          'The honest answer is that it varies from person to person. Train as normal, go lighter on days you feel rough, and use your journal to spot your own patterns.',
+        ],
+      },
+      {
+        heading: 'Pregnancy and after',
+        paragraphs: [
+          'Health services encourage staying active in pregnancy, and you can often keep doing training you already do. New exercise should start gently.',
+          'Every pregnancy is different, so talk to your midwife or doctor about what’s right for you, especially if you have a health condition. The same goes for returning to lifting after giving birth.',
+        ],
+      },
+    ],
+    sources: [
+      { label: 'Roberts, Nuckols & Krieger (2020) Sex differences in resistance training: a systematic review and meta-analysis. Journal of Strength and Conditioning Research', url: 'https://doi.org/10.1519/JSC.0000000000003521' },
+      { label: 'Bull et al. (2020) World Health Organization 2020 guidelines on physical activity and sedentary behaviour. British Journal of Sports Medicine', url: 'https://doi.org/10.1136/bjsports-2020-102955' },
+      { label: 'Momma et al. (2022) Muscle-strengthening activities are associated with lower risk and mortality in major non-communicable diseases. British Journal of Sports Medicine', url: 'https://doi.org/10.1136/bjsports-2021-105061' },
+      { label: 'Watson et al. (2018) High-intensity resistance and impact training improves bone mineral density in postmenopausal women (LIFTMOR). Journal of Bone and Mineral Research', url: 'https://doi.org/10.1002/jbmr.3284' },
+      { label: 'McNulty et al. (2020) The effects of menstrual cycle phase on exercise performance in eumenorrheic women: a systematic review and meta-analysis. Sports Medicine', url: 'https://doi.org/10.1007/s40279-020-01319-3' },
+      { label: 'Colenso-Semple et al. (2023) Current evidence shows no influence of women’s menstrual cycle phase on acute strength performance or adaptations to resistance exercise training. Frontiers in Sports and Active Living', url: 'https://doi.org/10.3389/fspor.2023.1054542' },
+      { label: 'NHS: Exercise in pregnancy', url: 'https://www.nhs.uk/pregnancy/keeping-well/exercise/' },
+    ],
+  },
 ]
