@@ -3,15 +3,16 @@ import { Route, Routes } from 'react-router'
 import TabBar from '@/components/TabBar'
 import { ConfirmHost } from '@/components/ConfirmHost'
 import { useSync } from '@/sync/use-sync'
-import ExerciseDetailPage from '@/exercises/ExerciseDetailPage'
-import ExerciseListPage from '@/exercises/ExerciseListPage'
-import HistoryPage from '@/history/HistoryPage'
-import SessionDetailPage from '@/history/SessionDetailPage'
-import ProfilePage from '@/profile/ProfilePage'
 import RestTimerProvider from '@/rest-timer/RestTimerProvider'
-import ActiveSessionPage from '@/session/ActiveSessionPage'
 import HomePage from '@/home/HomePage'
 import { NotFoundMessage } from '@/components/NotFoundMessage'
+
+const ExerciseDetailPage = lazy(() => import('@/exercises/ExerciseDetailPage'))
+const ExerciseListPage = lazy(() => import('@/exercises/ExerciseListPage'))
+const HistoryPage = lazy(() => import('@/history/HistoryPage'))
+const SessionDetailPage = lazy(() => import('@/history/SessionDetailPage'))
+const ProfilePage = lazy(() => import('@/profile/ProfilePage'))
+const ActiveSessionPage = lazy(() => import('@/session/ActiveSessionPage'))
 
 const EditExercisePage = lazy(() => import('@/exercises/EditExercisePage'))
 const NewExercisePage = lazy(() => import('@/exercises/NewExercisePage'))
