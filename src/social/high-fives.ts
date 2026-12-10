@@ -58,3 +58,14 @@ export function receivedHighFives(highFives: HighFive[], now: number): HighFive[
 export function describeReceivedHighFive(highFive: HighFive): string {
   return `@${highFive.username} high-fived ${TARGET_WORDS[highFive.kind]}`
 }
+
+const WORKOUT_KINDS: HighFiveKind[] = ['workout', 'level', 'records']
+
+/** Friends who high-fived a workout of yours, or the level-up or records it brought, in the order they did it. */
+export function highFiversForWorkout(highFives: HighFive[], startedAt: number): string[] {
+  const usernames = highFives
+    .filter((item) => !item.isMine && item.at === startedAt && WORKOUT_KINDS.includes(item.kind))
+    .sort((first, second) => first.createdAt - second.createdAt)
+    .map((item) => item.username)
+  return [...new Set(usernames)]
+}

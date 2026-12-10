@@ -32,6 +32,7 @@ import { cn } from '@/lib/utils'
 import { buildWorkoutSummary } from './workout-summary'
 import { shareText, type ShareOutcome } from '@/lib/share-text'
 import { NotFoundMessage } from '@/components/NotFoundMessage'
+import { WorkoutHighFives } from '@/social/WorkoutHighFives'
 
 type LoadedSession =
   | { status: 'missing' }
@@ -162,6 +163,7 @@ export default function SessionDetailPage() {
           </button>
         </header>
       )}
+      <WorkoutHighFives startedAt={session.startedAt} />
       {shareMessage && <p role="status" className="text-sm text-muted-foreground">{shareMessage}</p>}
       <PersonalRecordsSection entries={records} unit={unit} />
       {isEditMode ? (

@@ -1,4 +1,4 @@
-import { describeReceivedHighFive, isHighFived, parseHighFiveRows, receivedHighFives, type HighFive } from './high-fives'
+import { describeReceivedHighFive, highFiversForWorkout, isHighFived, parseHighFiveRows, receivedHighFives, type HighFive } from './high-fives'
 
 const DAY = 86_400_000
 const NOW = 100 * DAY
@@ -40,5 +40,18 @@ describe('receivedHighFives', () => {
 describe('describeReceivedHighFive', () => {
   it('should say who high-fived what', () => {
     expect(describeReceivedHighFive(highFive({ kind: 'level' }))).toBe('@anna high-fived your level-up')
+  })
+})
+
+describe('highFiversForWorkout', () => {
+  it('should list each friend once for a workout and what it brought', () => {
+    const highFives = [
+      highFive({ username: 'bodil', kind: 'level', at: 5, createdAt: 3 }),
+      highFive({ username: 'anna', kind: 'workout', at: 5, createdAt: 1 }),
+      highFive({ username: 'anna', kind: 'records', at: 5, createdAt: 2 }),
+      highFive({ username: 'cleo', kind: 'workout', at: 9 }),
+      highFive({ username: 'me', kind: 'workout', at: 5, isMine: true }),
+    ]
+    expect(highFiversForWorkout(highFives, 5)).toEqual(['anna', 'bodil'])
   })
 })
