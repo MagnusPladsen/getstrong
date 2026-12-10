@@ -9,7 +9,8 @@ export interface WhatsNewItem {
  * rotates through the newest WHATS_NEW_COUNT, one per visit.
  */
 export const WHATS_NEW: WhatsNewItem[] = [
-  { id: 'last-week-recap', text: 'Monday to Wednesday, Home replays last week: workouts, XP and the high-fives you got.', to: '/' },
+  { id: 'friend-push', text: 'Turn on Friend notifications in Settings to hear about friend requests and high-fives on your lock screen.', to: '/settings' },
+  { id: 'last-week-recap',text: 'Monday to Wednesday, Home replays last week: workouts, XP and the high-fives you got.', to: '/' },
   { id: 'row-high-fives', text: 'High-five a friend’s latest workout right from their row on Home.', to: '/friends' },
   { id: 'notifications',text: 'New bell on Home: friend requests and high-fives in one place, with counts on every friend workout.', to: '/notifications' },
   { id: 'high-fives', text: 'High-five a friend’s workout or level-up from their page in Friends.', to: '/friends' },

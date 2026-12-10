@@ -1,13 +1,20 @@
 import { Bell } from 'lucide-react'
+import { useEffect } from 'react'
 import { Link } from 'react-router'
 import { CountBadge } from '@/components/CountBadge'
 import { useAuth } from '@/sync/use-auth'
+import { syncFriendPush } from './friend-push'
 import { formatNotificationCount, useNotificationCount } from './notifications'
 
 /** Bell linking to Notifications, with a count of what is new. Only for signed-in people. */
 export function NotificationBell() {
   const count = useNotificationCount()
-  if (useAuth().status !== 'signedIn') return null
+  const auth = useAuth()
+  const userId = auth.status === 'signedIn' ? auth.userId : undefined
+  useEffect(() => {
+    if (userId) syncFriendPush(userId)
+  }, [userId])
+  if (!userId) return null
   return (
     <Link
       to="/notifications"

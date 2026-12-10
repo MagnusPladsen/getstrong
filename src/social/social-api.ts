@@ -159,3 +159,13 @@ export async function saveNotificationsSeenAt(at: number): Promise<void> {
   const { error } = await (await requireClient()).rpc('mark_notifications_seen', { p_at: Math.round(at) })
   if (error) throw new Error(error.message)
 }
+
+export async function savePushSubscription(endpoint: string, p256dh: string, auth: string): Promise<void> {
+  const { error } = await (await requireClient()).rpc('save_push_subscription', { p_endpoint: endpoint, p_p256dh: p256dh, p_auth: auth })
+  if (error) throw new Error(error.message)
+}
+
+export async function removePushSubscription(endpoint: string): Promise<void> {
+  const { error } = await (await requireClient()).rpc('remove_push_subscription', { p_endpoint: endpoint })
+  if (error) throw new Error(error.message)
+}

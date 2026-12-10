@@ -30,7 +30,8 @@ function decodeBase64Url(value: string): Uint8Array<ArrayBuffer> {
   return Uint8Array.from(binary, (character) => character.charCodeAt(0))
 }
 
-async function getPushSubscription(): Promise<PushSubscription> {
+/** This device's push subscription, shared by rest alerts and friend notifications. */
+export async function getPushSubscription(): Promise<PushSubscription> {
   const registration = await navigator.serviceWorker.ready
   const existing = await registration.pushManager.getSubscription()
   if (existing) return existing

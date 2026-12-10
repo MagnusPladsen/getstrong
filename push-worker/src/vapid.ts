@@ -41,3 +41,19 @@ export async function sendEmptyPush(endpoint: string, keys: VapidKeys, nowSec: n
     },
   })
 }
+
+/** Sends a push that carries an already encrypted aes128gcm body. */
+export async function sendEncryptedPush(endpoint: string, keys: VapidKeys, body: Uint8Array<ArrayBuffer>, nowSec: number): Promise<Response> {
+  const token = await createVapidToken(endpoint, keys, nowSec)
+  return fetch(endpoint, {
+    method: 'POST',
+    headers: {
+      Authorization: `vapid t=${token}, k=${keys.publicKey}`,
+      TTL: '86400',
+      Urgency: 'normal',
+      'Content-Encoding': 'aes128gcm',
+      'Content-Type': 'application/octet-stream',
+    },
+    body,
+  })
+}

@@ -1,7 +1,8 @@
 import { DurableObject } from 'cloudflare:workers'
+import { encryptPushPayload } from './encrypt'
 import { readLimitedJson } from './read-limited-json'
-import { parseCancelRequest, parseScheduleRequest } from './validation'
-import { sendEmptyPush, type VapidKeys } from './vapid'
+import { isSameSecret, parseCancelRequest, parseScheduleRequest, parseSocialRequest } from './validation'
+import { sendEmptyPush, sendEncryptedPush, type VapidKeys } from './vapid'
 
 export interface Env {
   REST_ALARMS: DurableObjectNamespace<RestAlarm>
@@ -10,6 +11,8 @@ export interface Env {
   VAPID_SUBJECT: string
   ALLOWED_ORIGINS: string
   RATE_LIMITER: RateLimit
+  /** Shared with the database trigger that asks for friend notifications. */
+  SOCIAL_PUSH_SECRET?: string
 }
 
 const MAX_BODY_BYTES = 4096
@@ -75,8 +78,33 @@ async function handleRest(request: Request, env: Env): Promise<Response> {
   return new Response(null, { status: 204 })
 }
 
+const MAX_SOCIAL_BODY_BYTES = 8192
+
+/** Friend notifications from the database trigger: encrypted so the text shows on the lock screen. */
+async function handleSocial(request: Request, env: Env): Promise<Response> {
+  const presented = (request.headers.get('Authorization') ?? '').replace(/^Bearer /, '')
+  if (!isSameSecret(presented, env.SOCIAL_PUSH_SECRET ?? '')) return new Response('Forbidden', { status: 403 })
+  const parsed = parseSocialRequest(await readLimitedJson(request, MAX_SOCIAL_BODY_BYTES))
+  if (!parsed.ok) return new Response(parsed.error, { status: 400 })
+  const payload = JSON.stringify(parsed.value.message)
+  const nowSec = Math.floor(Date.now() / 1000)
+  const results = await Promise.all(
+    parsed.value.subscriptions.map(async (subscription) => {
+      const body = await encryptPushPayload(subscription, payload)
+      const response = await sendEncryptedPush(subscription.endpoint, vapidKeys(env), body, nowSec)
+      if (!response.ok && !GONE_STATUSES.includes(response.status)) {
+        console.error({ message: 'social push failed', status: response.status, host: new URL(subscription.endpoint).hostname })
+      }
+      return GONE_STATUSES.includes(response.status) ? subscription.endpoint : undefined
+    }),
+  )
+  return Response.json({ gone: results.filter((endpoint) => endpoint !== undefined) })
+}
+
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
+    const { pathname: path } = new URL(request.url)
+    if (path === '/social' && request.method === 'POST') return handleSocial(request, env)
     const cors = corsHeaders(request, env)
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors })
     const { pathname } = new URL(request.url)

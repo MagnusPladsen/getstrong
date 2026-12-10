@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { isPushServiceEndpoint, MAX_REST_MS, parseCancelRequest, parseScheduleRequest } from './validation'
+import { isPushServiceEndpoint, isSameSecret, MAX_REST_MS, parseCancelRequest, parseScheduleRequest, parseSocialRequest } from './validation'
 
 const NOW = 1_000_000
 const APPLE = 'https://web.push.apple.com/abc123'
@@ -38,5 +38,37 @@ describe('parseScheduleRequest', () => {
 describe('parseCancelRequest', () => {
   it('should accept a known endpoint and reject garbage', () => {
     expect([parseCancelRequest({ endpoint: FCM }).ok, parseCancelRequest('x').ok]).toEqual([true, false])
+  })
+})
+
+describe('parseSocialRequest', () => {
+  const subscription = { endpoint: 'https://web.push.apple.com/abc', p256dh: 'B'.repeat(87), auth: 'a'.repeat(22) }
+  const message = { title: 'High-five', body: '@anna high-fived your workout', url: '/notifications', tag: 'high-five' }
+
+  it('should accept a friend notification for known push services', () => {
+    expect(parseSocialRequest({ subscriptions: [subscription], message })).toEqual({ ok: true, value: { subscriptions: [subscription], message } })
+  })
+
+  it('should refuse endpoints outside the push services', () => {
+    expect(parseSocialRequest({ subscriptions: [{ ...subscription, endpoint: 'https://evil.example/x' }], message }).ok).toBe(false)
+  })
+
+  it('should refuse links that leave the app', () => {
+    expect(parseSocialRequest({ subscriptions: [subscription], message: { ...message, url: '//evil.example' } }).ok).toBe(false)
+  })
+
+  it('should refuse overlong text', () => {
+    expect(parseSocialRequest({ subscriptions: [subscription], message: { ...message, body: 'x'.repeat(161) } }).ok).toBe(false)
+  })
+})
+
+describe('isSameSecret', () => {
+  const secret = 's'.repeat(40)
+  it('should match only the exact secret', () => {
+    expect([isSameSecret(secret, secret), isSameSecret(`${secret}x`, secret), isSameSecret('', secret)]).toEqual([true, false, false])
+  })
+
+  it('should refuse when no strong secret is configured', () => {
+    expect(isSameSecret('', '')).toBe(false)
   })
 })

@@ -13,6 +13,7 @@ import DataSection from './DataSection'
 import ImportOtherAppSection from './ImportOtherAppSection'
 import InstallAppSection from './InstallAppSection'
 import RestPushSection from './RestPushSection'
+import FriendPushSection from './FriendPushSection'
 import { getSetting, setSetting } from './settings-repo'
 import { DEFAULT_WEEKLY_GOAL, WEEKLY_GOAL_KEY } from '@/xp/load-xp'
 import { SwitchRow } from '@/components/SwitchRow'
@@ -200,6 +201,9 @@ export default function SettingsPage() {
         <AccountSection />
         <Section title="Public profile">
           <PublicProfileSection />
+        </Section>
+        <Section title="Friend notifications">
+          <FriendPushSection />
         </Section>
         <Section title="Community">
           <SwitchRow
