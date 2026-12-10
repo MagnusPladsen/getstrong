@@ -10,20 +10,24 @@ const EXPLANATION = 'A notification when someone sends a friend request, accepts
 export default function FriendPushSection() {
   const [support] = useState(getRestPushSupport)
   const [message, setMessage] = useState<string | null>(null)
-  const isEnabled = useLiveQuery(isFriendPushEnabled, [])
-  const isSignedIn = useAuth().status === 'signedIn'
+  const auth = useAuth()
+  const userId = auth.status === 'signedIn' ? auth.userId : undefined
+  const isEnabled = useLiveQuery(() => (userId ? isFriendPushEnabled(userId) : false), [userId])
 
-  if (!isSignedIn) return <p className="text-sm text-muted-foreground">Sign in to get notified about friends.</p>
+  if (!userId) return <p className="text-sm text-muted-foreground">Sign in to get notified about friends.</p>
   if (support === 'needs-install') {
     return <p className="text-sm text-muted-foreground">Install GetStrong to your Home Screen first (see Install app above), then turn this on.</p>
   }
   if (support === 'unsupported') return <p className="text-sm text-muted-foreground">This browser can’t show notifications from web apps.</p>
 
-  async function handleChange(isOn: boolean) {
+  async function handleChange(signedInId: string, isOn: boolean) {
     setMessage(null)
     try {
-      if (!isOn) return await disableFriendPush()
-      const isGranted = await enableFriendPush()
+      if (!isOn) {
+        await disableFriendPush(signedInId)
+        return
+      }
+      const isGranted = await enableFriendPush(signedInId)
       if (!isGranted) setMessage('Notifications are blocked. Allow them for GetStrong in your phone’s settings.')
     } catch {
       setMessage('Couldn’t change friend notifications. Please try again.')
@@ -32,7 +36,7 @@ export default function FriendPushSection() {
 
   return (
     <>
-      <SwitchRow label="Friend notifications" description={EXPLANATION} isOn={isEnabled === true} onChange={(isOn) => void handleChange(isOn)} />
+      <SwitchRow label="Friend notifications" description={EXPLANATION} isOn={isEnabled === true} onChange={(isOn) => void handleChange(userId, isOn)} />
       {message && <p role="alert">{message}</p>}
     </>
   )

@@ -73,15 +73,29 @@ function parseMessage(value: unknown): SocialMessage | undefined {
   return { title: value.title as string, body: value.body as string, url: value.url as string, tag: value.tag as string }
 }
 
-/** A friend notification sent by the database: who to reach and what to say. */
-export function parseSocialRequest(body: unknown): Parsed<{ subscriptions: SocialSubscription[]; message: SocialMessage }> {
+export interface SocialRequest {
+  subscriptions: SocialSubscription[]
+  /** Stored subscriptions no push service can use; reported back so the database drops them. */
+  invalidEndpoints: string[]
+  message: SocialMessage
+}
+
+const MAX_ENDPOINT_LENGTH = 1000
+
+/** A friend notification sent by the database: who to reach and what to say. One bad device never blocks the others. */
+export function parseSocialRequest(body: unknown): Parsed<SocialRequest> {
   if (!isRecord(body) || !Array.isArray(body.subscriptions)) return { ok: false, error: 'Body must list subscriptions' }
   if (body.subscriptions.length === 0 || body.subscriptions.length > MAX_SUBSCRIPTIONS) return { ok: false, error: 'Wrong number of subscriptions' }
-  const subscriptions = body.subscriptions.map(parseSubscription)
-  if (subscriptions.some((item) => item === undefined)) return { ok: false, error: 'Invalid subscription' }
   const message = parseMessage(body.message)
   if (!message) return { ok: false, error: 'Invalid message' }
-  return { ok: true, value: { subscriptions: subscriptions as SocialSubscription[], message } }
+  const subscriptions: SocialSubscription[] = []
+  const invalidEndpoints: string[] = []
+  for (const item of body.subscriptions) {
+    const subscription = parseSubscription(item)
+    if (subscription) subscriptions.push(subscription)
+    else if (isRecord(item) && typeof item.endpoint === 'string' && item.endpoint.length <= MAX_ENDPOINT_LENGTH) invalidEndpoints.push(item.endpoint)
+  }
+  return { ok: true, value: { subscriptions, invalidEndpoints, message } }
 }
 
 /** Compares a presented bearer secret without leaking where it differs. */

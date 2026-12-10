@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { db } from '@/db/db'
 import { getSupabase, isSupabaseConfigured } from './supabase-client'
-import { stopFriendPushOnThisDevice } from '@/social/friend-push'
+import { stopFriendPushOnSignOut } from '@/social/friend-push'
 import { forgetSyncedAccount } from './sync-engine'
 
 export type AuthState =
@@ -53,7 +53,7 @@ export async function verifySignInCode(email: string, code: string): Promise<voi
 }
 
 export async function signOut(): Promise<void> {
-  await stopFriendPushOnThisDevice().catch(() => undefined)
+  await stopFriendPushOnSignOut().catch(() => undefined)
   const { error } = await (await requireSupabase()).auth.signOut()
   if (error) throw new Error(error.message)
   await forgetSyncedAccount(db)

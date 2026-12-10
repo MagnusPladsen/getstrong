@@ -3,11 +3,20 @@ import { getPushSubscription, getRestPushSupport } from '@/rest-timer/rest-push'
 import { getSetting, setSetting } from '@/settings/settings-repo'
 import { removePushSubscription, savePushSubscription } from './social-api'
 
-const ENABLED_KEY = 'friendPushEnabled'
+/** Per account, so someone else signing in on this device is never enrolled without asking. */
+const ENABLED_KEY_PREFIX = 'friendPushEnabled.'
+const SIGN_OUT_TIMEOUT_MS = 4000
 const syncedUsers = new Set<string>()
 
-export function isFriendPushEnabled(): Promise<boolean> {
-  return getSetting<boolean>(db, ENABLED_KEY, false)
+export function isFriendPushEnabled(userId: string): Promise<boolean> {
+  return getSetting<boolean>(db, ENABLED_KEY_PREFIX + userId, false)
+}
+
+/** The existing subscription only; never waits for a service worker that may not exist. */
+async function currentSubscription(): Promise<PushSubscription | null> {
+  if (getRestPushSupport() !== 'supported') return null
+  const registration = await navigator.serviceWorker.getRegistration()
+  return registration ? registration.pushManager.getSubscription() : null
 }
 
 async function saveThisDevice(): Promise<void> {
@@ -16,35 +25,48 @@ async function saveThisDevice(): Promise<void> {
   await savePushSubscription(endpoint, keys.p256dh, keys.auth)
 }
 
+function withTimeout<T>(promise: Promise<T>, milliseconds: number): Promise<T> {
+  return Promise.race([promise, new Promise<T>((_, reject) => setTimeout(() => reject(new Error('Timed out')), milliseconds))])
+}
+
 /** Asks for permission and registers this device for friend requests and high-fives. False when blocked. */
-export async function enableFriendPush(): Promise<boolean> {
+export async function enableFriendPush(userId: string): Promise<boolean> {
   const permission = await Notification.requestPermission()
   if (permission !== 'granted') return false
   await saveThisDevice()
-  await setSetting(db, ENABLED_KEY, true)
+  await setSetting(db, ENABLED_KEY_PREFIX + userId, true)
   return true
 }
 
-/** Stops friend notifications on this device; rest alerts keep working. */
-export async function disableFriendPush(): Promise<void> {
-  await setSetting(db, ENABLED_KEY, false)
-  await stopFriendPushOnThisDevice()
-}
-
-/** Unregisters this device on the server, for turning off or signing out. */
-export async function stopFriendPushOnThisDevice(): Promise<void> {
-  if (getRestPushSupport() !== 'supported') return
-  const registration = await navigator.serviceWorker.ready
-  const subscription = await registration.pushManager.getSubscription()
+/** Stops friend notifications on this device; stays on if the server can't be told. Rest alerts keep working. */
+export async function disableFriendPush(userId: string): Promise<void> {
+  const subscription = await currentSubscription()
   if (subscription) await removePushSubscription(subscription.endpoint)
+  await setSetting(db, ENABLED_KEY_PREFIX + userId, false)
 }
 
-/** Re-registers this device once per account per app start, so a renewed subscription keeps working. */
+/**
+ * On sign-out: unregisters this device. If the server can't be reached in time, drops the browser
+ * subscription instead, so the old account's notifications can't reach whoever uses the device next.
+ * Rest alerts subscribe again the next time they're needed.
+ */
+export async function stopFriendPushOnSignOut(): Promise<void> {
+  syncedUsers.clear()
+  const subscription = await currentSubscription()
+  if (!subscription) return
+  try {
+    await withTimeout(removePushSubscription(subscription.endpoint), SIGN_OUT_TIMEOUT_MS)
+  } catch {
+    await subscription.unsubscribe().catch(() => false)
+  }
+}
+
+/** Re-registers this device once per sign-in, so a renewed subscription keeps working. */
 export function syncFriendPush(userId: string): void {
   if (syncedUsers.has(userId) || getRestPushSupport() !== 'supported') return
   syncedUsers.add(userId)
   void (async () => {
-    if (!(await isFriendPushEnabled()) || Notification.permission !== 'granted') return
+    if (!(await isFriendPushEnabled(userId)) || Notification.permission !== 'granted') return
     await saveThisDevice()
   })().catch(() => syncedUsers.delete(userId))
 }

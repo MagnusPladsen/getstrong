@@ -46,11 +46,15 @@ describe('parseSocialRequest', () => {
   const message = { title: 'High-five', body: '@anna high-fived your workout', url: '/notifications', tag: 'high-five' }
 
   it('should accept a friend notification for known push services', () => {
-    expect(parseSocialRequest({ subscriptions: [subscription], message })).toEqual({ ok: true, value: { subscriptions: [subscription], message } })
+    expect(parseSocialRequest({ subscriptions: [subscription], message })).toEqual({ ok: true, value: { subscriptions: [subscription], invalidEndpoints: [], message } })
   })
 
-  it('should refuse endpoints outside the push services', () => {
-    expect(parseSocialRequest({ subscriptions: [{ ...subscription, endpoint: 'https://evil.example/x' }], message }).ok).toBe(false)
+  it('should skip endpoints outside the push services and report them, still reaching the other devices', () => {
+    const outside = { ...subscription, endpoint: 'https://evil.example/x' }
+    expect(parseSocialRequest({ subscriptions: [outside, subscription], message })).toEqual({
+      ok: true,
+      value: { subscriptions: [subscription], invalidEndpoints: ['https://evil.example/x'], message },
+    })
   })
 
   it('should refuse links that leave the app', () => {

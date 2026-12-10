@@ -1,7 +1,7 @@
 import { DurableObject } from 'cloudflare:workers'
 import { encryptPushPayload } from './encrypt'
 import { readLimitedJson } from './read-limited-json'
-import { isSameSecret, parseCancelRequest, parseScheduleRequest, parseSocialRequest } from './validation'
+import { isSameSecret, parseCancelRequest, parseScheduleRequest, parseSocialRequest, type SocialSubscription } from './validation'
 import { sendEmptyPush, sendEncryptedPush, type VapidKeys } from './vapid'
 
 export interface Env {
@@ -88,17 +88,27 @@ async function handleSocial(request: Request, env: Env): Promise<Response> {
   if (!parsed.ok) return new Response(parsed.error, { status: 400 })
   const payload = JSON.stringify(parsed.value.message)
   const nowSec = Math.floor(Date.now() / 1000)
-  const results = await Promise.all(
-    parsed.value.subscriptions.map(async (subscription) => {
-      const body = await encryptPushPayload(subscription, payload)
-      const response = await sendEncryptedPush(subscription.endpoint, vapidKeys(env), body, nowSec)
-      if (!response.ok && !GONE_STATUSES.includes(response.status)) {
-        console.error({ message: 'social push failed', status: response.status, host: new URL(subscription.endpoint).hostname })
-      }
-      return GONE_STATUSES.includes(response.status) ? subscription.endpoint : undefined
-    }),
-  )
-  return Response.json({ gone: results.filter((endpoint) => endpoint !== undefined) })
+  const results = await Promise.all(parsed.value.subscriptions.map((subscription) => pushToDevice(subscription, payload, env, nowSec)))
+  const gone = [...parsed.value.invalidEndpoints, ...results.filter((endpoint) => endpoint !== undefined)]
+  return Response.json({ gone })
+}
+
+/** Sends to one device; returns its endpoint when the device is gone for good, so the database drops it. */
+async function pushToDevice(subscription: SocialSubscription, payload: string, env: Env, nowSec: number): Promise<string | undefined> {
+  let body: Uint8Array<ArrayBuffer>
+  try {
+    body = await encryptPushPayload(subscription, payload)
+  } catch {
+    return subscription.endpoint
+  }
+  try {
+    const response = await sendEncryptedPush(subscription.endpoint, vapidKeys(env), body, nowSec)
+    if (GONE_STATUSES.includes(response.status)) return subscription.endpoint
+    if (!response.ok) console.error({ message: 'social push failed', status: response.status, host: new URL(subscription.endpoint).hostname })
+  } catch (error) {
+    console.error({ message: 'social push unreachable', host: new URL(subscription.endpoint).hostname, error: String(error) })
+  }
+  return undefined
 }
 
 export default {
