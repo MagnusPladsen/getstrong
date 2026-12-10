@@ -450,6 +450,13 @@ export function articlesInCategory(category: ArticleCategory): HelpArticle[] {
   return HELP_ARTICLES.filter((article) => article.category === category)
 }
 
+/** Other articles in the same group, for the end of an article. */
+export function relatedArticles(article: HelpArticle, count: number): HelpArticle[] {
+  return articlesInCategory(article.category)
+    .filter((other) => other.slug !== article.slug)
+    .slice(0, count)
+}
+
 export function findHelpArticle(slug: string): HelpArticle | undefined {
   return HELP_ARTICLES.find((article) => article.slug === slug)
 }

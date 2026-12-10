@@ -1,11 +1,18 @@
-import { useParams } from 'react-router'
-import { findHelpArticle } from './help-content'
+import { Link, useParams } from 'react-router'
+import { ArticleLink } from './ArticleLink'
+import { ARTICLE_CATEGORIES, findHelpArticle, relatedArticles, type ArticleCategory } from './help-content'
 import { HelplineList } from './HelplineList'
 import { BackButton } from '@/components/BackButton'
 import { NotFoundMessage } from '@/components/NotFoundMessage'
 
 const MEDICAL_DISCLAIMER =
   'This page is general information, not medical advice. If you are struggling, talk to a doctor or contact one of the helplines below.'
+
+const RELATED_ARTICLE_COUNT = 3
+
+function categoryTitle(category: ArticleCategory): string {
+  return ARTICLE_CATEGORIES.find((entry) => entry.id === category)?.title ?? 'Articles'
+}
 
 export default function HelpArticlePage() {
   const { slug = '' } = useParams()
@@ -14,6 +21,8 @@ export default function HelpArticlePage() {
   if (!article) {
     return <NotFoundMessage title="Page not found" backTo="/articles" backLabel="All articles" />
   }
+
+  const related = relatedArticles(article, RELATED_ARTICLE_COUNT)
 
   return (
     <main className="mx-auto flex max-w-xl flex-col gap-5 p-4">
@@ -49,6 +58,19 @@ export default function HelpArticlePage() {
         </section>
       )}
       {article.isMentalHealth && <HelplineList />}
+      {related.length > 0 && (
+        <section aria-label="More articles" className="flex flex-col">
+          <h2 className="text-lg font-semibold">More in {categoryTitle(article.category)}</h2>
+          <ul className="flex flex-col">
+            {related.map((other) => (
+              <li key={other.slug}>
+                <ArticleLink article={other} />
+              </li>
+            ))}
+          </ul>
+          <Link to="/articles" className="flex min-h-11 items-center text-sm font-medium text-primary">All articles ›</Link>
+        </section>
+      )}
     </main>
   )
 }

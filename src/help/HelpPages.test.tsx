@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import App from '@/App'
 import { HELP_ARTICLES } from './help-content'
@@ -50,4 +50,17 @@ test('should give every article except personal advice a source', () => {
 test('should give every mental-health article a source', () => {
   const unsourced = HELP_ARTICLES.filter((article) => article.isMentalHealth && article.sources.length === 0)
   expect(unsourced).toEqual([])
+})
+
+test('should suggest more articles from the same group at the end of an article', async () => {
+  renderAt('/articles/warming-up')
+  const more = await screen.findByRole('region', { name: 'More articles' })
+  expect(more).toHaveTextContent('More in Train smarter')
+  expect(within(more).getByRole('link', { name: /^Control beats heavy/ })).toHaveAttribute('href', '/articles/control-beats-heavy')
+})
+
+test('should not suggest the article you are reading', async () => {
+  renderAt('/articles/warming-up')
+  const more = await screen.findByRole('region', { name: 'More articles' })
+  expect(within(more).queryByRole('link', { name: /^How to warm up/ })).not.toBeInTheDocument()
 })
