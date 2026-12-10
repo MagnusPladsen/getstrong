@@ -17,6 +17,7 @@ import { listTemplates } from '@/templates/template-repo'
 import { useXpProfile } from '@/xp/load-xp'
 import { FriendActivityCard } from '@/social/FriendActivityCard'
 import { HowItWorksCard } from './HowItWorksCard'
+import { LastWeekCard } from './LastWeekCard'
 import { NotificationBell } from '@/social/NotificationBell'
 import { ReadCard } from './ReadCard'
 import { StartTips } from './StartTips'
@@ -139,6 +140,7 @@ export default function HomePage() {
       />
       {!home.hasWorkouts && <HowItWorksCard />}
       <WeekCard />
+      <LastWeekCard />
       <FriendActivityCard />
       <ProteinTodayCard placement="home" />
       <ReadCard seed={today} />

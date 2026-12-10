@@ -147,3 +147,15 @@ export async function listHighFiveCounts(): Promise<Record<string, number>> {
   if (error) return {}
   return parseHighFiveCounts(data)
 }
+
+/** When you last opened Notifications on any device; 0 when unknown. */
+export async function fetchNotificationsSeenAt(): Promise<number> {
+  const { data, error } = await (await requireClient()).rpc('notifications_seen_at')
+  if (error) throw new Error(error.message)
+  return Number(data) || 0
+}
+
+export async function saveNotificationsSeenAt(at: number): Promise<void> {
+  const { error } = await (await requireClient()).rpc('mark_notifications_seen', { p_at: Math.round(at) })
+  if (error) throw new Error(error.message)
+}

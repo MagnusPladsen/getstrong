@@ -1,8 +1,16 @@
 import { Hand } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
+interface HighFiveButtonProps {
+  isGiven: boolean
+  label: string
+  onToggle: () => void
+  /** Icon only, for tight rows; the accessible name still says what it does. */
+  isCompact?: boolean
+}
+
 /** A toggle to high-five one workout or milestone. */
-export function HighFiveButton({ isGiven, label, onToggle }: { isGiven: boolean; label: string; onToggle: () => void }) {
+export function HighFiveButton({ isGiven, label, onToggle, isCompact = false }: HighFiveButtonProps) {
   return (
     <button
       type="button"
@@ -15,7 +23,7 @@ export function HighFiveButton({ isGiven, label, onToggle }: { isGiven: boolean;
       )}
     >
       <Hand aria-hidden="true" className={cn('size-4', isGiven && 'fill-primary/30')} />
-      {isGiven ? 'High-fived' : 'High-five'}
+      {!isCompact && (isGiven ? 'High-fived' : 'High-five')}
     </button>
   )
 }

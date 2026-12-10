@@ -10,16 +10,26 @@ import { formatMuscleLabel } from '@/exercises/muscles'
 import type { WeekRecap } from './week-recap'
 
 const DAY_LETTERS = ['M', 'T', 'W', 'T', 'F', 'S', 'S']
+
+/** Which week the recap covers: Profile shows this one, Home looks back at the last. */
+export type RecapWeek = 'this' | 'last'
+
+const WEEK_LABEL: Record<RecapWeek, string> = { this: 'This week', last: 'Last week' }
 const TOP_MUSCLES = 5
 
 function plural(count: number, word: string): string {
   return `${count} ${word}${count === 1 ? '' : 's'}`
 }
 
-function WeekSlide({ recap }: { recap: WeekRecap }) {
+function weekSlideTitle(left: number, week: RecapWeek): string {
+  if (left === 0) return 'Weekly goal done'
+  return week === 'this' ? `${left} more to hit your goal` : 'Every workout counted'
+}
+
+function WeekSlide({ recap, week }: { recap: WeekRecap; week: RecapWeek }) {
   const left = Math.max(0, recap.weeklyGoal - recap.workouts)
   return (
-    <SlideFrame kicker="This week" title={left === 0 ? 'Weekly goal done' : `${left} more to hit your goal`}>
+    <SlideFrame kicker={WEEK_LABEL[week]} title={weekSlideTitle(left, week)}>
       <p className="text-center text-lg font-semibold">
         {recap.workouts} of {recap.weeklyGoal} workouts
       </p>
@@ -85,9 +95,9 @@ function MusclesSlide({ recap }: { recap: WeekRecap }) {
   )
 }
 
-function weekSlides(recap: WeekRecap, unit: WeightUnit) {
+function weekSlides(recap: WeekRecap, unit: WeightUnit, week: RecapWeek) {
   const slides = [
-    { key: 'week', view: <WeekSlide recap={recap} /> },
+    { key: 'week', view: <WeekSlide recap={recap} week={week} /> },
     { key: 'totals', view: <TotalsSlide recap={recap} unit={unit} /> },
     { key: 'xp', view: <XpSlide recap={recap} /> },
   ]
@@ -95,16 +105,26 @@ function weekSlides(recap: WeekRecap, unit: WeightUnit) {
   return slides
 }
 
-/** Profile card that sums up this week and plays it as a story. */
-export function WeekRecapCard({ recap, unit }: { recap: WeekRecap; unit: WeightUnit }) {
+interface WeekRecapCardProps {
+  recap: WeekRecap
+  unit: WeightUnit
+  week?: RecapWeek
+  /** Extra detail after the totals, such as high-fives from friends. */
+  note?: string
+}
+
+/** A card that sums up a week and plays it as a story. */
+export function WeekRecapCard({ recap, unit, week = 'this', note }: WeekRecapCardProps) {
   const [isPlaying, setIsPlaying] = useState(false)
   if (recap.workouts === 0) return null
-  const slides = weekSlides(recap, unit)
+  const slides = weekSlides(recap, unit, week)
+  const title = week === 'this' ? 'Week recap' : 'Last week’s recap'
+  const summary = [plural(recap.workouts, 'workout'), `+${recap.xp.toLocaleString('en-US')} XP`, note].filter(Boolean).join(' · ')
   return (
     <>
       <button
         type="button"
-        aria-label={`Watch week recap: ${plural(recap.workouts, 'workout')} · +${recap.xp} XP`}
+        aria-label={`Watch ${title.toLowerCase()}: ${summary}`}
         onClick={() => setIsPlaying(true)}
         className="flex items-center gap-3 rounded-2xl bg-card p-4 text-left hover:bg-secondary"
       >
@@ -112,16 +132,14 @@ export function WeekRecapCard({ recap, unit }: { recap: WeekRecap; unit: WeightU
           <Play className="size-5" />
         </span>
         <span className="flex flex-1 flex-col">
-          <span className="font-semibold">Week recap</span>
-          <span className="text-sm text-muted-foreground">
-            {plural(recap.workouts, 'workout')} · +{recap.xp.toLocaleString('en-US')} XP
-          </span>
+          <span className="font-semibold">{title}</span>
+          <span className="text-sm text-muted-foreground">{summary}</span>
         </span>
       </button>
       {isPlaying && (
         <StoryPlayer
-          label="Week recap"
-          caption="This week"
+          label={title}
+          caption={WEEK_LABEL[week]}
           slideKeys={slides.map((slide) => slide.key)}
           renderSlide={(index) => slides[index].view}
           startIndex={0}
