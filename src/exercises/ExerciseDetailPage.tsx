@@ -18,6 +18,7 @@ import { getExerciseAdvice } from './exercise-advice'
 import { ExerciseAdviceList } from './ExerciseAdviceList'
 import { BackButton } from '@/components/BackButton'
 import { NotFoundMessage } from '@/components/NotFoundMessage'
+import { ArticleTeaser } from '@/help/ArticleTeaser'
 
 function MuscleChips({ title, muscles }: { title: string; muscles: Muscle[] }) {
   if (muscles.length === 0) return null
@@ -109,6 +110,7 @@ export default function ExerciseDetailPage() {
                 <li key={index}>{step}</li>
               ))}
             </ol>
+            <ArticleTeaser slug="control-beats-heavy" />
           </section>
         )}
         <ProgressSection key={`progress-${exercise.id}`} exercise={exercise} />

@@ -11,6 +11,7 @@ import { parseNumberInput } from '@/lib/parse-number'
 import { displayToKg, kgToDisplay, type WeightUnit } from '@/lib/units'
 import { cn } from '@/lib/utils'
 import { getSetting, setSetting } from '@/settings/settings-repo'
+import { ArticleTeaser } from '@/help/ArticleTeaser'
 import {
   calculateDailyProtein,
   DEFAULT_PROTEIN_GOAL,
@@ -124,6 +125,7 @@ export default function ProteinPage() {
       <h1 className="text-2xl font-bold">Protein calculator</h1>
       <ProteinStatus date={today} hasLogFoodLink />
       <ProteinForm target={data.target} weighInKg={data.weighInKg} unit={data.unit} />
+      <ArticleTeaser slug="protein-basics" />
     </main>
   )
 }

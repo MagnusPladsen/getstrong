@@ -8,6 +8,7 @@ import { BackButton } from '@/components/BackButton'
 import { popularTemplateIds } from '@/community/community-stats'
 import { PopularBadge } from '@/community/PopularBadge'
 import { useCommunityStats } from '@/community/use-community-stats'
+import { ArticleTeaser } from '@/help/ArticleTeaser'
 
 interface TemplateListProps {
   title: string
@@ -77,6 +78,7 @@ export default function TemplatesPage() {
         popularIds={popularIds}
       />
       <TemplateList title={templateRanks.size > 0 ? 'Built-in, most popular first' : 'Built-in'} templates={builtIn} popularIds={popularIds} />
+      <ArticleTeaser slug="weekly-plan" />
     </main>
   )
 }
