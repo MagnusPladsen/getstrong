@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useAuth } from '@/sync/use-auth'
+import { countIncomingRequests, setIncomingRequestCount } from './incoming-requests'
 import { listFriends, type Friend } from './social-api'
 
 export type FriendsState =
@@ -17,7 +18,10 @@ export function useFriends(): { state: FriendsState; reload: () => void } {
   const reload = useCallback(() => {
     if (!isSignedIn) return
     listFriends().then(
-      (friends) => setState({ status: 'ready', friends }),
+      (friends) => {
+        setIncomingRequestCount(countIncomingRequests(friends))
+        setState({ status: 'ready', friends })
+      },
       () => setState({ status: 'failed' }),
     )
   }, [isSignedIn])

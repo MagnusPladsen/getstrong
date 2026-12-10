@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react'
 import { NavLink, useLocation } from 'react-router'
+import { CountBadge } from '@/components/CountBadge'
 import { cn } from '@/lib/utils'
+import { formatRequestCount, useIncomingRequestCount } from '@/social/incoming-requests'
 
 interface TabDefinition {
   label: string
@@ -84,6 +86,7 @@ function isUnder(pathname: string, prefix: string): boolean {
 
 export default function TabBar() {
   const { pathname } = useLocation()
+  const requestCount = useIncomingRequestCount()
   return (
     <nav
       aria-label="Main"
@@ -94,6 +97,7 @@ export default function TabBar() {
         <NavLink
           key={tab.path}
           to={tab.path}
+          aria-label={tab.path === '/profile' && requestCount > 0 ? `${tab.label}, ${formatRequestCount(requestCount)}` : undefined}
           end={tab.path === '/'}
           className={({ isActive: isOnPath }) => {
             const isActive = isOnPath || (tab.alsoActiveOn ?? []).some((prefix) => isUnder(pathname, prefix))
@@ -104,7 +108,10 @@ export default function TabBar() {
             )
           }}
         >
-          {tab.icon}
+          <span className="relative">
+            {tab.icon}
+            {tab.path === '/profile' && <CountBadge count={requestCount} className="absolute -right-2.5 -top-1.5" />}
+          </span>
           {tab.label}
         </NavLink>
       ))}

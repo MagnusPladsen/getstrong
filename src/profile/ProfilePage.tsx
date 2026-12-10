@@ -1,5 +1,4 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { formatWeekStreak } from '@/lib/format-totals'
 import { BookOpen, Calculator, CalendarCheck, ChevronRight, Flame, Settings, Share2, Users } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
@@ -15,8 +14,18 @@ import { closestAchievements, formatLifted, goalFromAchievement, type UpNextGoal
 import { buildWeekRecap } from './week-recap'
 import { getMyProfile, publicProfileUrl } from '@/social/social-api'
 import { useAuth } from '@/sync/use-auth'
+import { CountBadge } from '@/components/CountBadge'
+import { FriendRequestsLink } from '@/social/FriendRequestsLink'
+import { formatRequestCount, useIncomingRequestCount } from '@/social/incoming-requests'
 import { WeekRecapCard } from './WeekRecapCard'
 import { AchievementBadge, LevelRing, UpNextRail, XpBar } from './xp-parts'
+
+const PROFILE_SHARE_TEXT = 'See my GetStrong profile'
+
+interface ShareMessage {
+  text: string
+  hasSettingsLink?: boolean
+}
 
 const LINK_GROUPS = [
   {
@@ -33,6 +42,7 @@ const LINK_GROUPS = [
   },
 ]
 
+const HEADER_BUTTON_CLASS = 'flex size-11 shrink-0 items-center justify-center rounded-full border border-border bg-card hover:bg-secondary'
 const DAY_MS = 86_400_000
 const WEEKDAY_LETTERS = ['M', 'T', 'W', 'T', 'F', 'S', 'S']
 const CHART_WEEKS = 8
@@ -75,16 +85,7 @@ function upNextGoals(profile: XpProfile): UpNextGoal[] {
   return goals.slice(0, 4)
 }
 
-function profileSummary(profile: XpProfile, unit: WeightUnit): string {
-  const earned = profile.achievements.filter((state) => state.isEarned).length
-  return [
-    `Level ${profile.level.level} · ${profile.level.rank.name} on GetStrong`,
-    `${profile.stats.workouts} workouts · ${formatLifted(profile.stats.volumeKg, unit)} lifted · ${profile.stats.records} records`,
-    `${formatWeekStreak(profile.currentWeekStreak)} · ${earned} achievements`,
-  ].join('\n')
-}
-
-function Header({ profile }: { profile: XpProfile }) {
+function Header({ profile, onShare }: { profile: XpProfile; onShare: () => void }) {
   const { level } = profile
   const xpText = level.levelCostXp === 0 ? 'Max level' : `${level.xpIntoLevel.toLocaleString('en-US')} / ${level.levelCostXp.toLocaleString('en-US')} XP`
   return (
@@ -100,7 +101,10 @@ function Header({ profile }: { profile: XpProfile }) {
           <XpBar fraction={level.fraction} />
         </span>
       </Link>
-      <Link to="/settings" aria-label="Settings" className="flex size-11 shrink-0 items-center justify-center rounded-full border border-border bg-card">
+      <button type="button" onClick={onShare} aria-label="Share profile" className={HEADER_BUTTON_CLASS}>
+        <Share2 aria-hidden="true" className="size-5" />
+      </button>
+      <Link to="/settings" aria-label="Settings" className={HEADER_BUTTON_CLASS}>
         <Settings aria-hidden="true" className="size-5" />
       </Link>
     </header>
@@ -196,24 +200,34 @@ function AchievementsPreview({ profile }: { profile: XpProfile }) {
 export default function ProfilePage() {
   const profile = useXpProfile()
   const unit = useLiveQuery(() => getSetting<WeightUnit>(db, 'unit', 'kg'), [])
-  const [shareMessage, setShareMessage] = useState<string>()
+  const [shareMessage, setShareMessage] = useState<ShareMessage>()
   const auth = useAuth()
+  const requestCount = useIncomingRequestCount()
   const [now] = useState(() => Date.now())
   const recap = useLiveQuery(async () => (profile ? buildWeekRecap((await loadXpInput(db, now)).workouts, profile, now) : undefined), [profile, now])
   if (!profile || !unit) return null
 
   async function handleShare() {
-    if (!profile || !unit) return
     const mine = auth.status === 'signedIn' ? await getMyProfile().catch(() => null) : null
-    const text = mine?.isPublic ? publicProfileUrl(mine.username) : profileSummary(profile, unit)
-    const outcome = await shareText('My GetStrong profile', text)
-    setShareMessage(outcome === 'copied' ? 'Profile copied. Paste it anywhere.' : outcome === 'failed' ? 'Couldn’t share your profile.' : undefined)
+    if (!mine?.isPublic) {
+      setShareMessage({ text: auth.status === 'signedIn' ? 'Make your profile public to share it.' : 'Sign in and make your profile public to share it.', hasSettingsLink: true })
+      return
+    }
+    const outcome = await shareText('My GetStrong profile', PROFILE_SHARE_TEXT, publicProfileUrl(mine.username))
+    setShareMessage(outcome === 'copied' ? { text: 'Profile link copied. Paste it anywhere.' } : outcome === 'failed' ? { text: 'Couldn’t share your profile.' } : undefined)
   }
 
   return (
     <main className="mx-auto flex max-w-xl flex-col gap-4 p-4 lg:max-w-2xl">
       <h1 className="sr-only">Profile</h1>
-      <Header profile={profile} />
+      <Header profile={profile} onShare={() => void handleShare()} />
+      {shareMessage && (
+        <p role="status" className="text-sm text-muted-foreground">
+          {shareMessage.text}{' '}
+          {shareMessage.hasSettingsLink && <Link to="/settings" className="font-medium text-primary">Profile settings</Link>}
+        </p>
+      )}
+      {requestCount > 0 && <FriendRequestsLink count={requestCount} />}
       <StreakCard profile={profile} now={now} />
       {recap && <WeekRecapCard recap={recap} unit={unit} />}
       <section className="flex flex-col gap-2">
@@ -232,11 +246,6 @@ export default function ProfilePage() {
         <WeekBars bars={weeklyBars(profile, now)} goal={profile.weeklyGoal} />
       </Link>
       <AchievementsPreview profile={profile} />
-      <button type="button" onClick={() => void handleShare()} className="flex min-h-12 items-center justify-center gap-2 rounded-xl border border-primary font-semibold text-primary">
-        <Share2 aria-hidden="true" className="size-5" />
-        Share profile
-      </button>
-      {shareMessage && <p role="status" className="text-sm text-muted-foreground">{shareMessage}</p>}
       {LINK_GROUPS.map((group) => (
         <nav key={group.title} aria-label={group.title} className="flex flex-col">
           <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">{group.title}</h2>
@@ -247,8 +256,9 @@ export default function ProfilePage() {
                   <Icon aria-hidden="true" className="size-5 shrink-0 text-primary" />
                   <span className="flex flex-1 flex-col">
                     <span className="font-medium">{label}</span>
-                    <span className="text-sm text-muted-foreground">{description}</span>
+                    <span className="text-sm text-muted-foreground">{to === '/friends' && requestCount > 0 ? formatRequestCount(requestCount) : description}</span>
                   </span>
+                  {to === '/friends' && <CountBadge count={requestCount} />}
                   <ChevronRight aria-hidden="true" className="size-5 shrink-0 text-muted-foreground" />
                 </Link>
               </li>

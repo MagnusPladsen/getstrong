@@ -1,3 +1,6 @@
 {
-  "rewrites": [{ "source": "/((?!assets/|.*\\.[a-z0-9]+$).*)", "destination": "/index.html" }]
+  "rewrites": [
+    { "source": "/u/:username", "destination": "/api/profile-page?username=:username" },
+    { "source": "/((?!assets/|api/|.*\\.[a-z0-9]+$).*)", "destination": "/index.html" }
+  ]
 }

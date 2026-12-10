@@ -44,6 +44,6 @@ export default defineConfig({
     globals: true,
     setupFiles: ['src/test/setup.ts'],
     env: { VITE_SUPABASE_URL: '', VITE_SUPABASE_ANON_KEY: '', NEXT_PUBLIC_SUPABASE_URL: '', NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: '' },
-    include: ['src/**/*.test.{ts,tsx}', 'scripts/**/*.test.ts', 'push-worker/src/**/*.test.ts'],
+    include: ['src/**/*.test.{ts,tsx}', 'api/**/*.test.ts', 'scripts/**/*.test.ts', 'push-worker/src/**/*.test.ts'],
   },
 })

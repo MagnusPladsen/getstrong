@@ -2,7 +2,9 @@ import { useState } from 'react'
 import { Link } from 'react-router'
 import { useAuth } from '@/sync/use-auth'
 import { pickRecentFriendActivity } from './friend-activity'
+import { countIncomingRequests } from './incoming-requests'
 import { FriendActivityLink } from './FriendActivityLink'
+import { FriendRequestsLink } from './FriendRequestsLink'
 import { useFriends } from './use-friends'
 
 const HOME_FRIEND_COUNT = 2
@@ -21,7 +23,7 @@ function QuietFriendsNudge({ hasFriends }: { hasFriends: boolean }) {
   )
 }
 
-/** Home: the latest workout of up to two friends, or a nudge while they are quiet. */
+/** Home: waiting friend requests, then the latest workout of up to two friends, or a nudge while they are quiet. */
 export function FriendActivityCard() {
   const auth = useAuth()
   const { state } = useFriends()
@@ -29,6 +31,7 @@ export function FriendActivityCard() {
   if (auth.status !== 'signedIn' || state.status !== 'ready') return null
   const active = pickRecentFriendActivity(state.friends, now)
   const hasFriends = state.friends.some((friend) => friend.status === 'accepted')
+  const requestCount = countIncomingRequests(state.friends)
 
   return (
     <section aria-label="Friend activity" className="flex flex-col gap-2">
@@ -36,6 +39,7 @@ export function FriendActivityCard() {
         <h2 className="text-lg font-semibold">Friend activity</h2>
         {active.length > 0 && <Link to="/friends" className="flex min-h-11 items-center text-sm font-medium text-primary">See all</Link>}
       </div>
+      {requestCount > 0 && <FriendRequestsLink count={requestCount} />}
       {active.length === 0 ? (
         <QuietFriendsNudge hasFriends={hasFriends} />
       ) : (

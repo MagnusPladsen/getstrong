@@ -88,7 +88,6 @@ function FriendsContent({ friends, onChanged }: { friends: Friend[]; onChanged: 
 
   return (
     <>
-      <AddFriendForm onAdded={onChanged} />
       {requests.length > 0 && (
         <section aria-label="Requests" className="flex flex-col gap-2">
           <h2 className="text-lg font-semibold">Requests</h2>
@@ -97,6 +96,7 @@ function FriendsContent({ friends, onChanged }: { friends: Friend[]; onChanged: 
           </ul>
         </section>
       )}
+      <AddFriendForm onAdded={onChanged} />
       <section aria-label="Friend activity" className="flex flex-col gap-2">
         <h2 className="text-lg font-semibold">Activity</h2>
         {ordered.length === 0 && (

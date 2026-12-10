@@ -1,8 +1,8 @@
-import { Flame } from 'lucide-react'
+import { Check, Flame, UserPlus } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { formatTrainingTime, formatWeekStreak } from '@/lib/format-totals'
 import { useEffect, useState } from 'react'
-import { useParams } from 'react-router'
+import { Link, useParams } from 'react-router'
 import { BackButton } from '@/components/BackButton'
 import { NotFoundMessage } from '@/components/NotFoundMessage'
 import { AchievementBadge } from '@/profile/xp-parts'
@@ -23,6 +23,17 @@ function Stat({ value, label }: { value: string; label: string }) {
   )
 }
 
+const FRIEND_BUTTON_CLASS = 'flex min-h-11 items-center justify-center gap-2 rounded-xl border border-primary px-4 font-semibold text-primary disabled:border-border disabled:text-muted-foreground'
+
+function FriendStateButton({ label, isDone }: { label: string; isDone?: boolean }) {
+  return (
+    <button type="button" disabled className={FRIEND_BUTTON_CLASS}>
+      {isDone ? <Check aria-hidden="true" className="size-5" /> : <UserPlus aria-hidden="true" className="size-5" />}
+      {label}
+    </button>
+  )
+}
+
 function AddFriendButton({ username }: { username: string }) {
   const auth = useAuth()
   const { state, reload } = useFriends()
@@ -35,10 +46,22 @@ function AddFriendButton({ username }: { username: string }) {
     getMyProfile().then((profile) => setMyUsername(profile?.username ?? null), () => setMyUsername(null))
   }, [isSignedIn])
 
-  if (!isSignedIn || state.status !== 'ready' || myUsername === undefined) return null
+  if (auth.status === 'signedOut' || auth.status === 'unavailable') {
+    return (
+      <div className="flex flex-col gap-1">
+        <Link to="/settings" className={FRIEND_BUTTON_CLASS}>
+          <UserPlus aria-hidden="true" className="size-5" />
+          Add friend
+        </Link>
+        <p className="text-sm text-muted-foreground">Sign in to GetStrong to add @{username} as a friend.</p>
+      </div>
+    )
+  }
+  if (state.status !== 'ready' || myUsername === undefined) return <FriendStateButton label="Add friend" />
   if (myUsername === username) return <p className="text-sm text-muted-foreground">This is your public profile.</p>
   const existing = state.friends.find((friend) => friend.username === username)
-  if (existing?.status === 'accepted') return <p className="text-sm text-muted-foreground">You’re friends.</p>
+  if (existing?.status === 'accepted') return <FriendStateButton label="Friends" isDone />
+  if (existing?.status === 'pending' && !existing.isIncoming) return <FriendStateButton label="Friend request sent" isDone />
 
   async function handleAdd() {
     try {
@@ -50,10 +73,10 @@ function AddFriendButton({ username }: { username: string }) {
     }
   }
 
-  if (existing?.status === 'pending' && !existing.isIncoming) return <p className="text-sm text-muted-foreground">Friend request sent.</p>
   return (
     <div className="flex flex-col gap-1">
-      <button type="button" onClick={() => void handleAdd()} className="flex min-h-11 items-center justify-center rounded-xl border border-primary px-4 font-semibold text-primary">
+      <button type="button" onClick={() => void handleAdd()} className={FRIEND_BUTTON_CLASS}>
+        <UserPlus aria-hidden="true" className="size-5" />
         {existing?.isIncoming ? 'Accept friend request' : 'Add friend'}
       </button>
       {message && <p role="status" className="text-sm text-muted-foreground">{message}</p>}

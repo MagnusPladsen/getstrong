@@ -9,6 +9,7 @@ export interface WhatsNewItem {
  * rotates through the newest WHATS_NEW_COUNT, one per visit.
  */
 export const WHATS_NEW: WhatsNewItem[] = [
+  { id: 'share-profile', text: 'Share your profile link from the top of Profile, and see new friend requests right away.', to: '/profile' },
   { id: 'protein-history', text: 'See protein left for the day and step through your protein and journal history week by week.', to: '/protein/history' },
   { id: 'friends', text: 'Make a public profile, add friends and see what they train.', to: '/friends' },
   { id: 'home-tab', text: 'A new Home tab for your day, with Start and History together under Workout.', to: '/workout' },
