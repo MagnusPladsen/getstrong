@@ -42,7 +42,7 @@ export function parseCancelRequest(body: unknown): Parsed<{ endpoint: string }> 
 
 const MAX_SUBSCRIPTIONS = 10
 const KEY_PATTERN = /^[A-Za-z0-9_-]{16,120}$/
-const TEXT_LIMITS = { title: 80, body: 160, url: 100, tag: 40 } as const
+const TEXT_LIMITS = { title: 80, body: 160, url: 100, tag: 64 } as const
 
 export interface SocialSubscription {
   endpoint: string

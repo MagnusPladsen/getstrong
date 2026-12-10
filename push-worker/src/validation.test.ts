@@ -57,6 +57,11 @@ describe('parseSocialRequest', () => {
     expect(parseSocialRequest({ subscriptions: [subscription], message: { ...message, url: '//evil.example' } }).ok).toBe(false)
   })
 
+  it('should accept the tags the database sends, kind plus sender id', () => {
+    const tag = 'friend-accepted-62222222-2222-2222-2222-222222222222'
+    expect(parseSocialRequest({ subscriptions: [subscription], message: { ...message, tag } }).ok).toBe(true)
+  })
+
   it('should refuse overlong text', () => {
     expect(parseSocialRequest({ subscriptions: [subscription], message: { ...message, body: 'x'.repeat(161) } }).ok).toBe(false)
   })
