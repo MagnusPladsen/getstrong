@@ -83,6 +83,58 @@ export const HELP_ARTICLES: HelpArticle[] = [
     ],
   },
   {
+    slug: 'control-beats-heavy',
+    title: 'Control beats heavy: get more from every rep',
+    summary: 'Why a lighter weight lifted slowly and cleanly builds more than a heavy one thrown around.',
+    isMentalHealth: false,
+    sections: [
+      {
+        heading: 'Fight gravity, don’t throw the weight',
+        paragraphs: [
+          'Your muscles grow from the work they do, not from the number on the plate. When you swing, bounce or jerk a weight, momentum and other body parts do part of the job, and the muscle you meant to train gets less of it.',
+          'Treat every rep as a fight with gravity. Lift with control, lower with control, and keep the weight on the muscle the whole way.',
+        ],
+      },
+      {
+        heading: 'Lighter weights build muscle too',
+        paragraphs: [
+          'A review of 21 studies found that lighter loads (60% of your max or less) built as much muscle as heavy loads, as long as the sets were taken close to failure.',
+          'Heavy weights are better for one thing: your maximal one-rep strength. If muscle and everyday strength are your goal, a weight you can move cleanly for 8–15 reps does the job, with less strain on joints and tendons.',
+          'So adding weight that forces bad form buys you risk, not extra growth.',
+        ],
+      },
+      {
+        heading: 'Slow on the way down',
+        paragraphs: [
+          'The lowering half of a rep is half of the work. Don’t let the weight drop. Take about 2–3 seconds to lower it, feel the stretch at the bottom, then lift.',
+          'Muscles are strongest while lowering, and training that phase well has been linked to bigger gains in strength and size.',
+          'Slow does not mean super slow. Studies show reps lasting from half a second up to about 8 seconds build muscle about equally, while very slow reps of 10 seconds or more seem to work less well. Controlled is the goal, not crawling.',
+        ],
+      },
+      {
+        heading: 'How it looks in practice',
+        paragraphs: [
+          'Lift in about 1–2 seconds, lower in about 2–3 seconds, and use the full range you can control. No bouncing out of the bottom.',
+          'Pick a weight you can do for 8–15 clean reps. The last 1–3 reps should be hard, but your form should still look like the first rep. Going all the way to failure is not needed.',
+          'When your form breaks, the set is over. Next session, try for one more clean rep before you add weight.',
+        ],
+      },
+      {
+        heading: 'Nobody is impressed by ego lifting',
+        paragraphs: [
+          'Everyone who has trained for a few years has learned this, usually the hard way. They can tell a heavy, sloppy rep from a controlled one at a glance, and it is the controlled one they respect.',
+          'Leave your ego at the door. The person lifting lighter with perfect form is the one still training and still growing years from now.',
+        ],
+      },
+    ],
+    sources: [
+      { label: 'Schoenfeld et al. (2017) Strength and hypertrophy adaptations between low- vs. high-load resistance training. J Strength Cond Res', url: 'https://doi.org/10.1519/JSC.0000000000002200' },
+      { label: 'Schoenfeld et al. (2015) Effect of repetition duration during resistance training on muscle hypertrophy. Sports Medicine', url: 'https://doi.org/10.1007/s40279-015-0304-0' },
+      { label: 'Roig et al. (2009) Eccentric versus concentric resistance training on muscle strength and mass. Br J Sports Med', url: 'https://doi.org/10.1136/bjsm.2008.051417' },
+      { label: 'Refalo et al. (2023) Resistance training proximity-to-failure and muscle hypertrophy. Sports Medicine', url: 'https://doi.org/10.1007/s40279-022-01784-y' },
+    ],
+  },
+  {
     slug: 'low-motivation',
     title: 'When motivation is low',
     summary: 'Practical ways to keep going on the days you don’t feel like it.',
