@@ -27,6 +27,6 @@ const friend: Friend = {
 test('should high-five a friend’s latest workout from their row without opening it', async () => {
   const user = userEvent.setup()
   render(<MemoryRouter><FriendActivityLink friend={friend} /></MemoryRouter>)
-  await user.click(await screen.findByRole('button', { name: "High-five @anna's Push workout" }))
+  await user.click(await screen.findByRole('button', { name: "High-five @anna's latest workout" }))
   expect(api.setHighFive).toHaveBeenCalledWith('f1', { kind: 'workout', at: 1000 }, true)
 })

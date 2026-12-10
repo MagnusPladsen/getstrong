@@ -19,7 +19,7 @@ function LatestWorkoutHighFive({ friend, workout }: { friend: Friend; workout: {
     <HighFiveButton
       isCompact
       isGiven={isHighFived(state.highFives, friend.id, target)}
-      label={`@${friend.username}'s ${workout.name} workout`}
+      label={`@${friend.username}'s latest workout`}
       onToggle={() => toggleHighFive(friend.id, target)}
     />
   )
