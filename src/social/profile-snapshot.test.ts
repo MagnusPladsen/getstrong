@@ -1,7 +1,7 @@
 import { createDb, newId, type GetStrongDb } from '@/db/db'
 import type { Exercise } from '@/db/types'
 import { buildProfileSnapshot, parseProfileSnapshot, type ProfileSnapshot } from './profile-snapshot'
-import { friendsByLatestWorkout, type Friend } from './social-api'
+import { friendsByLatestActivity, type Friend } from './social-api'
 
 let db: GetStrongDb
 
@@ -57,9 +57,9 @@ describe('parseProfileSnapshot', () => {
   })
 })
 
-describe('friendsByLatestWorkout', () => {
+describe('friendsByLatestActivity', () => {
   const snapshot = (startedAt?: number): ProfileSnapshot => ({
-    level: 1, rank: '', weekStreak: 0, workouts: 0, minutes: 0, records: 0, achievementsEarned: 0, latestAchievementIds: [],
+    level: 1, rank: '', weekStreak: 0, workouts: 0, minutes: 0, records: 0, achievementsEarned: 0, latestAchievementIds: [], milestones: [],
     recentWorkouts: startedAt === undefined ? [] : [{ name: 'W', startedAt, minutes: 1, exerciseCount: 1, exercises: [] }],
   })
 
@@ -70,6 +70,6 @@ describe('friendsByLatestWorkout', () => {
       { id: '3', username: 'private', status: 'accepted', isIncoming: false },
       { id: '4', username: 'pending', status: 'pending', isIncoming: true, snapshot: snapshot(20) },
     ]
-    expect(friendsByLatestWorkout(friends).map((friend) => friend.username)).toEqual(['new', 'old'])
+    expect(friendsByLatestActivity(friends).map((friend) => friend.username)).toEqual(['new', 'old'])
   })
 })

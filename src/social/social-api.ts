@@ -115,9 +115,14 @@ export async function listFriends(): Promise<Friend[]> {
   }))
 }
 
+/** When a friend last trained or reached a milestone. */
+export function latestActivityAt(snapshot: ProfileSnapshot): number {
+  return Math.max(snapshot.recentWorkouts[0]?.startedAt ?? 0, snapshot.milestones[0]?.at ?? 0)
+}
+
 /** Accepted friends with a public profile, most recently active first. */
-export function friendsByLatestWorkout(friends: Friend[]): (Friend & { snapshot: ProfileSnapshot })[] {
-  const latest = (friend: { snapshot: ProfileSnapshot }) => friend.snapshot.recentWorkouts[0]?.startedAt ?? 0
+export function friendsByLatestActivity(friends: Friend[]): (Friend & { snapshot: ProfileSnapshot })[] {
+  const latest = (friend: { snapshot: ProfileSnapshot }) => latestActivityAt(friend.snapshot)
   return friends
     .filter((friend): friend is Friend & { snapshot: ProfileSnapshot } => friend.status === 'accepted' && friend.snapshot !== undefined)
     .sort((first, second) => latest(second) - latest(first))

@@ -1,6 +1,7 @@
 import type { GetStrongDb } from '@/db/db'
 import { listFinishedSessions } from '@/session/session-repo'
 import { loadXpProfile } from '@/xp/load-xp'
+import { buildMilestones, parseMilestones, type SharedMilestone } from './milestones'
 
 export const RECENT_WORKOUT_COUNT = 5
 export const LATEST_ACHIEVEMENT_COUNT = 6
@@ -27,6 +28,8 @@ export interface ProfileSnapshot {
   achievementsEarned: number
   latestAchievementIds: string[]
   recentWorkouts: SharedWorkout[]
+  /** Missing from snapshots published before milestones existed. */
+  milestones: SharedMilestone[]
 }
 
 async function loadSharedWorkouts(db: GetStrongDb): Promise<SharedWorkout[]> {
@@ -65,6 +68,7 @@ export async function buildProfileSnapshot(db: GetStrongDb, now: number = Date.n
     achievementsEarned: earned.length,
     latestAchievementIds: earned.slice(0, LATEST_ACHIEVEMENT_COUNT).map((state) => state.achievement.id),
     recentWorkouts: await loadSharedWorkouts(db),
+    milestones: buildMilestones(profile),
   }
 }
 
@@ -110,5 +114,6 @@ export function parseProfileSnapshot(value: unknown): ProfileSnapshot | undefine
     achievementsEarned: toCount(value.achievementsEarned),
     latestAchievementIds: toTexts(value.latestAchievementIds, LATEST_ACHIEVEMENT_COUNT),
     recentWorkouts: Array.isArray(value.recentWorkouts) ? value.recentWorkouts.slice(0, RECENT_WORKOUT_COUNT).flatMap(toWorkout) : [],
+    milestones: parseMilestones(value.milestones),
   }
 }

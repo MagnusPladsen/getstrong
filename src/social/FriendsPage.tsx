@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
 import { BackButton } from '@/components/BackButton'
 import { FriendActivityLink } from './FriendActivityLink'
-import { acceptFriendRequest, friendsByLatestWorkout, removeFriendship, sendFriendRequest, type Friend } from './social-api'
+import { acceptFriendRequest, friendsByLatestActivity, removeFriendship, sendFriendRequest, type Friend } from './social-api'
 import { useFriends } from './use-friends'
 
 const inputClass = 'min-h-11 flex-1 rounded-xl border border-border bg-card px-3 text-base'
@@ -83,7 +83,7 @@ export default function FriendsPage() {
 function FriendsContent({ friends, onChanged }: { friends: Friend[]; onChanged: () => void }) {
   const requests = friends.filter((friend) => friend.status === 'pending')
   const accepted = friends.filter((friend) => friend.status === 'accepted')
-  const active = friendsByLatestWorkout(friends)
+  const active = friendsByLatestActivity(friends)
   const ordered = [...active, ...accepted.filter((friend) => !active.includes(friend as (typeof active)[number]))]
 
   return (
