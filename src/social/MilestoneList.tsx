@@ -10,7 +10,7 @@ export function MilestoneList({ milestones, renderAction }: { milestones: Shared
       <h2 className="text-lg font-semibold">Milestones</h2>
       <ul className="flex flex-col gap-2">
         {milestones.map((milestone) => (
-          <li key={`${milestone.kind}-${milestone.at}`} className="flex items-center justify-between gap-3 rounded-xl bg-card px-4 py-3">
+          <li key={milestone.kind === 'achievement' ? `achievement-${milestone.achievementId}` : `${milestone.kind}-${milestone.at}`} className="flex items-center justify-between gap-3 rounded-xl bg-card px-4 py-3">
             <span className="flex flex-col">
               <span className="font-medium">{describeMilestone(milestone)}</span>
               <span className="text-sm text-muted-foreground">{formatSessionDay(milestone.at)}</span>

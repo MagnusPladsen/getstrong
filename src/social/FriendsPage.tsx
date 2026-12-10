@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
 import { BackButton } from '@/components/BackButton'
+import { BlockedList } from './BlockedList'
 import { FriendActivityLink } from './FriendActivityLink'
 import { RequestRow, SMALL_BUTTON_CLASS } from './RequestRow'
 import { friendsByLatestActivity, sendFriendRequest, type Friend } from './social-api'
@@ -63,6 +64,11 @@ export default function FriendsPage() {
 }
 
 function FriendsContent({ friends, onChanged }: { friends: Friend[]; onChanged: () => void }) {
+  const [blockedRefresh, setBlockedRefresh] = useState(0)
+  const handleChanged = () => {
+    setBlockedRefresh((count) => count + 1)
+    onChanged()
+  }
   const requests = friends.filter((friend) => friend.status === 'pending')
   const accepted = friends.filter((friend) => friend.status === 'accepted')
   const active = friendsByLatestActivity(friends)
@@ -74,7 +80,7 @@ function FriendsContent({ friends, onChanged }: { friends: Friend[]; onChanged: 
         <section aria-label="Requests" className="flex flex-col gap-2">
           <h2 className="text-lg font-semibold">Requests</h2>
           <ul className="flex flex-col gap-2">
-            {requests.map((friend) => <RequestRow key={friend.id} friend={friend} onChanged={onChanged} />)}
+            {requests.map((friend) => <RequestRow key={friend.id} friend={friend} onChanged={handleChanged} />)}
           </ul>
         </section>
       )}
@@ -88,6 +94,7 @@ function FriendsContent({ friends, onChanged }: { friends: Friend[]; onChanged: 
           {ordered.map((friend) => <li key={friend.id}><FriendActivityLink friend={friend} /></li>)}
         </ul>
       </section>
+      <BlockedList refreshKey={blockedRefresh} />
       <p className="text-sm text-muted-foreground">
         Friends see your profile only while it’s public. <Link to="/settings" className="font-medium text-primary">Profile settings</Link>
       </p>

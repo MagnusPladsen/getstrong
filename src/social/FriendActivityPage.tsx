@@ -6,6 +6,7 @@ import { confirmAction } from '@/lib/confirm-action'
 import { describeMilestone, type SharedMilestone } from './milestones'
 import { HighFiveControl } from './HighFiveControl'
 import { MilestoneList } from './MilestoneList'
+import { confirmBlock } from './confirm-block'
 import { removeFriendship } from './social-api'
 import { SharedWorkoutRow } from './SharedWorkoutRow'
 import { useFriends } from './use-friends'
@@ -23,6 +24,10 @@ export default function FriendActivityPage() {
     if (!friend || !(await confirmAction({ title: `Remove @${friend.username}?`, confirmLabel: 'Remove', isDestructive: true }))) return
     await removeFriendship(friend.id)
     void navigate('/friends', { replace: true })
+  }
+
+  async function handleBlock() {
+    if (friend && (await confirmBlock(friend))) void navigate('/friends', { replace: true })
   }
 
   const friendId = friend.id
@@ -59,9 +64,14 @@ export default function FriendActivityPage() {
           </ul>
         </section>
       )}
-      <button type="button" onClick={() => void handleRemove()} className="min-h-11 self-start text-sm font-medium text-destructive">
-        Remove friend
-      </button>
+      <div className="flex gap-4">
+        <button type="button" onClick={() => void handleRemove()} className="min-h-11 text-sm font-medium text-destructive">
+          Remove friend
+        </button>
+        <button type="button" onClick={() => void handleBlock()} className="min-h-11 text-sm font-medium text-destructive">
+          Block
+        </button>
+      </div>
     </main>
   )
 }

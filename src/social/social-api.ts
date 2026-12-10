@@ -169,3 +169,20 @@ export async function removePushSubscription(endpoint: string): Promise<void> {
   const { error } = await (await requireClient()).rpc('remove_push_subscription', { p_endpoint: endpoint })
   if (error) throw new Error(error.message)
 }
+
+/** Blocks the other person in a request or friendship and ends it; they can't ask again or notify you. */
+export async function blockFriendship(id: string): Promise<void> {
+  const { error } = await (await requireClient()).rpc('block_friendship', { p_id: id })
+  if (error) throw new Error(error.message)
+}
+
+export async function unblockUser(username: string): Promise<void> {
+  const { error } = await (await requireClient()).rpc('unblock_user', { p_username: username })
+  if (error) throw new Error(error.message)
+}
+
+export async function listBlocked(): Promise<string[]> {
+  const { data, error } = await (await requireClient()).rpc('list_blocked')
+  if (error) throw new Error(error.message)
+  return ((data ?? []) as { username: unknown }[]).map((row) => row.username).filter((username): username is string => typeof username === 'string')
+}
