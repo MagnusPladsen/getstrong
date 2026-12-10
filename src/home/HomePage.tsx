@@ -17,6 +17,7 @@ import { listTemplates } from '@/templates/template-repo'
 import { useXpProfile } from '@/xp/load-xp'
 import { FriendActivityCard } from '@/social/FriendActivityCard'
 import { HowItWorksCard } from './HowItWorksCard'
+import { ReadCard } from './ReadCard'
 import { StartTips } from './StartTips'
 import { WhatsNewBanner } from './WhatsNewBanner'
 import { greetingFor, pickRecentTemplates } from './home-data'
@@ -133,9 +134,10 @@ export default function HomePage() {
         onOpenTemplate={openTemplate}
       />
       {!home.hasWorkouts && <HowItWorksCard />}
-      <ProteinTodayCard placement="home" />
       <WeekCard />
       <FriendActivityCard />
+      <ProteinTodayCard placement="home" />
+      <ReadCard seed={today} />
       <StartTips />
       {community && <PopularExercises items={community.exercises} />}
       <QuoteCard seed={today} />

@@ -85,3 +85,10 @@ test('should show what is new once a workout is finished', async () => {
   renderHome()
   expect(await screen.findByRole('link', { name: /^New:/ })).toBeInTheDocument()
 })
+
+test('should offer two articles and a link to all of them', async () => {
+  renderHome()
+  const read = await screen.findByRole('region', { name: 'Read' })
+  expect(within(read).getAllByRole('link').filter((link) => link.getAttribute('href')?.startsWith('/articles/'))).toHaveLength(2)
+  expect(within(read).getByRole('link', { name: 'All articles ›' })).toHaveAttribute('href', '/articles')
+})

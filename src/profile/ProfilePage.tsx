@@ -1,5 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { BookOpen, Calculator, CalendarCheck, ChevronRight, Flame, Settings, Share2, Users } from 'lucide-react'
+import { BookOpen, Calculator, CalendarCheck, ChevronRight, Flame, Newspaper, Settings, Share2, Users } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { db } from '@/db/db'
@@ -34,6 +34,7 @@ const LINK_GROUPS = [
       { to: '/friends', label: 'Friends', description: 'Friend activity and requests', Icon: Users },
       { to: '/journal', label: 'Journal', description: 'Mood, sleep, bodyweight and food', Icon: BookOpen },
       { to: '/protein', label: 'Protein calculator', description: 'How much protein you need each day', Icon: Calculator },
+      { to: '/articles', label: 'Articles', description: 'Train smarter, mindset and health', Icon: Newspaper },
     ],
   },
   {

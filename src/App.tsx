@@ -19,6 +19,7 @@ const EditExercisePage = lazy(() => import('@/exercises/EditExercisePage'))
 const NewExercisePage = lazy(() => import('@/exercises/NewExercisePage'))
 const HelpArticlePage = lazy(() => import('@/help/HelpArticlePage'))
 const HelpPage = lazy(() => import('@/help/HelpPage'))
+const ArticlesPage = lazy(() => import('@/help/ArticlesPage'))
 const FeedbackPage = lazy(() => import('@/feedback/FeedbackPage'))
 const JournalEntryPage = lazy(() => import('@/journal/JournalEntryPage'))
 const JournalPage = lazy(() => import('@/journal/JournalPage'))
@@ -63,7 +64,8 @@ export default function App() {
               <Route path="/templates/:templateId" element={<TemplateEditorPage />} />
               <Route path="/help" element={<HelpPage />} />
               <Route path="/feedback" element={<FeedbackPage />} />
-              <Route path="/help/:slug" element={<HelpArticlePage />} />
+              <Route path="/articles" element={<ArticlesPage />} />
+              <Route path="/articles/:slug" element={<HelpArticlePage />} />
               <Route path="/journal" element={<JournalPage />} />
               <Route path="/journal/:date" element={<JournalEntryPage />} />
               <Route path="/journal/:date/food" element={<FoodLogPage />} />

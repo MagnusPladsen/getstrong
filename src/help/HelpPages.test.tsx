@@ -11,25 +11,40 @@ function renderAt(path: string) {
   )
 }
 
-test('should list every article on the help page', async () => {
-  renderAt('/help')
+test('should list every article on the articles page', async () => {
+  renderAt('/articles')
   for (const article of HELP_ARTICLES) expect(await screen.findByText(article.title)).toBeInTheDocument()
 })
 
+test('should link to all articles from the help page', async () => {
+  renderAt('/help')
+  expect(await screen.findByRole('link', { name: /^Articles/ })).toHaveAttribute('href', '/articles')
+})
+
+test('should keep support articles on the help page', async () => {
+  renderAt('/help')
+  expect(await screen.findByText('Body image and body dysmorphia')).toBeInTheDocument()
+})
+
 test('should show the disclaimer and helplines on mental-health pages', async () => {
-  renderAt('/help/body-image')
+  renderAt('/articles/body-image')
   expect(await screen.findByRole('note')).toHaveTextContent('not medical advice')
   expect(screen.getByRole('link', { name: 'Call 116 123' })).toHaveAttribute('href', 'tel:116123')
 })
 
 test('should list sources on the why-train page', async () => {
-  renderAt('/help/why-train')
+  renderAt('/articles/why-train')
   expect(await screen.findByRole('region', { name: 'Sources' })).toBeInTheDocument()
 })
 
 test('should show not found for an unknown article', async () => {
-  renderAt('/help/nope')
+  renderAt('/articles/nope')
   expect(await screen.findByText('Page not found')).toBeInTheDocument()
+})
+
+test('should give every article except personal advice a source', () => {
+  const unsourced = HELP_ARTICLES.filter((article) => article.sources.length === 0).map((article) => article.slug)
+  expect(unsourced).toEqual(['back-after-a-break'])
 })
 
 test('should give every mental-health article a source', () => {

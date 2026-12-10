@@ -12,12 +12,12 @@ export default function HelpArticlePage() {
   const article = findHelpArticle(slug)
 
   if (!article) {
-    return <NotFoundMessage title="Page not found" backTo="/help" backLabel="Back to help" />
+    return <NotFoundMessage title="Page not found" backTo="/articles" backLabel="All articles" />
   }
 
   return (
     <main className="mx-auto flex max-w-xl flex-col gap-5 p-4">
-      <BackButton fallback="/help" label="Help" />
+      <BackButton fallback="/articles" label="Articles" />
       <h1 className="text-2xl font-bold">{article.title}</h1>
       {article.isMentalHealth && (
         <p role="note" className="rounded-xl border border-border bg-card p-3 text-sm">
