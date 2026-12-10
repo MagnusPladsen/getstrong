@@ -1,3 +1,4 @@
+import { TECHNIQUE_ARTICLES } from './articles/technique'
 import { TRAINING_ARTICLES } from './articles/training'
 import { MINDSET_ARTICLES } from './articles/mindset'
 import { HEALTH_ARTICLES } from './articles/health'
@@ -8,10 +9,11 @@ export interface HelpSource {
   url: string
 }
 
-export type ArticleCategory = 'training' | 'mindset' | 'health' | 'support'
+export type ArticleCategory = 'technique' | 'training' | 'mindset' | 'health' | 'support'
 
 export const ARTICLE_CATEGORIES: { id: ArticleCategory; title: string }[] = [
-  { id: 'training', title: 'Train smarter' },
+  { id: 'technique', title: 'Technique' },
+  { id: 'training', title: 'Plan your training' },
   { id: 'mindset', title: 'Mindset' },
   { id: 'health', title: 'Health' },
   { id: 'support', title: 'Support' },
@@ -48,7 +50,7 @@ export const INTERNATIONAL_HELPLINE: Helpline = {
   url: 'https://findahelpline.com',
 }
 
-export const HELP_ARTICLES: HelpArticle[] = [...TRAINING_ARTICLES, ...MINDSET_ARTICLES, ...HEALTH_ARTICLES, ...SUPPORT_ARTICLES]
+export const HELP_ARTICLES: HelpArticle[] = [...TECHNIQUE_ARTICLES, ...TRAINING_ARTICLES, ...MINDSET_ARTICLES, ...HEALTH_ARTICLES, ...SUPPORT_ARTICLES]
 
 export function articlesInCategory(category: ArticleCategory): HelpArticle[] {
   return HELP_ARTICLES.filter((article) => article.category === category)

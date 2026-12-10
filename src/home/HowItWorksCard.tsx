@@ -1,4 +1,5 @@
 import { CircleCheck, Dumbbell, Trophy, X } from 'lucide-react'
+import { ArticleTeaser } from '@/help/ArticleTeaser'
 import { useState } from 'react'
 
 const DISMISSED_KEY = 'getstrong.howItWorksDismissed'
@@ -58,6 +59,7 @@ export function HowItWorksCard() {
           </li>
         ))}
       </ol>
+      <ArticleTeaser slug="your-first-8-weeks-of-lifting" />
     </section>
   )
 }

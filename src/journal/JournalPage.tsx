@@ -1,4 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
+import { ArticleTeaser } from '@/help/ArticleTeaser'
 import { ChevronRight, NotebookPen, Utensils } from 'lucide-react'
 import { Link, useSearchParams } from 'react-router'
 import { db } from '@/db/db'
@@ -101,6 +102,7 @@ export default function JournalPage() {
       ) : (
         <JournalHistory entries={journal.entries} unit={journal.unit} today={today} />
       )}
+      <ArticleTeaser slug="sleep-and-recovery" />
     </main>
   )
 }

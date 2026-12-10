@@ -34,7 +34,7 @@ const LINK_GROUPS = [
       { to: '/friends', label: 'Friends', description: 'Friend activity and requests', Icon: Users },
       { to: '/journal', label: 'Journal', description: 'Mood, sleep, bodyweight and food', Icon: BookOpen },
       { to: '/protein', label: 'Protein calculator', description: 'How much protein you need each day', Icon: Calculator },
-      { to: '/articles', label: 'Articles', description: 'Train smarter, mindset and health', Icon: Newspaper },
+      { to: '/articles', label: 'Articles', description: 'Technique, training plans, health and mindset', Icon: Newspaper },
     ],
   },
   {

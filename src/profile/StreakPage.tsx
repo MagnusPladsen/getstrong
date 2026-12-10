@@ -1,4 +1,5 @@
 import { Flame } from 'lucide-react'
+import { ArticleTeaser } from '@/help/ArticleTeaser'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { ConsistencyGrid } from '@/progress/ConsistencyGrid'
@@ -44,6 +45,7 @@ export default function StreakPage() {
         Your week streak grows each week you hit your goal of {profile.weeklyGoal} {profile.weeklyGoal === 1 ? 'workout' : 'workouts'}.{' '}
         <Link to="/settings" className="text-primary underline">Change goal</Link>. Up to 2 rest days in a row keep your day streak alive.
       </p>
+      <ArticleTeaser slug="building-a-training-habit" />
     </DetailPage>
   )
 }

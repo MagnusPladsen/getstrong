@@ -55,7 +55,7 @@ test('should give every mental-health article a source', () => {
 test('should suggest more articles from the same group at the end of an article', async () => {
   renderAt('/articles/warming-up')
   const more = await screen.findByRole('region', { name: 'More articles' })
-  expect(more).toHaveTextContent('More in Train smarter')
+  expect(more).toHaveTextContent('More in Technique')
   expect(within(more).getByRole('link', { name: /^Control beats heavy/ })).toHaveAttribute('href', '/articles/control-beats-heavy')
 })
 
@@ -63,4 +63,17 @@ test('should not suggest the article you are reading', async () => {
   renderAt('/articles/warming-up')
   const more = await screen.findByRole('region', { name: 'More articles' })
   expect(within(more).queryByRole('link', { name: /^How to warm up/ })).not.toBeInTheDocument()
+})
+
+test('should only link teasers to articles that exist', async () => {
+  const { readFileSync, readdirSync } = await import('node:fs')
+  const { join } = await import('node:path')
+  const slugs = new Set(HELP_ARTICLES.map((article) => article.slug))
+  const files = (dir: string): string[] =>
+    readdirSync(dir, { withFileTypes: true }).flatMap((entry) =>
+      entry.isDirectory() ? files(join(dir, entry.name)) : entry.name.endsWith('.tsx') && !entry.name.endsWith('.test.tsx') ? [join(dir, entry.name)] : [],
+    )
+  const used = files('src').flatMap((file) => [...readFileSync(file, 'utf8').matchAll(/<ArticleTeaser slug="([^"]+)"/g)].map((match) => match[1]))
+  expect(used.length).toBeGreaterThan(0)
+  expect(used.filter((slug) => !slugs.has(slug))).toEqual([])
 })
