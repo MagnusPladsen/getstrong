@@ -11,6 +11,6 @@ export async function GET(request: Request): Promise<Response> {
   return new ImageResponse(profileCard(profile), {
     width: 1200,
     height: 630,
-    headers: { 'Cache-Control': 'public, max-age=0, s-maxage=3600, stale-while-revalidate=86400' },
+    headers: { 'Cache-Control': 'public, max-age=0, s-maxage=300, stale-while-revalidate=60' },
   })
 }

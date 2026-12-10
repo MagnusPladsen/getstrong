@@ -10,6 +10,6 @@ export async function GET(request: Request): Promise<Response> {
   const profile = username && settings ? await fetchPreviewProfile(username, settings).catch(() => undefined) : undefined
   const meta = buildPreviewMeta(requestUrl.origin, username ?? '', profile)
   return new Response(injectPreviewMeta(html, meta), {
-    headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, max-age=0, s-maxage=300, stale-while-revalidate=3600' },
+    headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, max-age=0, s-maxage=60, stale-while-revalidate=60' },
   })
 }
