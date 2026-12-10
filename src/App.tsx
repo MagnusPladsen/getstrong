@@ -1,5 +1,6 @@
 import { lazy, Suspense } from 'react'
-import { Route, Routes } from 'react-router'
+import { Route, Routes, useLocation } from 'react-router'
+import { PageErrorBoundary } from '@/components/PageErrorBoundary'
 import TabBar from '@/components/TabBar'
 import { ConfirmHost } from '@/components/ConfirmHost'
 import { useSync } from '@/sync/use-sync'
@@ -41,45 +42,48 @@ const FriendActivityPage = lazy(() => import('@/social/FriendActivityPage'))
 
 export default function App() {
   useSync()
+  const location = useLocation()
   return (
     <RestTimerProvider>
       <div className="min-h-dvh bg-background pt-[env(safe-area-inset-top)] lg:pl-[var(--gs-sidebar-width)] lg:pt-6 pb-[calc(var(--gs-tab-bar-height)+var(--gs-rest-banner-height,0px)+env(safe-area-inset-bottom))] text-foreground">
-        <Suspense fallback={null}>
-          <Routes>
-            <Route path="/" element={<HomePage />} />
-            <Route path="/workout" element={<ActiveSessionPage />} />
-            <Route path="/history" element={<HistoryPage />} />
-            <Route path="/history/:sessionId" element={<SessionDetailPage />} />
-            <Route path="/done/:sessionId" element={<FinishPage />} />
-            <Route path="*" element={<NotFoundMessage title="Page not found" backTo="/" backLabel="Go to Home" />} />
-            <Route path="/exercises" element={<ExerciseListPage />} />
-            <Route path="/exercises/new" element={<NewExercisePage />} />
-            <Route path="/exercises/:exerciseId" element={<ExerciseDetailPage />} />
-            <Route path="/exercises/:exerciseId/edit" element={<EditExercisePage />} />
-            <Route path="/templates" element={<TemplatesPage />} />
-            <Route path="/templates/:templateId" element={<TemplateEditorPage />} />
-            <Route path="/help" element={<HelpPage />} />
-            <Route path="/feedback" element={<FeedbackPage />} />
-            <Route path="/help/:slug" element={<HelpArticlePage />} />
-            <Route path="/journal" element={<JournalPage />} />
-            <Route path="/journal/:date" element={<JournalEntryPage />} />
-            <Route path="/journal/:date/food" element={<FoodLogPage />} />
-            <Route path="/protein" element={<ProteinPage />} />
-            <Route path="/protein/history" element={<ProteinHistoryPage />} />
-            <Route path="/progress" element={<ProgressPage />} />
-            <Route path="/profile" element={<ProfilePage />} />
-            <Route path="/profile/level" element={<LevelPage />} />
-            <Route path="/profile/streak" element={<StreakPage />} />
-            <Route path="/profile/achievements" element={<AchievementsPage />} />
-            <Route path="/profile/achievements/:achievementId" element={<AchievementPage />} />
-            <Route path="/profile/lifted" element={<LiftedPage />} />
-            <Route path="/profile/records" element={<RecordsPage />} />
-            <Route path="/settings" element={<SettingsPage />} />
-            <Route path="/u/:username" element={<PublicProfilePage />} />
-            <Route path="/friends" element={<FriendsPage />} />
-            <Route path="/friends/:username" element={<FriendActivityPage />} />
-          </Routes>
-        </Suspense>
+        <PageErrorBoundary resetKey={location.pathname}>
+          <Suspense fallback={null}>
+            <Routes>
+              <Route path="/" element={<HomePage />} />
+              <Route path="/workout" element={<ActiveSessionPage />} />
+              <Route path="/history" element={<HistoryPage />} />
+              <Route path="/history/:sessionId" element={<SessionDetailPage />} />
+              <Route path="/done/:sessionId" element={<FinishPage />} />
+              <Route path="*" element={<NotFoundMessage title="Page not found" backTo="/" backLabel="Go to Home" />} />
+              <Route path="/exercises" element={<ExerciseListPage />} />
+              <Route path="/exercises/new" element={<NewExercisePage />} />
+              <Route path="/exercises/:exerciseId" element={<ExerciseDetailPage />} />
+              <Route path="/exercises/:exerciseId/edit" element={<EditExercisePage />} />
+              <Route path="/templates" element={<TemplatesPage />} />
+              <Route path="/templates/:templateId" element={<TemplateEditorPage />} />
+              <Route path="/help" element={<HelpPage />} />
+              <Route path="/feedback" element={<FeedbackPage />} />
+              <Route path="/help/:slug" element={<HelpArticlePage />} />
+              <Route path="/journal" element={<JournalPage />} />
+              <Route path="/journal/:date" element={<JournalEntryPage />} />
+              <Route path="/journal/:date/food" element={<FoodLogPage />} />
+              <Route path="/protein" element={<ProteinPage />} />
+              <Route path="/protein/history" element={<ProteinHistoryPage />} />
+              <Route path="/progress" element={<ProgressPage />} />
+              <Route path="/profile" element={<ProfilePage />} />
+              <Route path="/profile/level" element={<LevelPage />} />
+              <Route path="/profile/streak" element={<StreakPage />} />
+              <Route path="/profile/achievements" element={<AchievementsPage />} />
+              <Route path="/profile/achievements/:achievementId" element={<AchievementPage />} />
+              <Route path="/profile/lifted" element={<LiftedPage />} />
+              <Route path="/profile/records" element={<RecordsPage />} />
+              <Route path="/settings" element={<SettingsPage />} />
+              <Route path="/u/:username" element={<PublicProfilePage />} />
+              <Route path="/friends" element={<FriendsPage />} />
+              <Route path="/friends/:username" element={<FriendActivityPage />} />
+            </Routes>
+          </Suspense>
+        </PageErrorBoundary>
         <ConfirmHost />
         <TabBar />
       </div>

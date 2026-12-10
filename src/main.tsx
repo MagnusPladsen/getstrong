@@ -12,6 +12,7 @@ import { syncBuiltInExercises } from './db/exercise-sync'
 import { seedIfEmpty } from './db/seed'
 import { captureInstallPrompt } from './pwa/install-prompt-store'
 import { registerServiceWorker } from './pwa/register-sw'
+import { reloadOnStaleChunk } from './pwa/stale-chunk-reload'
 import { watchRestPush } from './rest-timer/rest-push'
 import { requestPersistentStorage } from './db/storage-persist'
 import './index.css'
@@ -20,6 +21,7 @@ import { applyTheme } from './theme/apply-theme'
 import { readStoredTheme } from './theme/use-theme'
 
 reportUnhandledRejections()
+reloadOnStaleChunk()
 captureInstallPrompt()
 registerServiceWorker()
 watchRestPush()
