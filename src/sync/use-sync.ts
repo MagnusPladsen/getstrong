@@ -31,7 +31,7 @@ async function prepareForUser(userId: string): Promise<void> {
 }
 
 async function runSync(userId: string): Promise<void> {
-  const supabase = getSupabase()
+  const supabase = await getSupabase()
   if (!supabase) return
   if (isSyncing) {
     isRerunWanted = true

@@ -15,7 +15,7 @@ const OFFLINE_MESSAGE = 'You’re offline. Send it again when you’re connected
 
 /** Sends feedback to the send-feedback edge function, which saves it and emails the owner. */
 export async function sendFeedback(input: FeedbackInput): Promise<SendOutcome> {
-  const supabase = getSupabase()
+  const supabase = await getSupabase()
   if (!supabase) return { status: 'failed', message: 'Feedback isn’t available in this build.' }
   if (typeof navigator !== 'undefined' && navigator.onLine === false) return { status: 'failed', message: OFFLINE_MESSAGE }
   const { error } = await supabase.functions.invoke('send-feedback', { body: input })

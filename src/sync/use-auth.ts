@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { db } from '@/db/db'
-import { getSupabase } from './supabase-client'
+import { getSupabase, isSupabaseConfigured } from './supabase-client'
 import { forgetSyncedAccount } from './sync-engine'
 
 export type AuthState =
@@ -14,45 +14,52 @@ function stateFromSession(session: { user: { id: string; email?: string } } | nu
 }
 
 export function useAuth(): AuthState {
-  const [state, setState] = useState<AuthState>(() => (getSupabase() ? { status: 'loading' } : { status: 'unavailable' }))
+  const [state, setState] = useState<AuthState>(() => (isSupabaseConfigured() ? { status: 'loading' } : { status: 'unavailable' }))
 
   useEffect(() => {
-    const supabase = getSupabase()
-    if (!supabase) return
-    void supabase.auth.getSession().then(({ data }) => setState(stateFromSession(data.session)))
-    const { data } = supabase.auth.onAuthStateChange((_event, session) => setState(stateFromSession(session)))
-    return () => data.subscription.unsubscribe()
+    let isActive = true
+    let unsubscribe: (() => void) | undefined
+    void getSupabase().then((supabase) => {
+      if (!supabase || !isActive) return
+      void supabase.auth.getSession().then(({ data }) => isActive && setState(stateFromSession(data.session)))
+      const { data } = supabase.auth.onAuthStateChange((_event, session) => setState(stateFromSession(session)))
+      unsubscribe = () => data.subscription.unsubscribe()
+    })
+    return () => {
+      isActive = false
+      unsubscribe?.()
+    }
   }, [])
 
   return state
 }
 
-function requireSupabase() {
-  const supabase = getSupabase()
+async function requireSupabase() {
+  const supabase = await getSupabase()
   if (!supabase) throw new Error('Sign-in is not available in this build.')
   return supabase
 }
 
 export async function sendSignInCode(email: string): Promise<void> {
-  const { error } = await requireSupabase().auth.signInWithOtp({ email })
+  const { error } = await (await requireSupabase()).auth.signInWithOtp({ email })
   if (error) throw new Error(error.message)
 }
 
 /** Signs in with the 6-digit code from the sign-in email, so the installed app signs in itself rather than the browser. */
 export async function verifySignInCode(email: string, code: string): Promise<void> {
-  const { error } = await requireSupabase().auth.verifyOtp({ email, token: code, type: 'email' })
+  const { error } = await (await requireSupabase()).auth.verifyOtp({ email, token: code, type: 'email' })
   if (error) throw new Error(error.message)
 }
 
 export async function signOut(): Promise<void> {
-  const { error } = await requireSupabase().auth.signOut()
+  const { error } = await (await requireSupabase()).auth.signOut()
   if (error) throw new Error(error.message)
   await forgetSyncedAccount(db)
 }
 
 /** Deletes every synced row for this account on the server, then signs out. Local data stays. */
 export async function deleteAccountData(): Promise<void> {
-  const { error } = await requireSupabase().rpc('delete_my_data')
+  const { error } = await (await requireSupabase()).rpc('delete_my_data')
   if (error) throw new Error(error.message)
   await signOut()
 }

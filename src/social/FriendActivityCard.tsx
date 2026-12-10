@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router'
 import { useAuth } from '@/sync/use-auth'
 import { pickRecentFriendActivity } from './friend-activity'
-import { FriendActivityLink } from './FriendsPage'
+import { FriendActivityLink } from './FriendActivityLink'
 import { useFriends } from './use-friends'
 
 const HOME_FRIEND_COUNT = 2

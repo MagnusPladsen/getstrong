@@ -46,7 +46,7 @@ export function toCommunityStats(rows: unknown[], fetchedAt: number): CommunityS
 }
 
 const fetchFromSupabase: StatsFetcher = async () => {
-  const client = getSupabase()
+  const client = await getSupabase()
   if (!client) return undefined
   const { data, error } = await client.from('community_stats').select('kind, item_id, rank, people')
   return error ? undefined : (data as StatsRow[])
