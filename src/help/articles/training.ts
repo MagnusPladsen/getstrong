@@ -193,4 +193,147 @@ export const TRAINING_ARTICLES: HelpArticle[] = [
       { label: 'American College of Sports Medicine (2009) Progression models in resistance training for healthy adults. Med Sci Sports Exerc', url: 'https://doi.org/10.1249/MSS.0b013e3181915670' },
     ],
   },
+  {
+    slug: 'muscle-soreness-doms',
+    category: 'training',
+    title: 'Sore after training? What DOMS means and what helps',
+    summary: 'Muscle soreness is normal after new or hard training, but it is not a score for how good your workout was.',
+    isMentalHealth: false,
+    sections: [
+      {
+        heading: 'What DOMS is',
+        paragraphs: [
+          'DOMS stands for delayed onset muscle soreness. It is the stiff, tender feeling that shows up a day or so after a workout, not during it.',
+          'It usually starts one to three days after training and fades within a few days. It rarely lasts more than about five days.',
+          'It is most common when you try something new, come back after a break, or do more than you are used to. Lowering a weight slowly, lunges and walking downhill are classic triggers.',
+        ],
+      },
+      {
+        heading: 'Soreness is not a measure of a good workout',
+        paragraphs: [
+          'Being sore does not mean you grew more muscle. In one study, two groups gained the same size and strength, even though only one group got sore and showed signs of muscle damage at the start.',
+          'Another study found that the early, damage-heavy weeks of training were not what drove muscle growth. Growth tracked better with training once the damage had calmed down.',
+          'Your muscles also adapt quickly. After one hard session, the same workout causes much less soreness next time. So feeling less sore usually means you adapted, not that the session was too easy.',
+        ],
+      },
+      {
+        heading: 'What actually helps',
+        paragraphs: [
+          'Gentle movement is the most reliable way to ease the ache, but the relief only lasts while you are moving. Light cardio or an easy session for other muscles works well.',
+          'In a large review, massage did the most to reduce soreness. Active recovery, compression clothing, cold water and contrast baths helped a bit too.',
+          'Stretching does not seem to reduce soreness. Neither do ultrasound or electrical stimulation, based on an older review.',
+        ],
+      },
+      {
+        heading: 'Practical takeaways',
+        paragraphs: [
+          'Ease into new exercises over one to two weeks instead of going all out on day one. Keep the first sessions of a new program a little lighter.',
+          'If you are very sore, train other muscle groups or go lighter for a day or two. You do not need to chase soreness to make progress.',
+          'Soreness that lasts more than a week, feels sharp and constant, or comes with a lot of swelling is not normal DOMS. Dark or bloody urine after hard training needs medical care straight away.',
+        ],
+      },
+    ],
+    sources: [
+      { label: 'Cleveland Clinic. Delayed Onset Muscle Soreness (DOMS)', url: 'https://my.clevelandclinic.org/health/diseases/delayed-onset-muscle-soreness' },
+      { label: 'Cheung, Hume & Maxwell (2003) Delayed onset muscle soreness: treatment strategies and performance factors. Sports Medicine', url: 'https://doi.org/10.2165/00007256-200333020-00005' },
+      { label: 'Flann et al. (2011) Muscle damage and muscle remodeling: no pain, no gain? Journal of Experimental Biology', url: 'https://doi.org/10.1242/jeb.050112' },
+      { label: 'Damas et al. (2016) Myofibrillar protein synthesis relates to hypertrophy only after muscle damage is attenuated. Journal of Physiology', url: 'https://doi.org/10.1113/JP272472' },
+      { label: 'Hyldahl, Chen & Nosaka (2017) Mechanisms and mediators of the skeletal muscle repeated bout effect. Exercise and Sport Sciences Reviews', url: 'https://doi.org/10.1249/JES.0000000000000095' },
+      { label: 'Dupuy et al. (2018) Post-exercise recovery techniques for muscle damage, soreness, fatigue and inflammation: systematic review and meta-analysis. Frontiers in Physiology', url: 'https://doi.org/10.3389/fphys.2018.00403' },
+    ],
+  },
+  {
+    slug: 'cardio-and-strength-together',
+    category: 'training',
+    title: 'Cardio and strength together: does cardio kill your gains?',
+    summary: 'Doing cardio alongside lifting barely affects muscle or strength for most people. Here is how to combine them.',
+    isMentalHealth: false,
+    sections: [
+      {
+        heading: 'The interference effect',
+        paragraphs: [
+          'The worry is simple: cardio might blunt the muscle and strength you build from lifting. Researchers call this the interference effect.',
+          'Early studies did find some interference. A 2012 meta-analysis saw smaller gains when lifters added a lot of cardio, especially running, and more cardio sessions and longer sessions were linked to smaller gains.',
+        ],
+      },
+      {
+        heading: 'What newer research says',
+        paragraphs: [
+          'A 2022 meta-analysis of 43 studies found that adding cardio did not reduce gains in muscle size or maximal strength compared with lifting alone.',
+          'The one thing that did suffer was explosive strength, like jumping and fast movements. That drop was bigger when cardio and lifting were done in the same session.',
+          'The two reviews disagree on whether running is worse than cycling. The newer one found no clear difference, so the honest answer is that it is not settled.',
+        ],
+      },
+      {
+        heading: 'Why it is worth doing both',
+        paragraphs: [
+          'The WHO recommends 150 to 300 minutes of moderate cardio, or 75 to 150 minutes of vigorous cardio, each week for adults. It also recommends muscle-strengthening activity on two or more days a week.',
+          'So for health, the question is not whether to do cardio, but how to fit it in without wrecking your lifting.',
+        ],
+      },
+      {
+        heading: 'How to combine them in practice',
+        paragraphs: [
+          'If you can, do cardio and lifting on different days or at least a few hours apart. If they share a session, lift first, then do cardio.',
+          'Keep hard cardio away from the day before heavy leg work, so tired legs do not hold back your squats and deadlifts.',
+          'If your lifts stall after adding cardio, cut back on cardio volume before cutting your lifting. Easy cardio is less likely to get in the way than long or very hard sessions.',
+        ],
+      },
+    ],
+    sources: [
+      { label: 'Wilson et al. (2012) Concurrent training: a meta-analysis examining interference of aerobic and resistance exercises. Journal of Strength and Conditioning Research', url: 'https://doi.org/10.1519/JSC.0b013e31823a3e2d' },
+      { label: 'Schumann et al. (2022) Compatibility of concurrent aerobic and strength training for skeletal muscle size and function: updated meta-analysis. Sports Medicine', url: 'https://doi.org/10.1007/s40279-021-01587-7' },
+      { label: 'Bull et al. (2020) World Health Organization 2020 guidelines on physical activity and sedentary behaviour. British Journal of Sports Medicine', url: 'https://doi.org/10.1136/bjsports-2020-102955' },
+      { label: 'Murlasits, Kneffel & Thalib (2018) The physiological effects of concurrent strength and endurance training sequence: meta-analysis. Journal of Sports Sciences', url: 'https://doi.org/10.1080/02640414.2017.1364405' },
+    ],
+  },
+  {
+    slug: 'breaking-through-plateaus',
+    category: 'training',
+    title: 'Stuck on a plateau? Why progress stalls and how to restart it',
+    summary: 'Progress slows for everyone. These evidence-based changes help you start moving again.',
+    isMentalHealth: false,
+    sections: [
+      {
+        heading: 'Why progress stalls',
+        paragraphs: [
+          'When you start lifting, almost any program works. As you get more experienced, the same program stops being enough of a challenge, and you need to change something.',
+          'Stalls usually come from a few common causes: the workload stopped increasing, there is not enough total work, fatigue has built up, or recovery and eating are not keeping up.',
+          'Before you change anything, check your log. A plateau means weeks with no progress in weight or reps, not one bad day.',
+        ],
+      },
+      {
+        heading: 'Progress the right way',
+        paragraphs: [
+          'You do not have to add weight every week. A study in trained lifters found that adding reps at the same weight built muscle and strength about as well as adding weight.',
+          'A common guideline is to add about 2 to 10 percent to the load once you can do one or two reps more than your target. Then work back up the rep range with the new weight.',
+          'If you have done the same three sets for months, more work may help. A meta-analysis found that more weekly sets per muscle tended to produce more muscle growth.',
+        ],
+      },
+      {
+        heading: 'Change the plan, not just the effort',
+        paragraphs: [
+          'Varying your training over time can help strength. In a meta-analysis, planned changes in load and volume gave more 1RM strength than a program that never changed, when total work was equal.',
+          'Switching between heavier and lighter days helped trained lifters more than beginners. Muscle growth did not differ between these approaches.',
+          'If you feel flat, a lighter week, often called a deload, is a common tool. Coaches broadly agree it helps manage fatigue, but it has barely been tested in studies, so treat it as sensible practice, not proven science.',
+        ],
+      },
+      {
+        heading: 'Practical takeaways',
+        paragraphs: [
+          'Log every session so you can see a real plateau. Use progression hints to add a rep or a small amount of weight when you hit your target.',
+          'Eat enough protein. Benefits for muscle gain level off around 1.6 g per kg of body weight per day in one large review.',
+          'Change one thing at a time, like reps, sets or exercise order, and give it a few weeks before you judge it.',
+        ],
+      },
+    ],
+    sources: [
+      { label: 'American College of Sports Medicine (2009) Position stand: Progression models in resistance training for healthy adults. Medicine & Science in Sports & Exercise', url: 'https://doi.org/10.1249/MSS.0b013e3181915670' },
+      { label: 'Plotkin et al. (2022) Progressive overload without progressing load? Load vs repetition progression. PeerJ', url: 'https://doi.org/10.7717/peerj.14142' },
+      { label: 'Schoenfeld, Ogborn & Krieger (2017) Dose-response relationship between weekly resistance training volume and muscle mass: meta-analysis. Journal of Sports Sciences', url: 'https://doi.org/10.1080/02640414.2016.1210197' },
+      { label: 'Moesgaard et al. (2022) Effects of periodization on strength and muscle hypertrophy in volume-equated programs: meta-analysis. Sports Medicine', url: 'https://doi.org/10.1007/s40279-021-01636-1' },
+      { label: 'Bell et al. (2023) Integrating deloading into strength and physique sports training programmes: an international Delphi consensus. Sports Medicine - Open', url: 'https://doi.org/10.1186/s40798-023-00633-0' },
+      { label: 'Morton et al. (2018) Protein supplementation and resistance training-induced gains in muscle mass and strength: meta-analysis. British Journal of Sports Medicine', url: 'https://doi.org/10.1136/bjsports-2017-097608' },
+    ],
+  },
 ]

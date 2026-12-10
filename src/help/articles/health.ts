@@ -118,4 +118,94 @@ export const HEALTH_ARTICLES: HelpArticle[] = [
       { label: 'Jäger et al. (2017) ISSN position stand: protein and exercise. J Int Soc Sports Nutr', url: 'https://doi.org/10.1186/s12970-017-0177-8' },
     ],
   },
+  {
+    slug: 'stretching-and-mobility',
+    category: 'health',
+    title: 'Stretching and mobility: what it does and what it doesn’t',
+    summary: 'Stretching improves flexibility, but it does not prevent injuries much. Lifting through full range helps too.',
+    isMentalHealth: false,
+    sections: [
+      {
+        heading: 'Static vs dynamic stretching',
+        paragraphs: [
+          'Static stretching means holding a stretch still, usually for 15 to 60 seconds. Dynamic stretching means moving through a range again and again, like leg swings or arm circles.',
+          'Both make you more flexible right away. But that short-term gain usually fades within about half an hour.',
+        ],
+      },
+      {
+        heading: 'Does stretching before lifting hurt performance?',
+        paragraphs: [
+          'Long static holds right before you train can make you slightly weaker or less powerful for a short time. The effect was bigger with 60 seconds or more per muscle than with shorter holds.',
+          'When people did some dynamic movement after stretching, the drop mostly disappeared. Dynamic stretching on its own gave a small boost when done just before activity.',
+        ],
+      },
+      {
+        heading: 'Does stretching prevent injuries?',
+        paragraphs: [
+          'Not much, based on current evidence. A large meta-analysis found that stretching programs did not reduce sports injuries.',
+          'In the same review, strength training cut injuries to less than a third. Building strength looks like a far better investment than stretching for injury prevention.',
+        ],
+      },
+      {
+        heading: 'Lifting can make you more flexible',
+        paragraphs: [
+          'Strength training through a full range of motion improves flexibility about as well as stretching. Two meta-analyses found no real difference between the two.',
+          'The biggest gains were in people who were untrained or inactive. Training with only body weight did not clearly improve range of motion in one review.',
+          'Practical takeaway: warm up with light sets and dynamic movement, and use the full range you can control in each lift. Stretch if you enjoy it or need more range for a sport, but you do not have to.',
+        ],
+      },
+    ],
+    sources: [
+      { label: 'Behm et al. (2016) Acute effects of muscle stretching on physical performance, range of motion and injury incidence: systematic review. Applied Physiology, Nutrition, and Metabolism', url: 'https://doi.org/10.1139/apnm-2015-0235' },
+      { label: 'Lauersen, Bertelsen & Andersen (2014) The effectiveness of exercise interventions to prevent sports injuries: meta-analysis of RCTs. British Journal of Sports Medicine', url: 'https://doi.org/10.1136/bjsports-2013-092538' },
+      { label: 'Afonso et al. (2021) Strength training versus stretching for improving range of motion: systematic review and meta-analysis. Healthcare', url: 'https://doi.org/10.3390/healthcare9040427' },
+      { label: 'Alizadeh et al. (2023) Resistance training induces improvements in range of motion: systematic review and meta-analysis. Sports Medicine', url: 'https://doi.org/10.1007/s40279-022-01804-x' },
+    ],
+  },
+  {
+    slug: 'pain-vs-normal-discomfort',
+    category: 'health',
+    title: 'Pain or normal discomfort? When to stop and when to get help',
+    summary: 'Burning muscles and next-day soreness are normal. Sharp pain, swelling or numbness are signs to stop.',
+    isMentalHealth: false,
+    sections: [
+      {
+        heading: 'Normal training discomfort',
+        paragraphs: [
+          'Hard sets feel uncomfortable. A burning feeling in the working muscle, heavy breathing and fatigue near the end of a set are all expected.',
+          'Muscle soreness a day or two later is also normal, especially after new exercises. It should feel dull and spread across the muscle, and fade within a few days.',
+        ],
+      },
+      {
+        heading: 'Warning signs to stop',
+        paragraphs: [
+          'Stop the exercise if a movement causes pain, rather than trying to push through it. Continuing can make an injury worse.',
+          'Pain that is sharp, sudden, or sits in a joint rather than the muscle is a red flag. So is pain that keeps getting worse during or after training, or new swelling.',
+          'Get urgent help if you heard a crack, the area looks misshapen, it feels numb or tingly, or the skin turns blue, grey or cold.',
+        ],
+      },
+      {
+        heading: 'When to see a doctor or physio',
+        paragraphs: [
+          'See a health professional if you have severe pain, swelling or bruising, cannot put any weight on the area, or the pain has not settled after a few days.',
+          'Also check in if a minor strain is getting worse or not improving with self-care. Most mild sprains and strains improve within about two weeks, but severe ones can take months.',
+          'Soreness lasting more than a week, or dark urine after a hard session, is not normal training soreness and needs checking.',
+        ],
+      },
+      {
+        heading: 'Coming back after a niggle',
+        paragraphs: [
+          'In the first couple of days, protect the area, rest it, and use ice and gentle compression if it is swollen. Once the pain allows, start moving it gently so it does not stiffen up.',
+          'When you return, start lighter than before, around half your usual effort, and build up slowly. One NHS service suggests adding no more than about 10 percent a week.',
+          'Mild discomfort that goes away after training is usually fine. If pain gets sharper or worse, stop and step back. Your journal is a good place to note what you did and how it felt the next day.',
+        ],
+      },
+    ],
+    sources: [
+      { label: 'Cleveland Clinic. Delayed Onset Muscle Soreness (DOMS)', url: 'https://my.clevelandclinic.org/health/diseases/delayed-onset-muscle-soreness' },
+      { label: 'NIAMS (US National Institutes of Health). Sports Injuries: Diagnosis, Treatment, and Steps to Take', url: 'https://www.niams.nih.gov/health-topics/sports-injuries/diagnosis-treatment-and-steps-to-take' },
+      { label: 'Leeds Community Healthcare NHS Trust. Return to activity or sport after injury', url: 'https://leedscommunityhealthcare.nhs.uk/our-services-a-z/musculoskeletal-msk/return-to-activity-or-sport-after-injury/' },
+      { label: 'NHS. Sprains and strains', url: 'https://www.nhs.uk/conditions/sprains-and-strains/' },
+    ],
+  },
 ]
