@@ -11,6 +11,7 @@ import { ACHIEVEMENTS } from '@/xp/achievements'
 import { getMyProfile, getPublicProfile, sendFriendRequest, type PublicProfile } from './social-api'
 import { SharedWorkoutRow } from './SharedWorkoutRow'
 import { useFriends } from './use-friends'
+import { MilestoneList } from './MilestoneList'
 
 type LoadState = { status: 'loading' } | { status: 'missing' } | { status: 'failed' } | { status: 'ready'; profile: PublicProfile }
 
@@ -128,6 +129,7 @@ export default function PublicProfilePage() {
         <Stat value={formatTrainingTime(snapshot.minutes)} label="Trained" />
         <Stat value={snapshot.records.toLocaleString()} label="Records" />
       </section>
+      <MilestoneList milestones={snapshot.milestones} />
       {achievements.length > 0 && (
         <section aria-label="Achievements" className="flex flex-col gap-2">
           <h2 className="text-lg font-semibold">Achievements · {snapshot.achievementsEarned}</h2>

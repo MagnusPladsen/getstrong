@@ -1,10 +1,9 @@
 import { useNavigate, useParams } from 'react-router'
 import { Link } from 'react-router'
 import { BackButton } from '@/components/BackButton'
-import { formatSessionDay } from '@/history/format-session'
 import { NotFoundMessage } from '@/components/NotFoundMessage'
 import { confirmAction } from '@/lib/confirm-action'
-import { describeMilestone } from './milestones'
+import { MilestoneList } from './MilestoneList'
 import { removeFriendship } from './social-api'
 import { SharedWorkoutRow } from './SharedWorkoutRow'
 import { useFriends } from './use-friends'
@@ -36,19 +35,7 @@ export default function FriendActivityPage() {
         )}
       </header>
       {!friend.snapshot && <p className="text-muted-foreground">@{friend.username} has made their profile private.</p>}
-      {friend.snapshot && friend.snapshot.milestones.length > 0 && (
-        <section aria-label="Milestones" className="flex flex-col gap-2">
-          <h2 className="text-lg font-semibold">Milestones</h2>
-          <ul className="flex flex-col gap-2">
-            {friend.snapshot.milestones.map((milestone) => (
-              <li key={`${milestone.kind}-${milestone.at}`} className="flex items-center justify-between gap-3 rounded-xl bg-card px-4 py-3">
-                <span className="font-medium">{describeMilestone(milestone)}</span>
-                <span className="shrink-0 text-sm text-muted-foreground">{formatSessionDay(milestone.at)}</span>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
+      {friend.snapshot && <MilestoneList milestones={friend.snapshot.milestones} />}
       {friend.snapshot && (
         <section aria-label="Recent workouts" className="flex flex-col gap-2">
           <h2 className="text-lg font-semibold">Recent workouts</h2>
