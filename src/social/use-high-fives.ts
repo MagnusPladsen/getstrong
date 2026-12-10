@@ -13,6 +13,8 @@ const SIGNED_OUT: HighFivesState = { status: 'unavailable' }
 
 let state: HighFivesState = { status: 'loading' }
 let lastRefreshAt = Number.NEGATIVE_INFINITY
+/** Whose high-fives the store holds, so another account on this device never sees them. */
+let ownerId: string | undefined
 const listeners = new Set<() => void>()
 
 function setState(next: HighFivesState): void {
@@ -25,16 +27,21 @@ function subscribe(listener: () => void): () => void {
   return () => listeners.delete(listener)
 }
 
-function refresh(): void {
+function refresh(userId: string): void {
   lastRefreshAt = Date.now()
   Promise.all([listHighFives(), listHighFiveCounts()]).then(
-    ([highFives, counts]) => setState({ status: 'ready', highFives, counts }),
-    () => setState({ status: 'unavailable' }),
+    ([highFives, counts]) => ownerId === userId && setState({ status: 'ready', highFives, counts }),
+    () => ownerId === userId && setState({ status: 'unavailable' }),
   )
 }
 
-function refreshIfStale(): void {
-  if (Date.now() - lastRefreshAt >= REFRESH_INTERVAL_MS) refresh()
+function refreshIfStale(userId: string): void {
+  if (ownerId !== userId) {
+    ownerId = userId
+    lastRefreshAt = Number.NEGATIVE_INFINITY
+    setState({ status: 'loading' })
+  }
+  if (Date.now() - lastRefreshAt >= REFRESH_INTERVAL_MS) refresh(userId)
 }
 
 function withToggled(current: Extract<HighFivesState, { status: 'ready' }>, friendId: string, target: HighFiveTarget, isGiving: boolean) {
@@ -57,16 +64,17 @@ export function toggleHighFive(friendId: string, target: HighFiveTarget): void {
 
 /** High-fives you gave and got, plus totals on friends' items; shared by every screen, refreshed on open and on return. */
 export function useHighFives(): HighFivesState {
-  const isSignedIn = useAuth().status === 'signedIn'
+  const auth = useAuth()
+  const userId = auth.status === 'signedIn' ? auth.userId : undefined
   const current = useSyncExternalStore(subscribe, () => state)
 
   useEffect(() => {
-    if (!isSignedIn) return
-    refreshIfStale()
-    const handleVisible = () => document.visibilityState === 'visible' && refreshIfStale()
+    if (!userId) return
+    refreshIfStale(userId)
+    const handleVisible = () => document.visibilityState === 'visible' && refreshIfStale(userId)
     document.addEventListener('visibilitychange', handleVisible)
     return () => document.removeEventListener('visibilitychange', handleVisible)
-  }, [isSignedIn])
+  }, [userId])
 
-  return isSignedIn ? current : SIGNED_OUT
+  return userId && userId === ownerId ? current : SIGNED_OUT
 }

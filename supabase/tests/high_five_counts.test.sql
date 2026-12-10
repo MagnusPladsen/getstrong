@@ -1,6 +1,6 @@
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(5);
+select plan(6);
 
 insert into auth.users (id, email) values
   ('11111111-1111-1111-1111-111111111111', 'one@example.test'),
@@ -39,6 +39,12 @@ select is_empty($$select * from public.high_five_counts()$$, 'should not count h
 
 set local request.jwt.claims to '{"sub":"44444444-4444-4444-4444-444444444444"}';
 select is_empty($$select * from public.high_five_counts()$$, 'should show nothing to people outside the friendships');
+
+reset role;
+update public.public_profiles set is_public = false where username = 'hc_bodil';
+set local role authenticated;
+set local request.jwt.claims to '{"sub":"11111111-1111-1111-1111-111111111111"}';
+select is_empty($$select * from public.high_five_counts()$$, 'should hide counts once the friend makes their profile private');
 
 set local role anon;
 select throws_ok($$select * from public.high_five_counts()$$, '42501', null, 'should not let signed-out people read counts');

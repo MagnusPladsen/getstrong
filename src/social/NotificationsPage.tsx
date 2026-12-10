@@ -51,12 +51,14 @@ function RequestList() {
 
 /** Friend requests to answer and high-fives from the last 30 days; opening it marks high-fives as seen. */
 export default function NotificationsPage() {
-  const isSignedIn = useAuth().status === 'signedIn'
-  const [seenBefore] = useState(getNotificationsSeenAt)
+  const auth = useAuth()
+  const userId = auth.status === 'signedIn' ? auth.userId : undefined
+  const isSignedIn = userId !== undefined
+  const [seenBefore] = useState(() => (userId ? getNotificationsSeenAt(userId) : 0))
 
   useEffect(() => {
-    if (isSignedIn) markNotificationsSeen()
-  }, [isSignedIn])
+    if (userId) markNotificationsSeen(userId)
+  }, [userId])
 
   return (
     <main className="mx-auto flex max-w-xl flex-col gap-4 p-4">
