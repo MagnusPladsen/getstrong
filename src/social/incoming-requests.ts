@@ -6,6 +6,8 @@ const REFRESH_INTERVAL_MS = 30_000
 
 let incomingCount = 0
 let lastRefreshAt = Number.NEGATIVE_INFINITY
+/** Whose count the store holds, so another account on this device starts from zero. */
+let ownerId: string | undefined
 const listeners = new Set<() => void>()
 
 export function countIncomingRequests(friends: Friend[]): number {
@@ -32,24 +34,33 @@ export function subscribeIncomingRequests(listener: () => void): () => void {
   return () => listeners.delete(listener)
 }
 
-function refreshIfStale(): void {
+function refreshIfStale(userId: string): void {
+  if (ownerId !== userId) {
+    ownerId = userId
+    setIncomingRequestCount(0)
+    lastRefreshAt = Number.NEGATIVE_INFINITY
+  }
   if (Date.now() - lastRefreshAt < REFRESH_INTERVAL_MS) return
   lastRefreshAt = Date.now()
-  listFriends().then((friends) => setIncomingRequestCount(countIncomingRequests(friends)), () => undefined)
+  listFriends().then(
+    (friends) => ownerId === userId && setIncomingRequestCount(countIncomingRequests(friends)),
+    () => undefined,
+  )
 }
 
 /** Friend requests waiting for the signed-in person; refreshed on open and when the app comes back to the front. */
 export function useIncomingRequestCount(): number {
-  const isSignedIn = useAuth().status === 'signedIn'
+  const auth = useAuth()
+  const userId = auth.status === 'signedIn' ? auth.userId : undefined
   const count = useSyncExternalStore(subscribeIncomingRequests, getIncomingRequestCount)
 
   useEffect(() => {
-    if (!isSignedIn) return
-    refreshIfStale()
-    const handleVisible = () => document.visibilityState === 'visible' && refreshIfStale()
+    if (!userId) return
+    refreshIfStale(userId)
+    const handleVisible = () => document.visibilityState === 'visible' && refreshIfStale(userId)
     document.addEventListener('visibilitychange', handleVisible)
     return () => document.removeEventListener('visibilitychange', handleVisible)
-  }, [isSignedIn])
+  }, [userId])
 
-  return isSignedIn ? count : 0
+  return userId && userId === ownerId ? count : 0
 }
