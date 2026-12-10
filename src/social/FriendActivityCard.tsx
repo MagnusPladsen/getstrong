@@ -5,6 +5,7 @@ import { pickRecentFriendActivity } from './friend-activity'
 import { countIncomingRequests } from './incoming-requests'
 import { FriendActivityLink } from './FriendActivityLink'
 import { FriendRequestsLink } from './FriendRequestsLink'
+import { ReceivedHighFives } from './ReceivedHighFives'
 import { useFriends } from './use-friends'
 
 const HOME_FRIEND_COUNT = 2
@@ -40,6 +41,7 @@ export function FriendActivityCard() {
         {active.length > 0 && <Link to="/friends" className="flex min-h-11 items-center text-sm font-medium text-primary">See all</Link>}
       </div>
       {requestCount > 0 && <FriendRequestsLink count={requestCount} />}
+      <ReceivedHighFives />
       {active.length === 0 ? (
         <QuietFriendsNudge hasFriends={hasFriends} />
       ) : (

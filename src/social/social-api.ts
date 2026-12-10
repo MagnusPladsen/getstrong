@@ -1,5 +1,6 @@
 import type { GetStrongDb } from '@/db/db'
 import { getSupabase } from '@/sync/supabase-client'
+import { parseHighFiveRows, type HighFive, type HighFiveTarget } from './high-fives'
 import { buildProfileSnapshot, parseProfileSnapshot, type ProfileSnapshot } from './profile-snapshot'
 
 export const USERNAME_PATTERN = /^[a-z0-9_]{3,20}$/
@@ -126,4 +127,16 @@ export function friendsByLatestActivity(friends: Friend[]): (Friend & { snapshot
   return friends
     .filter((friend): friend is Friend & { snapshot: ProfileSnapshot } => friend.status === 'accepted' && friend.snapshot !== undefined)
     .sort((first, second) => latest(second) - latest(first))
+}
+
+export async function listHighFives(): Promise<HighFive[]> {
+  const { data, error } = await (await requireClient()).rpc('list_high_fives')
+  if (error) throw new Error(error.message)
+  return parseHighFiveRows(data)
+}
+
+export async function setHighFive(friendId: string, target: HighFiveTarget, isGiving: boolean): Promise<void> {
+  const name = isGiving ? 'give_high_five' : 'take_back_high_five'
+  const { error } = await (await requireClient()).rpc(name, { p_friendship: friendId, p_kind: target.kind, p_at: target.at })
+  if (error) throw new Error(error.message)
 }

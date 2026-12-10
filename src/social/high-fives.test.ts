@@ -1,0 +1,44 @@
+import { describeReceivedHighFive, isHighFived, parseHighFiveRows, receivedHighFives, type HighFive } from './high-fives'
+
+const DAY = 86_400_000
+const NOW = 100 * DAY
+
+function highFive(overrides: Partial<HighFive>): HighFive {
+  return { friendId: 'f1', isMine: false, username: 'anna', kind: 'workout', at: 5, createdAt: NOW - DAY, ...overrides }
+}
+
+describe('parseHighFiveRows', () => {
+  it('should read server rows into high-fives', () => {
+    const rows = [{ friendship_id: 'f1', is_mine: true, username: 'anna', target_kind: 'level', target_at: '42', created_at: '2026-12-10T10:00:00Z' }]
+    expect(parseHighFiveRows(rows)).toEqual([
+      { friendId: 'f1', isMine: true, username: 'anna', kind: 'level', at: 42, createdAt: Date.parse('2026-12-10T10:00:00Z') },
+    ])
+  })
+
+  it('should drop rows with unknown kinds or missing fields', () => {
+    expect(parseHighFiveRows([{ friendship_id: 'f1', username: 'a', target_kind: 'hack', target_at: 1, created_at: 'x' }, null])).toEqual([])
+  })
+})
+
+describe('isHighFived', () => {
+  it('should only count high-fives you gave on that exact target', () => {
+    const highFives = [highFive({ isMine: true }), highFive({ isMine: false, at: 9 })]
+    expect([isHighFived(highFives, 'f1', { kind: 'workout', at: 5 }), isHighFived(highFives, 'f1', { kind: 'workout', at: 9 })]).toEqual([true, false])
+  })
+})
+
+describe('receivedHighFives', () => {
+  it('should list high-fives from the last week, newest first', () => {
+    const received = receivedHighFives(
+      [highFive({ createdAt: NOW - 2 * DAY }), highFive({ createdAt: NOW - 10 * DAY }), highFive({ isMine: true }), highFive({ createdAt: NOW - DAY, at: 6 })],
+      NOW,
+    )
+    expect(received.map((item) => item.createdAt)).toEqual([NOW - DAY, NOW - 2 * DAY])
+  })
+})
+
+describe('describeReceivedHighFive', () => {
+  it('should say who high-fived what', () => {
+    expect(describeReceivedHighFive(highFive({ kind: 'level' }))).toBe('@anna high-fived your level-up')
+  })
+})
