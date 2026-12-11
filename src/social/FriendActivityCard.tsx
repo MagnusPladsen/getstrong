@@ -7,6 +7,7 @@ import { FriendActivityLink } from './FriendActivityLink'
 import { FriendRequestsLink } from './FriendRequestsLink'
 import { ReceivedHighFives } from './ReceivedHighFives'
 import { useFriends } from './use-friends'
+import { WeekRankLink } from './WeekBoard'
 
 const HOME_FRIEND_COUNT = 2
 const LINK_CLASS = 'flex min-h-11 items-center justify-center rounded-xl border border-border px-3 text-sm font-medium'
@@ -42,6 +43,7 @@ export function FriendActivityCard() {
       </div>
       {requestCount > 0 && <FriendRequestsLink count={requestCount} />}
       <ReceivedHighFives />
+      <WeekRankLink friends={state.friends} />
       {active.length === 0 ? (
         <QuietFriendsNudge hasFriends={hasFriends} />
       ) : (

@@ -6,6 +6,7 @@ import { FriendActivityLink } from './FriendActivityLink'
 import { RequestRow, SMALL_BUTTON_CLASS } from './RequestRow'
 import { friendsByLatestActivity, sendFriendRequest, type Friend } from './social-api'
 import { useFriends } from './use-friends'
+import { WeekBoard } from './WeekBoard'
 
 const inputClass = 'min-h-11 flex-1 rounded-xl border border-border bg-card px-3 text-base'
 
@@ -84,6 +85,7 @@ function FriendsContent({ friends, onChanged }: { friends: Friend[]; onChanged: 
           </ul>
         </section>
       )}
+      <WeekBoard friends={friends} />
       <AddFriendForm onAdded={onChanged} />
       <section aria-label="Friend activity" className="flex flex-col gap-2">
         <h2 className="text-lg font-semibold">Activity</h2>

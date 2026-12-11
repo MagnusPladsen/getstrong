@@ -1,10 +1,11 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { Share2 } from 'lucide-react'
+import { Image as ImageIcon, Share2 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { NotFoundMessage } from '@/components/NotFoundMessage'
 import { db } from '@/db/db'
 import { buildWorkoutSummary } from '@/history/workout-summary'
+import { saveFile } from '@/lib/save-file'
 import { formatDurationMinutes, formatVolume } from '@/history/format-session'
 import { shareText } from '@/lib/share-text'
 import type { WeightUnit } from '@/lib/units'
@@ -13,7 +14,9 @@ import { pickFunFact } from '@/motivation/fun-facts'
 import { getSessionDetail } from '@/session/session-repo'
 import { getSetting } from '@/settings/settings-repo'
 import { Confetti } from './Confetti'
+import { renderShareCard } from './draw-share-card'
 import { loadFinishData, type FinishData } from './finish-data'
+import { buildShareCardContent, shareCardFileName } from './share-card'
 import { buildStorySlides, percentChange, slideIndexForTile, type FinishTile } from './story-slides'
 import { WorkoutStory } from './WorkoutStory'
 import { XpCard } from './XpCard'
@@ -70,6 +73,17 @@ export default function FinishPage() {
   const slides = buildStorySlides(data)
   const funFact = pickFunFact(data.session.id, data.totals.volumeKg, data.totals.durationMs / 60_000)
 
+  async function handleShareImage() {
+    if (!detail) return
+    setShareMessage(undefined)
+    try {
+      const content = buildShareCardContent(data, detail, unit)
+      await saveFile(await renderShareCard(content), shareCardFileName(content))
+    } catch {
+      setShareMessage('Couldn’t make the image.')
+    }
+  }
+
   async function handleShare() {
     if (!detail) return
     const outcome = await shareText(data.session.name, buildWorkoutSummary(detail, unit))
@@ -119,16 +133,24 @@ export default function FinishPage() {
       <div className="grid grid-cols-2 gap-2">
         <button
           type="button"
+          onClick={() => void handleShareImage()}
+          className="flex min-h-12 items-center justify-center gap-2 rounded-xl border border-border bg-card font-medium"
+        >
+          <ImageIcon aria-hidden="true" className="size-5" />
+          Share image
+        </button>
+        <button
+          type="button"
           onClick={() => void handleShare()}
           className="flex min-h-12 items-center justify-center gap-2 rounded-xl border border-border bg-card font-medium"
         >
           <Share2 aria-hidden="true" className="size-5" />
-          Share
+          Share text
         </button>
-        <Link to={`/history/${data.session.id}`} replace className="flex min-h-12 items-center justify-center rounded-xl bg-primary font-semibold text-primary-foreground">
-          Done
-        </Link>
       </div>
+      <Link to={`/history/${data.session.id}`} replace className="flex min-h-12 items-center justify-center rounded-xl bg-primary font-semibold text-primary-foreground">
+        Done
+      </Link>
       {shareMessage && <p role="status" className="text-sm text-muted-foreground">{shareMessage}</p>}
       {storyStart !== undefined && (
         <WorkoutStory data={data} unit={unit} slides={slides} startIndex={storyStart} onClose={() => setStoryStart(undefined)} />
