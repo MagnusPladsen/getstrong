@@ -22,6 +22,9 @@ function describe(suggestion: Suggestion, unit: WeightUnit, isAssisted: boolean)
     case 'increase':
       return `Last time you hit ${lastReps} reps. Try ${formatWeight(suggestion.weightKg, unit, isAssisted)} × ${suggestion.reps}.`
     case 'stay':
+      if (suggestion.isAtLimit) {
+        return `You hit ${lastReps} at ${formatWeight(suggestion.weightKg, unit, isAssisted)}, but at your limit. Stay there until it feels easier.`
+      }
       return `Last time ${formatWeight(suggestion.weightKg, unit, isAssisted)} × ${lastReps}. Stay there and beat those reps.`
     case 'deload':
       return `Two tough sessions in a row. Drop to ${formatWeight(suggestion.weightKg, unit, isAssisted)} × ${suggestion.reps} and build back up.`

@@ -9,6 +9,7 @@ export interface WhatsNewItem {
  * rotates through the newest WHATS_NEW_COUNT, one per visit.
  */
 export const WHATS_NEW: WhatsNewItem[] = [
+  { id: 'progression-rpe', text: 'Weight suggestions now listen to RPE: hit your reps at 9.5 or 10 and it says hold, not add.', to: '/workout' },
   { id: 'share-image', text: 'Share your workout as an image: tap Share image when you finish, ready for a story.', to: '/workout' },
   { id: 'week-board', text: 'See how your week stacks up: friends ranked by workouts this week.', to: '/friends' },
   { id: 'blocking', text: 'Block someone from their friend request or page; they can’t ask again or notify you. Unblock in Friends.', to: '/friends' },
