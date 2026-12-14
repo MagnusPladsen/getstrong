@@ -1,22 +1,88 @@
 import { ChevronUp } from 'lucide-react'
+import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
+import { formatDuration } from '@/lib/parse-number'
+import { useNow } from '@/lib/use-now'
 import { usePublishedHeight } from '@/lib/use-published-height'
 import { useVerticalSwipe } from '@/lib/use-vertical-swipe'
+import { cn } from '@/lib/utils'
+import { REST_FINISHED_EVENT } from '@/rest-timer/rest-alert'
+import { remainingSec, type RestTimerState } from '@/rest-timer/rest-timer'
+import { useRestTimerState } from '@/rest-timer/rest-timer-context'
 import ElapsedTimer from './ElapsedTimer'
-import { useWorkoutStatus, type WorkoutStatus } from './use-workout-status'
+import { isWorkoutBarShown, useWorkoutStatus, type WorkoutStatus } from './use-workout-status'
 
 const BAR_HEIGHT_VARIABLE = '--gs-workout-bar-height'
-/** The workout page and its own finish screen already show it, so the bar would only repeat it. */
-function isShownOnPage(pathname: string, sessionId: string): boolean {
-  return pathname !== '/workout' && pathname !== `/done/${sessionId}`
-}
+const REST_TICK_MS = 250
+const RADAR_RING_DELAYS_MS = [0, 600, 1200]
 
 function formatSetProgress({ doneSets, totalSets }: WorkoutStatus): string {
   if (totalSets === 0) return 'No sets yet'
   return `${doneSets} of ${totalSets} sets`
 }
 
-function WorkoutBar({ status }: { status: WorkoutStatus }) {
+interface DueSet {
+  sessionId: string
+  since: number
+}
+
+/** True from the moment this workout's rest runs out until you open it or start a new rest. */
+function useIsNextSetDue(pathname: string, sessionId: string | undefined, rest: RestTimerState | undefined): boolean {
+  const [due, setDue] = useState<DueSet>()
+  useEffect(() => {
+    if (!sessionId) return
+    const markDue = () => setDue({ sessionId, since: Date.now() })
+    window.addEventListener(REST_FINISHED_EVENT, markDue)
+    return () => window.removeEventListener(REST_FINISHED_EVENT, markDue)
+  }, [sessionId])
+  const isAnswered = pathname === '/workout' || due?.sessionId !== sessionId || (rest !== undefined && due !== undefined && rest.startedAt > due.since)
+  if (due !== undefined && isAnswered) setDue(undefined)
+  return due !== undefined && !isAnswered && !rest
+}
+
+function StatusDot({ isDue }: { isDue: boolean }) {
+  return (
+    <span aria-hidden="true" className={cn('relative flex shrink-0 items-center justify-center', isDue ? 'size-9' : 'size-3')}>
+      {isDue ? (
+        RADAR_RING_DELAYS_MS.map((delayMs) => (
+          <span
+            key={delayMs}
+            className="absolute size-3 rounded-full border-2 border-primary opacity-0 motion-safe:animate-[gs-radar_1800ms_ease-out_infinite] motion-reduce:opacity-60"
+            style={{ animationDelay: `${delayMs}ms` }}
+          />
+        ))
+      ) : (
+        <span className="absolute inset-0 rounded-full bg-primary motion-safe:animate-ping" />
+      )}
+      <span className={cn('relative rounded-full bg-primary', isDue ? 'size-3.5' : 'size-2.5')} />
+    </span>
+  )
+}
+
+function RestCountdown({ rest }: { rest: RestTimerState }) {
+  const now = useNow(REST_TICK_MS)
+  const remaining = remainingSec(rest, now)
+  const percentLeft = rest.durationSec > 0 ? Math.min(100, (remaining / rest.durationSec) * 100) : 0
+  return (
+    <>
+      <span className="flex flex-col items-end leading-tight">
+        <span className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">Rest</span>
+        <span className="font-display text-lg font-bold tabular-nums text-primary">{formatDuration(remaining)}</span>
+      </span>
+      <span aria-hidden="true" className="absolute inset-x-4 top-0 h-0.5 overflow-hidden rounded-full bg-border">
+        <span className="block h-full bg-primary transition-[width] duration-200 ease-linear" style={{ width: `${percentLeft}%` }} />
+      </span>
+    </>
+  )
+}
+
+function describeBar(status: WorkoutStatus, rest: RestTimerState | undefined, isDue: boolean): string {
+  if (isDue) return `Time for your next set in ${status.name}. Open workout`
+  const resting = rest ? ', resting' : ''
+  return `Open workout: ${status.name}, ${formatSetProgress(status)}${resting}`
+}
+
+function WorkoutBar({ status, rest, isDue }: { status: WorkoutStatus; rest?: RestTimerState; isDue: boolean }) {
   const barRef = usePublishedHeight<HTMLDivElement>(BAR_HEIGHT_VARIABLE)
   const navigate = useNavigate()
   const openSwipe = useVerticalSwipe('up', () => void navigate('/workout'))
@@ -29,28 +95,45 @@ function WorkoutBar({ status }: { status: WorkoutStatus }) {
       <Link
         {...openSwipe}
         to="/workout"
-        aria-label={`Open workout: ${status.name}, ${formatSetProgress(status)}`}
-        className="flex min-h-14 items-center gap-3 rounded-t-2xl border border-b-0 border-primary/40 bg-card px-4 py-2 shadow-lg transition-colors duration-150 hover:bg-secondary focus-visible:outline-2 focus-visible:outline-primary lg:rounded-2xl lg:border-b"
+        aria-label={describeBar(status, rest, isDue)}
+        className={cn(
+          'relative flex min-h-14 items-center gap-3 overflow-hidden rounded-t-2xl border border-b-0 bg-card px-4 py-2 shadow-lg transition-colors duration-150 hover:bg-secondary focus-visible:outline-2 focus-visible:outline-primary lg:rounded-2xl lg:border-b',
+          isDue ? 'border-primary motion-safe:animate-[gs-glow_1800ms_ease-in-out_infinite]' : 'border-primary/40',
+        )}
       >
-        <span aria-hidden="true" className="relative flex size-2.5 shrink-0">
-          <span className="absolute inset-0 rounded-full bg-primary motion-safe:animate-ping" />
-          <span className="relative size-2.5 rounded-full bg-primary" />
-        </span>
+        <StatusDot isDue={isDue} />
         <span className="flex min-w-0 flex-1 flex-col">
-          <span className="truncate font-semibold">{status.name}</span>
-          <span className="text-xs text-muted-foreground">{formatSetProgress(status)}</span>
+          <span className="truncate font-semibold">{isDue ? 'Time for your next set' : status.name}</span>
+          <span className="flex gap-1 text-xs text-muted-foreground">
+            {isDue ? <span className="truncate">{status.name}</span> : <span>{formatSetProgress(status)}</span>}
+            {rest && (
+              <>
+                <span aria-hidden="true">·</span>
+                <ElapsedTimer startedAt={status.startedAt} className="tabular-nums" />
+              </>
+            )}
+          </span>
         </span>
-        <ElapsedTimer startedAt={status.startedAt} className="font-display text-lg font-bold tabular-nums text-primary" />
+        {rest ? (
+          <RestCountdown rest={rest} />
+        ) : isDue ? (
+          <span className="rounded-full bg-primary px-3 py-1 text-sm font-bold text-primary-foreground">Go</span>
+        ) : (
+          <ElapsedTimer startedAt={status.startedAt} className="font-display text-lg font-bold tabular-nums text-primary" />
+        )}
         <ChevronUp aria-hidden="true" className="size-5 shrink-0 text-muted-foreground" />
       </Link>
+      <span role="status" className="sr-only">{isDue ? 'Rest is over. Time for your next set.' : ''}</span>
     </div>
   )
 }
 
-/** A bar above the tab bar while a workout is open, so you can browse the app and jump back in. */
+/** A bar above the tab bar while a workout is open: its rest countdown, and a radar pulse when the next set is due. */
 export function ActiveWorkoutBar() {
   const { pathname } = useLocation()
   const status = useWorkoutStatus()
-  if (!status || !isShownOnPage(pathname, status.sessionId)) return null
-  return <WorkoutBar status={status} />
+  const rest = useRestTimerState()
+  const isDue = useIsNextSetDue(pathname, status?.sessionId, rest)
+  if (!isWorkoutBarShown(pathname, status)) return null
+  return <WorkoutBar status={status} rest={rest} isDue={isDue} />
 }

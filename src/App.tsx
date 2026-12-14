@@ -4,6 +4,7 @@ import { PageErrorBoundary } from '@/components/PageErrorBoundary'
 import TabBar from '@/components/TabBar'
 import { ConfirmHost } from '@/components/ConfirmHost'
 import { ActiveWorkoutBar } from '@/session/ActiveWorkoutBar'
+import { isWorkoutBarShown, useWorkoutStatus } from '@/session/use-workout-status'
 import { useSync } from '@/sync/use-sync'
 import RestTimerProvider from '@/rest-timer/RestTimerProvider'
 import HomePage from '@/home/HomePage'
@@ -46,8 +47,9 @@ const FriendActivityPage = lazy(() => import('@/social/FriendActivityPage'))
 export default function App() {
   useSync()
   const location = useLocation()
+  const workoutStatus = useWorkoutStatus()
   return (
-    <RestTimerProvider>
+    <RestTimerProvider isBannerShown={!isWorkoutBarShown(location.pathname, workoutStatus)}>
       <div className="min-h-dvh bg-background pt-[env(safe-area-inset-top)] lg:pl-[var(--gs-sidebar-width)] lg:pt-6 pb-[calc(var(--gs-tab-bar-height)+var(--gs-rest-banner-height,0px)+var(--gs-workout-bar-height,0px)+env(safe-area-inset-bottom))] text-foreground">
         <PageErrorBoundary resetKey={location.pathname}>
           <Suspense fallback={null}>

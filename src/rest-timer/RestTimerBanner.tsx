@@ -2,20 +2,12 @@ import { useEffect, useState } from 'react'
 import { REST_FINISHED_EVENT } from './rest-alert'
 import { remainingSec, type RestTimerState } from './rest-timer'
 import { formatDuration } from '@/lib/parse-number'
+import { useNow } from '@/lib/use-now'
 import { usePublishedHeight } from '@/lib/use-published-height'
 
 const BANNER_HEIGHT_VARIABLE = '--gs-rest-banner-height'
 const FLASH_DURATION_MS = 600
 const TICK_INTERVAL_MS = 250
-
-function useNow(): number {
-  const [now, setNow] = useState(() => Date.now())
-  useEffect(() => {
-    const intervalId = setInterval(() => setNow(Date.now()), TICK_INTERVAL_MS)
-    return () => clearInterval(intervalId)
-  }, [])
-  return now
-}
 
 interface RestTimerBannerProps {
   state: RestTimerState
@@ -27,7 +19,7 @@ const BANNER_BUTTON_CLASS =
   'flex min-h-11 min-w-11 items-center justify-center rounded-full border border-current px-3 text-sm font-bold'
 
 export default function RestTimerBanner({ state, onAdjust, onSkip }: RestTimerBannerProps) {
-  const now = useNow()
+  const now = useNow(TICK_INTERVAL_MS)
   const bannerRef = usePublishedHeight<HTMLElement>(BANNER_HEIGHT_VARIABLE)
   const remaining = remainingSec(state, now)
   const progressPercent = state.durationSec > 0 ? Math.min(100, (remaining / state.durationSec) * 100) : 0

@@ -1,9 +1,12 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
 import App from '@/App'
 import { db } from '@/db/db'
 import type { Exercise } from '@/db/types'
+import { REST_FINISHED_EVENT } from '@/rest-timer/rest-alert'
+import { startRest } from '@/rest-timer/rest-timer'
+import { setSetting } from '@/settings/settings-repo'
 import { addExerciseToSession, startSession, toggleSetDone } from './session-repo'
 
 const bench: Exercise = {
@@ -87,4 +90,38 @@ test('should go Home when minimizing a workout opened directly', async () => {
   await user.click(await screen.findByRole('button', { name: 'Minimize workout' }))
   expect(await screen.findByRole('link', { name: /Open workout/ })).toBeInTheDocument()
   expect(screen.getByRole('link', { name: 'Home' })).toHaveAttribute('aria-current', 'page')
+})
+
+test('should count down the rest in the bar instead of the big rest banner', async () => {
+  await startBenchWorkout()
+  await setSetting(db, 'activeRest', startRest(90, Date.now()))
+  renderAt('/exercises')
+  expect(await screen.findByRole('link', { name: /, resting$/ })).toBeInTheDocument()
+  expect(screen.queryByRole('region', { name: 'Rest timer' })).not.toBeInTheDocument()
+})
+
+test('should call you back for the next set when the rest runs out', async () => {
+  await startBenchWorkout()
+  renderAt('/exercises')
+  await screen.findByRole('link', { name: /Open workout/ })
+  act(() => window.dispatchEvent(new Event(REST_FINISHED_EVENT)))
+  expect(await screen.findByRole('link', { name: /Time for your next set/ })).toBeInTheDocument()
+  expect(screen.getByRole('status')).toHaveTextContent('Rest is over. Time for your next set.')
+})
+
+test('should stop calling once you open the workout', async () => {
+  const user = userEvent.setup()
+  await startBenchWorkout()
+  renderAt('/progress', '/exercises')
+  await screen.findByRole('link', { name: /Open workout/ })
+  act(() => window.dispatchEvent(new Event(REST_FINISHED_EVENT)))
+  await user.click(await screen.findByRole('link', { name: /Time for your next set/ }))
+  await user.click(await screen.findByRole('button', { name: 'Minimize workout' }))
+  expect(await screen.findByRole('link', { name: /Open workout/ })).toBeInTheDocument()
+})
+
+test('should keep the big rest timer where the bar is hidden', async () => {
+  await setSetting(db, 'activeRest', startRest(90, Date.now()))
+  renderAt('/exercises')
+  expect(await screen.findByRole('region', { name: 'Rest timer' })).toBeInTheDocument()
 })

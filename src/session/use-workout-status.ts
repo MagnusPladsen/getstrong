@@ -17,6 +17,11 @@ async function loadWorkoutStatus(): Promise<WorkoutStatus | null> {
   return { sessionId: session.id, name: session.name, startedAt: session.startedAt, doneSets: sets.filter((set) => set.done).length, totalSets: sets.length }
 }
 
+/** The workout page and its own finish screen already show the workout, so the bar would only repeat it there. */
+export function isWorkoutBarShown(pathname: string, status: WorkoutStatus | null | undefined): status is WorkoutStatus {
+  return !!status && pathname !== '/workout' && pathname !== `/done/${status.sessionId}`
+}
+
 /** The open workout's name, start time and set progress, or null when none is open. Undefined while loading. */
 export function useWorkoutStatus(): WorkoutStatus | null | undefined {
   return useLiveQuery(loadWorkoutStatus, [])

@@ -9,6 +9,7 @@ export interface WhatsNewItem {
  * rotates through the newest WHATS_NEW_COUNT, one per visit.
  */
 export const WHATS_NEW: WhatsNewItem[] = [
+  { id: 'bar-rest', text: 'The workout bar now counts down your rest, and pulses like a radar when it’s time for your next set.', to: '/workout' },
   { id: 'workout-bar', text: 'Minimize your workout with the arrow at the top. A bar keeps it one tap away while you look around the app.', to: '/workout' },
   { id: 'progression-rpe', text: 'Weight suggestions now listen to RPE: hit your reps at 9.5 or 10 and it says hold, not add.', to: '/workout' },
   { id: 'share-image', text: 'Share your workout as an image: tap Share image when you finish, ready for a story.', to: '/workout' },
