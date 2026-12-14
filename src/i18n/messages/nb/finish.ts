@@ -51,9 +51,9 @@ export const finish: Widen<Messages['finish']> = {
     },
     level: {
       kickerUp: 'Nytt nivå',
-      kickerAchievements: 'Prestasjoner',
+      kickerAchievements: 'Merker',
       titleUp: 'Du er på nivå {level}',
-      titleAchievement: 'Ny prestasjon',
+      titleAchievement: 'Nytt merke',
       toRank: { one: '{count} nivå til {rank}', other: '{count} nivåer til {rank}' },
     },
     beatLast: {

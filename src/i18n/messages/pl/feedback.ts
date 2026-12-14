@@ -4,11 +4,11 @@ import type { Messages } from '../en'
 export const feedback: Widen<Messages['feedback']> = {
   title: 'Wyślij opinię',
   back: 'Ustawienia',
-  intro: 'Znalazłeś błąd albo czegoś ci brakuje? Napisz, a przyjrzymy się temu. Możesz też napisać na',
+  intro: 'Masz błąd do zgłoszenia albo czegoś ci brakuje? Napisz, a przyjrzymy się temu. Możesz też napisać na',
   kindPicker: 'Rodzaj opinii',
   kinds: {
     feature: { label: 'Brakuje funkcji', prompt: 'Czego brakuje?', placeholder: 'Co GetStrong ma umieć?' },
-    bug: { label: 'Błąd', prompt: 'Co się stało?', placeholder: 'Co zrobiłeś i co poszło nie tak?' },
+    bug: { label: 'Błąd', prompt: 'Co się stało?', placeholder: 'Opisz po kolei, co się działo i co poszło nie tak.' },
     other: { label: 'Inne', prompt: 'Twoja wiadomość', placeholder: 'Cokolwiek chcesz przekazać' },
   },
   sentWithAccount: 'Wyślemy z adresem z twojego konta, {email}, żeby móc odpisać.',
@@ -18,7 +18,7 @@ export const feedback: Widen<Messages['feedback']> = {
   sending: 'Wysyłam…',
   sent: {
     title: 'Dzięki za opinię',
-    body: 'Czytamy każdą wiadomość. Jeśli zostawiłeś e-mail, możesz dostać odpowiedź.',
+    body: 'Czytamy każdą wiadomość. Jeśli podasz e-mail, możesz dostać odpowiedź.',
     back: 'Wróć do profilu',
   },
   errors: {

@@ -4,7 +4,7 @@ import type { Messages } from '../en'
 export const app: Widen<Messages['app']> = {
   navLabel: 'Menu główne',
   tabs: {
-    home: 'Start',
+    home: 'Główna',
     workout: 'Trening',
     exercises: 'Ćwiczenia',
     progress: 'Postępy',
@@ -12,6 +12,6 @@ export const app: Widen<Messages['app']> = {
   },
   notFound: {
     title: 'Nie znaleziono strony',
-    backHome: 'Przejdź do ekranu Start',
+    backHome: 'Wróć na Główną',
   },
 }

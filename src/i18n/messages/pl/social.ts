@@ -80,7 +80,7 @@ export const social: Widen<Messages['social']> = {
       many: '{count} nowych powiadomień',
       other: '{count} nowego powiadomienia',
     },
-    home: 'Start',
+    home: 'Główna',
     highFivesTitle: 'Piątki',
     highFivesEmpty: 'Tu zobaczysz piątki, które znajomi przybijają za twoje treningi.',
     new: 'Nowe',

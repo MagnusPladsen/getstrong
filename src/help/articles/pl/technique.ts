@@ -11,7 +11,7 @@ export const TECHNIQUE_ARTICLES: HelpArticle[] = [
       {
         heading: 'Walcz z grawitacją, nie rzucaj ciężarem',
         paragraphs: [
-          'Mięśnie rosną od pracy, którą wykonują, a nie od liczby na talerzu. Kiedy bujasz ciężarem, odbijasz go albo szarpiesz, część pracy przejmuje rozpęd i inne partie ciała. Mięsień, który chciałeś trenować, dostaje jej mniej.',
+          'Mięśnie rosną od pracy, którą wykonują, a nie od liczby na talerzu. Kiedy bujasz ciężarem, odbijasz go albo szarpiesz, część pracy przejmuje rozpęd i inne partie ciała. Mięsień, który miał pracować, dostaje jej mniej.',
           'Traktuj każde powtórzenie jak walkę z grawitacją. Podnoś pod kontrolą, opuszczaj pod kontrolą i trzymaj napięcie na mięśniu przez cały ruch.',
         ],
       },

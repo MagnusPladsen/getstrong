@@ -331,7 +331,7 @@ export const HEALTH_ARTICLES: HelpArticle[] = [
         paragraphs: [
           'Vanlige bivirkninger er hjertebank, uro, hodepine og dårlig søvn. Hvordan du reagerer, avhenger delvis av genene, så noen blir skjelvne av mye mindre.',
           'Koffein kan ødelegge søvnen lenge etter at du drakk det. I én studie ga 400 mg seks timer før leggetid fortsatt merkbart dårligere søvn. Europeiske mattrygghetseksperter påpeker at selv 100 mg nær leggetid kan påvirke søvnen hos noen voksne.',
-          'Både EUs mattrygghetsorgan EFSA og amerikanske FDA regner opptil 400 mg om dagen som greit for de fleste friske voksne. Ifølge FDA er det omtrent to til tre kopper kaffe på 12 unser.',
+          'Både EUs mattrygghetsorgan EFSA og amerikanske FDA regner opptil 400 mg om dagen som greit for de fleste friske voksne. Ifølge FDA er det omtrent to til tre store kopper kaffe (rundt 350 ml hver).',
           'Er du gravid, er grensen til EFSA 200 mg om dagen. Rent koffeinpulver er risikabelt: rundt 1200 mg inntatt raskt kan gi krampeanfall.',
         ],
       },

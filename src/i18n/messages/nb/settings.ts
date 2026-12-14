@@ -92,7 +92,7 @@ export const settings: Widen<Messages['settings']> = {
     loadFailed: 'Fikk ikke lastet profilen din. Sjekk nettforbindelsen.',
     saved: 'Lagret.',
     saveFailed: 'Fikk ikke lagret.',
-    intro: 'Viser nivå, rekke, totaler, de siste prestasjonene og de 5 siste øktene. Aldri vektene dine, dagboka, mat eller kroppsdata.',
+    intro: 'Viser nivå, rekke, totaler, de siste merkene og de 5 siste øktene. Aldri vektene dine, dagboka, mat eller kroppsdata.',
     username: 'Brukernavn',
     usernameHelp: '3 til 20 bokstaver, tall eller _. Venner finner deg med det.',
     saveUsername: 'Lagre brukernavn',

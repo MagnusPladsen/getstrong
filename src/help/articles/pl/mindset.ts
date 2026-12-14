@@ -26,7 +26,7 @@ export const MINDSET_ARTICLES: HelpArticle[] = [
       {
         heading: 'Kiedy to coś więcej niż spadek formy',
         paragraphs: [
-          'Może straciłeś zainteresowanie większością rzeczy, przez ponad dwa tygodnie czujesz się przygnębiony prawie codziennie albo masz problem ze snem, apetytem lub nadzieją. To może być depresja, a depresję da się leczyć. Porozmawiaj z lekarzem.',
+          'Może większość rzeczy przestała cię interesować, przez ponad dwa tygodnie prawie codziennie masz przygnębiający nastrój albo problem ze snem, apetytem lub nadzieją. To może być depresja, a depresję da się leczyć. Porozmawiaj z lekarzem.',
         ],
       },
     ],
@@ -61,7 +61,7 @@ export const MINDSET_ARTICLES: HelpArticle[] = [
   {
     slug: 'gym-anxiety',
     category: 'mindset',
-    title: 'Stresujesz się na siłowni? Nie jesteś sam',
+    title: 'Stresujesz się na siłowni? Wiele osób tak ma',
     summary: 'Stres na siłowni jest częsty. Plan, spokojna pora i trochę praktyki sprawiają, że jest łatwiej.',
     isMentalHealth: false,
     sections: [

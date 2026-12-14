@@ -33,7 +33,7 @@ export const home: Widen<Messages['home']> = {
     tickTitle: 'Huk av hvert sett',
     tickText: 'Vektene fylles inn fra forrige gang. Hviletimeren starter av seg selv.',
     finishTitle: 'Fullfør og gå opp i nivå',
-    finishText: 'Få XP, rekorder og prestasjoner. Under Fremgang ser du grafene dine.',
+    finishText: 'Få XP, rekorder og merker. Under Fremgang ser du grafene dine.',
   },
   whatsNew: {
     badge: 'Nytt',
@@ -54,7 +54,7 @@ export const home: Widen<Messages['home']> = {
       rowHighFives: 'Gi en venn high five for siste økt rett fra raden deres på Hjem.',
       notifications: 'Ny bjelle på Hjem: venneforespørsler og high fives samlet, med antall på hver venneøkt.',
       highFives: 'Gi high five for en venns økt eller nye nivå fra siden deres under Venner.',
-      friendMilestones: 'Venneaktivitet viser nå nye nivåer, prestasjoner og personlige rekorder.',
+      friendMilestones: 'Venneaktivitet viser nå nye nivåer, merker og personlige rekorder.',
       articles: 'Nye artikler om kontrollerte løft, oppvarming, progressiv overbelastning, søvn, protein og mer.',
       shareProfile: 'Del profillenken din øverst på Profil, og se nye venneforespørsler med en gang.',
       proteinHistory: 'Se hvor mye protein du har igjen i dag, og bla bakover i protein og dagbok uke for uke.',

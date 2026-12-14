@@ -197,7 +197,7 @@ export const HEALTH_ARTICLES: HelpArticle[] = [
         paragraphs: [
           'Przez pierwsze dwa dni chroń to miejsce i daj mu odpocząć. Jeśli jest obrzęk, użyj lodu i lekkiego ucisku. Gdy ból na to pozwoli, zacznij delikatnie ruszać tym miejscem, żeby nie zesztywniało.',
           'Gdy wracasz, zacznij lżej niż wcześniej, od około połowy zwykłego wysiłku, i zwiększaj powoli. Jedna z placówek NHS radzi dokładać nie więcej niż około 10% tygodniowo.',
-          'Lekki dyskomfort, który mija po treningu, zwykle jest w porządku. Jeśli ból robi się ostrzejszy albo większy, przerwij i zrób krok wstecz. Zapisz w dzienniku, co robiłeś i jak się czułeś następnego dnia.',
+          'Lekki dyskomfort, który mija po treningu, zwykle jest w porządku. Jeśli ból robi się ostrzejszy albo większy, przerwij i zrób krok wstecz. Zapisz w dzienniku, jaki to był trening i jak się czujesz następnego dnia.',
         ],
       },
     ],
@@ -331,7 +331,7 @@ export const HEALTH_ARTICLES: HelpArticle[] = [
         paragraphs: [
           'Częste skutki uboczne to kołatanie serca, niepokój, bóle głowy i słaby sen. Twoja reakcja zależy częściowo od genów, więc niektórzy czują drżenie już po dużo mniejszej dawce.',
           'Kofeina może psuć sen długo po wypiciu. W jednym badaniu 400 mg wypite sześć godzin przed snem wciąż wyraźnie skracało sen. Europejscy eksperci od bezpieczeństwa żywności zauważają, że nawet 100 mg tuż przed snem może u części dorosłych pogorszyć sen.',
-          'Europejski Urząd ds. Bezpieczeństwa Żywności (EFSA) i amerykańska FDA uznają do 400 mg dziennie za w porządku dla większości zdrowych dorosłych. Według FDA to mniej więcej dwa do trzech kubków kawy po 12 uncji.',
+          'Europejski Urząd ds. Bezpieczeństwa Żywności (EFSA) i amerykańska FDA uznają do 400 mg dziennie za w porządku dla większości zdrowych dorosłych. Według FDA to mniej więcej dwa do trzech dużych kubków kawy (około 350 ml każdy).',
           'Jeśli jesteś w ciąży, limit EFSA to 200 mg dziennie. Czysta kofeina w proszku jest ryzykowna: około 1200 mg przyjęte szybko może wywołać drgawki.',
         ],
       },
@@ -370,14 +370,14 @@ export const HEALTH_ARTICLES: HelpArticle[] = [
         heading: 'Oznaki, że brakuje ci płynów',
         paragraphs: [
           'Częste oznaki to pragnienie, suchość w ustach, ból głowy, zawroty głowy lub zmęczenie oraz ciemny mocz o silnym zapachu albo rzadsze oddawanie moczu niż zwykle.',
-          'Pij małymi łykami, a powinno ci się poprawić. Szukaj pomocy lekarskiej, jeśli nadal kręci ci się w głowie przy wstawaniu, serce bije bardzo szybko albo czujesz się zdezorientowany.',
+          'Pij małymi łykami, a powinno ci się poprawić. Szukaj pomocy lekarskiej, jeśli nadal kręci ci się w głowie przy wstawaniu, serce bije bardzo szybko albo masz poczucie dezorientacji.',
         ],
       },
       {
         heading: 'Picie wokół treningu',
         paragraphs: [
-          'Zaczynaj trening dobrze nawodniony. W trakcie wysiłku typowy cel to nie stracić z potem więcej niż około 2% masy ciała. Większa utrata może pogorszyć wytrzymałość, zwłaszcza w upale. Jeśli ważysz 70 kg, 2% to 1,4 kg.',
-          'Ludzie pocą się bardzo różnie, mniej więcej od 0,5 do 1,9 litra na godzinę, więc nie ma jednej właściwej ilości. Zważ się przed typowym treningiem i po nim, uwzględniając to, co wypiłeś. Różnica to mniej więcej tyle, ile straciłeś z potem.',
+          'Zaczynaj trening z dobrym nawodnieniem. W trakcie wysiłku typowy cel to nie stracić z potem więcej niż około 2% masy ciała. Większa utrata może pogorszyć wytrzymałość, zwłaszcza w upale. Jeśli ważysz 70 kg, 2% to 1,4 kg.',
+          'Ludzie pocą się bardzo różnie, mniej więcej od 0,5 do 1,9 litra na godzinę, więc nie ma jednej właściwej ilości. Zważ się przed typowym treningiem i po nim, uwzględniając wypite płyny. Różnica to mniej więcej tyle, ile wody ubyło z potem.',
           'Pragnienie nie jest zbyt dokładną wskazówką w trakcie wysiłku, ale nie wlewaj w siebie dużo więcej, niż wypocisz. Za dużo płynów może rozcieńczyć sód we krwi. To hiponatremia. Zdarza się rzadko, ale jest groźna.',
         ],
       },
@@ -386,7 +386,7 @@ export const HEALTH_ARTICLES: HelpArticle[] = [
         paragraphs: [
           'Napoje sportowe z elektrolitami i węglowodanami mogą w niektórych sytuacjach sprawdzić się lepiej niż woda, na przykład przy długich lub bardzo spoconych treningach. Ludzie tracą z potem różne ilości soli, więc indywidualny plan działa lepiej niż sztywna zasada.',
           'Pij regularnie przez cały dzień, pilnuj jasnego koloru moczu i zabieraj wodę na siłownię. Jeśli na treningach tracisz dużo masy z potem, pij więcej i rozważ elektrolity.',
-          'Jeśli chorowałeś z wymiotami lub biegunką, zapytaj w aptece o doustne płyny nawadniające.',
+          'Po chorobie z wymiotami lub biegunką zapytaj w aptece o doustne płyny nawadniające.',
         ],
       },
     ],
@@ -471,7 +471,7 @@ export const HEALTH_ARTICLES: HelpArticle[] = [
         paragraphs: [
           'WHO zaleca dorosłym ćwiczenia wzmacniające mięśnie co najmniej 2 dni w tygodniu. Starszym osobom zaleca dodatkowo różnorodną aktywność łączącą równowagę i siłę 3 lub więcej dni w tygodniu, żeby zapobiegać upadkom.',
           'Zacznij od tego, co możesz teraz, i zwiększaj powoli. Każda aktywność jest lepsza niż żadna. W badaniach nad zapobieganiem upadkom skutki uboczne to głównie drobne bóle i naciągnięcia.',
-          'Porozmawiaj z lekarzem, zanim zaczniesz, jeśli długo nie ćwiczyłeś albo masz jakąś chorobę.',
+          'Porozmawiaj z lekarzem, zanim zaczniesz, jeśli masz długą przerwę od ćwiczeń albo jakąś chorobę.',
         ],
       },
       {

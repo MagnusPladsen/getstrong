@@ -24,7 +24,7 @@ const TEXT: Readonly<Record<PushLocale, LocaleText>> = {
   nb: {
     highFiveTitle: 'High five!',
     highFive: (username, target) =>
-      `@${username} ga deg high five for ${{ workout: 'økta di', level: 'nytt nivå', achievement: 'prestasjonen din', record: 'rekordøkta di' }[target]}`,
+      `@${username} ga deg high five for ${{ workout: 'økta di', level: 'nytt nivå', achievement: 'merket ditt', record: 'rekordøkta di' }[target]}`,
     requestTitle: 'Venneforespørsel',
     request: (username) => `@${username} vil bli venn med deg`,
     acceptedTitle: 'Ny venn',
