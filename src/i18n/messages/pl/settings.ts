@@ -112,9 +112,9 @@ export const settings: Widen<Messages['settings']> = {
     failed: 'Nie udało się zmienić powiadomień od znajomych. Spróbuj ponownie.',
   },
   restPush: {
-    label: 'Alerty na ekranie blokady',
+    label: 'Powiadomienia na ekranie blokady',
     description: 'Wibracja na koniec przerwy, nawet przy zablokowanym telefonie. Wysyłamy tylko godzinę końca, nigdy twoje treningi.',
-    failed: 'Nie udało się włączyć alertów. Spróbuj ponownie.',
+    failed: 'Nie udało się włączyć powiadomień. Spróbuj ponownie.',
   },
   install: {
     installed: 'GetStrong jest zainstalowany na tym urządzeniu.',

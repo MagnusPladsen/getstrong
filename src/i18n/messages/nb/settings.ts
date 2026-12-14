@@ -25,7 +25,7 @@ export const settings: Widen<Messages['settings']> = {
     installApp: 'Installer appen',
     units: 'Enheter',
     goalsAndReminders: 'Mål og påminnelser',
-    restTimer: 'Hviletimer',
+    restTimer: 'Pausetimer',
     theme: 'Tema',
     importOtherApp: 'Importer fra en annen app',
   },
@@ -45,7 +45,7 @@ export const settings: Widen<Messages['settings']> = {
     hint: 'Brukes for all vekt i appen.',
   },
   restDefault: {
-    label: 'Standard hviletid',
+    label: 'Standard pause',
   },
   weeklyGoal: {
     label: 'Ukesmål',
@@ -113,7 +113,7 @@ export const settings: Widen<Messages['settings']> = {
   },
   restPush: {
     label: 'Varsler på låseskjermen',
-    description: 'Vibrerer når hvilen er over, også med låst telefon. Bare sluttidspunktet sendes, aldri øktene dine.',
+    description: 'Vibrerer når pausen mellom settene er ferdig, også med låst telefon. Bare sluttidspunktet sendes, aldri øktene dine.',
     failed: 'Fikk ikke skrudd på varsler. Prøv igjen.',
   },
   install: {

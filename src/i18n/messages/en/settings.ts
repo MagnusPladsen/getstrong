@@ -110,7 +110,7 @@ export const settings = {
   },
   restPush: {
     label: 'Lock-screen alerts',
-    description: 'Buzz when rest ends, even with the phone locked. Only the end time is sent, never your workouts.',
+    description: 'Buzzes when your rest between sets is over, even with the phone locked. Only the end time is sent, never your workouts.',
     failed: "Couldn't turn on alerts. Try again.",
   },
   install: {

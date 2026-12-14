@@ -1,7 +1,7 @@
 const REST_TEXT = {
-  en: { title: 'Rest over', body: 'Time for your next set.' },
-  nb: { title: 'Pausen er over', body: 'Tid for neste sett.' },
-  pl: { title: 'Koniec przerwy', body: 'Czas na kolejną serię.' },
+  en: { title: 'Time for your next set', body: 'Your break is over.' },
+  nb: { title: 'Tid for neste sett', body: 'Pausen er ferdig.' },
+  pl: { title: 'Czas na następną serię', body: 'Przerwa się skończyła.' },
 }
 const LOCALE_CACHE = 'gs-preferences'
 const LOCALE_PATH = '/__gs-locale'

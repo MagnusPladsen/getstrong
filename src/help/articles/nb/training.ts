@@ -117,7 +117,7 @@ export const TRAINING_ARTICLES: HelpArticle[] = [
       {
         heading: 'Hvor lenge du bør hvile',
         paragraphs: [
-          'Hvil rundt 2 til 3 minutter på store løft som knebøy, press og roing, og 1 til 2 minutter på mindre øvelser. Hviletimeren starter av seg selv etter hvert sett.',
+          'Hvil rundt 2 til 3 minutter på store løft som knebøy, press og roing, og 1 til 2 minutter på mindre øvelser. Pausetimeren starter av seg selv etter hvert sett.',
           'I en studie ga 3 minutter hvile mellom settene mer styrke og muskel enn 1 minutt. Med lengre hvile klarte folk flere repetisjoner i neste sett.',
         ],
       },

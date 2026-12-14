@@ -46,7 +46,7 @@ export const session = {
     nextSetDue: 'Time for your next set',
     rest: 'Rest',
     go: 'Go',
-    restOver: 'Rest is over. Time for your next set.',
+    restOver: 'Your rest is over. Time for your next set.',
     openDue: 'Time for your next set in {name}. Open workout',
     open: 'Open workout: {name}, {progress}',
     openResting: 'Open workout: {name}, {progress}, resting',

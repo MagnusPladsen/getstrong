@@ -121,7 +121,7 @@ export const TECHNIQUE_ARTICLES: HelpArticle[] = [
         heading: 'Hva du bør gjøre',
         paragraphs: [
           'På tunge sett med knebøy, markløft og press er et stort innpust og god avstivning normalt og nyttig. Gjennomgangen fant ingen bekreftet helserisiko ved avstivning hos friske løftere, men forskningen er begrenset.',
-          'På lettere sett, maskiner og små muskler puster du ut når du tar i, og inn på vei ned. Bruk hviletimeren til å få pusten ned igjen før neste sett.',
+          'På lettere sett, maskiner og små muskler puster du ut når du tar i, og inn på vei ned. Bruk pausetimeren til å få pusten ned igjen før neste sett.',
         ],
       },
     ],

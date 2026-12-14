@@ -5,13 +5,13 @@ const message = { title: 'High-five!', body: '@anna high-fived your workout', ur
 describe('localizeMessage', () => {
   it('should write a high-five in each device language', () => {
     const event = { kind: 'high-five', username: 'anna', target: 'workout' } as const
-    expect(localizeMessage({ ...message, event }, 'nb')).toEqual({ ...message, title: 'High five!', body: '@anna ga deg high five for økta di' })
-    expect(localizeMessage({ ...message, event }, 'pl').body).toBe('Piątka od @anna za trening')
+    expect(localizeMessage({ ...message, event }, 'nb')).toEqual({ ...message, title: '@anna ga deg high five', body: 'For økta di.' })
+    expect(localizeMessage({ ...message, event }, 'pl').body).toBe('Za trening.')
   })
 
   it('should write friend requests and accepts in Polish and Norwegian', () => {
-    expect(localizeMessage({ ...message, event: { kind: 'friend-request', username: 'ola' } }, 'nb').body).toBe('@ola vil bli venn med deg')
-    expect(localizeMessage({ ...message, event: { kind: 'friend-accepted', username: 'ola' } }, 'pl').title).toBe('Zaproszenie przyjęte')
+    expect(localizeMessage({ ...message, event: { kind: 'friend-request', username: 'ola' } }, 'nb').title).toBe('@ola vil bli venn med deg')
+    expect(localizeMessage({ ...message, event: { kind: 'friend-accepted', username: 'ola' } }, 'pl').title).toBe('@ola przyjmuje twoje zaproszenie')
   })
 
   it('should send the database text unchanged when the event is unknown', () => {

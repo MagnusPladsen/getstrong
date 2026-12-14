@@ -3,48 +3,46 @@ import type { HIGH_FIVE_TARGETS, PushLocale, SocialEvent, SocialMessage } from '
 type Target = (typeof HIGH_FIVE_TARGETS)[number]
 
 interface LocaleText {
-  highFiveTitle: string
-  highFive: (username: string, target: Target) => string
-  requestTitle: string
+  highFive: (username: string) => string
+  highFiveFor: Readonly<Record<Target, string>>
   request: (username: string) => string
-  acceptedTitle: string
+  requestBody: string
   accepted: (username: string) => string
+  acceptedBody: string
 }
 
+/** The title says in a few words who did what; the body adds the detail. */
 const TEXT: Readonly<Record<PushLocale, LocaleText>> = {
   en: {
-    highFiveTitle: 'High-five!',
-    highFive: (username, target) =>
-      `@${username} high-fived your ${{ workout: 'workout', level: 'level-up', achievement: 'achievement', record: 'record workout' }[target]}`,
-    requestTitle: 'Friend request',
+    highFive: (username) => `@${username} high-fived you`,
+    highFiveFor: { workout: 'For your workout.', level: 'For your level-up.', achievement: 'For your achievement.', record: 'For your record workout.' },
     request: (username) => `@${username} wants to be friends`,
-    acceptedTitle: 'New friend',
-    accepted: (username) => `@${username} accepted your friend request`,
+    requestBody: 'Open GetStrong to answer.',
+    accepted: (username) => `@${username} accepted your request`,
+    acceptedBody: 'You’re friends now.',
   },
   nb: {
-    highFiveTitle: 'High five!',
-    highFive: (username, target) =>
-      `@${username} ga deg high five for ${{ workout: 'økta di', level: 'nytt nivå', achievement: 'merket ditt', record: 'rekordøkta di' }[target]}`,
-    requestTitle: 'Venneforespørsel',
+    highFive: (username) => `@${username} ga deg high five`,
+    highFiveFor: { workout: 'For økta di.', level: 'For nytt nivå.', achievement: 'For merket ditt.', record: 'For rekordøkta di.' },
     request: (username) => `@${username} vil bli venn med deg`,
-    acceptedTitle: 'Ny venn',
-    accepted: (username) => `@${username} godtok venneforespørselen din`,
+    requestBody: 'Åpne GetStrong for å svare.',
+    accepted: (username) => `@${username} godtok forespørselen din`,
+    acceptedBody: 'Nå er dere venner.',
   },
   pl: {
-    highFiveTitle: 'Piątka!',
-    highFive: (username, target) =>
-      `Piątka od @${username} za ${{ workout: 'trening', level: 'nowy poziom', achievement: 'osiągnięcie', record: 'rekordowy trening' }[target]}`,
-    requestTitle: 'Zaproszenie do znajomych',
-    request: (username) => `@${username} chce dodać Cię do znajomych`,
-    acceptedTitle: 'Zaproszenie przyjęte',
-    accepted: (username) => `@${username} przyjmuje Twoje zaproszenie do znajomych`,
+    highFive: (username) => `@${username} przybija ci piątkę`,
+    highFiveFor: { workout: 'Za trening.', level: 'Za nowy poziom.', achievement: 'Za osiągnięcie.', record: 'Za rekordowy trening.' },
+    request: (username) => `@${username} chce dodać cię do znajomych`,
+    requestBody: 'Otwórz GetStrong, żeby odpowiedzieć.',
+    accepted: (username) => `@${username} przyjmuje twoje zaproszenie`,
+    acceptedBody: 'Jesteście teraz znajomymi.',
   },
 }
 
 function writeEvent(event: SocialEvent, text: LocaleText): { title: string; body: string } {
-  if (event.kind === 'high-five') return { title: text.highFiveTitle, body: text.highFive(event.username, event.target ?? 'record') }
-  if (event.kind === 'friend-request') return { title: text.requestTitle, body: text.request(event.username) }
-  return { title: text.acceptedTitle, body: text.accepted(event.username) }
+  if (event.kind === 'high-five') return { title: text.highFive(event.username), body: text.highFiveFor[event.target ?? 'record'] }
+  if (event.kind === 'friend-request') return { title: text.request(event.username), body: text.requestBody }
+  return { title: text.accepted(event.username), body: text.acceptedBody }
 }
 
 /** The notification as one device should show it: in that device's language when the event is known, else as sent. */
