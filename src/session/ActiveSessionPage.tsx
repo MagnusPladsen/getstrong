@@ -1,9 +1,10 @@
 import { useLiveQuery } from 'dexie-react-hooks'
+import { useVerticalSwipe } from '@/lib/use-vertical-swipe'
 import { requestSync } from '@/sync/use-sync'
 import { confirmAction } from '@/lib/confirm-action'
-import { Plus } from 'lucide-react'
+import { ChevronDown, Plus } from 'lucide-react'
 import { useEffect, useState } from 'react'
-import { useNavigate } from 'react-router'
+import { useLocation, useNavigate } from 'react-router'
 import { db } from '@/db/db'
 import type { Exercise, SetEntry } from '@/db/types'
 import { kgToDisplay, type WeightUnit } from '@/lib/units'
@@ -123,6 +124,7 @@ interface ActiveWorkoutViewProps {
 
 function ActiveWorkoutView({ workout, onSetCompleted }: ActiveWorkoutViewProps) {
   const navigate = useNavigate()
+  const location = useLocation()
   const [isPickerOpen, setIsPickerOpen] = useState(false)
   const [replacing, setReplacing] = useState<{ sessionExerciseId: string; exercise: Exercise }>()
   const restTimer = useRestTimerControls()
@@ -137,6 +139,14 @@ function ActiveWorkoutView({ workout, onSetCompleted }: ActiveWorkoutViewProps) 
     const restSec = workout.exerciseRests.get(set.exerciseId)
     if (restSec !== REST_OFF && isLastInSuperset(sessionExercises, set.sessionExerciseId)) restTimer.start(restSec)
     onSetCompleted?.(set)
+  }
+
+  const minimizeSwipe = useVerticalSwipe('down', handleMinimize)
+
+  function handleMinimize() {
+    const isFirstPage = location.key === 'default' || (location.state as { isResumedOnLaunch?: boolean } | null)?.isResumedOnLaunch === true
+    if (isFirstPage) navigate('/', { replace: true })
+    else navigate(-1)
   }
 
   async function handleFinish() {
@@ -178,11 +188,17 @@ function ActiveWorkoutView({ workout, onSetCompleted }: ActiveWorkoutViewProps) 
 
   return (
     <main className="mx-auto flex max-w-xl flex-col gap-4 p-4 lg:max-w-2xl">
-      <header className="flex items-start justify-between gap-3">
-        <div className="flex flex-col">
-          <h1 className="text-2xl font-bold">{session.name}</h1>
-          <p className="text-sm text-muted-foreground">{formatSessionDate(session.startedAt)}</p>
-        </div>
+      <div {...minimizeSwipe} className="relative flex items-center justify-between gap-3">
+        <button
+          type="button"
+          onClick={handleMinimize}
+          aria-label="Minimize workout"
+          title="Minimize workout"
+          className="-ml-2 flex size-11 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors duration-150 hover:bg-secondary hover:text-foreground"
+        >
+          <ChevronDown aria-hidden="true" className="size-6" />
+        </button>
+        <span aria-hidden="true" className="absolute left-1/2 top-1/2 h-1 w-10 -translate-x-1/2 -translate-y-1/2 rounded-full bg-border lg:hidden" />
         <button
           type="button"
           onClick={() => void handleFinish()}
@@ -190,6 +206,10 @@ function ActiveWorkoutView({ workout, onSetCompleted }: ActiveWorkoutViewProps) 
         >
           Finish
         </button>
+      </div>
+      <header className="-mt-2 flex flex-col">
+        <h1 className="text-2xl font-bold">{session.name}</h1>
+        <p className="text-sm text-muted-foreground">{formatSessionDate(session.startedAt)}</p>
       </header>
       {workout.hasWaterReminders && <WaterReminder sessionId={session.id} startedAt={session.startedAt} />}
       <WorkoutSummary startedAt={session.startedAt} volumeKg={calculateVolumeKg(detail.exercises)} unit={unit} />

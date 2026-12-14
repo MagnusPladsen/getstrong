@@ -3,6 +3,7 @@ import { Route, Routes, useLocation } from 'react-router'
 import { PageErrorBoundary } from '@/components/PageErrorBoundary'
 import TabBar from '@/components/TabBar'
 import { ConfirmHost } from '@/components/ConfirmHost'
+import { ActiveWorkoutBar } from '@/session/ActiveWorkoutBar'
 import { useSync } from '@/sync/use-sync'
 import RestTimerProvider from '@/rest-timer/RestTimerProvider'
 import HomePage from '@/home/HomePage'
@@ -47,7 +48,7 @@ export default function App() {
   const location = useLocation()
   return (
     <RestTimerProvider>
-      <div className="min-h-dvh bg-background pt-[env(safe-area-inset-top)] lg:pl-[var(--gs-sidebar-width)] lg:pt-6 pb-[calc(var(--gs-tab-bar-height)+var(--gs-rest-banner-height,0px)+env(safe-area-inset-bottom))] text-foreground">
+      <div className="min-h-dvh bg-background pt-[env(safe-area-inset-top)] lg:pl-[var(--gs-sidebar-width)] lg:pt-6 pb-[calc(var(--gs-tab-bar-height)+var(--gs-rest-banner-height,0px)+var(--gs-workout-bar-height,0px)+env(safe-area-inset-bottom))] text-foreground">
         <PageErrorBoundary resetKey={location.pathname}>
           <Suspense fallback={null}>
             <Routes>
@@ -89,6 +90,7 @@ export default function App() {
           </Suspense>
         </PageErrorBoundary>
         <ConfirmHost />
+        <ActiveWorkoutBar />
         <TabBar />
       </div>
     </RestTimerProvider>

@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
 import App from '@/App'
 import { db } from '@/db/db'
+import { toDateKey } from '@/lib/dates'
 
 beforeEach(async () => {
   await db.journal.clear()
@@ -19,7 +20,8 @@ function renderAt(path: string) {
 
 test('should save an entry and list it on the journal page', async () => {
   const user = userEvent.setup()
-  renderAt('/journal/2026-12-08')
+  const today = toDateKey(new Date())
+  renderAt(`/journal/${today}`)
 
   await user.click(await screen.findByRole('button', { name: 'Mood 4 of 5' }))
   await user.type(screen.getByLabelText('Bodyweight (kg)'), '81,5')
@@ -27,7 +29,7 @@ test('should save an entry and list it on the journal page', async () => {
   await user.click(screen.getByRole('button', { name: 'Save' }))
 
   await waitFor(async () =>
-    expect(await db.journal.get('2026-12-08')).toMatchObject({ mood: 4, bodyweightKg: 81.5, notes: 'Felt strong' }),
+    expect(await db.journal.get(today)).toMatchObject({ mood: 4, bodyweightKg: 81.5, notes: 'Felt strong' }),
   )
   expect(await screen.findByText('Mood 4/5 · 81.5 kg')).toBeInTheDocument()
 })

@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { REST_FINISHED_EVENT } from './rest-alert'
 import { remainingSec, type RestTimerState } from './rest-timer'
 import { formatDuration } from '@/lib/parse-number'
+import { usePublishedHeight } from '@/lib/use-published-height'
 
 const BANNER_HEIGHT_VARIABLE = '--gs-rest-banner-height'
 const FLASH_DURATION_MS = 600
@@ -16,23 +17,6 @@ function useNow(): number {
   return now
 }
 
-function usePublishBannerHeight() {
-  const bannerRef = useRef<HTMLElement>(null)
-  useEffect(() => {
-    const root = document.documentElement
-    const banner = bannerRef.current
-    const publishHeight = () => root.style.setProperty(BANNER_HEIGHT_VARIABLE, `${banner?.offsetHeight ?? 0}px`)
-    publishHeight()
-    const observer = typeof ResizeObserver === 'undefined' || !banner ? undefined : new ResizeObserver(publishHeight)
-    if (banner) observer?.observe(banner)
-    return () => {
-      observer?.disconnect()
-      root.style.removeProperty(BANNER_HEIGHT_VARIABLE)
-    }
-  }, [])
-  return bannerRef
-}
-
 interface RestTimerBannerProps {
   state: RestTimerState
   onAdjust: (deltaSec: number) => void
@@ -44,7 +28,7 @@ const BANNER_BUTTON_CLASS =
 
 export default function RestTimerBanner({ state, onAdjust, onSkip }: RestTimerBannerProps) {
   const now = useNow()
-  const bannerRef = usePublishBannerHeight()
+  const bannerRef = usePublishedHeight<HTMLElement>(BANNER_HEIGHT_VARIABLE)
   const remaining = remainingSec(state, now)
   const progressPercent = state.durationSec > 0 ? Math.min(100, (remaining / state.durationSec) * 100) : 0
 
@@ -54,7 +38,7 @@ export default function RestTimerBanner({ state, onAdjust, onSkip }: RestTimerBa
       aria-label="Rest timer"
       className="fixed inset-x-0 z-40 mx-auto flex max-w-xl flex-col gap-2 rounded-t-2xl p-3 shadow-lg lg:right-[var(--gs-floating-gap)] lg:left-auto lg:mx-0 lg:w-96 lg:rounded-2xl"
       style={{
-        bottom: 'calc(var(--gs-tab-bar-height) + env(safe-area-inset-bottom) + var(--gs-floating-gap))',
+        bottom: 'calc(var(--gs-tab-bar-height) + env(safe-area-inset-bottom) + var(--gs-floating-gap) + var(--gs-workout-bar-height, 0px))',
         background: 'var(--gs-accent)',
         color: 'var(--gs-on-accent)',
       }}

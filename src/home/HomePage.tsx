@@ -2,7 +2,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { formatWeekStreak } from '@/lib/format-totals'
 import { Flame } from 'lucide-react'
 import { useEffect, useState } from 'react'
-import { Link, useNavigate } from 'react-router'
+import { Link, useLocation, useNavigate } from 'react-router'
 import { db } from '@/db/db'
 import type { Template } from '@/db/types'
 import { PopularExercises } from '@/community/PopularExercises'
@@ -28,6 +28,8 @@ const QUICK_TEMPLATE_COUNT = 2
 
 /** Opening the app mid-workout lands on the workout, once per app launch. */
 let hasCheckedLaunch = false
+/** Marks the workout page as opened by this redirect, which replaced Home in the history. */
+const RESUMED_ON_LAUNCH = { isResumedOnLaunch: true }
 
 async function loadHome() {
   const [active, templates, sessions] = await Promise.all([getActiveSession(db), listTemplates(db), db.sessions.toArray()])
@@ -111,6 +113,7 @@ function StartCard({ activeName, quickTemplates, onStartEmpty, onOpenTemplate }:
 /** Today at a glance: start or resume training, food, the week, and tips. */
 export default function HomePage() {
   const navigate = useNavigate()
+  const { key: locationKey } = useLocation()
   const home = useLiveQuery(loadHome, [])
   const today = useToday()
   const community = useCommunityStats()
@@ -120,8 +123,9 @@ export default function HomePage() {
   useEffect(() => {
     if (home === undefined || hasCheckedLaunch) return
     hasCheckedLaunch = true
-    if (home.activeName !== undefined) void navigate('/workout', { replace: true })
-  }, [home, navigate])
+    const isAppLaunch = locationKey === 'default'
+    if (isAppLaunch && home.activeName !== undefined) void navigate('/workout', { replace: true, state: RESUMED_ON_LAUNCH })
+  }, [home, navigate, locationKey])
 
   if (home === undefined) return null
 
