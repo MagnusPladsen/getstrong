@@ -1,4 +1,5 @@
 import { db } from '@/db/db'
+import { resetLocaleForTests } from '@/i18n/locale-store'
 import { disableFriendPush, enableFriendPush, isFriendPushEnabled, stopFriendPushOnSignOut, syncFriendPush } from './friend-push'
 
 const api = vi.hoisted(() => ({ save: vi.fn(async () => undefined), remove: vi.fn(async (): Promise<void> => undefined) }))
@@ -27,7 +28,7 @@ afterEach(() => vi.unstubAllGlobals())
 
 test('should register this device with its push keys when turned on', async () => {
   await enableFriendPush('anna')
-  expect(api.save).toHaveBeenCalledWith('https://web.push.apple.com/device', 'pkey', 'akey')
+  expect(api.save).toHaveBeenCalledWith('https://web.push.apple.com/device', 'pkey', 'akey', 'en')
 })
 
 test('should stay off when notifications are blocked', async () => {
@@ -66,6 +67,14 @@ test('should register again after signing out and back in without a reload', asy
   await stopFriendPushOnSignOut()
   syncFriendPush('anna')
   await vi.waitFor(() => expect(api.save).toHaveBeenCalledTimes(3))
+})
+
+test('should register again in the new language after switching language', async () => {
+  await enableFriendPush('anna')
+  resetLocaleForTests('pl')
+  syncFriendPush('anna')
+  await vi.waitFor(() => expect(api.save).toHaveBeenLastCalledWith('https://web.push.apple.com/device', 'pkey', 'akey', 'pl'))
+  resetLocaleForTests('en')
 })
 
 test('should finish sign-out when no service worker is registered', async () => {

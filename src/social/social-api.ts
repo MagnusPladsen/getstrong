@@ -1,3 +1,4 @@
+import type { Locale } from '@/i18n/locales'
 import type { GetStrongDb } from '@/db/db'
 import { getSupabase } from '@/sync/supabase-client'
 import { parseHighFiveCounts, parseHighFiveRows, type HighFive, type HighFiveTarget } from './high-fives'
@@ -161,8 +162,14 @@ export async function saveNotificationsSeenAt(at: number): Promise<void> {
   if (error) throw new Error(error.message)
 }
 
-export async function savePushSubscription(endpoint: string, p256dh: string, auth: string): Promise<void> {
-  const { error } = await (await requireClient()).rpc('save_push_subscription', { p_endpoint: endpoint, p_p256dh: p256dh, p_auth: auth })
+/** The language lets the push worker write friend notifications the way this device reads them. */
+export async function savePushSubscription(endpoint: string, p256dh: string, auth: string, locale: Locale): Promise<void> {
+  const { error } = await (await requireClient()).rpc('save_push_subscription', {
+    p_endpoint: endpoint,
+    p_p256dh: p256dh,
+    p_auth: auth,
+    p_locale: locale,
+  })
   if (error) throw new Error(error.message)
 }
 

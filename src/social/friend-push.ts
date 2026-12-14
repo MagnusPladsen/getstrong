@@ -2,6 +2,7 @@ import { db } from '@/db/db'
 import { getPushSubscription, getRestPushSupport } from '@/rest-timer/rest-push'
 import { getSetting, setSetting } from '@/settings/settings-repo'
 import { removePushSubscription, savePushSubscription } from './social-api'
+import { getLocale } from '@/i18n/locale-store'
 import { t } from '@/i18n/translate'
 
 /** Per account, so someone else signing in on this device is never enrolled without asking. */
@@ -23,7 +24,7 @@ async function currentSubscription(): Promise<PushSubscription | null> {
 async function saveThisDevice(): Promise<void> {
   const { endpoint, keys } = (await getPushSubscription()).toJSON()
   if (!endpoint || !keys?.p256dh || !keys.auth) throw new Error(t('social.errors.noPushKeys'))
-  await savePushSubscription(endpoint, keys.p256dh, keys.auth)
+  await savePushSubscription(endpoint, keys.p256dh, keys.auth, getLocale())
 }
 
 function withTimeout<T>(promise: Promise<T>, milliseconds: number): Promise<T> {
@@ -62,12 +63,13 @@ export async function stopFriendPushOnSignOut(): Promise<void> {
   }
 }
 
-/** Re-registers this device once per sign-in, so a renewed subscription keeps working. */
+/** Re-registers this device once per sign-in and language, so a renewed subscription keeps working in the right language. */
 export function syncFriendPush(userId: string): void {
-  if (syncedUsers.has(userId) || getRestPushSupport() !== 'supported') return
-  syncedUsers.add(userId)
+  const syncKey = `${userId}:${getLocale()}`
+  if (syncedUsers.has(syncKey) || getRestPushSupport() !== 'supported') return
+  syncedUsers.add(syncKey)
   void (async () => {
     if (!(await isFriendPushEnabled(userId)) || Notification.permission !== 'granted') return
     await saveThisDevice()
-  })().catch(() => syncedUsers.delete(userId))
+  })().catch(() => syncedUsers.delete(syncKey))
 }
