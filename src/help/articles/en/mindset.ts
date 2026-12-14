@@ -1,4 +1,4 @@
-import type { HelpArticle } from '../help-content'
+import type { HelpArticle } from '../../help-content'
 
 export const MINDSET_ARTICLES: HelpArticle[] = [
   {

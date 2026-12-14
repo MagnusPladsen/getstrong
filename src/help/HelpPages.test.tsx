@@ -1,7 +1,7 @@
 import { render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import App from '@/App'
-import { HELP_ARTICLES } from './help-content'
+import { helpArticles } from './help-content'
 
 function renderAt(path: string) {
   render(
@@ -13,7 +13,7 @@ function renderAt(path: string) {
 
 test('should list every article on the articles page', async () => {
   renderAt('/articles')
-  for (const article of HELP_ARTICLES) expect(await screen.findByText(article.title)).toBeInTheDocument()
+  for (const article of helpArticles()) expect(await screen.findByText(article.title)).toBeInTheDocument()
 })
 
 test('should link to all articles from the help page', async () => {
@@ -43,12 +43,12 @@ test('should show not found for an unknown article', async () => {
 })
 
 test('should give every article except personal advice a source', () => {
-  const unsourced = HELP_ARTICLES.filter((article) => article.sources.length === 0).map((article) => article.slug)
+  const unsourced = helpArticles().filter((article) => article.sources.length === 0).map((article) => article.slug)
   expect(unsourced).toEqual(['back-after-a-break'])
 })
 
 test('should give every mental-health article a source', () => {
-  const unsourced = HELP_ARTICLES.filter((article) => article.isMentalHealth && article.sources.length === 0)
+  const unsourced = helpArticles().filter((article) => article.isMentalHealth && article.sources.length === 0)
   expect(unsourced).toEqual([])
 })
 
@@ -68,7 +68,7 @@ test('should not suggest the article you are reading', async () => {
 test('should only link teasers to articles that exist', async () => {
   const { readFileSync, readdirSync } = await import('node:fs')
   const { join } = await import('node:path')
-  const slugs = new Set(HELP_ARTICLES.map((article) => article.slug))
+  const slugs = new Set(helpArticles().map((article) => article.slug))
   const files = (dir: string): string[] =>
     readdirSync(dir, { withFileTypes: true }).flatMap((entry) =>
       entry.isDirectory() ? files(join(dir, entry.name)) : entry.name.endsWith('.tsx') && !entry.name.endsWith('.test.tsx') ? [join(dir, entry.name)] : [],

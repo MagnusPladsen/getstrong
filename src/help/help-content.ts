@@ -1,8 +1,8 @@
-import { TECHNIQUE_ARTICLES } from './articles/technique'
-import { TRAINING_ARTICLES } from './articles/training'
-import { MINDSET_ARTICLES } from './articles/mindset'
-import { HEALTH_ARTICLES } from './articles/health'
-import { SUPPORT_ARTICLES } from './articles/support'
+import { getLocale } from '@/i18n/locale-store'
+import type { Locale } from '@/i18n/locales'
+import { ARTICLES as EN_ARTICLES } from './articles/en'
+import { ARTICLES as NB_ARTICLES } from './articles/nb'
+import { ARTICLES as PL_ARTICLES } from './articles/pl'
 
 export interface HelpSource {
   label: string
@@ -50,10 +50,16 @@ export const INTERNATIONAL_HELPLINE: Helpline = {
   url: 'https://findahelpline.com',
 }
 
-export const HELP_ARTICLES: HelpArticle[] = [...TECHNIQUE_ARTICLES, ...TRAINING_ARTICLES, ...MINDSET_ARTICLES, ...HEALTH_ARTICLES, ...SUPPORT_ARTICLES]
+const ARTICLES_BY_LOCALE: Readonly<Record<Locale, HelpArticle[]>> = { en: EN_ARTICLES, nb: NB_ARTICLES, pl: PL_ARTICLES }
+
+/** Articles in the active language; any slug not translated yet shows in English. */
+export function helpArticles(): HelpArticle[] {
+  const translated = new Map(ARTICLES_BY_LOCALE[getLocale()].map((article) => [article.slug, article]))
+  return EN_ARTICLES.map((article) => translated.get(article.slug) ?? article)
+}
 
 export function articlesInCategory(category: ArticleCategory): HelpArticle[] {
-  return HELP_ARTICLES.filter((article) => article.category === category)
+  return helpArticles().filter((article) => article.category === category)
 }
 
 /** Other articles in the same group, for the end of an article. */
@@ -64,5 +70,5 @@ export function relatedArticles(article: HelpArticle, count: number): HelpArticl
 }
 
 export function findHelpArticle(slug: string): HelpArticle | undefined {
-  return HELP_ARTICLES.find((article) => article.slug === slug)
+  return helpArticles().find((article) => article.slug === slug)
 }

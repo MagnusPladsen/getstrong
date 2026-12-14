@@ -10,10 +10,17 @@ interface ExerciseText {
   instructions: string[]
 }
 
-const LOADERS: Readonly<Record<Locale, () => Promise<{ default: Record<string, ExerciseText> }>>> = {
-  en: () => import('./exercise-text/en.json'),
-  nb: () => import('./exercise-text/nb.json'),
-  pl: () => import('./exercise-text/pl.json'),
+type TextPart = Promise<{ default: Record<string, ExerciseText> }>
+
+const LOADERS: Readonly<Record<Locale, () => TextPart[]>> = {
+  en: () => [import('./exercise-text/en/part-1.json'), import('./exercise-text/en/part-2.json'), import('./exercise-text/en/part-3.json')],
+  nb: () => [import('./exercise-text/nb/part-1.json'), import('./exercise-text/nb/part-2.json'), import('./exercise-text/nb/part-3.json')],
+  pl: () => [import('./exercise-text/pl/part-1.json'), import('./exercise-text/pl/part-2.json'), import('./exercise-text/pl/part-3.json')],
+}
+
+async function loadTexts(locale: Locale): Promise<Record<string, ExerciseText>> {
+  const parts = await Promise.all(LOADERS[locale]())
+  return Object.assign({}, ...parts.map((part) => part.default))
 }
 
 /**
@@ -24,7 +31,7 @@ export async function applyExerciseLanguage(db: GetStrongDb, locale: Locale): Pr
   const marker = `${locale}:${EXERCISE_TEXT_VERSION}`
   const applied = await db.settings.get(EXERCISE_TEXT_APPLIED_SETTING)
   if (applied?.value === marker) return
-  const texts = (await LOADERS[locale]()).default
+  const texts = await loadTexts(locale)
   await db.transaction('rw', [db.exercises, db.settings], async () => {
     await db.exercises.filter((exercise) => !exercise.isCustom).modify((exercise) => {
       const text = texts[exercise.id]
