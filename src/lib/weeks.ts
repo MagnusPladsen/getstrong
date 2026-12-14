@@ -1,3 +1,4 @@
+import { intlLocale } from '@/i18n/translate'
 import { toDateKey } from './dates'
 
 const DAYS_PER_WEEK = 7
@@ -31,5 +32,5 @@ export function weekDayKeys(weekStart: string): string[] {
 export function formatWeekRange(weekStart: string): string {
   const first = fromDateKey(weekStart)
   const last = fromDateKey(addDays(weekStart, DAYS_PER_WEEK - 1))
-  return new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'short' }).formatRange(first, last)
+  return new Intl.DateTimeFormat(intlLocale(), { day: 'numeric', month: 'short' }).formatRange(first, last)
 }

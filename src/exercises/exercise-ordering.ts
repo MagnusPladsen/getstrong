@@ -1,14 +1,8 @@
 import type { Exercise } from '@/db/types'
+import { t } from '@/i18n/translate'
 
 export const EXERCISE_SORTS = ['name', 'mostUsed', 'lastUsed', 'popular'] as const
 export type ExerciseSort = (typeof EXERCISE_SORTS)[number]
-
-export const EXERCISE_SORT_LABELS: Record<ExerciseSort, string> = {
-  name: 'A–Z',
-  mostUsed: 'Most used',
-  lastUsed: 'Last used',
-  popular: 'Popular with others',
-}
 
 export const RECENT_LIMIT = 6
 
@@ -68,9 +62,9 @@ export function arrangeExercises(exercises: Exercise[], options: ArrangeOptions)
     options,
   )
   const sections: ExerciseSection[] = [
-    { key: 'favorites', title: 'Favourites', exercises: favorites },
-    { key: 'recent', title: 'Recent', exercises: recent },
-    { key: 'all', title: favorites.length + recent.length > 0 ? 'All exercises' : '', exercises: rest },
+    { key: 'favorites', title: t('exercises.sections.favourites'), exercises: favorites },
+    { key: 'recent', title: t('exercises.sections.recent'), exercises: recent },
+    { key: 'all', title: favorites.length + recent.length > 0 ? t('exercises.sections.all') : '', exercises: rest },
   ]
   return sections.filter((section) => section.exercises.length > 0)
 }

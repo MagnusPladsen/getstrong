@@ -7,6 +7,7 @@ import {
   BODY_FRONT_VIEWBOX,
 } from './body-paths'
 import { DIAGRAM_COLORS } from './muscles'
+import { t } from '@/i18n/translate'
 
 export type BodySide = 'front' | 'back'
 
@@ -14,8 +15,6 @@ const SIDES = {
   front: { parts: BODY_FRONT, outline: BODY_FRONT_OUTLINE, viewBox: BODY_FRONT_VIEWBOX },
   back: { parts: BODY_BACK, outline: BODY_BACK_OUTLINE, viewBox: BODY_BACK_VIEWBOX },
 }
-
-const SIDE_LABELS: Record<BodySide, string> = { front: 'Front', back: 'Back' }
 
 interface BodyFigureProps {
   side: BodySide
@@ -56,7 +55,7 @@ export function BodyFigure({ side, colorBySlug }: BodyFigureProps) {
   return (
     <figure aria-hidden="true" className="flex w-32 flex-col items-center gap-2 sm:w-36">
       <BodySvg side={side} colorBySlug={colorBySlug} className="h-auto w-full overflow-visible" />
-      <figcaption className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{SIDE_LABELS[side]}</figcaption>
+      <figcaption className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{side === 'front' ? t('exercises.diagram.front') : t('exercises.diagram.back')}</figcaption>
     </figure>
   )
 }

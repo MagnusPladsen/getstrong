@@ -116,7 +116,7 @@ describe('custom exercises', () => {
 
   test('rejects empty names and case-insensitive duplicates', async () => {
     await createCustomExercise(db, customInput)
-    await expect(createCustomExercise(db, { ...customInput, name: '   ' })).rejects.toThrow('Name is required')
+    await expect(createCustomExercise(db, { ...customInput, name: '   ' })).rejects.toThrow('Give the exercise a name')
     await expect(createCustomExercise(db, { ...customInput, name: ' sled PUSH ' })).rejects.toThrow(
       'An exercise with this name already exists',
     )
@@ -136,7 +136,7 @@ describe('custom exercises', () => {
 
   test('should refuse to archive a built-in exercise', async () => {
     await db.exercises.add(makeExercise({ id: 'bench', name: 'Bench Press' }))
-    await expect(archiveExercise(db, 'bench')).rejects.toThrow('Only custom exercises can be archived')
+    await expect(archiveExercise(db, 'bench')).rejects.toThrow('Only your own exercises can be archived')
   })
 
   test('update applies name rules and refuses built-in exercises', async () => {
@@ -145,10 +145,10 @@ describe('custom exercises', () => {
     await expect(updateCustomExercise(db, created.id, { name: 'sled pull' })).rejects.toThrow(
       'An exercise with this name already exists',
     )
-    await expect(updateCustomExercise(db, created.id, { name: ' ' })).rejects.toThrow('Name is required')
+    await expect(updateCustomExercise(db, created.id, { name: ' ' })).rejects.toThrow('Give the exercise a name')
     await db.exercises.add(makeExercise({ id: 'bench', name: 'Bench Press' }))
     await expect(updateCustomExercise(db, 'bench', { equipment: 'x' })).rejects.toThrow(
-      'Only custom exercises can be edited',
+      'Only your own exercises can be edited',
     )
   })
 
@@ -184,6 +184,6 @@ describe('set type lock', () => {
       secondaryMuscles: [],
     })
     await db.sets.add({ id: 's1', sessionId: 'x', sessionExerciseId: 'y', exerciseId: exercise.id, order: 0, done: true })
-    await expect(updateCustomExercise(db, exercise.id, { setType: 'time' })).rejects.toThrow("can't change")
+    await expect(updateCustomExercise(db, exercise.id, { setType: 'time' })).rejects.toThrow("can’t change")
   })
 })

@@ -2,10 +2,11 @@ import type { ReactNode } from 'react'
 import { NavLink, useLocation } from 'react-router'
 import { CountBadge } from '@/components/CountBadge'
 import { cn } from '@/lib/utils'
+import { t, type TranslationKey } from '@/i18n/translate'
 import { formatNotificationCount, useNotificationCount } from '@/social/notifications'
 
 interface TabDefinition {
-  label: string
+  labelKey: TranslationKey
   path: string
   /** Other routes that belong to this tab, e.g. History under Workout. */
   alsoActiveOn?: string[]
@@ -32,7 +33,7 @@ function TabIcon({ children }: { children: ReactNode }) {
 
 const TABS: TabDefinition[] = [
   {
-    label: 'Home',
+    labelKey: 'app.tabs.home',
     path: '/',
     icon: (
       <TabIcon>
@@ -41,7 +42,7 @@ const TABS: TabDefinition[] = [
     ),
   },
   {
-    label: 'Workout',
+    labelKey: 'app.tabs.workout',
     path: '/workout',
     alsoActiveOn: ['/history', '/templates'],
     icon: (
@@ -51,7 +52,7 @@ const TABS: TabDefinition[] = [
     ),
   },
   {
-    label: 'Exercises',
+    labelKey: 'app.tabs.exercises',
     path: '/exercises',
     icon: (
       <TabIcon>
@@ -60,7 +61,7 @@ const TABS: TabDefinition[] = [
     ),
   },
   {
-    label: 'Progress',
+    labelKey: 'app.tabs.progress',
     path: '/progress',
     icon: (
       <TabIcon>
@@ -69,7 +70,7 @@ const TABS: TabDefinition[] = [
     ),
   },
   {
-    label: 'Profile',
+    labelKey: 'app.tabs.profile',
     path: '/profile',
     icon: (
       <TabIcon>
@@ -89,7 +90,7 @@ export default function TabBar() {
   const notificationCount = useNotificationCount()
   return (
     <nav
-      aria-label="Main"
+      aria-label={t('app.navLabel')}
       className="fixed inset-x-0 bottom-0 z-50 flex h-[var(--gs-tab-bar-height)] box-content border-t border-border bg-card pb-[env(safe-area-inset-bottom)] lg:inset-y-0 lg:right-auto lg:box-border lg:h-auto lg:w-[var(--gs-sidebar-width)] lg:flex-col lg:gap-1 lg:border-t-0 lg:border-r lg:p-4"
     >
       <span className="hidden px-3 pb-6 pt-2 font-display text-2xl font-bold text-primary lg:block">GetStrong</span>
@@ -97,7 +98,7 @@ export default function TabBar() {
         <NavLink
           key={tab.path}
           to={tab.path}
-          aria-label={tab.path === '/' && notificationCount > 0 ? `${tab.label}, ${formatNotificationCount(notificationCount)}` : undefined}
+          aria-label={tab.path === '/' && notificationCount > 0 ? `${t(tab.labelKey)}, ${formatNotificationCount(notificationCount)}` : undefined}
           end={tab.path === '/'}
           className={({ isActive: isOnPath }) => {
             const isActive = isOnPath || (tab.alsoActiveOn ?? []).some((prefix) => isUnder(pathname, prefix))
@@ -112,7 +113,7 @@ export default function TabBar() {
             {tab.icon}
             {tab.path === '/' && <CountBadge count={notificationCount} className="absolute -right-2.5 -top-1.5" />}
           </span>
-          {tab.label}
+          {t(tab.labelKey)}
         </NavLink>
       ))}
     </nav>

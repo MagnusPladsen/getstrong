@@ -1,4 +1,5 @@
-import { pickQuote, QUOTES } from './quotes'
+import { messages } from '@/i18n/translate'
+import { pickQuote } from './quotes'
 
 describe('pickQuote', () => {
   it('should return the same quote for the same seed', () => {
@@ -6,7 +7,7 @@ describe('pickQuote', () => {
   })
 
   it('should always return one of the quotes', () => {
-    expect(QUOTES).toContain(pickQuote('any-seed'))
+    expect(Object.values(messages().motivation.quotes)).toContain(pickQuote('any-seed'))
   })
 
   it('should vary across seeds', () => {

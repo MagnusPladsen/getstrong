@@ -12,6 +12,7 @@ import { ExerciseSectionList, ExerciseSortSelect } from './ExerciseSectionList'
 import { listEquipment } from './exercise-repo'
 import { formatEquipmentLabel } from './muscles'
 import { useArrangedExercises } from './use-arranged-exercises'
+import { intlLocale, t } from '@/i18n/translate'
 
 export default function ExerciseListPage() {
   const [query, setQuery] = useState('')
@@ -25,10 +26,10 @@ export default function ExerciseListPage() {
   return (
     <main className="mx-auto flex max-w-xl flex-col gap-3 p-4 lg:max-w-4xl">
       <header className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold">Exercises</h1>
+        <h1 className="text-2xl font-bold">{t('exercises.title')}</h1>
         <Link
           to="/exercises/new"
-          aria-label="New exercise"
+          aria-label={t('exercises.list.newExercise')}
           className="flex size-11 items-center justify-center rounded-full bg-primary text-primary-foreground"
         >
           <Plus aria-hidden="true" />
@@ -36,8 +37,8 @@ export default function ExerciseListPage() {
       </header>
       <input
         type="search"
-        aria-label="Search exercises"
-        placeholder="Search exercises"
+        aria-label={t('exercises.list.search')}
+        placeholder={t('exercises.list.search')}
         value={query}
         onChange={(event) => setQuery(event.target.value)}
         className="min-h-11 rounded-lg border border-border bg-card px-3"
@@ -45,17 +46,20 @@ export default function ExerciseListPage() {
       <GroupChips filter={groupFilter} />
       <div className="grid grid-cols-2 gap-2">
         <select
-          aria-label="Equipment"
+          aria-label={t('exercises.list.equipment')}
           value={equipment}
           onChange={(event) => setEquipment(event.target.value)}
           className="min-h-11 rounded-lg border border-border bg-card px-3"
         >
-          <option value="">All equipment</option>
-          {equipmentOptions.map((option) => (
-            <option key={option} value={option}>
-              {formatEquipmentLabel(option)}
-            </option>
-          ))}
+          <option value="">{t('exercises.list.allEquipment')}</option>
+          {equipmentOptions
+            .map((option) => ({ value: option, label: formatEquipmentLabel(option) }))
+            .sort((first, second) => first.label.localeCompare(second.label, intlLocale()))
+            .map((option) => (
+              <option key={option.value} value={option.value}>
+                {option.label}
+              </option>
+            ))}
         </select>
         {arranged && <ExerciseSortSelect sort={arranged.sort} hasPopularSort={arranged.hasPopularSort} />}
       </div>

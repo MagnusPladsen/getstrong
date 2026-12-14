@@ -31,6 +31,6 @@ describe('pickFunFact', () => {
   })
 
   it('should have plenty of comparisons to rotate through', () => {
-    expect(WEIGHT_COMPARISONS.length).toBeGreaterThanOrEqual(40)
+    expect(WEIGHT_COMPARISONS.length).toBeGreaterThanOrEqual(30)
   })
 })

@@ -1,5 +1,6 @@
 import { newId, type GetStrongDb } from '@/db/db'
 import type { Exercise, Muscle, MuscleGroup, SetType } from '@/db/types'
+import { t } from '@/i18n/translate'
 
 export interface ExerciseFilters {
   group?: MuscleGroup
@@ -49,13 +50,13 @@ export interface CustomExerciseInput {
 }
 
 async function assertNameIsAvailable(db: GetStrongDb, name: string, ownId?: string): Promise<void> {
-  if (!name) throw new Error('Name is required')
+  if (!name) throw new Error(t('exercises.errors.nameRequired'))
   const lowerName = name.toLowerCase()
   const exercises = await db.exercises.toArray()
   const isTaken = exercises.some(
     (exercise) => !exercise.archived && exercise.id !== ownId && exercise.name.toLowerCase() === lowerName,
   )
-  if (isTaken) throw new Error('An exercise with this name already exists')
+  if (isTaken) throw new Error(t('exercises.errors.nameTaken'))
 }
 
 export async function createCustomExercise(db: GetStrongDb, input: CustomExerciseInput): Promise<Exercise> {
@@ -83,10 +84,10 @@ export async function updateCustomExercise(
   patch: Partial<CustomExerciseInput>,
 ): Promise<void> {
   const exercise = await db.exercises.get(id)
-  if (!exercise?.isCustom) throw new Error('Only custom exercises can be edited')
+  if (!exercise?.isCustom) throw new Error(t('exercises.errors.onlyCustomEdit'))
   const changes = { ...patch }
   if (patch.setType !== undefined && patch.setType !== exercise.setType && (await hasLoggedSets(db, id))) {
-    throw new Error("The set type can't change once the exercise has been logged")
+    throw new Error(t('exercises.errors.setTypeLocked'))
   }
   if (patch.name !== undefined) {
     changes.name = patch.name.trim()
@@ -97,6 +98,6 @@ export async function updateCustomExercise(
 
 export async function archiveExercise(db: GetStrongDb, id: string): Promise<void> {
   const exercise = await db.exercises.get(id)
-  if (!exercise?.isCustom) throw new Error('Only custom exercises can be archived')
+  if (!exercise?.isCustom) throw new Error(t('exercises.errors.onlyCustomArchive'))
   await db.exercises.update(id, { archived: true })
 }
