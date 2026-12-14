@@ -1,3 +1,4 @@
+import { EXERCISE_TEXT_APPLIED_SETTING } from '@/exercises/exercise-language'
 import { FAVORITES_SETTING } from '@/exercises/favorites-repo'
 import type { GetStrongDb } from './db'
 import { buildDefaultTemplates } from './seed'
@@ -106,6 +107,7 @@ export async function syncBuiltInExercises(db: GetStrongDb): Promise<void> {
     if ((await db.exercises.count()) > 0) {
       await applyExerciseMerges(db)
       await db.exercises.bulkPut(seed)
+      await db.settings.delete(EXERCISE_TEXT_APPLIED_SETTING)
       await refreshDefaultTemplates(db, seed)
     }
     await db.settings.put({ key: SEED_VERSION_SETTING, value: EXERCISE_SEED_VERSION })

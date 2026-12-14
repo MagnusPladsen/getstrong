@@ -15,6 +15,8 @@ import InstallAppSection from './InstallAppSection'
 import RestPushSection from './RestPushSection'
 import FriendPushSection from './FriendPushSection'
 import { useAuth } from '@/sync/use-auth'
+import { t } from '@/i18n/translate'
+import { LanguagePicker } from './LanguagePicker'
 import { getSetting, setSetting } from './settings-repo'
 import { DEFAULT_WEEKLY_GOAL, WEEKLY_GOAL_KEY } from '@/xp/load-xp'
 import { SwitchRow } from '@/components/SwitchRow'
@@ -248,6 +250,9 @@ export default function SettingsPage() {
         </Section>
       </SettingsGroup>
       <SettingsGroup id="appearance">
+        <Section title={t('settings.language.title')}>
+          <LanguagePicker />
+        </Section>
         <Section title="Theme">
           <ThemePicker />
         </Section>

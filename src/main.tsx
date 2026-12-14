@@ -9,6 +9,9 @@ import { BrowserRouter } from 'react-router'
 import App from './App'
 import { db } from './db/db'
 import { syncBuiltInExercises } from './db/exercise-sync'
+import { applyExerciseLanguage } from './exercises/exercise-language'
+import { getLocale } from './i18n/locale-store'
+import { LocaleBoundary } from './i18n/LocaleBoundary'
 import { seedIfEmpty } from './db/seed'
 import { captureInstallPrompt } from './pwa/install-prompt-store'
 import { registerServiceWorker } from './pwa/register-sw'
@@ -30,12 +33,15 @@ requestPersistentStorage()
   .catch(() => undefined)
   .then(() => seedIfEmpty(db))
   .then(() => syncBuiltInExercises(db))
+  .then(() => applyExerciseLanguage(db, getLocale()))
   .catch((error: unknown) => console.error('Seeding failed', error))
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <BrowserRouter>
-      <App />
+      <LocaleBoundary>
+        <App />
+      </LocaleBoundary>
     </BrowserRouter>
   </StrictMode>,
 )
