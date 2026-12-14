@@ -2,7 +2,7 @@ import type { GetStrongDb } from '@/db/db'
 import type { Locale } from '@/i18n/locales'
 
 /** Bump when any exercise-text file changes, so every device rewrites its built-in exercises. */
-export const EXERCISE_TEXT_VERSION = 1
+export const EXERCISE_TEXT_VERSION = 2
 export const EXERCISE_TEXT_APPLIED_SETTING = 'exerciseTextApplied'
 
 interface ExerciseText {

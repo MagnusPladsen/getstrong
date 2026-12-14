@@ -31,7 +31,7 @@
   ]
  },
  "Flutter_Kicks": {
-  "name": "Nożyce pionowe",
+  "name": "Nożyce w leżeniu",
   "instructions": [
    "Połóż się przodem na płaskiej ławce, z biodrami na jej krawędzi.",
    "Oprzyj ręce na ławce i chwyć jej przednią krawędź.",
@@ -409,7 +409,7 @@
   ]
  },
  "Mountain_Climbers": {
-  "name": "Mountain climbers",
+  "name": "Wspinaczka w podporze",
   "instructions": [
    "Przyjmij pozycję do pompki, z ciężarem na dłoniach i palcach stóp.",
    "Ugnij jedno biodro i kolano i przyciągnij to kolano pod biodro. Stąd zaczynasz.",

@@ -11,8 +11,8 @@ export const session: Widen<Messages['session']> = {
   startOrResume: { open: 'Åpne økta di', start: 'Start en økt' },
   comment: { label: 'Kommentar til økta' },
   elapsed: 'Tid brukt',
-  setKind: { warmup: 'Oppvarming', normal: 'Vanlig', drop: 'Drop set', failure: 'Til failure' },
-  setBadge: { warmup: 'O', drop: 'D', failure: 'F' },
+  setKind: { warmup: 'Oppvarming', normal: 'Vanlig', drop: 'Drop set', failure: 'Til utmattelse' },
+  setBadge: { warmup: 'O', drop: 'D', failure: 'U' },
   superset: { label: 'Supersett {letter}' },
   warmup: {
     title: 'Hvordan vil du varme opp?',

@@ -23,6 +23,7 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import type { Achievement, SeriesKey } from '@/xp/achievements'
+import { intlLocale } from '@/i18n/translate'
 
 const ICONS_BY_ID: Readonly<Record<string, LucideIcon>> = {
   'habit-early-bird': Sunrise,
@@ -55,12 +56,12 @@ export function achievementIcon(achievement: Pick<Achievement, 'id' | 'series'>)
   return ICONS_BY_ID[achievement.id] ?? ICONS_BY_SERIES[achievement.series] ?? Sparkles
 }
 
-/** The number in a badge's short label, kept to four characters: "1000t" → "1k", "BW30" → "30", "PR" → "". */
+/** The number in a badge's short label, in the app language's decimals and kept to four characters: "1000t" → "1k", "BW30" → "30", "PR" → "". */
 export function badgeValue(short: string): string {
   const match = /(\d+(?:\.\d+)?)(k|×)?/.exec(short)
   if (!match) return ''
   const [, digits, suffix = ''] = match
   const value = Number(digits)
   if (suffix === '' && value >= 1000) return `${value / 1000}k`
-  return `${digits}${suffix}`
+  return `${value.toLocaleString(intlLocale(), { maximumFractionDigits: 2, useGrouping: false })}${suffix}`
 }

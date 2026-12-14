@@ -169,7 +169,7 @@
     ]
   },
   "Bench_Dips": {
-    "name": "Pompki w podporze tyłem",
+    "name": "Pompki na ławeczce (dipsy)",
     "instructions": [
       "Ustaw ławkę za sobą, w poprzek ciała, i stań tyłem do niej.",
       "Chwyć krawędź ławki na prostych rękach, dłonie na szerokość barków.",
@@ -416,7 +416,7 @@
     ]
   },
   "Concentration_Curls": {
-    "name": "Uginanie ramienia w podporze o udo",
+    "name": "Uginanie ramienia z hantlem w oparciu o udo",
     "instructions": [
       "Usiądź na ławce płaskiej z hantlem na podłodze między nogami.",
       "Rozstaw nogi, zegnij kolana i postaw stopy na podłodze.",

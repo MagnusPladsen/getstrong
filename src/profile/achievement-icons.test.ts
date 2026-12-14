@@ -1,4 +1,5 @@
 import { Sparkles } from 'lucide-react'
+import { resetLocaleForTests } from '@/i18n/locale-store'
 import { ACHIEVEMENTS } from '@/xp/achievements'
 import { achievementIcon, badgeValue } from './achievement-icons'
 
@@ -15,6 +16,11 @@ describe('badgeValue', () => {
     ['CB', ''],
   ])('should shorten %s to %s', (short, expected) => {
     expect(badgeValue(short)).toBe(expected)
+  })
+  it('should write decimals the way the app language does', () => {
+    resetLocaleForTests('nb')
+    expect([badgeValue('1.5×'), badgeValue('2.5k')]).toEqual(['1,5×', '2,5k'])
+    resetLocaleForTests('en')
   })
 })
 
