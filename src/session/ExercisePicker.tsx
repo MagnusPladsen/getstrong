@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import type { Exercise, MuscleGroup } from '@/db/types'
 import { ExerciseSectionList, ExerciseSortSelect } from '@/exercises/ExerciseSectionList'
 import GroupChips from '@/exercises/GroupChips'
+import { t } from '@/i18n/translate'
 import { useGroupFilter } from '@/exercises/use-group-filter'
 import { useArrangedExercises } from '@/exercises/use-arranged-exercises'
 
@@ -14,7 +15,7 @@ interface ExercisePickerProps {
   initialGroup?: MuscleGroup
 }
 
-export default function ExercisePicker({ onPick, onClose, title = 'Add exercise', initialGroup }: ExercisePickerProps) {
+export default function ExercisePicker({ onPick, onClose, title = t('session.picker.addTitle'), initialGroup }: ExercisePickerProps) {
   const [query, setQuery] = useState('')
   const [hasMouse] = useState(() => window.matchMedia?.('(pointer: fine)').matches ?? false)
   const groupFilter = useGroupFilter(initialGroup)
@@ -40,7 +41,7 @@ export default function ExercisePicker({ onPick, onClose, title = 'Add exercise'
           <h2 className="text-xl font-bold">{title}</h2>
           <button
             type="button"
-            aria-label="Close"
+            aria-label={t('session.picker.close')}
             onClick={onClose}
             className="flex size-11 items-center justify-center rounded-full border border-border"
           >
@@ -50,8 +51,8 @@ export default function ExercisePicker({ onPick, onClose, title = 'Add exercise'
         <input
           type="search"
           autoFocus={hasMouse}
-          aria-label="Search exercises"
-          placeholder="Search exercises"
+          aria-label={t('session.picker.search')}
+          placeholder={t('session.picker.search')}
           value={query}
           onChange={(event) => setQuery(event.target.value)}
           className="min-h-11 rounded-lg border border-border bg-card px-3"

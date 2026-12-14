@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import { db } from '@/db/db'
 import { JOG_WARMUP_EXERCISE_ID } from '@/exercises/default-templates'
+import { t } from '@/i18n/translate'
 import TemplateSheet from '@/templates/TemplateSheet'
 import ExercisePicker from './ExercisePicker'
 import { startSession, templateStartsWithCardio } from './session-repo'
@@ -48,7 +49,7 @@ export function useStartWorkout(onStarted?: () => void): StartWorkout {
       />
     ) : step.kind === 'picking' ? (
       <ExercisePicker
-        title="Pick a warm-up"
+        title={t('session.warmup.pickTitle')}
         initialGroup="cardio"
         onPick={(exercise) => void start(step.templateId, exercise.id)}
         onClose={() => setStep({ kind: 'asking', templateId: step.templateId })}

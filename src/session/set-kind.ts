@@ -1,13 +1,13 @@
 import type { SetEntry, SetKind } from '@/db/types'
+import { t } from '@/i18n/translate'
 
-export const SET_KIND_LABELS: Record<SetKind, string> = {
-  warmup: 'Warm-up',
-  normal: 'Normal',
-  drop: 'Drop set',
-  failure: 'To failure',
+export function setKindLabel(kind: SetKind): string {
+  return t(`session.setKind.${kind}`)
 }
 
-const KIND_BADGES: Partial<Record<SetKind, string>> = { warmup: 'W', drop: 'D', failure: 'F' }
+function kindBadge(kind: SetKind): string | undefined {
+  return kind === 'normal' ? undefined : t(`session.setBadge.${kind}`)
+}
 
 export function getSetKind(set: SetEntry): SetKind {
   return set.kind ?? 'normal'
@@ -17,6 +17,6 @@ export function buildSetBadges(sets: SetEntry[]): string[] {
   let workingNumber = 0
   return sets.map((set) => {
     if (set.kind !== 'warmup') workingNumber += 1
-    return KIND_BADGES[getSetKind(set)] ?? String(workingNumber)
+    return kindBadge(getSetKind(set)) ?? String(workingNumber)
   })
 }

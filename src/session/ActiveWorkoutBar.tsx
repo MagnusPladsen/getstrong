@@ -1,6 +1,7 @@
 import { ChevronUp } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
+import { t } from '@/i18n/translate'
 import { formatDuration } from '@/lib/parse-number'
 import { useNow } from '@/lib/use-now'
 import { usePublishedHeight } from '@/lib/use-published-height'
@@ -17,8 +18,8 @@ const REST_TICK_MS = 250
 const RADAR_RING_DELAYS_MS = [0, 600, 1200]
 
 function formatSetProgress({ doneSets, totalSets }: WorkoutStatus): string {
-  if (totalSets === 0) return 'No sets yet'
-  return `${doneSets} of ${totalSets} sets`
+  if (totalSets === 0) return t('session.bar.noSets')
+  return t('session.bar.setProgress', { done: doneSets, count: totalSets })
 }
 
 interface DueSet {
@@ -70,7 +71,7 @@ function RestCountdown({ rest }: { rest: RestTimerState }) {
   return (
     <>
       <span className="flex flex-col items-end leading-tight">
-        <span className="text-[10px] font-semibold uppercase tracking-wide text-rest">Rest</span>
+        <span className="text-[10px] font-semibold uppercase tracking-wide text-rest">{t('session.bar.rest')}</span>
         <span className="font-display text-lg font-bold tabular-nums text-rest">{formatDuration(remaining)}</span>
       </span>
       <span aria-hidden="true" className="absolute inset-x-4 top-0 h-0.5 overflow-hidden rounded-full bg-border">
@@ -81,9 +82,9 @@ function RestCountdown({ rest }: { rest: RestTimerState }) {
 }
 
 function describeBar(status: WorkoutStatus, rest: RestTimerState | undefined, isDue: boolean): string {
-  if (isDue) return `Time for your next set in ${status.name}. Open workout`
-  const resting = rest ? ', resting' : ''
-  return `Open workout: ${status.name}, ${formatSetProgress(status)}${resting}`
+  if (isDue) return t('session.bar.openDue', { name: status.name })
+  const params = { name: status.name, progress: formatSetProgress(status) }
+  return rest ? t('session.bar.openResting', params) : t('session.bar.open', params)
 }
 
 function WorkoutBar({ status, rest, isDue }: { status: WorkoutStatus; rest?: RestTimerState; isDue: boolean }) {
@@ -107,7 +108,7 @@ function WorkoutBar({ status, rest, isDue }: { status: WorkoutStatus; rest?: Res
       >
         <StatusDot isDue={isDue} isResting={rest !== undefined} />
         <span className="flex min-w-0 flex-1 flex-col">
-          <span className="truncate font-semibold">{isDue ? 'Time for your next set' : status.name}</span>
+          <span className="truncate font-semibold">{isDue ? t('session.bar.nextSetDue') : status.name}</span>
           <span className="flex gap-1 text-xs text-muted-foreground">
             {isDue ? <span className="truncate">{status.name}</span> : <span>{formatSetProgress(status)}</span>}
             {rest && (
@@ -121,13 +122,13 @@ function WorkoutBar({ status, rest, isDue }: { status: WorkoutStatus; rest?: Res
         {rest ? (
           <RestCountdown rest={rest} />
         ) : isDue ? (
-          <span className="rounded-full bg-primary px-3 py-1 text-sm font-bold text-primary-foreground">Go</span>
+          <span className="rounded-full bg-primary px-3 py-1 text-sm font-bold text-primary-foreground">{t('session.bar.go')}</span>
         ) : (
           <ElapsedTimer startedAt={status.startedAt} className="font-display text-lg font-bold tabular-nums text-primary" />
         )}
         <ChevronUp aria-hidden="true" className="size-5 shrink-0 text-muted-foreground" />
       </Link>
-      <span role="status" className="sr-only">{isDue ? 'Rest is over. Time for your next set.' : ''}</span>
+      <span role="status" className="sr-only">{isDue ? t('session.bar.restOver') : ''}</span>
     </div>
   )
 }

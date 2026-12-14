@@ -1,5 +1,6 @@
 import { Droplets } from 'lucide-react'
 import { useEffect, useState } from 'react'
+import { t } from '@/i18n/translate'
 import { countDueReminders, readWaterState, saveWaterState, WATER_INTERVAL_MIN, type WaterReminderState } from './water-reminder'
 
 const TICK_MS = 30_000
@@ -39,28 +40,28 @@ export function WaterReminder({ sessionId, startedAt }: WaterReminderProps) {
   return (
     <section
       role="status"
-      aria-label="Water reminder"
+      aria-label={t('session.water.label')}
       className="sticky top-[calc(env(safe-area-inset-top)+0.5rem)] z-30 flex items-center gap-3 rounded-2xl border border-primary bg-card p-3 shadow-lg motion-safe:animate-[gs-line-in_250ms_ease-out] lg:top-6"
     >
       <Droplets aria-hidden="true" className="size-6 shrink-0 text-primary" />
       <div className="flex min-w-0 flex-1 flex-col">
-        <span className="font-semibold">Drink some water</span>
-        <span className="text-xs text-muted-foreground">Every {WATER_INTERVAL_MIN} min of training</span>
+        <span className="font-semibold">{t('session.water.title')}</span>
+        <span className="text-xs text-muted-foreground">{t('session.water.hint', { minutes: WATER_INTERVAL_MIN })}</span>
       </div>
       <button
         type="button"
-        aria-label="Mute for this workout"
+        aria-label={t('session.water.muteLabel')}
         onClick={() => update({ ...state, isMuted: true })}
         className="min-h-11 shrink-0 px-2 text-xs text-muted-foreground underline"
       >
-        Mute
+        {t('session.water.mute')}
       </button>
       <button
         type="button"
         onClick={() => update({ ...state, acknowledged: dueCount })}
         className="min-h-11 shrink-0 rounded-full bg-primary px-4 text-sm font-bold text-primary-foreground"
       >
-        Done
+        {t('session.water.done')}
       </button>
     </section>
   )

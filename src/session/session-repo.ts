@@ -1,6 +1,7 @@
 import { newId, type GetStrongDb } from '@/db/db'
 import type { Exercise, Session, SessionExercise, SetEntry, SetKind, SetValues, TemplateExercise } from '@/db/types'
 import { JOG_WARMUP_SECONDS } from '@/exercises/default-templates'
+import { t } from '@/i18n/translate'
 import { loadSessionPlan } from './session-plan'
 import { buildPrefilledSet, buildWarmupValues, defaultSetPlan, getPreviousSets, planSets, type SetPlan } from './prefill'
 
@@ -196,7 +197,7 @@ export function startSession(db: GetStrongDb, opts: StartSessionOptions): Promis
     const loaded = await loadPlan(db, opts)
     const session: Session = {
       id: newId(),
-      name: loaded?.name ?? 'Workout',
+      name: loaded?.name ?? t('session.defaultName'),
       templateId: loaded?.templateId,
       startedAt: opts.now ?? Date.now(),
       comment: '',
@@ -485,11 +486,11 @@ export interface FinishedSessionEdit {
 export const MAX_SESSION_MINUTES = 24 * 60
 
 function validateSessionEdit(edit: FinishedSessionEdit, now: number): void {
-  if (edit.name.trim() === '') throw new Error('Give the workout a name.')
-  if (!Number.isFinite(edit.startedAt) || edit.startedAt > now) throw new Error('Pick a start time that is not in the future.')
+  if (edit.name.trim() === '') throw new Error(t('session.errors.nameMissing'))
+  if (!Number.isFinite(edit.startedAt) || edit.startedAt > now) throw new Error(t('session.errors.startInFuture'))
   const isWholeMinutes = Number.isInteger(edit.durationMin)
   if (!isWholeMinutes || edit.durationMin < 1 || edit.durationMin > MAX_SESSION_MINUTES) {
-    throw new Error(`Duration must be 1 to ${MAX_SESSION_MINUTES} minutes.`)
+    throw new Error(t('session.errors.durationRange', { max: String(MAX_SESSION_MINUTES) }))
   }
 }
 

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { REST_FINISHED_EVENT } from './rest-alert'
 import { remainingSec, type RestTimerState } from './rest-timer'
+import { t } from '@/i18n/translate'
 import { formatDuration } from '@/lib/parse-number'
 import { useNow } from '@/lib/use-now'
 import { usePublishedHeight } from '@/lib/use-published-height'
@@ -27,7 +28,7 @@ export default function RestTimerBanner({ state, onAdjust, onSkip }: RestTimerBa
   return (
     <section
       ref={bannerRef}
-      aria-label="Rest timer"
+      aria-label={t('restTimer.banner.label')}
       className="fixed inset-x-0 z-40 mx-auto flex max-w-xl flex-col gap-2 rounded-t-2xl p-3 shadow-lg lg:right-[var(--gs-floating-gap)] lg:left-auto lg:mx-0 lg:w-96 lg:rounded-2xl"
       style={{
         bottom: 'calc(var(--gs-tab-bar-height) + env(safe-area-inset-bottom) + var(--gs-floating-gap) + var(--gs-workout-bar-height, 0px))',
@@ -37,7 +38,7 @@ export default function RestTimerBanner({ state, onAdjust, onSkip }: RestTimerBa
     >
       <div
         role="progressbar"
-        aria-label="Rest remaining"
+        aria-label={t('restTimer.banner.remaining')}
         aria-valuemin={0}
         aria-valuemax={state.durationSec}
         aria-valuenow={remaining}
@@ -51,13 +52,13 @@ export default function RestTimerBanner({ state, onAdjust, onSkip }: RestTimerBa
         </span>
         <div className="flex gap-2">
           <button type="button" onClick={() => onAdjust(-15)} className={BANNER_BUTTON_CLASS}>
-            −15s
+            {t('restTimer.banner.minus15')}
           </button>
           <button type="button" onClick={() => onAdjust(15)} className={BANNER_BUTTON_CLASS}>
-            +15s
+            {t('restTimer.banner.plus15')}
           </button>
           <button type="button" onClick={onSkip} className={BANNER_BUTTON_CLASS}>
-            Skip
+            {t('restTimer.banner.skip')}
           </button>
         </div>
       </div>

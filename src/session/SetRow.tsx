@@ -2,12 +2,13 @@ import { Check } from 'lucide-react'
 import type { KeyboardEvent } from 'react'
 import { OverflowMenu } from '@/components/OverflowMenu'
 import { SET_KINDS, type SetEntry, type SetKind, type SetType, type SetValues } from '@/db/types'
+import { t } from '@/i18n/translate'
 import { formatDuration, parseDuration, parseNumberInput, parseWholeNumberInput } from '@/lib/parse-number'
 import { useDraft } from '@/lib/use-draft'
 import { displayToKg, kgToDisplay, type WeightUnit } from '@/lib/units'
 import { cn } from '@/lib/utils'
 import { formatPrevious } from './prefill'
-import { getSetKind, SET_KIND_LABELS } from './set-kind'
+import { getSetKind, setKindLabel } from './set-kind'
 
 type SetPatch = Partial<SetValues>
 export type MoveDirection = 'up' | 'down'
@@ -47,50 +48,58 @@ function weightField(label: string, unit: WeightUnit): FieldDefinition {
   }
 }
 
-const REPS_FIELD: FieldDefinition = {
-  label: 'Reps',
+function repsField(): FieldDefinition {
+  return {
+    label: t('session.setTable.reps'),
   inputMode: 'numeric',
-  format: (set) => formatOptional(set.reps),
-  parse: parseInto('reps', parseWholeNumberInput),
-  clear: { reps: undefined },
+    format: (set) => formatOptional(set.reps),
+    parse: parseInto('reps', parseWholeNumberInput),
+    clear: { reps: undefined },
+  }
 }
 
-const TIME_FIELD: FieldDefinition = {
-  label: 'Time',
-  inputMode: 'decimal',
-  format: (set) => formatOptional(set.durationSec, formatDuration),
-  parse: parseInto('durationSec', parseDuration),
-  clear: { durationSec: undefined },
+function timeField(): FieldDefinition {
+  return {
+    label: t('session.setTable.time'),
+    inputMode: 'decimal',
+    format: (set) => formatOptional(set.durationSec, formatDuration),
+    parse: parseInto('durationSec', parseDuration),
+    clear: { durationSec: undefined },
+  }
 }
 
-const DISTANCE_FIELD: FieldDefinition = {
-  label: 'km',
-  inputMode: 'decimal',
-  format: (set) => formatOptional(set.distanceM, (metres) => String(metres / METRES_PER_KM)),
-  parse: parseInto('distanceM', parseNumberInput, (km) => Math.round(km * METRES_PER_KM)),
-  clear: { distanceM: undefined },
+function distanceField(): FieldDefinition {
+  return {
+    label: t('session.setTable.km'),
+    inputMode: 'decimal',
+    format: (set) => formatOptional(set.distanceM, (metres) => String(metres / METRES_PER_KM)),
+    parse: parseInto('distanceM', parseNumberInput, (km) => Math.round(km * METRES_PER_KM)),
+    clear: { distanceM: undefined },
+  }
 }
 
-const METRES_FIELD: FieldDefinition = {
-  label: 'm',
-  inputMode: 'decimal',
-  format: (set) => formatOptional(set.distanceM),
-  parse: parseInto('distanceM', parseNumberInput, (metres) => Math.round(metres)),
-  clear: { distanceM: undefined },
+function metresField(): FieldDefinition {
+  return {
+    label: t('session.setTable.metres'),
+    inputMode: 'decimal',
+    format: (set) => formatOptional(set.distanceM),
+    parse: parseInto('distanceM', parseNumberInput, (metres) => Math.round(metres)),
+    clear: { distanceM: undefined },
+  }
 }
 
 function getSetFields(setType: SetType, unit: WeightUnit): FieldDefinition[] {
   switch (setType) {
     case 'weight_reps':
-      return [weightField(unit, unit), REPS_FIELD]
+      return [weightField(unit, unit), repsField()]
     case 'bodyweight_reps':
-      return [weightField(`+${unit}`, unit), REPS_FIELD]
+      return [weightField(`+${unit}`, unit), repsField()]
     case 'time':
-      return [TIME_FIELD]
+      return [timeField()]
     case 'distance_time':
-      return [DISTANCE_FIELD, TIME_FIELD]
+      return [distanceField(), timeField()]
     case 'weight_distance':
-      return [weightField(unit, unit), METRES_FIELD]
+      return [weightField(unit, unit), metresField()]
   }
 }
 
@@ -123,7 +132,7 @@ function SetFieldInput({ field, set, setNumber, describedBy, onSave }: SetFieldI
     <input
       type="text"
       inputMode={field.inputMode}
-      aria-label={`Set ${setNumber} ${field.label}`}
+      aria-label={t('session.setRow.field', { number: setNumber, field: field.label })}
       aria-describedby={describedBy}
       value={draft}
       onChange={(event) => setDraft(event.target.value)}
@@ -146,14 +155,14 @@ export function SetTableHeader({ setType, unit, showRpe = false }: SetTableHeade
   return (
     <thead className="text-xs uppercase text-muted-foreground">
       <tr>
-        <th scope="col" className="w-8 py-1 font-medium">Set</th>
-        <th scope="col" className="truncate px-1 py-1 text-left font-medium">{showRpe ? 'Prev' : 'Previous'}</th>
+        <th scope="col" className="w-8 py-1 font-medium">{t('session.setTable.set')}</th>
+        <th scope="col" className="truncate px-1 py-1 text-left font-medium">{showRpe ? t('session.setTable.previousShort') : t('session.setTable.previous')}</th>
         {getSetFields(setType, unit).map((field) => (
           <th key={field.label} scope="col" className={cn('px-1 py-1 font-medium', showRpe ? 'w-14' : 'w-16')}>{field.label}</th>
         ))}
-        {showRpe && <th scope="col" className="w-11 px-0.5 py-1 font-medium">RPE</th>}
-        <th scope="col" className="w-11 py-1 font-medium"><span className="sr-only">Done</span></th>
-        <th scope="col" className="w-11 py-1 font-medium"><span className="sr-only">Options</span></th>
+        {showRpe && <th scope="col" className="w-11 px-0.5 py-1 font-medium">{t('session.setTable.rpe')}</th>}
+        <th scope="col" className="w-11 py-1 font-medium"><span className="sr-only">{t('session.setTable.done')}</span></th>
+        <th scope="col" className="w-11 py-1 font-medium"><span className="sr-only">{t('session.setTable.options')}</span></th>
       </tr>
     </thead>
   )
@@ -182,7 +191,7 @@ function SetKindSelect({ set, setNumber, badge, describedBy, onChange }: SetKind
         {badge}
       </span>
       <select
-        aria-label={`Set ${setNumber} type`}
+        aria-label={t('session.setRow.type', { number: setNumber })}
         aria-describedby={describedBy}
         value={kind}
         onChange={(event) => onChange(event.target.value as SetKind)}
@@ -190,7 +199,7 @@ function SetKindSelect({ set, setNumber, badge, describedBy, onChange }: SetKind
       >
         {SET_KINDS.map((option) => (
           <option key={option} value={option}>
-            {SET_KIND_LABELS[option]}
+            {setKindLabel(option)}
           </option>
         ))}
       </select>
@@ -208,7 +217,7 @@ interface RpeSelectProps {
 function RpeSelect({ set, setNumber, describedBy, onChange }: RpeSelectProps) {
   return (
     <select
-      aria-label={`Set ${setNumber} RPE`}
+      aria-label={t('session.setRow.rpe', { number: setNumber })}
       aria-describedby={describedBy}
       value={set.rpe ?? ''}
       onChange={(event) => onChange(event.target.value === '' ? undefined : Number(event.target.value))}
@@ -276,7 +285,7 @@ export default function SetRow({
       <td className="py-1">
         <button
           type="button"
-          aria-label={set.done ? `Mark set ${setNumber} not done` : `Mark set ${setNumber} done`}
+          aria-label={t(set.done ? 'session.setRow.markNotDone' : 'session.setRow.markDone', { number: setNumber })}
           aria-pressed={set.done}
           aria-describedby={describedBy}
           onClick={onToggleDone}
@@ -290,11 +299,11 @@ export default function SetRow({
       </td>
       <td className="py-1">
         <OverflowMenu
-          label={`Set ${setNumber} options`}
+          label={t('session.setRow.options', { number: setNumber })}
           items={[
-            { label: 'Move up', onSelect: () => onMove('up') },
-            { label: 'Move down', onSelect: () => onMove('down') },
-            { label: 'Remove set', onSelect: onRemove },
+            { label: t('session.setRow.moveUp'), onSelect: () => onMove('up') },
+            { label: t('session.setRow.moveDown'), onSelect: () => onMove('down') },
+            { label: t('session.setRow.remove'), onSelect: onRemove },
           ]}
         />
       </td>

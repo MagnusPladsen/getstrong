@@ -1,6 +1,7 @@
 import { Play, Square, Timer, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import type { SetEntry } from '@/db/types'
+import { t } from '@/i18n/translate'
 import { formatDuration } from '@/lib/parse-number'
 import { playRestAlert, unlockRestAudio } from '@/rest-timer/rest-alert'
 import { getSetKind } from './set-kind'
@@ -48,7 +49,9 @@ export function SetTimer({ exerciseName, sets, onComplete }: SetTimerProps) {
   }, [startedAt, nextSetId, targetSec, onComplete])
 
   if (!nextSet) return null
-  const setLabel = getSetKind(nextSet) === 'warmup' ? 'Warm-up' : `Set ${nextSet.order + 1}`
+  const isWarmup = getSetKind(nextSet) === 'warmup'
+  const setNumber = nextSet.order + 1
+  const setLabel = isWarmup ? t('session.setTimer.warmup') : t('session.setTimer.set', { number: setNumber })
   const shownSec = remainingSec ?? elapsedSec
 
   function handleStart() {
@@ -65,13 +68,13 @@ export function SetTimer({ exerciseName, sets, onComplete }: SetTimerProps) {
   return (
     <div
       role="group"
-      aria-label={`${exerciseName} set timer`}
+      aria-label={t('session.setTimer.label', { name: exerciseName })}
       className="flex min-h-12 items-center gap-3 rounded-lg border border-border bg-background px-3"
     >
       <Timer aria-hidden="true" className="size-5 shrink-0 text-primary" />
       <span className="flex flex-1 flex-col">
         <span className="text-xs text-muted-foreground">
-          {setLabel} · {targetSec === undefined ? 'stopwatch' : `${formatDuration(targetSec)} countdown`}
+          {setLabel} · {targetSec === undefined ? t('session.setTimer.stopwatch') : t('session.setTimer.countdown', { time: formatDuration(targetSec) })}
         </span>
         <span aria-live="off" className="font-display text-xl font-bold tabular-nums">{formatDuration(shownSec)}</span>
       </span>
@@ -82,13 +85,13 @@ export function SetTimer({ exerciseName, sets, onComplete }: SetTimerProps) {
           className="flex min-h-11 items-center gap-1.5 rounded-full bg-primary px-4 text-sm font-bold text-primary-foreground"
         >
           <Play aria-hidden="true" className="size-4" />
-          Start {setLabel.toLowerCase()}
+          {isWarmup ? t('session.setTimer.startWarmup') : t('session.setTimer.startSet', { number: setNumber })}
         </button>
       ) : (
         <>
           <button
             type="button"
-            aria-label="Cancel timer"
+            aria-label={t('session.setTimer.cancel')}
             onClick={() => setStartedAt(undefined)}
             className="flex size-11 items-center justify-center rounded-full text-muted-foreground"
           >
@@ -100,7 +103,7 @@ export function SetTimer({ exerciseName, sets, onComplete }: SetTimerProps) {
             className="flex min-h-11 items-center gap-1.5 rounded-full border border-primary px-4 text-sm font-bold text-primary"
           >
             <Square aria-hidden="true" className="size-4" />
-            Done
+            {t('session.setTimer.done')}
           </button>
         </>
       )}
