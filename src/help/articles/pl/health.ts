@@ -4,38 +4,38 @@ export const HEALTH_ARTICLES: HelpArticle[] = [
   {
     slug: 'why-train',
     category: 'health',
-    title: 'Why train?',
-    summary: 'What regular training does for your body, mood and brain — now and later in life.',
+    title: 'Po co trenować?',
+    summary: 'Co regularny trening daje twojemu ciału, nastrojowi i mózgowi, teraz i w późniejszym życiu.',
     isMentalHealth: false,
     sections: [
       {
-        heading: 'Your 20s and 30s pay off later',
+        heading: 'To, co robisz po dwudziestce i trzydziestce, procentuje później',
         paragraphs: [
-          'Muscle mass and strength peak in early adulthood and then slowly decline. When that loss goes far enough it is called sarcopenia, and it is linked to falls, frailty and losing independence in old age.',
-          'Strength training is the main tool we have to slow that decline. The muscle and habits you build now are a reserve you draw on for decades.',
-          'People who do muscle-strengthening activities have around 10–17% lower risk of dying early and of heart disease, cancer and type 2 diabetes, compared with people who do none.',
+          'Masa i siła mięśni są największe we wczesnej dorosłości, a potem powoli spadają. Gdy ten spadek zajdzie wystarczająco daleko, nazywa się go sarkopenią. Wiąże się ona z upadkami, kruchością i utratą samodzielności w starszym wieku.',
+          'Trening siłowy to główne narzędzie, jakie mamy, żeby ten spadek spowolnić. Mięśnie i nawyki, które budujesz teraz, to rezerwa na kolejne dziesięciolecia.',
+          'Osoby, które wykonują ćwiczenia wzmacniające mięśnie, mają o około 10 do 17% niższe ryzyko przedwczesnej śmierci, chorób serca, nowotworów i cukrzycy typu 2 niż osoby, które ich nie robią.',
         ],
       },
       {
-        heading: 'Mood and depression',
+        heading: 'Nastrój i depresja',
         paragraphs: [
-          'Exercise reliably reduces symptoms of depression. A large 2024 review of over 200 trials found walking or jogging, yoga and strength training among the most effective options, with bigger effects at higher intensity.',
-          'Strength training on its own reduces depressive symptoms, whether or not people gain much strength.',
-          'Being active also seems to protect against developing depression in the first place.',
+          'Ruch wyraźnie łagodzi objawy depresji. Duży przegląd z 2024 roku, obejmujący ponad 200 badań, wskazał spacery lub bieganie, jogę i trening siłowy jako jedne z najskuteczniejszych opcji. Wyższa intensywność dawała większy efekt.',
+          'Sam trening siłowy zmniejsza objawy depresji, niezależnie od tego, czy ktoś dużo zyskuje na sile.',
+          'Aktywność wydaje się też chronić przed zachorowaniem na depresję.',
         ],
       },
       {
-        heading: 'Brain, thinking and energy',
+        heading: 'Mózg, myślenie i energia',
         paragraphs: [
-          'In older adults, a year of regular aerobic exercise increased the size of the hippocampus — a brain area central to memory — and improved memory.',
-          'Regular exercise also raises feelings of energy and reduces fatigue, including in people who are not ill.',
+          'U starszych osób rok regularnego treningu tlenowego powiększył hipokamp i poprawił pamięć. Hipokamp to część mózgu, która odgrywa główną rolę w pamięci.',
+          'Regularny ruch sprawia też, że ludzie czują się bardziej pełni energii i mniej zmęczeni, także wtedy, gdy nie są chorzy.',
         ],
       },
       {
-        heading: 'How much is enough?',
+        heading: 'Ile wystarczy?',
         paragraphs: [
-          'The WHO recommends adults get 150–300 minutes of moderate activity a week (or 75–150 minutes of vigorous activity), plus muscle-strengthening work on at least two days a week.',
-          'Some is better than none. Start where you are and build up.',
+          'WHO zaleca dorosłym 150 do 300 minut umiarkowanej aktywności tygodniowo albo 75 do 150 minut intensywnej. Do tego ćwiczenia wzmacniające mięśnie co najmniej dwa dni w tygodniu.',
+          'Trochę to lepiej niż nic. Zacznij od tego, co możesz teraz, i stopniowo dokładaj.',
         ],
       },
     ],
@@ -53,29 +53,29 @@ export const HEALTH_ARTICLES: HelpArticle[] = [
   {
     slug: 'sleep-and-recovery',
     category: 'health',
-    title: 'Sleep and recovery',
-    summary: 'You get stronger between workouts, not during them.',
+    title: 'Sen i regeneracja',
+    summary: 'Silniejszy stajesz się między treningami, a nie w ich trakcie.',
     isMentalHealth: false,
     sections: [
       {
-        heading: 'Growth happens while you rest',
+        heading: 'Postęp dzieje się podczas odpoczynku',
         paragraphs: [
-          'Training is the signal; recovery is when your body rebuilds. Without enough rest, the same training gives you less.',
+          'Trening to sygnał. Regeneracja to czas, w którym ciało się odbudowuje. Bez wystarczającego odpoczynku ten sam trening daje ci mniej.',
         ],
       },
       {
-        heading: 'Sleep is the biggest lever',
+        heading: 'Najważniejszy jest sen',
         paragraphs: [
-          'Sleep experts recommend that adults get at least 7 hours a night, regularly.',
-          'In one study, a single night without sleep cut muscle building after a meal by 18%, raised the stress hormone cortisol and lowered testosterone.',
-          'Keep a steady bedtime, a dark and cool room, and put screens and caffeine away in the hours before bed.',
+          'Eksperci od snu zalecają dorosłym co najmniej 7 godzin snu na dobę, regularnie.',
+          'W jednym badaniu jedna nieprzespana noc zmniejszyła budowę mięśni po posiłku o 18%. Podniosła też poziom kortyzolu, hormonu stresu, i obniżyła testosteron.',
+          'Kładź się spać o stałej porze, w ciemnym i chłodnym pokoju. Odłóż ekrany i kofeinę na kilka godzin przed snem.',
         ],
       },
       {
-        heading: 'Rest days and sore muscles',
+        heading: 'Dni wolne i zakwasy',
         paragraphs: [
-          'Give a muscle group a day or two before training it hard again. Easy walks or light cardio on rest days are fine and can help you feel less stiff.',
-          'Soreness a day or two after a new exercise is normal and fades as you train regularly. Sharp pain, or pain in a joint, is a reason to stop and get it checked.',
+          'Daj danej partii mięśni dzień lub dwa, zanim znowu mocno ją przetrenujesz. Spokojne spacery albo lekkie cardio w dni wolne są w porządku i mogą zmniejszyć sztywność.',
+          'Zakwasy dzień lub dwa po nowym ćwiczeniu są normalne. Mijają, gdy trenujesz regularnie. Ostry ból albo ból w stawie to powód, żeby przerwać i dać się zbadać.',
         ],
       },
     ],
@@ -87,29 +87,29 @@ export const HEALTH_ARTICLES: HelpArticle[] = [
   {
     slug: 'protein-basics',
     category: 'health',
-    title: 'Protein basics',
-    summary: 'How much protein you need, when to eat it and whether you need shakes.',
+    title: 'Białko: podstawy',
+    summary: 'Ile białka potrzebujesz, kiedy je jeść i czy potrzebujesz odżywek.',
     isMentalHealth: false,
     sections: [
       {
-        heading: 'How much',
+        heading: 'Ile',
         paragraphs: [
-          'For building muscle, gains level off at around 1.6 g of protein per kg of bodyweight a day for most people. Someone who weighs 75 kg would aim for about 120 g.',
-          'Eating more than that does not add more muscle, but up to about 2.2 g per kg can help protect muscle while you lose fat.',
-          'The protein calculator works out your target from your bodyweight and goal.',
+          'U większości osób przyrost mięśni przestaje rosnąć przy około 1,6 g białka na kg masy ciała dziennie. Jeśli ważysz 75 kg, celuj w około 120 g.',
+          'Więcej nie da ci więcej mięśni. Do około 2,2 g na kg może pomóc chronić mięśnie, gdy redukujesz tkankę tłuszczową.',
+          'Kalkulator białka wylicza twój cel na podstawie masy ciała i celu treningowego.',
         ],
       },
       {
-        heading: 'Spread it out',
+        heading: 'Rozłóż je na cały dzień',
         paragraphs: [
-          'Aim for about 20–40 g of protein in each meal, spread over three or four meals a day, rather than most of it at once.',
+          'Celuj w około 20 do 40 g białka w posiłku, w trzech lub czterech posiłkach dziennie. To działa lepiej niż zjedzenie większości naraz.',
         ],
       },
       {
-        heading: 'Food first',
+        heading: 'Najpierw jedzenie',
         paragraphs: [
-          'Meat, fish, eggs, dairy, beans, lentils and tofu are good sources. Protein powder is not needed, but it is a handy way to reach your target when food alone falls short.',
-          'If you have kidney disease or another medical condition, talk to your doctor before raising your protein intake.',
+          'Mięso, ryby, jajka, nabiał, fasola, soczewica i tofu to dobre źródła. Odżywka białkowa nie jest potrzebna, ale to wygodny sposób, żeby dobić do celu, gdy samo jedzenie nie wystarcza.',
+          'Jeśli masz chorobę nerek albo inną chorobę, porozmawiaj z lekarzem, zanim zwiększysz ilość białka.',
         ],
       },
     ],
@@ -121,37 +121,37 @@ export const HEALTH_ARTICLES: HelpArticle[] = [
   {
     slug: 'stretching-and-mobility',
     category: 'health',
-    title: 'Stretching and mobility: what it does and what it doesn’t',
-    summary: 'Stretching improves flexibility, but it does not prevent injuries much. Lifting through full range helps too.',
+    title: 'Rozciąganie i mobilność: co daje, a czego nie',
+    summary: 'Rozciąganie poprawia gibkość, ale słabo chroni przed kontuzjami. Trening w pełnym zakresie ruchu też pomaga.',
     isMentalHealth: false,
     sections: [
       {
-        heading: 'Static vs dynamic stretching',
+        heading: 'Rozciąganie statyczne i dynamiczne',
         paragraphs: [
-          'Static stretching means holding a stretch still, usually for 15 to 60 seconds. Dynamic stretching means moving through a range again and again, like leg swings or arm circles.',
-          'Both make you more flexible right away. But that short-term gain usually fades within about half an hour.',
+          'Rozciąganie statyczne to utrzymywanie pozycji bez ruchu, zwykle przez 15 do 60 sekund. Rozciąganie dynamiczne to wielokrotne przechodzenie przez zakres ruchu, na przykład wymachy nóg albo krążenia ramion.',
+          'Oba od razu zwiększają gibkość. Ten krótkotrwały efekt zwykle znika w ciągu mniej więcej pół godziny.',
         ],
       },
       {
-        heading: 'Does stretching before lifting hurt performance?',
+        heading: 'Czy rozciąganie przed treningiem osłabia?',
         paragraphs: [
-          'Long static holds right before you train can make you slightly weaker or less powerful for a short time. The effect was bigger with 60 seconds or more per muscle than with shorter holds.',
-          'When people did some dynamic movement after stretching, the drop mostly disappeared. Dynamic stretching on its own gave a small boost when done just before activity.',
+          'Długie rozciąganie statyczne tuż przed treningiem może na chwilę zmniejszyć siłę albo moc. Efekt był większy przy 60 sekundach lub dłużej na mięsień niż przy krótszym rozciąganiu.',
+          'Gdy po rozciąganiu ludzie wykonali trochę ruchu dynamicznego, spadek w większości znikał. Samo rozciąganie dynamiczne tuż przed wysiłkiem dawało niewielką poprawę.',
         ],
       },
       {
-        heading: 'Does stretching prevent injuries?',
+        heading: 'Czy rozciąganie chroni przed kontuzjami?',
         paragraphs: [
-          'Not much, based on current evidence. A large meta-analysis found that stretching programs did not reduce sports injuries.',
-          'In the same review, strength training cut injuries to less than a third. Building strength looks like a far better investment than stretching for injury prevention.',
+          'Niewiele, według obecnych danych. Duża metaanaliza wykazała, że programy rozciągania nie zmniejszały liczby kontuzji sportowych.',
+          'W tym samym przeglądzie trening siłowy zmniejszył liczbę kontuzji do mniej niż jednej trzeciej. Jeśli chcesz uniknąć kontuzji, budowanie siły wygląda na dużo lepszą inwestycję niż rozciąganie.',
         ],
       },
       {
-        heading: 'Lifting can make you more flexible',
+        heading: 'Trening siłowy może poprawić gibkość',
         paragraphs: [
-          'Strength training through a full range of motion improves flexibility about as well as stretching. Two meta-analyses found no real difference between the two.',
-          'The biggest gains were in people who were untrained or inactive. Training with only body weight did not clearly improve range of motion in one review.',
-          'Practical takeaway: warm up with light sets and dynamic movement, and use the full range you can control in each lift. Stretch if you enjoy it or need more range for a sport, but you do not have to.',
+          'Trening siłowy w pełnym zakresie ruchu poprawia gibkość mniej więcej tak samo jak rozciąganie. Dwie metaanalizy nie znalazły realnej różnicy między nimi.',
+          'Największą poprawę widziano u osób nietrenujących lub mało aktywnych. W jednym przeglądzie trening wyłącznie z masą ciała nie poprawił wyraźnie zakresu ruchu.',
+          'Co z tego wynika: rozgrzej się lekkimi seriami i ruchem dynamicznym, a w każdym ćwiczeniu używaj pełnego zakresu, który kontrolujesz. Rozciągaj się, jeśli to lubisz albo potrzebujesz większego zakresu do swojego sportu. Nie musisz.',
         ],
       },
     ],
@@ -165,39 +165,39 @@ export const HEALTH_ARTICLES: HelpArticle[] = [
   {
     slug: 'pain-vs-normal-discomfort',
     category: 'health',
-    title: 'Pain or normal discomfort? When to stop and when to get help',
-    summary: 'Burning muscles and next-day soreness are normal. Sharp pain, swelling or numbness are signs to stop.',
+    title: 'Ból czy zwykły dyskomfort? Kiedy przerwać, a kiedy szukać pomocy',
+    summary: 'Pieczenie mięśni i zakwasy następnego dnia są normalne. Ostry ból, obrzęk albo drętwienie to sygnał, żeby przerwać.',
     isMentalHealth: false,
     sections: [
       {
-        heading: 'Normal training discomfort',
+        heading: 'Normalny dyskomfort na treningu',
         paragraphs: [
-          'Hard sets feel uncomfortable. A burning feeling in the working muscle, heavy breathing and fatigue near the end of a set are all expected.',
-          'Muscle soreness a day or two later is also normal, especially after new exercises. It should feel dull and spread across the muscle, and fade within a few days.',
+          'Ciężkie serie są nieprzyjemne. Pieczenie w pracującym mięśniu, ciężki oddech i zmęczenie pod koniec serii to coś zupełnie normalnego.',
+          'Zakwasy dzień lub dwa później też są normalne, zwłaszcza po nowych ćwiczeniach. Ból powinien być tępy, rozlany po mięśniu i minąć w ciągu kilku dni.',
         ],
       },
       {
-        heading: 'Warning signs to stop',
+        heading: 'Sygnały, żeby przerwać',
         paragraphs: [
-          'Stop the exercise if a movement causes pain, rather than trying to push through it. Continuing can make an injury worse.',
-          'Pain that is sharp, sudden, or sits in a joint rather than the muscle is a red flag. So is pain that keeps getting worse during or after training, or new swelling.',
-          'Get urgent help if you heard a crack, the area looks misshapen, it feels numb or tingly, or the skin turns blue, grey or cold.',
+          'Jeśli ruch sprawia ból, przerwij ćwiczenie. Nie próbuj przez to przechodzić, bo możesz pogłębić kontuzję.',
+          'Ból ostry, nagły albo umiejscowiony w stawie, a nie w mięśniu, to sygnał ostrzegawczy. Tak samo ból, który narasta w trakcie lub po treningu, albo nowy obrzęk.',
+          'Szukaj pilnej pomocy, jeśli usłyszysz trzask, miejsce wygląda na zniekształcone, czujesz drętwienie lub mrowienie albo skóra robi się sina, szara lub zimna.',
         ],
       },
       {
-        heading: 'When to see a doctor or physio',
+        heading: 'Kiedy iść do lekarza lub fizjoterapeuty',
         paragraphs: [
-          'See a health professional if you have severe pain, swelling or bruising, cannot put any weight on the area, or the pain has not settled after a few days.',
-          'Also check in if a minor strain is getting worse or not improving with self-care. Most mild sprains and strains improve within about two weeks, but severe ones can take months.',
-          'Soreness lasting more than a week, or dark urine after a hard session, is not normal training soreness and needs checking.',
+          'Idź do specjalisty, jeśli masz silny ból, obrzęk lub siniak, nie możesz w ogóle obciążyć tego miejsca albo ból nie mija po kilku dniach.',
+          'Zgłoś się też, jeśli drobne naciągnięcie się pogarsza albo nie poprawia mimo domowego leczenia. Większość łagodnych skręceń i naciągnięć mija w ciągu około dwóch tygodni. Poważne mogą trwać miesiącami.',
+          'Zakwasy trwające ponad tydzień albo ciemny mocz po ciężkim treningu to nie są zwykłe zakwasy. Daj się zbadać.',
         ],
       },
       {
-        heading: 'Coming back after a niggle',
+        heading: 'Powrót po drobnym urazie',
         paragraphs: [
-          'In the first couple of days, protect the area, rest it, and use ice and gentle compression if it is swollen. Once the pain allows, start moving it gently so it does not stiffen up.',
-          'When you return, start lighter than before, around half your usual effort, and build up slowly. One NHS service suggests adding no more than about 10 percent a week.',
-          'Mild discomfort that goes away after training is usually fine. If pain gets sharper or worse, stop and step back. Your journal is a good place to note what you did and how it felt the next day.',
+          'Przez pierwsze dwa dni chroń to miejsce i daj mu odpocząć. Jeśli jest obrzęk, użyj lodu i lekkiego ucisku. Gdy ból na to pozwoli, zacznij delikatnie ruszać tym miejscem, żeby nie zesztywniało.',
+          'Gdy wracasz, zacznij lżej niż wcześniej, od około połowy zwykłego wysiłku, i zwiększaj powoli. Jedna z placówek NHS radzi dokładać nie więcej niż około 10% tygodniowo.',
+          'Lekki dyskomfort, który mija po treningu, zwykle jest w porządku. Jeśli ból robi się ostrzejszy albo większy, przerwij i zrób krok wstecz. Zapisz w dzienniku, co robiłeś i jak się czułeś następnego dnia.',
         ],
       },
     ],
@@ -211,38 +211,38 @@ export const HEALTH_ARTICLES: HelpArticle[] = [
   {
     slug: 'strength-training-for-women',
     category: 'health',
-    title: 'Strength training for women: what the evidence says',
-    summary: 'Lifting builds strength, supports bone and long-term health, and women respond to it much like men do.',
+    title: 'Trening siłowy dla kobiet: co mówią badania',
+    summary: 'Kobiety reagują na trening siłowy podobnie jak mężczyźni. Daje siłę i wspiera kości oraz zdrowie na długie lata.',
     isMentalHealth: false,
     sections: [
       {
-        heading: 'The "bulky" worry',
+        heading: 'Czy od dźwigania zrobię się masywna?',
         paragraphs: [
-          'A review of studies that gave men and women the same programme found similar relative gains in muscle size and leg strength. Women actually gained more upper-body strength relative to where they started.',
-          'So women respond well to lifting. Muscle builds slowly for everyone, and you choose how you train, so you decide where it goes.',
+          'Przegląd badań, w których mężczyźni i kobiety robili ten sam plan, wykazał podobny względny przyrost masy mięśni i siły nóg. Kobiety zyskały nawet więcej siły górnej części ciała w stosunku do punktu wyjścia.',
+          'Kobiety dobrze reagują więc na trening siłowy. Mięśnie rosną powoli u wszystkich, a to ty decydujesz, jak trenujesz. Więc to ty decydujesz, dokąd to zmierza.',
         ],
       },
       {
-        heading: 'Benefits beyond the mirror',
+        heading: 'Korzyści, których nie widać w lustrze',
         paragraphs: [
-          'The WHO recommends regular muscle-strengthening activity for adults of every age. Across large population studies, people who did strength work had a 10 to 17 percent lower risk of early death, heart disease, cancer and type 2 diabetes.',
-          'Those studies show a link, not proof of cause, and the biggest benefit showed up at around 30 to 60 minutes a week. That’s two short sessions.',
-          'Bone matters too. In a trial of women past menopause with low bone density, eight months of supervised heavy lifting and jumping work twice a week improved bone density at the spine and hip compared with light home exercise.',
+          'WHO zaleca regularne ćwiczenia wzmacniające mięśnie dorosłym w każdym wieku. W dużych badaniach populacyjnych osoby trenujące siłowo miały o 10 do 17% niższe ryzyko przedwczesnej śmierci, chorób serca, nowotworów i cukrzycy typu 2.',
+          'Te badania pokazują związek, a nie dowód przyczyny. Największą korzyść widziano przy około 30 do 60 minutach tygodniowo. To dwa krótkie treningi.',
+          'Liczą się też kości. Jedno badanie objęło kobiety po menopauzie z niską gęstością kości. Osiem miesięcy ciężkiego treningu siłowego i skoków pod okiem trenera, dwa razy w tygodniu, poprawiło gęstość kości kręgosłupa i biodra w porównaniu z lekkimi ćwiczeniami w domu.',
         ],
       },
       {
-        heading: 'Your programme doesn’t need to be different',
+        heading: 'Twój plan nie musi być inny',
         paragraphs: [
-          'The basics are the same for everyone: lift with good form, add weight or reps over time, and train each muscle group regularly. A general strength template works fine.',
-          'What about your cycle? A large review found performance may dip slightly in the first days of a period, but the effect was trivial and the studies were mostly low quality. Another expert review concluded there isn’t enough evidence that cycle phase meaningfully changes strength or muscle gains.',
-          'The honest answer is that it varies from person to person. Train as normal, go lighter on days you feel rough, and use your journal to spot your own patterns.',
+          'Podstawy są takie same dla wszystkich. Dźwigaj z dobrą techniką, z czasem dokładaj ciężar lub powtórzenia i regularnie trenuj każdą partię mięśni. Zwykły szablon siłowy w zupełności wystarczy.',
+          'A co z cyklem? Duży przegląd wykazał, że wyniki mogą lekko spadać w pierwszych dniach miesiączki. Efekt był znikomy, a badania w większości niskiej jakości. Inny przegląd ekspercki stwierdził, że brakuje dowodów, by faza cyklu w istotny sposób zmieniała siłę lub przyrost mięśni.',
+          'Uczciwa odpowiedź brzmi: to zależy od osoby. Trenuj normalnie, odpuść trochę w dni, kiedy czujesz się gorzej, i używaj dziennika, żeby wychwycić własne wzorce.',
         ],
       },
       {
-        heading: 'Pregnancy and after',
+        heading: 'Ciąża i czas po porodzie',
         paragraphs: [
-          'Health services encourage staying active in pregnancy, and you can often keep doing training you already do. New exercise should start gently.',
-          'Every pregnancy is different, so talk to your midwife or doctor about what’s right for you, especially if you have a health condition. The same goes for returning to lifting after giving birth.',
+          'Służba zdrowia zachęca do aktywności w ciąży i często możesz dalej robić trening, który już robisz. Nowe ćwiczenia zaczynaj ostrożnie.',
+          'Każda ciąża jest inna. Porozmawiaj z położną lub lekarzem o tym, co jest dla ciebie dobre, zwłaszcza jeśli masz jakąś chorobę. To samo dotyczy powrotu do dźwigania po porodzie.',
         ],
       },
     ],
@@ -259,38 +259,39 @@ export const HEALTH_ARTICLES: HelpArticle[] = [
   {
     slug: 'creatine-basics',
     category: 'health',
-    title: 'Creatine: what it does and whether you need it',
-    summary: 'The most studied supplement for lifting: what it does, how much to take and what the safety research says.',
+    title: 'Kreatyna: co robi i czy jej potrzebujesz',
+    summary: 'Najlepiej przebadany suplement dla trenujących siłowo: co robi, ile brać i co badania mówią o bezpieczeństwie.',
     isMentalHealth: false,
     sections: [
       {
-        heading: 'What creatine does',
+        heading: 'Co robi kreatyna',
         paragraphs: [
-          'Creatine helps your muscles refill their fast energy supply during short, hard efforts like a heavy set. Your body makes some, and meat and fish add more, but a normal diet leaves your muscle stores only about 60–80% full.',
-          'A 2022 review of 35 trials found that creatine plus strength training added about 1.1 kg more lean mass than training alone, at any age. Lean mass includes the extra water creatine pulls into muscle, so not all of that is new muscle tissue.',
-          'Strength gains are smaller but real. A review of 53 studies found a small boost in upper-body strength, such as the bench press. The results look weaker in women: in the 2022 review, men gained about 1.5 kg more lean mass with creatine, while the gain in women was small and not statistically clear.',
+          'Kreatyna pomaga mięśniom uzupełniać szybkie źródło energii podczas krótkiego, ciężkiego wysiłku, na przykład ciężkiej serii. Organizm wytwarza ją sam, a mięso i ryby dostarczają więcej. Przy zwykłej diecie zapasy w mięśniach są jednak wypełnione tylko w około 60 do 80%.',
+          'Przegląd 35 badań z 2022 roku wykazał, że kreatyna razem z treningiem siłowym dawała około 1,1 kg więcej beztłuszczowej masy ciała niż sam trening, w każdym wieku. Ta masa obejmuje też wodę, którą kreatyna wciąga do mięśni, więc nie całość to nowa tkanka mięśniowa.',
+          'Przyrost siły jest mniejszy, ale realny. Przegląd 53 badań wykazał niewielki wzrost siły górnej części ciała, na przykład w wyciskaniu na ławce.',
+          'U kobiet wyniki wyglądają słabiej. W przeglądzie z 2022 roku mężczyźni z kreatyną zyskali około 1,5 kg więcej beztłuszczowej masy. U kobiet przyrost był mały i niejednoznaczny statystycznie.',
         ],
       },
       {
-        heading: 'How much to take',
+        heading: 'Ile brać',
         paragraphs: [
-          'You don’t need to load. Taking 3–5 g of creatine monohydrate a day fills your muscles in about four weeks.',
-          'Loading means about 20 g a day, split into four 5 g doses, for 5–7 days, then 3–5 g a day after that. It works faster, but it often adds 1–3 kg of mostly water weight, and doses above 10 g at once can upset your stomach.',
+          'Nie musisz robić fazy nasycenia. Bierz 3 do 5 g monohydratu kreatyny dziennie, a mięśnie wypełnią się w około cztery tygodnie.',
+          'Faza nasycenia to około 20 g dziennie, w czterech porcjach po 5 g, przez 5 do 7 dni. Potem bierzesz 3 do 5 g dziennie. Działa szybciej, ale często dodaje 1 do 3 kg, głównie wody. Ponad 10 g naraz może podrażnić żołądek.',
         ],
       },
       {
-        heading: 'Is it safe?',
+        heading: 'Czy jest bezpieczna?',
         paragraphs: [
-          'In healthy people, studies using up to 30 g a day for as long as five years found creatine safe and well tolerated. The only side effect reported consistently is weight gain.',
-          'At normal doses, research has not shown kidney damage in healthy people. Creatine can raise creatinine on a blood test, which is used to check kidney function, so tell your doctor you take it.',
-          'The hair-loss worry comes from one small 2009 study of 20 rugby players, where the hormone DHT rose. That study never measured hair. A 2025 trial that did measure hair found no change in DHT or hair after 12 weeks, although it was small and only tested young men.',
+          'U zdrowych osób badania z dawkami do 30 g dziennie przez nawet pięć lat wykazały, że kreatyna jest bezpieczna i dobrze tolerowana. Jedyny regularnie zgłaszany skutek uboczny to wzrost masy ciała.',
+          'Przy zwykłych dawkach badania nie wykazały uszkodzenia nerek u zdrowych osób. Kreatyna może podnieść kreatyninę w badaniu krwi, a ten wskaźnik służy do oceny pracy nerek. Powiedz lekarzowi, że ją bierzesz.',
+          'Obawa o wypadanie włosów pochodzi z jednego małego badania z 2009 roku na 20 rugbystach, w którym wzrósł poziom hormonu DHT. W tym badaniu w ogóle nie mierzono włosów. Badanie z 2025 roku, które je mierzyło, nie wykazało zmian w DHT ani we włosach po 12 tygodniach. Było jednak małe i obejmowało tylko młodych mężczyzn.',
         ],
       },
       {
-        heading: 'Practical takeaways',
+        heading: 'Czy warto ją brać?',
         paragraphs: [
-          'Creatine is most useful if you lift or do short, hard efforts. Older adults may benefit too, but only alongside strength training; creatine on its own does little.',
-          'Take 3–5 g a day and skip loading unless you want faster results. Talk to your doctor first if you have kidney disease or another medical condition, are pregnant, or take medication.',
+          'Kreatyna przydaje się najbardziej, jeśli trenujesz siłowo albo robisz krótkie, ciężkie wysiłki. Starsze osoby też mogą skorzystać, ale tylko razem z treningiem siłowym. Sama kreatyna daje niewiele.',
+          'Bierz 3 do 5 g dziennie i pomiń fazę nasycenia, chyba że chcesz szybszych efektów. Najpierw porozmawiaj z lekarzem, jeśli masz chorobę nerek lub inną chorobę, jesteś w ciąży albo przyjmujesz leki.',
         ],
       },
     ],
@@ -306,38 +307,39 @@ export const HEALTH_ARTICLES: HelpArticle[] = [
   {
     slug: 'caffeine-before-training',
     category: 'health',
-    title: 'Caffeine before training: how much actually helps',
-    summary: 'Caffeine gives a small boost to strength and endurance. Here’s a sensible dose and how to protect your sleep.',
+    title: 'Kofeina przed treningiem: ile naprawdę pomaga',
+    summary: 'Kofeina daje niewielki zastrzyk siły i wytrzymałości. Oto rozsądna dawka i sposób, żeby nie zepsuć sobie snu.',
     isMentalHealth: false,
     sections: [
       {
-        heading: 'Does it help?',
+        heading: 'Czy pomaga?',
         paragraphs: [
-          'In many, but not all, studies caffeine improves performance, including muscular endurance, strength, sprinting and jumping. The clearest benefit is for endurance exercise, and it seems to work for both trained and untrained people.',
-          'For lifting, the effect is small. A review of 10 strength studies found caffeine slightly raised one-rep max strength, with a clear effect for the upper body but not for the legs.',
+          'W wielu badaniach, choć nie we wszystkich, kofeina poprawia wyniki. Dotyczy to wytrzymałości mięśniowej, siły, sprintu i skoków. Najwyraźniej pomaga w wysiłku wytrzymałościowym i wydaje się działać zarówno u osób trenujących, jak i nietrenujących.',
+          'W treningu siłowym efekt jest mały. Przegląd 10 badań siłowych wykazał, że kofeina lekko podnosiła maksymalny ciężar na jedno powtórzenie. Efekt był wyraźny dla górnej części ciała, ale nie dla nóg.',
         ],
       },
       {
-        heading: 'How much and when',
+        heading: 'Ile i kiedy',
         paragraphs: [
-          'Studies consistently show benefits at 3–6 mg per kg of bodyweight, usually taken about 60 minutes before exercise. Doses as low as 2 mg per kg may work, while very high doses around 9 mg per kg bring more side effects without a clear extra benefit.',
-          'For someone who weighs 70 kg, 3 mg per kg is about 210 mg. European food safety experts say single doses up to about 200 mg, or roughly 3 mg per kg, are not a safety concern for healthy adults, even within two hours of hard exercise. So start at the low end.',
-          'Whether regular coffee drinkers get less of a boost is not settled. One study found the effect faded after four weeks of daily caffeine, while other studies still saw benefits in habitual users.',
+          'Badania regularnie pokazują korzyści przy 3 do 6 mg na kg masy ciała, zwykle około 60 minut przed wysiłkiem. Nawet 2 mg na kg może działać. Bardzo wysokie dawki, około 9 mg na kg, dają więcej skutków ubocznych bez wyraźnej dodatkowej korzyści.',
+          'Jeśli ważysz 70 kg, 3 mg na kg to około 210 mg. Europejscy eksperci od bezpieczeństwa żywności uznają pojedyncze dawki do około 200 mg, czyli mniej więcej 3 mg na kg, za bezpieczne dla zdrowych dorosłych, nawet w ciągu dwóch godzin przed ciężkim wysiłkiem. Zacznij więc od dolnej granicy.',
+          'Nie wiadomo na pewno, czy osoby regularnie pijące kawę odczuwają słabszy efekt. Jedno badanie wykazało, że efekt znikał po czterech tygodniach codziennej kofeiny. Inne badania wciąż widziały korzyści u osób pijących ją na co dzień.',
         ],
       },
       {
-        heading: 'Side effects and sleep',
+        heading: 'Skutki uboczne i sen',
         paragraphs: [
-          'Common side effects include a racing heart or palpitations, anxiety, headaches and poor sleep. How you react depends partly on your genes, so some people feel jittery on much less.',
-          'Caffeine can hurt sleep long after you drink it. In one study, 400 mg taken six hours before bed still cut sleep noticeably, and European food safety experts note that even 100 mg close to bedtime may affect sleep in some adults.',
-          'Both the European Food Safety Authority and the US FDA consider up to 400 mg a day fine for most healthy adults, which the FDA says is about two to three 12-ounce cups of coffee. If you’re pregnant, EFSA’s limit is 200 mg a day; pure caffeine powders are risky, as around 1,200 mg taken quickly can cause seizures.',
+          'Częste skutki uboczne to kołatanie serca, niepokój, bóle głowy i słaby sen. Twoja reakcja zależy częściowo od genów, więc niektórzy czują drżenie już po dużo mniejszej dawce.',
+          'Kofeina może psuć sen długo po wypiciu. W jednym badaniu 400 mg wypite sześć godzin przed snem wciąż wyraźnie skracało sen. Europejscy eksperci od bezpieczeństwa żywności zauważają, że nawet 100 mg tuż przed snem może u części dorosłych pogorszyć sen.',
+          'Europejski Urząd ds. Bezpieczeństwa Żywności (EFSA) i amerykańska FDA uznają do 400 mg dziennie za w porządku dla większości zdrowych dorosłych. Według FDA to mniej więcej dwa do trzech kubków kawy po 12 uncji.',
+          'Jeśli jesteś w ciąży, limit EFSA to 200 mg dziennie. Czysta kofeina w proszku jest ryzykowna: około 1200 mg przyjęte szybko może wywołać drgawki.',
         ],
       },
       {
-        heading: 'Practical takeaways',
+        heading: 'Jak spróbować',
         paragraphs: [
-          'If you want to try it, start with about 2–3 mg per kg roughly an hour before training, and see how you feel. Keep your total under 400 mg a day, and skip pre-workout caffeine if you train in the evening.',
-          'Talk to your doctor before using caffeine for training if you have a heart condition or another medical condition, are pregnant, or take medication.',
+          'Zacznij od około 2 do 3 mg na kg mniej więcej godzinę przed treningiem i zobacz, jak się czujesz. Trzymaj się poniżej 400 mg dziennie łącznie. Jeśli trenujesz wieczorem, odpuść kofeinę przed treningiem.',
+          'Porozmawiaj z lekarzem, zanim zaczniesz brać kofeinę do treningu, jeśli masz chorobę serca lub inną chorobę, jesteś w ciąży albo przyjmujesz leki.',
         ],
       },
     ],
@@ -353,37 +355,38 @@ export const HEALTH_ARTICLES: HelpArticle[] = [
   {
     slug: 'hydration-basics',
     category: 'health',
-    title: 'Hydration: how much to drink when you train',
-    summary: 'How much to drink each day and around workouts, signs you’re low, and when electrolytes matter.',
+    title: 'Nawodnienie: ile pić, kiedy trenujesz',
+    summary: 'Ile pić każdego dnia i wokół treningu, po czym poznać, że brakuje ci płynów, i kiedy liczą się elektrolity.',
     isMentalHealth: false,
     sections: [
       {
-        heading: 'How much to drink each day',
+        heading: 'Ile pić każdego dnia',
         paragraphs: [
-          'The NHS suggests about 6 to 8 cups or glasses of fluid a day, but calls this only a guide. Water, lower-fat milk, and tea and coffee all count, and food gives you some fluid too.',
-          'You’ll need more in hot weather, during long periods of activity, when you’re ill, or if you’re pregnant or breastfeeding. A simple check is your pee: pale yellow usually means you’re drinking enough.',
+          'NHS sugeruje około 6 do 8 kubków lub szklanek płynów dziennie, ale nazywa to tylko wskazówką. Liczy się woda, chude mleko, herbata i kawa. Jedzenie też dostarcza trochę płynów.',
+          'Potrzebujesz więcej, gdy jest gorąco, przy długiej aktywności, gdy chorujesz albo jesteś w ciąży lub karmisz piersią. Prosty test to kolor moczu: jasnożółty zwykle oznacza, że pijesz wystarczająco.',
         ],
       },
       {
-        heading: 'Signs you’re low on fluid',
+        heading: 'Oznaki, że brakuje ci płynów',
         paragraphs: [
-          'Common signs are thirst, a dry mouth, headache, feeling dizzy or tired, and dark, strong-smelling pee or peeing less than usual.',
-          'Sip fluids and you should feel better. Get medical help if you stay dizzy when you stand up, your heart is racing, or you feel confused.',
+          'Częste oznaki to pragnienie, suchość w ustach, ból głowy, zawroty głowy lub zmęczenie oraz ciemny mocz o silnym zapachu albo rzadsze oddawanie moczu niż zwykle.',
+          'Pij małymi łykami, a powinno ci się poprawić. Szukaj pomocy lekarskiej, jeśli nadal kręci ci się w głowie przy wstawaniu, serce bije bardzo szybko albo czujesz się zdezorientowany.',
         ],
       },
       {
-        heading: 'Drinking around workouts',
+        heading: 'Picie wokół treningu',
         paragraphs: [
-          'Try to start your workout already well hydrated. During exercise, the usual goal is to avoid losing more than about 2% of your bodyweight in sweat, because bigger losses can hurt endurance, especially in the heat. For someone who weighs 70 kg, 2% is 1.4 kg.',
-          'Sweat rates vary a lot, roughly 0.5–1.9 litres an hour, so there’s no single right amount. Weigh yourself before and after a typical session, adjusting for what you drank; the difference is roughly what you lost in sweat.',
-          'Thirst is not a very precise guide during exercise, but don’t force down far more than you sweat out. Drinking too much can dilute the sodium in your blood, a rare but serious condition called hyponatremia.',
+          'Zaczynaj trening dobrze nawodniony. W trakcie wysiłku typowy cel to nie stracić z potem więcej niż około 2% masy ciała. Większa utrata może pogorszyć wytrzymałość, zwłaszcza w upale. Jeśli ważysz 70 kg, 2% to 1,4 kg.',
+          'Ludzie pocą się bardzo różnie, mniej więcej od 0,5 do 1,9 litra na godzinę, więc nie ma jednej właściwej ilości. Zważ się przed typowym treningiem i po nim, uwzględniając to, co wypiłeś. Różnica to mniej więcej tyle, ile straciłeś z potem.',
+          'Pragnienie nie jest zbyt dokładną wskazówką w trakcie wysiłku, ale nie wlewaj w siebie dużo więcej, niż wypocisz. Za dużo płynów może rozcieńczyć sód we krwi. To hiponatremia. Zdarza się rzadko, ale jest groźna.',
         ],
       },
       {
-        heading: 'Electrolytes and takeaways',
+        heading: 'Elektrolity i co robić',
         paragraphs: [
-          'Sports drinks with electrolytes and carbohydrate can beat plain water in some situations, such as long or very sweaty sessions. Because people differ in how much salt they lose in sweat, a personal plan works better than a fixed rule.',
-          'Drink regularly through the day, keep your pee pale, and bring water to the gym. If you lose a lot of weight in sweat during sessions, drink more and consider electrolytes; if you’ve been sick with vomiting or diarrhoea, ask a pharmacist about oral rehydration solutions.',
+          'Napoje sportowe z elektrolitami i węglowodanami mogą w niektórych sytuacjach sprawdzić się lepiej niż woda, na przykład przy długich lub bardzo spoconych treningach. Ludzie tracą z potem różne ilości soli, więc indywidualny plan działa lepiej niż sztywna zasada.',
+          'Pij regularnie przez cały dzień, pilnuj jasnego koloru moczu i zabieraj wodę na siłownię. Jeśli na treningach tracisz dużo masy z potem, pij więcej i rozważ elektrolity.',
+          'Jeśli chorowałeś z wymiotami lub biegunką, zapytaj w aptece o doustne płyny nawadniające.',
         ],
       },
     ],
@@ -397,37 +400,37 @@ export const HEALTH_ARTICLES: HelpArticle[] = [
   {
     slug: 'lose-fat-keep-muscle',
     category: 'health',
-    title: 'Losing fat without losing muscle',
-    summary: 'Keep lifting, eat plenty of protein and lose weight slowly to hold on to your muscle while you cut.',
+    title: 'Jak zrzucić tłuszcz i nie stracić mięśni',
+    summary: 'Trenuj dalej siłowo, jedz dużo białka i chudnij powoli, a utrzymasz mięśnie na redukcji.',
     isMentalHealth: false,
     sections: [
       {
-        heading: 'Keep the deficit modest',
+        heading: 'Trzymaj umiarkowany deficyt',
         paragraphs: [
-          'To lose fat you need to eat less than you burn, but a big gap makes muscle harder to keep. A 2022 review found that a deficit of around 500 kcal a day was enough to stop lean mass gains, and advised staying below that if you want to protect muscle.',
-          'Aim to lose about 0.5–1% of your bodyweight a week. For someone who weighs 80 kg, that’s roughly 0.4–0.8 kg a week.',
-          'Slower can be better. In a study of elite athletes, those losing about 0.7% a week gained lean mass while dieting, while those losing weight faster did not.',
+          'Żeby zrzucić tłuszcz, musisz jeść mniej, niż spalasz, ale duży deficyt utrudnia utrzymanie mięśni. Przegląd z 2022 roku wykazał, że deficyt około 500 kcal dziennie wystarczał, by zatrzymać przyrost beztłuszczowej masy. Autorzy radzili zostać poniżej tej wartości, jeśli chcesz chronić mięśnie.',
+          'Celuj w utratę około 0,5 do 1% masy ciała tygodniowo. Jeśli ważysz 80 kg, to mniej więcej 0,4 do 0,8 kg tygodniowo.',
+          'Wolniej może znaczyć lepiej. W badaniu na sportowcach wyczynowych ci, którzy tracili około 0,7% tygodniowo, zyskali beztłuszczową masę w trakcie diety. Ci, którzy chudli szybciej, nie zyskali.',
         ],
       },
       {
-        heading: 'Keep lifting',
+        heading: 'Trenuj dalej siłowo',
         paragraphs: [
-          'Strength training gives your body a reason to keep its muscle while you diet. In older adults with obesity, adding strength training to a diet prevented about 93% of the muscle loss seen with dieting alone, with similar fat loss; that review included only six trials.',
-          'Your strength can hold up too. The same 2022 review found strength gains were similar with or without a calorie deficit, even when lean mass gains were smaller.',
+          'Trening siłowy daje ciału powód, żeby zachować mięśnie na diecie. U starszych osób z otyłością dodanie treningu siłowego do diety zapobiegło około 93% utraty mięśni, którą widziano przy samej diecie, przy podobnej utracie tłuszczu. Ten przegląd objął tylko sześć badań.',
+          'Siła też może się utrzymać. Ten sam przegląd z 2022 roku wykazał podobne przyrosty siły z deficytem kalorycznym i bez niego, nawet gdy przyrost beztłuszczowej masy był mniejszy.',
         ],
       },
       {
-        heading: 'Eat more protein',
+        heading: 'Jedz więcej białka',
         paragraphs: [
-          'For building muscle, gains level off at about 1.6 g of protein per kg of bodyweight a day, but the upper range reaches about 2.2 g. Protein needs seem to rise when you eat less, so in a deficit aim toward that top end; for a 75 kg person, that’s about 165 g.',
-          'In one trial of young men on a steep 40% deficit with hard training, eating 2.4 g per kg instead of 1.2 g led to about 1.2 kg more lean mass and more fat loss over four weeks.',
+          'Przy budowie mięśni korzyści przestają rosnąć przy około 1,6 g białka na kg masy ciała dziennie, ale górna granica sięga około 2,2 g. Gdy jesz mniej, zapotrzebowanie na białko wydaje się rosnąć, więc na deficycie celuj w górną granicę. Jeśli ważysz 75 kg, to około 165 g.',
+          'W jednym badaniu młodzi mężczyźni byli na ostrym deficycie 40% i ciężko trenowali. Ci, którzy jedli 2,4 g na kg zamiast 1,2 g, zyskali w cztery tygodnie około 1,2 kg więcej beztłuszczowej masy i stracili więcej tłuszczu.',
         ],
       },
       {
-        heading: 'Practical takeaways',
+        heading: 'Jak to połączyć',
         paragraphs: [
-          'Eat about 500 kcal a day or less below your needs, and aim to lose 0.5–1% of your bodyweight a week. Keep your usual strength training, and push protein toward 2.2 g per kg. If your lifts drop sharply, slow down the rate of loss.',
-          'If you have a medical condition, are pregnant, or take medication that affects appetite or blood sugar, talk to your doctor before dieting.',
+          'Jedz około 500 kcal dziennie lub mniej poniżej zapotrzebowania i celuj w utratę 0,5 do 1% masy ciała tygodniowo. Trenuj siłowo jak zwykle i podnieś białko w stronę 2,2 g na kg. Jeśli ciężary mocno spadają, zwolnij tempo chudnięcia.',
+          'Jeśli masz chorobę, jesteś w ciąży albo bierzesz leki wpływające na apetyt lub poziom cukru we krwi, porozmawiaj z lekarzem, zanim zaczniesz dietę.',
         ],
       },
     ],
@@ -444,37 +447,38 @@ export const HEALTH_ARTICLES: HelpArticle[] = [
   {
     slug: 'strength-training-older-adults',
     category: 'health',
-    title: 'Strength training as you get older',
-    summary: 'It’s never too late to get stronger. How lifting helps older adults stay strong, steady and independent.',
+    title: 'Trening siłowy z wiekiem',
+    summary: 'Nigdy nie jest za późno, żeby stać się silniejszym. Trening siłowy pomaga starszym osobom zachować siłę, równowagę i samodzielność.',
     isMentalHealth: false,
     sections: [
       {
-        heading: 'What happens to muscle with age',
+        heading: 'Co dzieje się z mięśniami z wiekiem',
         paragraphs: [
-          'Sarcopenia is the gradual loss of muscle strength and mass that is common in older age, though it can start earlier. Experts now treat low strength as its key sign.',
-          'Long-term studies of people around 75 show muscle mass falling by roughly 0.6–1% a year, while strength drops faster, about 2.5–4% a year. Losing strength is more closely tied to disability and early death than losing muscle size.',
+          'Sarkopenia to stopniowa utrata siły i masy mięśni. Często występuje w starszym wieku, ale może zacząć się wcześniej. Specjaliści uznają dziś niską siłę za jej główny objaw.',
+          'Długoterminowe badania osób w wieku około 75 lat pokazują, że masa mięśni spada o mniej więcej 0,6 do 1% rocznie. Siła spada szybciej, o około 2,5 do 4% rocznie. Utrata siły jest mocniej związana z niepełnosprawnością i przedwczesną śmiercią niż utrata masy mięśni.',
         ],
       },
       {
-        heading: 'What strength training does',
+        heading: 'Co daje trening siłowy',
         paragraphs: [
-          'Lifting works at any age. A review of 49 studies in adults over 50 found an average gain of about 1.1 kg of lean mass, with bigger gains from higher training volumes.',
-          'In a classic small study, ten frail nursing-home residents around 90 years old did eight weeks of heavy strength training. The nine who finished more than doubled their leg strength on average, and their walking improved.',
-          'Exercise also helps prevent falls. A large Cochrane review found exercise programmes cut the rate of falls by about 23%, and those mixing balance and strength work probably cut them by about a third; strength training alone has less certain evidence.',
+          'Trening siłowy działa w każdym wieku. Przegląd 49 badań u dorosłych po pięćdziesiątce wykazał średnio około 1,1 kg więcej beztłuszczowej masy. Większa objętość treningu dawała większe przyrosty.',
+          'W klasycznym małym badaniu dziesięć schorowanych osób z domu opieki, w wieku około 90 lat, przez osiem tygodni trenowało siłowo z dużym ciężarem. Dziewięć osób, które dotrwały do końca, średnio ponad dwukrotnie zwiększyło siłę nóg i zaczęło lepiej chodzić.',
+          'Ruch pomaga też zapobiegać upadkom. Duży przegląd Cochrane wykazał, że programy ćwiczeń zmniejszały liczbę upadków o około 23%. Programy łączące równowagę i siłę zmniejszały ją prawdopodobnie o około jedną trzecią. Dowody dla samego treningu siłowego są mniej pewne.',
         ],
       },
       {
-        heading: 'How much and how to start safely',
+        heading: 'Ile i jak bezpiecznie zacząć',
         paragraphs: [
-          'The WHO advises muscle-strengthening work on at least 2 days a week for adults. For older adults, it adds varied activity that mixes balance and strength on 3 or more days a week to help prevent falls.',
-          'Start where you are and progress slowly; any activity is better than none. In falls-prevention trials, side effects were mostly minor aches and strains. Talk to a doctor before starting if you haven’t exercised for a while or have a medical condition.',
+          'WHO zaleca dorosłym ćwiczenia wzmacniające mięśnie co najmniej 2 dni w tygodniu. Starszym osobom zaleca dodatkowo różnorodną aktywność łączącą równowagę i siłę 3 lub więcej dni w tygodniu, żeby zapobiegać upadkom.',
+          'Zacznij od tego, co możesz teraz, i zwiększaj powoli. Każda aktywność jest lepsza niż żadna. W badaniach nad zapobieganiem upadkom skutki uboczne to głównie drobne bóle i naciągnięcia.',
+          'Porozmawiaj z lekarzem, zanim zaczniesz, jeśli długo nie ćwiczyłeś albo masz jakąś chorobę.',
         ],
       },
       {
-        heading: 'Practical takeaways',
+        heading: 'Od czego zacząć',
         paragraphs: [
-          'Train the major muscle groups at least twice a week, and add balance work like standing on one leg or tai chi. Squats to a chair, step-ups, rows and wall push-ups are easy places to start.',
-          'If you’re helping a parent or older relative, start light, focus on good form, and celebrate small gains. Getting stronger is possible even in your 90s.',
+          'Trenuj główne partie mięśni co najmniej dwa razy w tygodniu i dodaj ćwiczenia równowagi, na przykład stanie na jednej nodze albo tai chi. Przysiady do krzesła, wejścia na stopień, wiosłowanie i pompki przy ścianie to łatwy start.',
+          'Jeśli pomagasz rodzicowi lub starszemu krewnemu, zacznijcie lekko, pilnujcie dobrej techniki i cieszcie się z małych postępów. Można stać się silniejszym nawet po dziewięćdziesiątce.',
         ],
       },
     ],

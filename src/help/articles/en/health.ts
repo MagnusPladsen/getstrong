@@ -5,36 +5,36 @@ export const HEALTH_ARTICLES: HelpArticle[] = [
     slug: 'why-train',
     category: 'health',
     title: 'Why train?',
-    summary: 'What regular training does for your body, mood and brain — now and later in life.',
+    summary: 'What regular training does for your body, mood and brain, now and later in life.',
     isMentalHealth: false,
     sections: [
       {
         heading: 'Your 20s and 30s pay off later',
         paragraphs: [
-          'Muscle mass and strength peak in early adulthood and then slowly decline. When that loss goes far enough it is called sarcopenia, and it is linked to falls, frailty and losing independence in old age.',
+          'Muscle mass and strength peak in early adulthood and then slowly decline. When the loss goes far enough it is called sarcopenia. It is linked to falls, frailty and losing independence in old age.',
           'Strength training is the main tool we have to slow that decline. The muscle and habits you build now are a reserve you draw on for decades.',
-          'People who do muscle-strengthening activities have around 10–17% lower risk of dying early and of heart disease, cancer and type 2 diabetes, compared with people who do none.',
+          'People who do muscle-strengthening activities have around 10 to 17% lower risk of dying early, heart disease, cancer and type 2 diabetes than people who do none.',
         ],
       },
       {
         heading: 'Mood and depression',
         paragraphs: [
-          'Exercise reliably reduces symptoms of depression. A large 2024 review of over 200 trials found walking or jogging, yoga and strength training among the most effective options, with bigger effects at higher intensity.',
+          'Exercise reliably reduces symptoms of depression. A large 2024 review of over 200 trials found walking or jogging, yoga and strength training among the most effective options. Higher intensity gave bigger effects.',
           'Strength training on its own reduces depressive symptoms, whether or not people gain much strength.',
-          'Being active also seems to protect against developing depression in the first place.',
+          'Being active also seems to protect against getting depression in the first place.',
         ],
       },
       {
         heading: 'Brain, thinking and energy',
         paragraphs: [
-          'In older adults, a year of regular aerobic exercise increased the size of the hippocampus — a brain area central to memory — and improved memory.',
-          'Regular exercise also raises feelings of energy and reduces fatigue, including in people who are not ill.',
+          'In older adults, a year of regular aerobic exercise made the hippocampus bigger and improved memory. The hippocampus is a part of the brain that is central to memory.',
+          'Regular exercise also makes people feel more energetic and less tired, including people who are not ill.',
         ],
       },
       {
         heading: 'How much is enough?',
         paragraphs: [
-          'The WHO recommends adults get 150–300 minutes of moderate activity a week (or 75–150 minutes of vigorous activity), plus muscle-strengthening work on at least two days a week.',
+          'The WHO recommends 150 to 300 minutes of moderate activity a week for adults, or 75 to 150 minutes of vigorous activity. Add muscle-strengthening work on at least two days a week.',
           'Some is better than none. Start where you are and build up.',
         ],
       },
@@ -60,22 +60,22 @@ export const HEALTH_ARTICLES: HelpArticle[] = [
       {
         heading: 'Growth happens while you rest',
         paragraphs: [
-          'Training is the signal; recovery is when your body rebuilds. Without enough rest, the same training gives you less.',
+          'Training is the signal. Recovery is when your body rebuilds. Without enough rest, the same training gives you less.',
         ],
       },
       {
-        heading: 'Sleep is the biggest lever',
+        heading: 'Sleep matters most',
         paragraphs: [
-          'Sleep experts recommend that adults get at least 7 hours a night, regularly.',
-          'In one study, a single night without sleep cut muscle building after a meal by 18%, raised the stress hormone cortisol and lowered testosterone.',
-          'Keep a steady bedtime, a dark and cool room, and put screens and caffeine away in the hours before bed.',
+          'Sleep experts recommend at least 7 hours a night for adults, on a regular basis.',
+          'In one study, a single night without sleep cut muscle building after a meal by 18%. It also raised the stress hormone cortisol and lowered testosterone.',
+          'Keep a steady bedtime and a dark, cool room. Put screens and caffeine away in the hours before bed.',
         ],
       },
       {
         heading: 'Rest days and sore muscles',
         paragraphs: [
-          'Give a muscle group a day or two before training it hard again. Easy walks or light cardio on rest days are fine and can help you feel less stiff.',
-          'Soreness a day or two after a new exercise is normal and fades as you train regularly. Sharp pain, or pain in a joint, is a reason to stop and get it checked.',
+          'Give a muscle group a day or two before you train it hard again. Easy walks or light cardio on rest days are fine and can make you feel less stiff.',
+          'Soreness a day or two after a new exercise is normal. It fades as you train regularly. Sharp pain, or pain in a joint, is a reason to stop and get it checked.',
         ],
       },
     ],
@@ -94,22 +94,22 @@ export const HEALTH_ARTICLES: HelpArticle[] = [
       {
         heading: 'How much',
         paragraphs: [
-          'For building muscle, gains level off at around 1.6 g of protein per kg of bodyweight a day for most people. Someone who weighs 75 kg would aim for about 120 g.',
-          'Eating more than that does not add more muscle, but up to about 2.2 g per kg can help protect muscle while you lose fat.',
+          'For most people, muscle gains level off at around 1.6 g of protein per kg of bodyweight a day. If you weigh 75 kg, aim for about 120 g.',
+          'Eating more than that does not add more muscle. Up to about 2.2 g per kg can help protect muscle while you lose fat.',
           'The protein calculator works out your target from your bodyweight and goal.',
         ],
       },
       {
         heading: 'Spread it out',
         paragraphs: [
-          'Aim for about 20–40 g of protein in each meal, spread over three or four meals a day, rather than most of it at once.',
+          'Aim for about 20 to 40 g of protein per meal, over three or four meals a day. That works better than eating most of it at once.',
         ],
       },
       {
         heading: 'Food first',
         paragraphs: [
-          'Meat, fish, eggs, dairy, beans, lentils and tofu are good sources. Protein powder is not needed, but it is a handy way to reach your target when food alone falls short.',
-          'If you have kidney disease or another medical condition, talk to your doctor before raising your protein intake.',
+          'Meat, fish, eggs, dairy, beans, lentils and tofu are good sources. You don’t need protein powder, but it is a handy way to reach your target when food alone falls short.',
+          'If you have kidney disease or another medical condition, talk to your doctor before you eat more protein.',
         ],
       },
     ],
@@ -122,36 +122,36 @@ export const HEALTH_ARTICLES: HelpArticle[] = [
     slug: 'stretching-and-mobility',
     category: 'health',
     title: 'Stretching and mobility: what it does and what it doesn’t',
-    summary: 'Stretching improves flexibility, but it does not prevent injuries much. Lifting through full range helps too.',
+    summary: 'Stretching makes you more flexible, but it does little to prevent injuries. Lifting through a full range helps too.',
     isMentalHealth: false,
     sections: [
       {
-        heading: 'Static vs dynamic stretching',
+        heading: 'Static and dynamic stretching',
         paragraphs: [
           'Static stretching means holding a stretch still, usually for 15 to 60 seconds. Dynamic stretching means moving through a range again and again, like leg swings or arm circles.',
-          'Both make you more flexible right away. But that short-term gain usually fades within about half an hour.',
+          'Both make you more flexible right away. That short-term gain usually fades within about half an hour.',
         ],
       },
       {
-        heading: 'Does stretching before lifting hurt performance?',
+        heading: 'Does stretching before lifting make you weaker?',
         paragraphs: [
           'Long static holds right before you train can make you slightly weaker or less powerful for a short time. The effect was bigger with 60 seconds or more per muscle than with shorter holds.',
-          'When people did some dynamic movement after stretching, the drop mostly disappeared. Dynamic stretching on its own gave a small boost when done just before activity.',
+          'When people did some dynamic movement after stretching, the drop mostly went away. Dynamic stretching on its own gave a small lift in performance when done just before activity.',
         ],
       },
       {
         heading: 'Does stretching prevent injuries?',
         paragraphs: [
-          'Not much, based on current evidence. A large meta-analysis found that stretching programs did not reduce sports injuries.',
-          'In the same review, strength training cut injuries to less than a third. Building strength looks like a far better investment than stretching for injury prevention.',
+          'Not much, based on current evidence. A large meta-analysis found that stretching programmes did not reduce sports injuries.',
+          'In the same review, strength training cut injuries to less than a third. For preventing injuries, building strength looks like a far better use of your time than stretching.',
         ],
       },
       {
         heading: 'Lifting can make you more flexible',
         paragraphs: [
           'Strength training through a full range of motion improves flexibility about as well as stretching. Two meta-analyses found no real difference between the two.',
-          'The biggest gains were in people who were untrained or inactive. Training with only body weight did not clearly improve range of motion in one review.',
-          'Practical takeaway: warm up with light sets and dynamic movement, and use the full range you can control in each lift. Stretch if you enjoy it or need more range for a sport, but you do not have to.',
+          'The biggest gains were in people who were untrained or inactive. In one review, training with only bodyweight did not clearly improve range of motion.',
+          'What to do: warm up with light sets and dynamic movement, and use the full range you can control in each lift. Stretch if you enjoy it or need more range for a sport. You don’t have to.',
         ],
       },
     ],
@@ -173,13 +173,13 @@ export const HEALTH_ARTICLES: HelpArticle[] = [
         heading: 'Normal training discomfort',
         paragraphs: [
           'Hard sets feel uncomfortable. A burning feeling in the working muscle, heavy breathing and fatigue near the end of a set are all expected.',
-          'Muscle soreness a day or two later is also normal, especially after new exercises. It should feel dull and spread across the muscle, and fade within a few days.',
+          'Muscle soreness a day or two later is also normal, especially after new exercises. It should feel dull, spread across the muscle and fade within a few days.',
         ],
       },
       {
         heading: 'Warning signs to stop',
         paragraphs: [
-          'Stop the exercise if a movement causes pain, rather than trying to push through it. Continuing can make an injury worse.',
+          'If a movement causes pain, stop the exercise. Don’t try to push through it, because that can make an injury worse.',
           'Pain that is sharp, sudden, or sits in a joint rather than the muscle is a red flag. So is pain that keeps getting worse during or after training, or new swelling.',
           'Get urgent help if you heard a crack, the area looks misshapen, it feels numb or tingly, or the skin turns blue, grey or cold.',
         ],
@@ -187,17 +187,17 @@ export const HEALTH_ARTICLES: HelpArticle[] = [
       {
         heading: 'When to see a doctor or physio',
         paragraphs: [
-          'See a health professional if you have severe pain, swelling or bruising, cannot put any weight on the area, or the pain has not settled after a few days.',
-          'Also check in if a minor strain is getting worse or not improving with self-care. Most mild sprains and strains improve within about two weeks, but severe ones can take months.',
-          'Soreness lasting more than a week, or dark urine after a hard session, is not normal training soreness and needs checking.',
+          'See a health professional if you have severe pain, swelling or bruising, can’t put any weight on the area, or the pain hasn’t settled after a few days.',
+          'Also get it checked if a minor strain is getting worse or not improving with self-care. Most mild sprains and strains get better within about two weeks. Severe ones can take months.',
+          'Soreness that lasts more than a week, or dark urine after a hard session, is not normal training soreness. Get it checked.',
         ],
       },
       {
         heading: 'Coming back after a niggle',
         paragraphs: [
-          'In the first couple of days, protect the area, rest it, and use ice and gentle compression if it is swollen. Once the pain allows, start moving it gently so it does not stiffen up.',
-          'When you return, start lighter than before, around half your usual effort, and build up slowly. One NHS service suggests adding no more than about 10 percent a week.',
-          'Mild discomfort that goes away after training is usually fine. If pain gets sharper or worse, stop and step back. Your journal is a good place to note what you did and how it felt the next day.',
+          'In the first couple of days, protect the area and rest it. Use ice and gentle compression if it is swollen. Once the pain allows, start moving it gently so it doesn’t stiffen up.',
+          'When you return, start lighter than before, at around half your usual effort, and build up slowly. One NHS service suggests adding no more than about 10% a week.',
+          'Mild discomfort that goes away after training is usually fine. If pain gets sharper or worse, stop and step back. Use your journal to note what you did and how it felt the next day.',
         ],
       },
     ],
@@ -212,37 +212,37 @@ export const HEALTH_ARTICLES: HelpArticle[] = [
     slug: 'strength-training-for-women',
     category: 'health',
     title: 'Strength training for women: what the evidence says',
-    summary: 'Lifting builds strength, supports bone and long-term health, and women respond to it much like men do.',
+    summary: 'Women respond to lifting much like men do. It builds strength and supports your bones and long-term health.',
     isMentalHealth: false,
     sections: [
       {
-        heading: 'The "bulky" worry',
+        heading: 'Will lifting make me bulky?',
         paragraphs: [
-          'A review of studies that gave men and women the same programme found similar relative gains in muscle size and leg strength. Women actually gained more upper-body strength relative to where they started.',
+          'A review of studies that gave men and women the same programme found similar relative gains in muscle size and leg strength. Women gained more upper-body strength relative to where they started.',
           'So women respond well to lifting. Muscle builds slowly for everyone, and you choose how you train, so you decide where it goes.',
         ],
       },
       {
         heading: 'Benefits beyond the mirror',
         paragraphs: [
-          'The WHO recommends regular muscle-strengthening activity for adults of every age. Across large population studies, people who did strength work had a 10 to 17 percent lower risk of early death, heart disease, cancer and type 2 diabetes.',
-          'Those studies show a link, not proof of cause, and the biggest benefit showed up at around 30 to 60 minutes a week. That’s two short sessions.',
-          'Bone matters too. In a trial of women past menopause with low bone density, eight months of supervised heavy lifting and jumping work twice a week improved bone density at the spine and hip compared with light home exercise.',
+          'The WHO recommends regular muscle-strengthening activity for adults of every age. In large population studies, people who did strength work had a 10 to 17% lower risk of early death, heart disease, cancer and type 2 diabetes.',
+          'Those studies show a link, not proof of cause. The biggest benefit showed up at around 30 to 60 minutes a week. That’s two short sessions.',
+          'Bone matters too. One trial looked at women past menopause with low bone density. Eight months of supervised heavy lifting and jumping, twice a week, improved bone density at the spine and hip compared with light home exercise.',
         ],
       },
       {
         heading: 'Your programme doesn’t need to be different',
         paragraphs: [
-          'The basics are the same for everyone: lift with good form, add weight or reps over time, and train each muscle group regularly. A general strength template works fine.',
-          'What about your cycle? A large review found performance may dip slightly in the first days of a period, but the effect was trivial and the studies were mostly low quality. Another expert review concluded there isn’t enough evidence that cycle phase meaningfully changes strength or muscle gains.',
+          'The basics are the same for everyone. Lift with good form, add weight or reps over time and train each muscle group regularly. A general strength template works fine.',
+          'What about your cycle? A large review found performance may dip slightly in the first days of a period. The effect was trivial and the studies were mostly low quality. Another expert review found too little evidence that cycle phase changes strength or muscle gains in any meaningful way.',
           'The honest answer is that it varies from person to person. Train as normal, go lighter on days you feel rough, and use your journal to spot your own patterns.',
         ],
       },
       {
         heading: 'Pregnancy and after',
         paragraphs: [
-          'Health services encourage staying active in pregnancy, and you can often keep doing training you already do. New exercise should start gently.',
-          'Every pregnancy is different, so talk to your midwife or doctor about what’s right for you, especially if you have a health condition. The same goes for returning to lifting after giving birth.',
+          'Health services encourage staying active in pregnancy, and you can often keep doing the training you already do. Start any new exercise gently.',
+          'Every pregnancy is different. Talk to your midwife or doctor about what’s right for you, especially if you have a health condition. The same goes for returning to lifting after giving birth.',
         ],
       },
     ],
@@ -266,31 +266,32 @@ export const HEALTH_ARTICLES: HelpArticle[] = [
       {
         heading: 'What creatine does',
         paragraphs: [
-          'Creatine helps your muscles refill their fast energy supply during short, hard efforts like a heavy set. Your body makes some, and meat and fish add more, but a normal diet leaves your muscle stores only about 60–80% full.',
-          'A 2022 review of 35 trials found that creatine plus strength training added about 1.1 kg more lean mass than training alone, at any age. Lean mass includes the extra water creatine pulls into muscle, so not all of that is new muscle tissue.',
-          'Strength gains are smaller but real. A review of 53 studies found a small boost in upper-body strength, such as the bench press. The results look weaker in women: in the 2022 review, men gained about 1.5 kg more lean mass with creatine, while the gain in women was small and not statistically clear.',
+          'Creatine helps your muscles refill their fast energy supply during short, hard efforts like a heavy set. Your body makes some, and meat and fish add more. A normal diet still leaves your muscle stores only about 60 to 80% full.',
+          'A 2022 review of 35 trials found that creatine plus strength training added about 1.1 kg more lean mass than training alone, at any age. Lean mass includes the extra water creatine pulls into muscle, so not all of it is new muscle.',
+          'Strength gains are smaller but real. A review of 53 studies found a small gain in upper-body strength, such as the bench press.',
+          'The results look weaker in women. In the 2022 review, men gained about 1.5 kg more lean mass with creatine. In women the gain was small and not statistically clear.',
         ],
       },
       {
         heading: 'How much to take',
         paragraphs: [
-          'You don’t need to load. Taking 3–5 g of creatine monohydrate a day fills your muscles in about four weeks.',
-          'Loading means about 20 g a day, split into four 5 g doses, for 5–7 days, then 3–5 g a day after that. It works faster, but it often adds 1–3 kg of mostly water weight, and doses above 10 g at once can upset your stomach.',
+          'You don’t need to load. Take 3 to 5 g of creatine monohydrate a day and your muscles fill up in about four weeks.',
+          'Loading means about 20 g a day, split into four 5 g doses, for 5 to 7 days. After that you take 3 to 5 g a day. It works faster, but it often adds 1 to 3 kg, mostly water. More than 10 g at once can upset your stomach.',
         ],
       },
       {
         heading: 'Is it safe?',
         paragraphs: [
           'In healthy people, studies using up to 30 g a day for as long as five years found creatine safe and well tolerated. The only side effect reported consistently is weight gain.',
-          'At normal doses, research has not shown kidney damage in healthy people. Creatine can raise creatinine on a blood test, which is used to check kidney function, so tell your doctor you take it.',
-          'The hair-loss worry comes from one small 2009 study of 20 rugby players, where the hormone DHT rose. That study never measured hair. A 2025 trial that did measure hair found no change in DHT or hair after 12 weeks, although it was small and only tested young men.',
+          'At normal doses, research has not shown kidney damage in healthy people. Creatine can raise creatinine on a blood test, which doctors use to check kidney function. Tell your doctor you take it.',
+          'The hair-loss worry comes from one small 2009 study of 20 rugby players, where the hormone DHT rose. That study never measured hair. A 2025 trial that did measure hair found no change in DHT or hair after 12 weeks. It was small and only tested young men.',
         ],
       },
       {
-        heading: 'Practical takeaways',
+        heading: 'Should you take it?',
         paragraphs: [
-          'Creatine is most useful if you lift or do short, hard efforts. Older adults may benefit too, but only alongside strength training; creatine on its own does little.',
-          'Take 3–5 g a day and skip loading unless you want faster results. Talk to your doctor first if you have kidney disease or another medical condition, are pregnant, or take medication.',
+          'Creatine is most useful if you lift or do short, hard efforts. Older adults may benefit too, but only alongside strength training. Creatine on its own does little.',
+          'Take 3 to 5 g a day and skip loading unless you want faster results. Talk to your doctor first if you have kidney disease or another medical condition, are pregnant or take medication.',
         ],
       },
     ],
@@ -307,37 +308,38 @@ export const HEALTH_ARTICLES: HelpArticle[] = [
     slug: 'caffeine-before-training',
     category: 'health',
     title: 'Caffeine before training: how much actually helps',
-    summary: 'Caffeine gives a small boost to strength and endurance. Here’s a sensible dose and how to protect your sleep.',
+    summary: 'Caffeine gives a small lift to strength and endurance. Here’s a sensible dose and how to protect your sleep.',
     isMentalHealth: false,
     sections: [
       {
         heading: 'Does it help?',
         paragraphs: [
-          'In many, but not all, studies caffeine improves performance, including muscular endurance, strength, sprinting and jumping. The clearest benefit is for endurance exercise, and it seems to work for both trained and untrained people.',
-          'For lifting, the effect is small. A review of 10 strength studies found caffeine slightly raised one-rep max strength, with a clear effect for the upper body but not for the legs.',
+          'In many studies, though not all, caffeine improves performance. That includes muscular endurance, strength, sprinting and jumping. The clearest benefit is for endurance exercise, and it seems to work for trained and untrained people.',
+          'For lifting, the effect is small. A review of 10 strength studies found caffeine slightly raised one-rep max strength. The effect was clear for the upper body but not for the legs.',
         ],
       },
       {
         heading: 'How much and when',
         paragraphs: [
-          'Studies consistently show benefits at 3–6 mg per kg of bodyweight, usually taken about 60 minutes before exercise. Doses as low as 2 mg per kg may work, while very high doses around 9 mg per kg bring more side effects without a clear extra benefit.',
-          'For someone who weighs 70 kg, 3 mg per kg is about 210 mg. European food safety experts say single doses up to about 200 mg, or roughly 3 mg per kg, are not a safety concern for healthy adults, even within two hours of hard exercise. So start at the low end.',
-          'Whether regular coffee drinkers get less of a boost is not settled. One study found the effect faded after four weeks of daily caffeine, while other studies still saw benefits in habitual users.',
+          'Studies consistently show benefits at 3 to 6 mg per kg of bodyweight, usually taken about 60 minutes before exercise. Doses as low as 2 mg per kg may work. Very high doses, around 9 mg per kg, bring more side effects without a clear extra benefit.',
+          'If you weigh 70 kg, 3 mg per kg is about 210 mg. European food safety experts say single doses up to about 200 mg, or roughly 3 mg per kg, are not a safety concern for healthy adults, even within two hours of hard exercise. So start at the low end.',
+          'It is not settled whether regular coffee drinkers get less of an effect. One study found the effect faded after four weeks of daily caffeine. Other studies still saw benefits in habitual users.',
         ],
       },
       {
         heading: 'Side effects and sleep',
         paragraphs: [
-          'Common side effects include a racing heart or palpitations, anxiety, headaches and poor sleep. How you react depends partly on your genes, so some people feel jittery on much less.',
-          'Caffeine can hurt sleep long after you drink it. In one study, 400 mg taken six hours before bed still cut sleep noticeably, and European food safety experts note that even 100 mg close to bedtime may affect sleep in some adults.',
-          'Both the European Food Safety Authority and the US FDA consider up to 400 mg a day fine for most healthy adults, which the FDA says is about two to three 12-ounce cups of coffee. If you’re pregnant, EFSA’s limit is 200 mg a day; pure caffeine powders are risky, as around 1,200 mg taken quickly can cause seizures.',
+          'Common side effects are a racing heart or palpitations, anxiety, headaches and poor sleep. How you react depends partly on your genes, so some people feel jittery on much less.',
+          'Caffeine can hurt sleep long after you drink it. In one study, 400 mg taken six hours before bed still cut sleep noticeably. European food safety experts note that even 100 mg close to bedtime may affect sleep in some adults.',
+          'The European Food Safety Authority and the US FDA both consider up to 400 mg a day fine for most healthy adults. The FDA says that is about two to three 12-ounce cups of coffee.',
+          'If you’re pregnant, EFSA’s limit is 200 mg a day. Pure caffeine powders are risky: around 1,200 mg taken quickly can cause seizures.',
         ],
       },
       {
-        heading: 'Practical takeaways',
+        heading: 'How to try it',
         paragraphs: [
-          'If you want to try it, start with about 2–3 mg per kg roughly an hour before training, and see how you feel. Keep your total under 400 mg a day, and skip pre-workout caffeine if you train in the evening.',
-          'Talk to your doctor before using caffeine for training if you have a heart condition or another medical condition, are pregnant, or take medication.',
+          'Start with about 2 to 3 mg per kg roughly an hour before training, and see how you feel. Keep your total under 400 mg a day. Skip pre-workout caffeine if you train in the evening.',
+          'Talk to your doctor before using caffeine for training if you have a heart condition or another medical condition, are pregnant or take medication.',
         ],
       },
     ],
@@ -360,30 +362,31 @@ export const HEALTH_ARTICLES: HelpArticle[] = [
       {
         heading: 'How much to drink each day',
         paragraphs: [
-          'The NHS suggests about 6 to 8 cups or glasses of fluid a day, but calls this only a guide. Water, lower-fat milk, and tea and coffee all count, and food gives you some fluid too.',
-          'You’ll need more in hot weather, during long periods of activity, when you’re ill, or if you’re pregnant or breastfeeding. A simple check is your pee: pale yellow usually means you’re drinking enough.',
+          'The NHS suggests about 6 to 8 cups or glasses of fluid a day, but calls this only a guide. Water, lower-fat milk, tea and coffee all count. Food gives you some fluid too.',
+          'You need more in hot weather, during long periods of activity, when you’re ill, or if you’re pregnant or breastfeeding. A simple check is your pee: pale yellow usually means you’re drinking enough.',
         ],
       },
       {
         heading: 'Signs you’re low on fluid',
         paragraphs: [
           'Common signs are thirst, a dry mouth, headache, feeling dizzy or tired, and dark, strong-smelling pee or peeing less than usual.',
-          'Sip fluids and you should feel better. Get medical help if you stay dizzy when you stand up, your heart is racing, or you feel confused.',
+          'Sip fluids and you should feel better. Get medical help if you stay dizzy when you stand up, your heart is racing or you feel confused.',
         ],
       },
       {
         heading: 'Drinking around workouts',
         paragraphs: [
-          'Try to start your workout already well hydrated. During exercise, the usual goal is to avoid losing more than about 2% of your bodyweight in sweat, because bigger losses can hurt endurance, especially in the heat. For someone who weighs 70 kg, 2% is 1.4 kg.',
-          'Sweat rates vary a lot, roughly 0.5–1.9 litres an hour, so there’s no single right amount. Weigh yourself before and after a typical session, adjusting for what you drank; the difference is roughly what you lost in sweat.',
-          'Thirst is not a very precise guide during exercise, but don’t force down far more than you sweat out. Drinking too much can dilute the sodium in your blood, a rare but serious condition called hyponatremia.',
+          'Start your workout well hydrated. During exercise, the usual goal is to lose no more than about 2% of your bodyweight in sweat. Bigger losses can hurt endurance, especially in the heat. If you weigh 70 kg, 2% is 1.4 kg.',
+          'Sweat rates vary a lot, roughly 0.5 to 1.9 litres an hour, so there is no single right amount. Weigh yourself before and after a typical session and adjust for what you drank. The difference is roughly what you lost in sweat.',
+          'Thirst is not a very precise guide during exercise, but don’t force down far more than you sweat out. Drinking too much can dilute the sodium in your blood. This is called hyponatremia. It is rare but serious.',
         ],
       },
       {
-        heading: 'Electrolytes and takeaways',
+        heading: 'Electrolytes and what to do',
         paragraphs: [
-          'Sports drinks with electrolytes and carbohydrate can beat plain water in some situations, such as long or very sweaty sessions. Because people differ in how much salt they lose in sweat, a personal plan works better than a fixed rule.',
-          'Drink regularly through the day, keep your pee pale, and bring water to the gym. If you lose a lot of weight in sweat during sessions, drink more and consider electrolytes; if you’ve been sick with vomiting or diarrhoea, ask a pharmacist about oral rehydration solutions.',
+          'Sports drinks with electrolytes and carbohydrate can beat plain water in some situations, such as long or very sweaty sessions. People lose different amounts of salt in sweat, so a personal plan works better than a fixed rule.',
+          'Drink regularly through the day, keep your pee pale and bring water to the gym. If you lose a lot of weight in sweat during sessions, drink more and consider electrolytes.',
+          'If you’ve been sick with vomiting or diarrhoea, ask a pharmacist about oral rehydration solutions.',
         ],
       },
     ],
@@ -404,29 +407,29 @@ export const HEALTH_ARTICLES: HelpArticle[] = [
       {
         heading: 'Keep the deficit modest',
         paragraphs: [
-          'To lose fat you need to eat less than you burn, but a big gap makes muscle harder to keep. A 2022 review found that a deficit of around 500 kcal a day was enough to stop lean mass gains, and advised staying below that if you want to protect muscle.',
-          'Aim to lose about 0.5–1% of your bodyweight a week. For someone who weighs 80 kg, that’s roughly 0.4–0.8 kg a week.',
-          'Slower can be better. In a study of elite athletes, those losing about 0.7% a week gained lean mass while dieting, while those losing weight faster did not.',
+          'To lose fat you need to eat less than you burn, but a big gap makes muscle harder to keep. A 2022 review found that a deficit of around 500 kcal a day was enough to stop lean mass gains. It advised staying below that if you want to protect muscle.',
+          'Aim to lose about 0.5 to 1% of your bodyweight a week. If you weigh 80 kg, that’s roughly 0.4 to 0.8 kg a week.',
+          'Slower can be better. In a study of elite athletes, those losing about 0.7% a week gained lean mass while dieting. Those who lost weight faster did not.',
         ],
       },
       {
         heading: 'Keep lifting',
         paragraphs: [
-          'Strength training gives your body a reason to keep its muscle while you diet. In older adults with obesity, adding strength training to a diet prevented about 93% of the muscle loss seen with dieting alone, with similar fat loss; that review included only six trials.',
-          'Your strength can hold up too. The same 2022 review found strength gains were similar with or without a calorie deficit, even when lean mass gains were smaller.',
+          'Strength training gives your body a reason to keep its muscle while you diet. In older adults with obesity, adding strength training to a diet prevented about 93% of the muscle loss seen with dieting alone, with similar fat loss. That review included only six trials.',
+          'Your strength can hold up too. The same 2022 review found similar strength gains with or without a calorie deficit, even when lean mass gains were smaller.',
         ],
       },
       {
         heading: 'Eat more protein',
         paragraphs: [
-          'For building muscle, gains level off at about 1.6 g of protein per kg of bodyweight a day, but the upper range reaches about 2.2 g. Protein needs seem to rise when you eat less, so in a deficit aim toward that top end; for a 75 kg person, that’s about 165 g.',
-          'In one trial of young men on a steep 40% deficit with hard training, eating 2.4 g per kg instead of 1.2 g led to about 1.2 kg more lean mass and more fat loss over four weeks.',
+          'For building muscle, gains level off at about 1.6 g of protein per kg of bodyweight a day, but the upper range reaches about 2.2 g. You seem to need more protein when you eat less, so in a deficit aim toward the top end. If you weigh 75 kg, that’s about 165 g.',
+          'One trial put young men on a steep 40% deficit with hard training. Those who ate 2.4 g per kg instead of 1.2 g gained about 1.2 kg more lean mass and lost more fat over four weeks.',
         ],
       },
       {
-        heading: 'Practical takeaways',
+        heading: 'Putting it together',
         paragraphs: [
-          'Eat about 500 kcal a day or less below your needs, and aim to lose 0.5–1% of your bodyweight a week. Keep your usual strength training, and push protein toward 2.2 g per kg. If your lifts drop sharply, slow down the rate of loss.',
+          'Eat about 500 kcal a day or less below your needs, and aim to lose 0.5 to 1% of your bodyweight a week. Keep your usual strength training and push protein toward 2.2 g per kg. If your lifts drop sharply, slow down.',
           'If you have a medical condition, are pregnant, or take medication that affects appetite or blood sugar, talk to your doctor before dieting.',
         ],
       },
@@ -445,36 +448,37 @@ export const HEALTH_ARTICLES: HelpArticle[] = [
     slug: 'strength-training-older-adults',
     category: 'health',
     title: 'Strength training as you get older',
-    summary: 'It’s never too late to get stronger. How lifting helps older adults stay strong, steady and independent.',
+    summary: 'It’s never too late to get stronger. Lifting helps older adults stay strong, steady and independent.',
     isMentalHealth: false,
     sections: [
       {
         heading: 'What happens to muscle with age',
         paragraphs: [
-          'Sarcopenia is the gradual loss of muscle strength and mass that is common in older age, though it can start earlier. Experts now treat low strength as its key sign.',
-          'Long-term studies of people around 75 show muscle mass falling by roughly 0.6–1% a year, while strength drops faster, about 2.5–4% a year. Losing strength is more closely tied to disability and early death than losing muscle size.',
+          'Sarcopenia is the gradual loss of muscle strength and mass. It is common in older age, but it can start earlier. Experts now treat low strength as its main sign.',
+          'Long-term studies of people around 75 show muscle mass falling by roughly 0.6 to 1% a year. Strength drops faster, by about 2.5 to 4% a year. Losing strength is more closely tied to disability and early death than losing muscle size.',
         ],
       },
       {
         heading: 'What strength training does',
         paragraphs: [
-          'Lifting works at any age. A review of 49 studies in adults over 50 found an average gain of about 1.1 kg of lean mass, with bigger gains from higher training volumes.',
-          'In a classic small study, ten frail nursing-home residents around 90 years old did eight weeks of heavy strength training. The nine who finished more than doubled their leg strength on average, and their walking improved.',
-          'Exercise also helps prevent falls. A large Cochrane review found exercise programmes cut the rate of falls by about 23%, and those mixing balance and strength work probably cut them by about a third; strength training alone has less certain evidence.',
+          'Lifting works at any age. A review of 49 studies in adults over 50 found an average gain of about 1.1 kg of lean mass. Higher training volumes gave bigger gains.',
+          'In a classic small study, ten frail nursing-home residents around 90 years old did eight weeks of heavy strength training. The nine who finished more than doubled their leg strength on average, and they walked better.',
+          'Exercise also helps prevent falls. A large Cochrane review found exercise programmes cut the rate of falls by about 23%. Programmes that mix balance and strength work probably cut them by about a third. The evidence for strength training alone is less certain.',
         ],
       },
       {
-        heading: 'How much and how to start safely',
+        heading: 'How much, and how to start safely',
         paragraphs: [
           'The WHO advises muscle-strengthening work on at least 2 days a week for adults. For older adults, it adds varied activity that mixes balance and strength on 3 or more days a week to help prevent falls.',
-          'Start where you are and progress slowly; any activity is better than none. In falls-prevention trials, side effects were mostly minor aches and strains. Talk to a doctor before starting if you haven’t exercised for a while or have a medical condition.',
+          'Start where you are and progress slowly. Any activity is better than none. In falls-prevention trials, side effects were mostly minor aches and strains.',
+          'Talk to a doctor before you start if you haven’t exercised for a while or have a medical condition.',
         ],
       },
       {
-        heading: 'Practical takeaways',
+        heading: 'Where to start',
         paragraphs: [
           'Train the major muscle groups at least twice a week, and add balance work like standing on one leg or tai chi. Squats to a chair, step-ups, rows and wall push-ups are easy places to start.',
-          'If you’re helping a parent or older relative, start light, focus on good form, and celebrate small gains. Getting stronger is possible even in your 90s.',
+          'If you’re helping a parent or older relative, start light, focus on good form and celebrate small gains. Getting stronger is possible even in your 90s.',
         ],
       },
     ],
