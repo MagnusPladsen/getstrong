@@ -2,6 +2,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { Minus, Plus, X } from 'lucide-react'
 import { useState } from 'react'
 import { db } from '@/db/db'
+import { intlLocale, t } from '@/i18n/translate'
 import type { WeightUnit } from '@/lib/units'
 import { getSetting, setSetting } from '@/settings/settings-repo'
 import { BARS, calculatePlates, PLATES, WEIGHT_STEP } from './plates'
@@ -25,7 +26,7 @@ function plateStyle(plate: number, unit: WeightUnit) {
 }
 
 function formatNumber(value: number): string {
-  return new Intl.NumberFormat(undefined, { maximumFractionDigits: 2 }).format(value)
+  return new Intl.NumberFormat(intlLocale(), { maximumFractionDigits: 2 }).format(value)
 }
 
 function BarDiagram({ perSide, unit }: { perSide: number[]; unit: WeightUnit }) {
@@ -77,11 +78,11 @@ export default function PlateSheet({ initialWeight, unit, onClose }: PlateSheetP
       >
         <header className="flex items-center justify-between">
           <h2 id="plates-title" className="text-xl font-bold">
-            Plates
+            {t('plates.title')}
           </h2>
           <button
             type="button"
-            aria-label="Close"
+            aria-label={t('plates.close')}
             onClick={onClose}
             className="flex size-11 items-center justify-center rounded-full"
           >
@@ -91,7 +92,7 @@ export default function PlateSheet({ initialWeight, unit, onClose }: PlateSheetP
         <div className="flex items-center justify-between gap-2">
           <button
             type="button"
-            aria-label="Less weight"
+            aria-label={t('plates.less')}
             onClick={() => setTarget((value) => Math.max(bar, value - step))}
             className="flex size-12 items-center justify-center rounded-full bg-muted"
           >
@@ -102,7 +103,7 @@ export default function PlateSheet({ initialWeight, unit, onClose }: PlateSheetP
           </p>
           <button
             type="button"
-            aria-label="More weight"
+            aria-label={t('plates.more')}
             onClick={() => setTarget((value) => value + step)}
             className="flex size-12 items-center justify-center rounded-full bg-muted"
           >
@@ -111,15 +112,15 @@ export default function PlateSheet({ initialWeight, unit, onClose }: PlateSheetP
         </div>
         <BarDiagram perSide={load.perSide} unit={unit} />
         <p className="text-center font-medium">
-          {load.perSide.length === 0 ? 'Empty bar' : `Each side: ${load.perSide.map(formatNumber).join(' + ')} ${unit}`}
+          {load.perSide.length === 0 ? t('plates.emptyBar') : t('plates.eachSide', { plates: load.perSide.map(formatNumber).join(' + '), unit })}
         </p>
         {load.remainder !== 0 && (
           <p className="text-center text-sm text-muted-foreground">
-            Closest you can load is {formatNumber(load.loadedWeight)} {unit}
+            {t('plates.closest', { weight: formatNumber(load.loadedWeight), unit })}
           </p>
         )}
         <fieldset className="flex flex-col gap-2">
-          <legend className="mb-2 text-sm text-muted-foreground">Bar</legend>
+          <legend className="mb-2 text-sm text-muted-foreground">{t('plates.bar')}</legend>
           <div className="grid grid-cols-3 gap-2">
             {BARS[unit].map((weight) => (
               <button
@@ -129,7 +130,7 @@ export default function PlateSheet({ initialWeight, unit, onClose }: PlateSheetP
                 onClick={() => selectBar(weight)}
                 className={`min-h-11 rounded-lg border font-medium ${weight === bar ? 'border-primary text-primary' : 'border-border'}`}
               >
-                {weight} {unit}
+                {formatNumber(weight)} {unit}
               </button>
             ))}
           </div>

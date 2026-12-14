@@ -5,6 +5,7 @@ import { useEffect, useId, useState } from 'react'
 import { OverflowMenu } from '@/components/OverflowMenu'
 import { db } from '@/db/db'
 import type { Exercise, SessionExercise, SetEntry, SetType } from '@/db/types'
+import { t } from '@/i18n/translate'
 import { kgToDisplay, type WeightUnit } from '@/lib/units'
 import { ExerciseRestSelect } from '@/rest-timer/ExerciseRestSelect'
 import PlateSheet from '@/plates/PlateSheet'
@@ -54,7 +55,7 @@ interface ExerciseCardProps {
 function StickyNoteBanner({ text }: { text: string }) {
   return (
     <p className="flex items-start gap-2 rounded-lg bg-muted px-3 py-2 text-sm">
-      <Pin aria-label="Sticky note" className="mt-0.5 size-4 shrink-0 text-primary" />
+      <Pin aria-label={t('session.exerciseCard.stickyNote')} className="mt-0.5 size-4 shrink-0 text-primary" />
       <span className="whitespace-pre-wrap">{text}</span>
     </p>
   )
@@ -74,8 +75,8 @@ function ExerciseNoteField({ sessionExercise, exerciseName }: ExerciseNoteFieldP
 
   return (
     <textarea
-      aria-label={`${exerciseName} note`}
-      placeholder="Note for this workout"
+      aria-label={t('session.exerciseCard.noteLabel', { name: exerciseName })}
+      placeholder={t('session.exerciseCard.notePlaceholder')}
       value={draft}
       rows={2}
       autoFocus={sessionExercise.note === ''}
@@ -106,9 +107,9 @@ function findPlateWeightKg(sets: SetEntry[]): number {
 
 async function confirmRemoveExercise(exercise: Exercise, sessionExerciseId: string) {
   const isConfirmed = await confirmAction({
-    title: `Remove ${exercise.name}?`,
-    message: 'Its sets in this workout are removed too.',
-    confirmLabel: 'Remove exercise',
+    title: t('session.removeExerciseDialog.title', { name: exercise.name }),
+    message: t('session.removeExerciseDialog.message'),
+    confirmLabel: t('session.removeExerciseDialog.confirm'),
   })
   if (isConfirmed) await removeExerciseFromSession(db, sessionExerciseId)
 }
@@ -185,7 +186,7 @@ export default function ExerciseCard({
           {hasPlates && (
             <button
               type="button"
-              aria-label={`Plates for ${exercise.name}`}
+              aria-label={t('session.exerciseCard.plates', { name: exercise.name })}
               onClick={() => setIsPlateSheetOpen(true)}
               className="flex size-11 items-center justify-center rounded-full text-muted-foreground"
             >
@@ -193,19 +194,19 @@ export default function ExerciseCard({
             </button>
           )}
           <OverflowMenu
-            label={`${exercise.name} options`}
+            label={t('session.exerciseMenu.label', { name: exercise.name })}
             items={[
-              { label: 'Move up', onSelect: () => void moveExercise(db, sessionExercise.id, 'up') },
-              { label: 'Move down', onSelect: () => void moveExercise(db, sessionExercise.id, 'down') },
-              { label: 'Edit note', onSelect: () => setIsEditingNote(true) },
+              { label: t('session.exerciseMenu.moveUp'), onSelect: () => void moveExercise(db, sessionExercise.id, 'up') },
+              { label: t('session.exerciseMenu.moveDown'), onSelect: () => void moveExercise(db, sessionExercise.id, 'down') },
+              { label: t('session.exerciseMenu.editNote'), onSelect: () => setIsEditingNote(true) },
               ...(canLinkNext
-                ? [{ label: 'Superset with next', onSelect: () => void linkSupersetWithNext(db, sessionExercise.id) }]
+                ? [{ label: t('session.exerciseMenu.supersetWithNext'), onSelect: () => void linkSupersetWithNext(db, sessionExercise.id) }]
                 : []),
               ...(supersetLabel
-                ? [{ label: 'Remove from superset', onSelect: () => void leaveSuperset(db, sessionExercise.id) }]
+                ? [{ label: t('session.exerciseMenu.leaveSuperset'), onSelect: () => void leaveSuperset(db, sessionExercise.id) }]
                 : []),
-              ...(onReplace ? [{ label: 'Replace exercise', onSelect: onReplace }] : []),
-              { label: 'Remove exercise', onSelect: () => void confirmRemoveExercise(exercise, sessionExercise.id) },
+              ...(onReplace ? [{ label: t('session.exerciseMenu.replace'), onSelect: onReplace }] : []),
+              { label: t('session.exerciseMenu.remove'), onSelect: () => void confirmRemoveExercise(exercise, sessionExercise.id) },
             ]}
           />
         </div>
@@ -223,7 +224,7 @@ export default function ExerciseCard({
       )}
       {isNoteVisible && <ExerciseNoteField sessionExercise={sessionExercise} exerciseName={exercise.name} />}
       <table className="w-full table-fixed border-collapse">
-        <caption id={captionId} className="sr-only">{exercise.name} sets</caption>
+        <caption id={captionId} className="sr-only">{t('session.exerciseCard.setsCaption', { name: exercise.name })}</caption>
         <SetTableHeader setType={exercise.setType} unit={unit} showRpe={showRpe} />
         <tbody>
           {sets.map((set, index) => (
@@ -248,7 +249,7 @@ export default function ExerciseCard({
       </table>
       {removedSet && (
         <div role="status" className="flex min-h-11 items-center justify-between rounded-lg bg-muted px-3 text-sm">
-          Set {removedSet.order + 1} removed
+          {t('session.exerciseCard.setRemoved', { number: removedSet.order + 1 })}
           <button
             type="button"
             onClick={() => {
@@ -257,7 +258,7 @@ export default function ExerciseCard({
             }}
             className="min-h-11 px-2 font-semibold text-primary"
           >
-            Undo
+            {t('session.exerciseCard.undo')}
           </button>
         </div>
       )}
@@ -270,7 +271,7 @@ export default function ExerciseCard({
         className="flex min-h-11 items-center justify-center gap-2 rounded-lg bg-muted font-medium"
       >
         <Plus aria-hidden="true" className="size-4" />
-        Add set
+        {t('session.exerciseCard.addSet')}
       </button>
     </section>
   )

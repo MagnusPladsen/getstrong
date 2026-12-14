@@ -1,4 +1,5 @@
 import { JOG_WARMUP_SECONDS } from '@/exercises/default-templates'
+import { t } from '@/i18n/translate'
 
 const OPTION_CLASS = 'flex min-h-14 w-full flex-col justify-center rounded-xl border border-border bg-card px-4 py-2 text-left'
 
@@ -24,18 +25,18 @@ export default function WarmupDialog({ onJog, onOtherCardio, onSkip, onCancel }:
         className="flex w-full max-w-md flex-col gap-3 rounded-2xl border border-border bg-background p-4 pb-[calc(1rem+env(safe-area-inset-bottom))]"
       >
         <h2 id="warmup-title" className="text-xl font-bold">
-          How do you want to warm up?
+          {t('session.warmup.title')}
         </h2>
         <button type="button" onClick={onJog} className={`${OPTION_CLASS} border-primary`}>
-          <span className="font-medium">{JOG_WARMUP_SECONDS / 60} min jog</span>
-          <span className="text-sm text-primary">Recommended</span>
+          <span className="font-medium">{t('session.warmup.jog', { minutes: JOG_WARMUP_SECONDS / 60 })}</span>
+          <span className="text-sm text-primary">{t('session.warmup.recommended')}</span>
         </button>
         <button type="button" onClick={onOtherCardio} className={OPTION_CLASS}>
-          <span className="font-medium">Other cardio</span>
-          <span className="text-sm text-muted-foreground">Bike, rower, stairs and more</span>
+          <span className="font-medium">{t('session.warmup.otherCardio')}</span>
+          <span className="text-sm text-muted-foreground">{t('session.warmup.otherCardioHint')}</span>
         </button>
         <button type="button" onClick={onSkip} className="min-h-11 text-sm text-muted-foreground underline">
-          Skip warm-up
+          {t('session.warmup.skip')}
         </button>
       </div>
     </div>

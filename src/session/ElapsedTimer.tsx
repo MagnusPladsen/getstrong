@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { t } from '@/i18n/translate'
 import { formatElapsed } from '@/lib/parse-number'
 
 const TICK_MS = 1000
@@ -18,7 +19,7 @@ export default function ElapsedTimer({ startedAt, className = 'font-display text
 
   return (
     <time
-      aria-label="Elapsed time"
+      aria-label={t('session.elapsed')}
       dateTime={`PT${Math.max(0, Math.floor((now - startedAt) / 1000))}S`}
       className={className}
     >

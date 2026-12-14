@@ -7,6 +7,7 @@ import { useEffect, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router'
 import { db } from '@/db/db'
 import type { Exercise, SetEntry } from '@/db/types'
+import { intlLocale, t } from '@/i18n/translate'
 import { kgToDisplay, type WeightUnit } from '@/lib/units'
 import { getDefaultRest, getExerciseRests, REST_OFF } from '@/rest-timer/rest-options'
 import { useRestTimerControls } from '@/rest-timer/rest-timer-context'
@@ -75,16 +76,16 @@ async function loadActiveWorkout(): Promise<ActiveWorkout | null> {
 }
 
 function formatSessionDate(timestamp: number): string {
-  return new Date(timestamp).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })
+  return new Date(timestamp).toLocaleDateString(intlLocale(), { weekday: 'long', day: 'numeric', month: 'long' })
 }
 
 function WorkoutSummary({ startedAt, volumeKg, unit }: { startedAt: number; volumeKg: number; unit: WeightUnit }) {
-  const volume = Math.round(kgToDisplay(volumeKg, unit)).toLocaleString('en-US')
+  const volume = Math.round(kgToDisplay(volumeKg, unit)).toLocaleString(intlLocale())
   return (
-    <section aria-label="Workout summary" className="flex items-end justify-between rounded-xl border border-border bg-card p-4">
+    <section aria-label={t('session.page.summary')} className="flex items-end justify-between rounded-xl border border-border bg-card p-4">
       <ElapsedTimer startedAt={startedAt} />
       <div className="flex flex-col items-end">
-        <span className="text-xs uppercase text-muted-foreground">Volume</span>
+        <span className="text-xs uppercase text-muted-foreground">{t('session.page.volume')}</span>
         <span className="font-display text-xl font-bold tabular-nums">{`${volume} ${unit}`}</span>
       </div>
     </section>
@@ -92,9 +93,8 @@ function WorkoutSummary({ startedAt, volumeKg, unit }: { startedAt: number; volu
 }
 
 function buildFinishPrompt(droppedCount: number): string {
-  if (droppedCount === 0) return 'Finish workout?'
-  const noun = droppedCount === 1 ? 'set' : 'sets'
-  return `Finish workout? ${droppedCount} unticked ${noun} will be removed.`
+  if (droppedCount === 0) return t('session.finishDialog.title')
+  return t('session.finishDialog.titleWithDropped', { count: droppedCount })
 }
 
 function blurActiveTextField() {
@@ -150,7 +150,7 @@ function ActiveWorkoutView({ workout, onSetCompleted }: ActiveWorkoutViewProps) 
 
   async function handleFinish() {
     const droppedCount = countSetsToDrop(detail.exercises.flatMap((entry) => entry.sets))
-    const isConfirmed = await confirmAction({ title: buildFinishPrompt(droppedCount), confirmLabel: 'Finish', isDestructive: false })
+    const isConfirmed = await confirmAction({ title: buildFinishPrompt(droppedCount), confirmLabel: t('session.finishDialog.confirm'), isDestructive: false })
     if (!isConfirmed) return
     await finishSession(db, session.id)
     restTimer.skip()
@@ -160,9 +160,9 @@ function ActiveWorkoutView({ workout, onSetCompleted }: ActiveWorkoutViewProps) 
 
   async function handleDiscard() {
     const isConfirmed = await confirmAction({
-      title: 'Discard this workout?',
-      message: 'Everything you logged in it is deleted. This can’t be undone.',
-      confirmLabel: 'Discard workout',
+      title: t('session.discardDialog.title'),
+      message: t('session.discardDialog.message'),
+      confirmLabel: t('session.discardDialog.confirm'),
     })
     if (!isConfirmed) return
     restTimer.skip()
@@ -176,7 +176,12 @@ function ActiveWorkoutView({ workout, onSetCompleted }: ActiveWorkoutViewProps) 
 
   async function handleReplace(sessionExerciseId: string, exercise: Exercise, sets: SetEntry[]) {
     const hasLoggedSets = sets.some((set) => set.done)
-    if (hasLoggedSets && !(await confirmAction({ title: `Replace ${exercise.name}?`, message: 'Its logged sets will be removed.', confirmLabel: 'Replace' }))) return
+    const confirmOptions = {
+      title: t('session.replaceDialog.title', { name: exercise.name }),
+      message: t('session.replaceDialog.message'),
+      confirmLabel: t('session.replaceDialog.confirm'),
+    }
+    if (hasLoggedSets && !(await confirmAction(confirmOptions))) return
     setReplacing({ sessionExerciseId, exercise })
   }
 
@@ -191,8 +196,8 @@ function ActiveWorkoutView({ workout, onSetCompleted }: ActiveWorkoutViewProps) 
         <button
           type="button"
           onClick={handleMinimize}
-          aria-label="Minimize workout"
-          title="Minimize workout"
+          aria-label={t('session.page.minimize')}
+          title={t('session.page.minimize')}
           className="-ml-2 flex size-11 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors duration-150 hover:bg-secondary hover:text-foreground"
         >
           <ChevronDown aria-hidden="true" className="size-6" />
@@ -203,7 +208,7 @@ function ActiveWorkoutView({ workout, onSetCompleted }: ActiveWorkoutViewProps) 
           onClick={() => void handleFinish()}
           className="flex min-h-11 items-center rounded-full bg-primary px-5 font-bold text-primary-foreground"
         >
-          Finish
+          {t('session.page.finish')}
         </button>
       </div>
       <header className="-mt-2 flex flex-col">
@@ -236,16 +241,16 @@ function ActiveWorkoutView({ workout, onSetCompleted }: ActiveWorkoutViewProps) 
         className="flex min-h-12 items-center justify-center gap-2 rounded-xl border border-dashed border-primary font-medium text-primary"
       >
         <Plus aria-hidden="true" className="size-4" />
-        Add exercise
+        {t('session.page.addExercise')}
       </button>
       <SessionCommentField session={session} />
       <button type="button" onClick={() => void handleDiscard()} className="min-h-11 self-center text-sm text-muted-foreground underline">
-        Discard workout
+        {t('session.page.discard')}
       </button>
       {isPickerOpen && <ExercisePicker onPick={handlePick} onClose={() => setIsPickerOpen(false)} />}
       {replacing && (
         <ExercisePicker
-          title={`Replace ${replacing.exercise.name}`}
+          title={t('session.picker.replaceTitle', { name: replacing.exercise.name })}
           initialGroup={replacing.exercise.group}
           onPick={handleReplacePick}
           onClose={() => setReplacing(undefined)}

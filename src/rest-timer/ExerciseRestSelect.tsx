@@ -1,5 +1,6 @@
 import { Timer, TimerOff } from 'lucide-react'
 import { db } from '@/db/db'
+import { t } from '@/i18n/translate'
 import { formatDuration } from '@/lib/parse-number'
 import { cn } from '@/lib/utils'
 import { REST_OFF, REST_OPTIONS, setExerciseRest } from './rest-options'
@@ -29,15 +30,15 @@ export function ExerciseRestSelect({ exerciseId, exerciseName, customSec, defaul
       )}
     >
       {isOff ? <TimerOff aria-hidden="true" className="size-4" /> : <Timer aria-hidden="true" className="size-4" />}
-      <span aria-hidden="true">{isOff ? 'Off' : formatDuration(shownSec)}</span>
+      <span aria-hidden="true">{isOff ? t('restTimer.exerciseRest.off') : formatDuration(shownSec)}</span>
       <select
-        aria-label={`Rest after ${exerciseName}`}
+        aria-label={t('restTimer.exerciseRest.label', { name: exerciseName })}
         value={customSec ?? DEFAULT_VALUE}
         onChange={(event) => handleChange(event.target.value)}
         className="absolute inset-0 cursor-pointer opacity-0"
       >
-        <option value={DEFAULT_VALUE}>Default ({formatDuration(defaultSec)})</option>
-        <option value={REST_OFF}>No rest timer</option>
+        <option value={DEFAULT_VALUE}>{t('restTimer.exerciseRest.default', { time: formatDuration(defaultSec) })}</option>
+        <option value={REST_OFF}>{t('restTimer.exerciseRest.none')}</option>
         {REST_OPTIONS.map((option) => (
           <option key={option} value={option}>
             {formatDuration(option)}

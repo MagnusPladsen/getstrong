@@ -1,4 +1,5 @@
 import type { SessionExercise } from '@/db/types'
+import { t } from '@/i18n/translate'
 
 export function isLastInSuperset(exercises: SessionExercise[], sessionExerciseId: string): boolean {
   const current = exercises.find((row) => row.id === sessionExerciseId)
@@ -23,7 +24,7 @@ export function labelSupersets(entries: SupersetMember[]): (string | undefined)[
   return entries.map(({ supersetId }) => {
     if (!supersetId) return undefined
     if (!letters.has(supersetId)) letters.set(supersetId, String.fromCharCode(65 + letters.size))
-    return `Superset ${letters.get(supersetId)}`
+    return t('session.superset.label', { letter: letters.get(supersetId) ?? '' })
   })
 }
 
