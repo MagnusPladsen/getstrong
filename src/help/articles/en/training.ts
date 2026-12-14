@@ -5,37 +5,43 @@ export const TRAINING_ARTICLES: HelpArticle[] = [
     slug: 'your-first-8-weeks-of-lifting',
     category: 'training',
     title: 'Your first 8 weeks: what to expect',
-    summary: 'Fast early strength, some soreness, slower visible change: what really happens when you start lifting.',
+    summary: 'You get stronger fast and see change in the mirror more slowly. Here is what happens when you start lifting.',
     isMentalHealth: false,
     sections: [
       {
         heading: 'Why you get stronger so fast',
         paragraphs: [
-          'Early on, much of your strength gain comes from your nervous system learning to use the muscle you already have. A classic 8-week study found these nerve-related changes drove most of the first gains, with muscle growth taking over after about 3 to 5 weeks.',
+          'Most of your early strength comes from your nervous system learning to use the muscle you already have. A classic 8-week study found these nerve changes drove most of the first gains. Muscle growth took over after about 3 to 5 weeks.',
           'You are also learning the movements. As your technique gets smoother, your numbers can climb quickly from week to week.',
         ],
       },
       {
-        heading: 'Muscle growth starts, but slowly',
+        heading: 'When muscle growth starts',
         paragraphs: [
-          'Studies can measure bigger muscles after about 3 weeks of training. But early on, part of that increase is swelling from muscle damage, not new muscle.',
-          'In one 10-week study of untrained men, thigh muscle size was up about 3% at week 3 and about 10% by week 10. Change in the mirror tends to lag behind, so your log is a better guide.',
+          'Studies can measure bigger muscles after about 3 weeks of training. But early on, part of that is swelling from muscle damage, not new muscle.',
+          'In one 10-week study of untrained men, thigh muscle size was up about 3% at week 3 and about 10% by week 10.',
+          'Change in the mirror tends to lag behind, so your log is a better guide.',
         ],
       },
       {
         heading: 'Soreness is normal, then it fades',
         paragraphs: [
-          'Soreness after new exercises is common, especially from the lowering part of a lift. It usually peaks 2 to 3 days after the workout.',
-          'It tends to ease as your body adapts. In one study, signs of muscle damage were highest after the first session and much lower by week 3.',
-          'Light movement can ease soreness for a while. Pain that is sharp, sits in a joint, or does not fade is worth getting checked.',
+          'New exercises often make you sore, especially the lowering part of a lift. Soreness usually peaks 2 to 3 days after the workout.',
+          'It eases as your body adapts. In one study, signs of muscle damage were highest after the first session and much lower by week 3.',
+          'Light movement can ease soreness for a while. Get it checked if the pain is sharp, sits in a joint or does not fade.',
         ],
       },
       {
-        heading: 'Realistic progress and consistency',
+        heading: 'How often to train and when to add weight',
         paragraphs: [
-          'The WHO recommends that adults train all major muscle groups on 2 or more days a week. For beginners, the American College of Sports Medicine suggests 2 to 3 days a week with weights you can lift for about 8 to 12 reps.',
+          'The WHO recommends that adults train all major muscle groups on 2 or more days a week. For beginners, the American College of Sports Medicine (ACSM) suggests 2 to 3 days a week, with weights you can lift for about 8 to 12 reps.',
           'When you can do 1 to 2 reps more than your target, add a little weight. ACSM suggests steps of about 2 to 10%.',
-          'Progress varies a lot between people. In a study of 585 people training one arm for 12 weeks, strength gains ranged from none to more than double, so compare yourself with your own log, not with others.',
+        ],
+      },
+      {
+        heading: 'Progress differs a lot between people',
+        paragraphs: [
+          'In a study of 585 people who trained one arm for 12 weeks, strength gains ranged from none to more than double. Compare yourself with your own log, not with others.',
         ],
       },
     ],
@@ -55,29 +61,29 @@ export const TRAINING_ARTICLES: HelpArticle[] = [
     slug: 'weekly-plan',
     category: 'training',
     title: 'Building your training week',
-    summary: 'How often to train and how to split it up so it fits your life.',
+    summary: 'How often to train, and how to split the week so it fits your life.',
     isMentalHealth: false,
     sections: [
       {
-        heading: 'How often',
+        heading: 'How often to train',
         paragraphs: [
-          'When the total weekly work is the same, training a muscle once, twice or three times a week builds about the same amount of muscle. Pick the schedule you can keep.',
           'Two to four sessions a week is plenty for most people. The WHO recommends strength training on at least two days a week.',
+          'When the total weekly work is the same, training a muscle once, twice or three times a week builds about the same amount of muscle. So pick the schedule you can keep.',
         ],
       },
       {
-        heading: 'Three simple setups',
+        heading: 'Three simple ways to split the week',
         paragraphs: [
-          'Two or three days: full-body sessions, each with a squat or leg press, a push, a pull and a hinge like a deadlift or hip thrust.',
+          'Two or three days: full-body sessions. Each one has a squat or leg press, a push, a pull and a hinge, like a deadlift or hip thrust.',
           'Four days: upper body and lower body, twice each.',
-          'Five or more days: push, pull and legs. The built-in Push, Pull, Leg and Core templates are a ready-made start.',
+          'Five or more days: push, pull and legs. The built-in Push, Pull, Leg and Core templates give you a ready-made start.',
         ],
       },
       {
         heading: 'Make it stick',
         paragraphs: [
           'Set a weekly goal you can hit even in a busy week. Hitting 3 sessions every week for a year beats 6 sessions for a month.',
-          'Put big, multi-joint exercises first in a session, while you are fresh, and smaller exercises after.',
+          'Do the big, multi-joint exercises first, while you are fresh. Smaller exercises come after.',
         ],
       },
     ],
@@ -90,29 +96,29 @@ export const TRAINING_ARTICLES: HelpArticle[] = [
   {
     slug: 'sets-reps-rest',
     category: 'training',
-    title: 'Sets, reps and rest: what actually matters',
+    title: 'Sets, reps and rest: what matters',
     summary: 'How many reps, how many sets and how long to rest, without overthinking it.',
     isMentalHealth: false,
     sections: [
       {
-        heading: 'Reps',
+        heading: 'How many reps',
         paragraphs: [
-          'For muscle, a wide range of reps works, from heavy sets of around 6 to lighter sets of 20 or more, as long as the sets are hard. Heavy, low-rep sets matter most if your goal is the most you can lift once.',
-          'If you are new, sets of 8–12 reps are a good place to start. They are heavy enough to build strength and light enough to practise good form.',
+          'If you are new, start with sets of 8 to 12 reps. They are heavy enough to build strength and light enough to practise good form.',
+          'For muscle, a wide range of reps works, from heavy sets of about 6 to light sets of 20 or more, as long as the sets are hard. Heavy sets with few reps matter most if your goal is the most you can lift once.',
         ],
       },
       {
-        heading: 'Sets',
+        heading: 'How many sets',
         paragraphs: [
-          'More weekly sets for a muscle generally means more growth, up to a point. A good starting point is about 10 hard sets per muscle group a week, spread over your sessions.',
-          'Hard means the last few reps are a real effort, with 1–3 reps left in the tank.',
+          'Start with about 10 hard sets per muscle group a week, spread over your sessions. More weekly sets for a muscle generally means more growth, up to a point.',
+          'Hard means the last few reps take real effort, with 1 to 3 reps left in the tank.',
         ],
       },
       {
-        heading: 'Rest',
+        heading: 'How long to rest',
         paragraphs: [
-          'In one study, resting 3 minutes between sets built more strength and muscle than resting 1 minute, because people could do more reps on the next set.',
-          'Rest about 2–3 minutes on big lifts like squats, presses and rows, and 1–2 minutes on smaller exercises. The rest timer starts on its own after each set.',
+          'Rest about 2 to 3 minutes on big lifts like squats, presses and rows, and 1 to 2 minutes on smaller exercises. The rest timer starts on its own after each set.',
+          'In one study, resting 3 minutes between sets built more strength and muscle than resting 1 minute. The longer rest let people do more reps on the next set.',
         ],
       },
     ],
@@ -133,21 +139,21 @@ export const TRAINING_ARTICLES: HelpArticle[] = [
       {
         heading: 'The one rule behind progress',
         paragraphs: [
-          'Muscles adapt to the work you give them. Once a weight feels easy, it stops being a reason to grow. To keep improving, the challenge has to rise slowly over weeks and months.',
+          'To keep getting stronger, make the work a little harder over weeks and months. Muscles adapt to what you give them. Once a weight feels easy, it stops being a reason to grow.',
         ],
       },
       {
         heading: 'Ways to add a little more',
         paragraphs: [
-          'Do one more rep with the same weight. Add a small amount of weight once you reach the top of your rep range. Add a set. Or do the same work with cleaner, more controlled reps.',
-          'A simple method: pick a range like 8–12 reps. When you can do 12 clean reps on every set, add the smallest weight step and start again near 8.',
+          'Do one more rep with the same weight. Add a little weight once you reach the top of your rep range. Add a set. Or do the same work with cleaner, more controlled reps.',
+          'A simple method: pick a range like 8 to 12 reps. When you can do 12 clean reps on every set, add the smallest weight step and start again near 8.',
           'GetStrong fills in your last weights and suggests when to go up, so you can see what to beat each time.',
         ],
       },
       {
-        heading: 'Slow and steady wins',
+        heading: 'Expect slow, uneven progress',
         paragraphs: [
-          'Progress will not be a straight line. Some sessions you will match last time, and that is fine. Over months, small steps add up to big changes.',
+          'Progress is not a straight line. Some sessions you will only match last time, and that is fine. Over months, small steps add up to big changes.',
           'Never add weight at the cost of form. A heavier rep that breaks form is not progress.',
         ],
       },
@@ -160,39 +166,39 @@ export const TRAINING_ARTICLES: HelpArticle[] = [
     slug: 'breaking-through-plateaus',
     category: 'training',
     title: 'Stuck on a plateau? Why progress stalls and how to restart it',
-    summary: 'Progress slows for everyone. These evidence-based changes help you start moving again.',
+    summary: 'Progress slows for everyone. These changes, backed by studies, help you get moving again.',
     isMentalHealth: false,
     sections: [
       {
         heading: 'Why progress stalls',
         paragraphs: [
-          'When you start lifting, almost any program works. As you get more experienced, the same program stops being enough of a challenge, and you need to change something.',
-          'Stalls usually come from a few common causes: the workload stopped increasing, there is not enough total work, fatigue has built up, or recovery and eating are not keeping up.',
-          'Before you change anything, check your log. A plateau means weeks with no progress in weight or reps, not one bad day.',
+          'When you start lifting, almost any program works. With more experience, the same program stops being enough of a challenge, and you need to change something.',
+          'Stalls usually have one of four causes: the workload stopped going up, the total work is too low, fatigue has built up, or recovery and eating are not keeping up.',
+          'Check your log before you change anything. A plateau means weeks with no progress in weight or reps, not one bad day.',
         ],
       },
       {
-        heading: 'Progress the right way',
+        heading: 'Add reps or sets, not only weight',
         paragraphs: [
           'You do not have to add weight every week. A study in trained lifters found that adding reps at the same weight built muscle and strength about as well as adding weight.',
-          'A common guideline is to add about 2 to 10 percent to the load once you can do one or two reps more than your target. Then work back up the rep range with the new weight.',
-          'If you have done the same three sets for months, more work may help. A meta-analysis found that more weekly sets per muscle tended to produce more muscle growth.',
+          'A common guideline: once you can do 1 or 2 reps more than your target, add about 2 to 10 percent to the load. Then work back up the rep range with the new weight.',
+          'If you have done the same 3 sets for months, more work may help. A meta-analysis found that more weekly sets per muscle tended to give more muscle growth.',
         ],
       },
       {
-        heading: 'Change the plan, not just the effort',
+        heading: 'Change the plan, not only the effort',
         paragraphs: [
-          'Varying your training over time can help strength. In a meta-analysis, planned changes in load and volume gave more 1RM strength than a program that never changed, when total work was equal.',
-          'Switching between heavier and lighter days helped trained lifters more than beginners. Muscle growth did not differ between these approaches.',
-          'If you feel flat, a lighter week, often called a deload, is a common tool. Coaches broadly agree it helps manage fatigue, but it has barely been tested in studies, so treat it as sensible practice, not proven science.',
+          'Changing your training over time can help strength. In a meta-analysis, planned changes in load and volume gave more 1RM strength than a program that never changed, when total work was equal.',
+          'Switching between heavier and lighter days helped trained lifters more than beginners. Muscle growth was the same with both approaches.',
+          'If you feel flat, try a lighter week, often called a deload. Coaches broadly agree it helps manage fatigue. It has barely been tested in studies, so treat it as sensible practice, not proven science.',
         ],
       },
       {
-        heading: 'Practical takeaways',
+        heading: 'What to do',
         paragraphs: [
-          'Log every session so you can see a real plateau. Use progression hints to add a rep or a small amount of weight when you hit your target.',
-          'Eat enough protein. Benefits for muscle gain level off around 1.6 g per kg of body weight per day in one large review.',
-          'Change one thing at a time, like reps, sets or exercise order, and give it a few weeks before you judge it.',
+          'Log every session so you can spot a real plateau. Use the progression hints to add a rep or a little weight when you hit your target.',
+          'Eat enough protein. In one large review, the benefit for muscle gain levelled off at about 1.6 g per kg of body weight a day.',
+          'Change one thing at a time, like reps, sets or exercise order. Give it a few weeks before you judge it.',
         ],
       },
     ],
@@ -209,37 +215,38 @@ export const TRAINING_ARTICLES: HelpArticle[] = [
     slug: 'deload-weeks-and-rest-breaks',
     category: 'training',
     title: 'Deload weeks: what they are and when you need one',
-    summary: 'What a deload is, signs you might need one, and what the limited research actually shows.',
+    summary: 'What a deload is, when you might need one, and what the little research there is shows.',
     isMentalHealth: false,
     sections: [
       {
         heading: 'What a deload is',
         paragraphs: [
-          'A deload is a planned stretch of easier training. A panel of expert coaches defined it as a period of reduced training stress meant to ease physical and mental fatigue and help you train better afterward.',
-          'In a survey of 246 competitive strength and physique athletes, a typical deload lasted about a week and came roughly every 5 to 6 weeks. Most cut sets, reps and weight and stopped further from failure, but kept training on their usual days.',
+          'A deload is a planned stretch of easier training. A panel of expert coaches defined it as a period of less training stress, meant to ease physical and mental fatigue so you train better afterwards.',
+          'In a survey of 246 competitive strength and physique athletes, a typical deload lasted about a week and came about every 5 to 6 weeks.',
+          'Most cut sets, reps and weight, and stopped further from failure. They still trained on their usual days.',
         ],
       },
       {
         heading: 'What the research says',
         paragraphs: [
-          'Honest answer: not much yet. The coaches’ consensus paper itself calls deloading widely used but under-researched.',
-          'In one 9-week study, trained lifters who took a full week off halfway gained about the same muscle as those who kept training, but gained a little less leg strength. Note that this was a week of no lifting, not a lighter week.',
-          'In an older study, men who took 3-week breaks between 6-week bench press blocks ended up with similar muscle and strength after 24 weeks as men who trained without breaks. So a short break is unlikely to cost you much.',
+          'Not much yet. The coaches’ consensus paper itself calls deloading widely used but under-researched.',
+          'In one 9-week study, trained lifters who took a full week off halfway gained about the same muscle as those who kept training. They gained a little less leg strength. This was a week of no lifting, not a lighter week.',
+          'In an older study, men took 3-week breaks between 6-week bench press blocks. After 24 weeks they had similar muscle and strength to men who trained without breaks. So a short break is unlikely to cost you much.',
         ],
       },
       {
         heading: 'Signs you might need one',
         paragraphs: [
-          'Athletes in the survey said they deload when their lifts stall, or when muscle soreness or joint aches build up. Managing energy and fatigue was their main reason.',
-          'True overtraining seems rare in lifting, according to a 2020 review. A deload is about managing normal fatigue, not fixing something serious.',
+          'Athletes in the survey deloaded when their lifts stalled, or when muscle soreness or joint aches built up. Their main reason was managing energy and fatigue.',
+          'A 2020 review found that true overtraining seems rare in lifting. A deload is for managing normal fatigue, not for fixing something serious.',
         ],
       },
       {
-        heading: 'Practical takeaways',
+        heading: 'How to deload',
         paragraphs: [
-          'To deload, keep your usual days and exercises. Do fewer sets, use a bit less weight, and end each set with several reps left in the tank.',
-          'The deload research comes from experienced lifters. If you are new and your lifts keep going up, there is no clear reason to schedule one yet.',
-          'If you miss a week because of travel or illness, do not stress. Start back a little lighter and build up again.',
+          'Keep your usual days and exercises. Do fewer sets, use a bit less weight, and end each set with several reps left in the tank.',
+          'The deload research comes from experienced lifters. If you are new and your lifts keep going up, there is no clear reason to plan one yet.',
+          'Missed a week because of travel or illness? Do not stress. Start back a little lighter and build up again.',
         ],
       },
     ],
@@ -254,38 +261,38 @@ export const TRAINING_ARTICLES: HelpArticle[] = [
   {
     slug: 'muscle-soreness-doms',
     category: 'training',
-    title: 'Sore after training? What DOMS means and what helps',
-    summary: 'Muscle soreness is normal after new or hard training, but it is not a score for how good your workout was.',
+    title: 'Sore after training? What DOMS is and what helps',
+    summary: 'Soreness is normal after new or hard training. It does not tell you how good the workout was.',
     isMentalHealth: false,
     sections: [
       {
         heading: 'What DOMS is',
         paragraphs: [
           'DOMS stands for delayed onset muscle soreness. It is the stiff, tender feeling that shows up a day or so after a workout, not during it.',
-          'It usually starts one to three days after training and fades within a few days. It rarely lasts more than about five days.',
-          'It is most common when you try something new, come back after a break, or do more than you are used to. Lowering a weight slowly, lunges and walking downhill are classic triggers.',
+          'It usually starts 1 to 3 days after training and fades within a few days. It rarely lasts more than about 5 days.',
+          'It is most common when you try something new, come back after a break or do more than you are used to. Classic triggers are lowering a weight slowly, lunges and walking downhill.',
         ],
       },
       {
-        heading: 'Soreness is not a measure of a good workout',
+        heading: 'Soreness does not measure a good workout',
         paragraphs: [
           'Being sore does not mean you grew more muscle. In one study, two groups gained the same size and strength, even though only one group got sore and showed signs of muscle damage at the start.',
-          'Another study found that the early, damage-heavy weeks of training were not what drove muscle growth. Growth tracked better with training once the damage had calmed down.',
-          'Your muscles also adapt quickly. After one hard session, the same workout causes much less soreness next time. So feeling less sore usually means you adapted, not that the session was too easy.',
+          'Another study found that the early weeks, when muscle damage was high, were not what drove muscle growth. Growth tracked better with training once the damage had calmed down.',
+          'Your muscles also adapt quickly. After one hard session, the same workout causes much less soreness next time. Feeling less sore usually means you adapted, not that the session was too easy.',
         ],
       },
       {
-        heading: 'What actually helps',
+        heading: 'What helps',
         paragraphs: [
-          'Gentle movement is the most reliable way to ease the ache, but the relief only lasts while you are moving. Light cardio or an easy session for other muscles works well.',
+          'Gentle movement is the most reliable way to ease the ache, but the relief only lasts while you move. Light cardio or an easy session for other muscles works well.',
           'In a large review, massage did the most to reduce soreness. Active recovery, compression clothing, cold water and contrast baths helped a bit too.',
-          'Stretching does not seem to reduce soreness. Neither do ultrasound or electrical stimulation, based on an older review.',
+          'Based on an older review, stretching does not seem to reduce soreness. Neither do ultrasound or electrical stimulation.',
         ],
       },
       {
-        heading: 'Practical takeaways',
+        heading: 'How to handle it',
         paragraphs: [
-          'Ease into new exercises over one to two weeks instead of going all out on day one. Keep the first sessions of a new program a little lighter.',
+          'Ease into new exercises over 1 to 2 weeks instead of going all out on day one. Keep the first sessions of a new program a little lighter.',
           'If you are very sore, train other muscle groups or go lighter for a day or two. You do not need to chase soreness to make progress.',
           'Soreness that lasts more than a week, feels sharp and constant, or comes with a lot of swelling is not normal DOMS. Dark or bloody urine after hard training needs medical care straight away.',
         ],
@@ -304,14 +311,14 @@ export const TRAINING_ARTICLES: HelpArticle[] = [
     slug: 'cardio-and-strength-together',
     category: 'training',
     title: 'Cardio and strength together: does cardio kill your gains?',
-    summary: 'Doing cardio alongside lifting barely affects muscle or strength for most people. Here is how to combine them.',
+    summary: 'For most people, cardio alongside lifting barely affects muscle or strength. Here is how to combine them.',
     isMentalHealth: false,
     sections: [
       {
-        heading: 'The interference effect',
+        heading: 'The worry: the interference effect',
         paragraphs: [
-          'The worry is simple: cardio might blunt the muscle and strength you build from lifting. Researchers call this the interference effect.',
-          'Early studies did find some interference. A 2012 meta-analysis saw smaller gains when lifters added a lot of cardio, especially running, and more cardio sessions and longer sessions were linked to smaller gains.',
+          'Some people worry that cardio blunts the muscle and strength you build from lifting. Researchers call this the interference effect.',
+          'Early studies did find some. A 2012 meta-analysis saw smaller gains when lifters added a lot of cardio, especially running. More cardio sessions and longer sessions were linked to smaller gains.',
         ],
       },
       {
@@ -319,22 +326,22 @@ export const TRAINING_ARTICLES: HelpArticle[] = [
         paragraphs: [
           'A 2022 meta-analysis of 43 studies found that adding cardio did not reduce gains in muscle size or maximal strength compared with lifting alone.',
           'The one thing that did suffer was explosive strength, like jumping and fast movements. That drop was bigger when cardio and lifting were done in the same session.',
-          'The two reviews disagree on whether running is worse than cycling. The newer one found no clear difference, so the honest answer is that it is not settled.',
+          'The two reviews disagree on whether running is worse than cycling. The newer one found no clear difference, so this is not settled.',
         ],
       },
       {
-        heading: 'Why it is worth doing both',
+        heading: 'Why do both',
         paragraphs: [
-          'The WHO recommends 150 to 300 minutes of moderate cardio, or 75 to 150 minutes of vigorous cardio, each week for adults. It also recommends muscle-strengthening activity on two or more days a week.',
-          'So for health, the question is not whether to do cardio, but how to fit it in without wrecking your lifting.',
+          'For adults, the WHO recommends 150 to 300 minutes of moderate cardio, or 75 to 150 minutes of vigorous cardio, each week. It also recommends muscle-strengthening activity on 2 or more days a week.',
+          'So for health, the question is how to fit cardio in without wrecking your lifting.',
         ],
       },
       {
-        heading: 'How to combine them in practice',
+        heading: 'How to combine them',
         paragraphs: [
-          'If you can, do cardio and lifting on different days or at least a few hours apart. If they share a session, lift first, then do cardio.',
+          'If you can, do cardio and lifting on different days, or at least a few hours apart. If they share a session, lift first and do cardio after.',
           'Keep hard cardio away from the day before heavy leg work, so tired legs do not hold back your squats and deadlifts.',
-          'If your lifts stall after adding cardio, cut back on cardio volume before cutting your lifting. Easy cardio is less likely to get in the way than long or very hard sessions.',
+          'If your lifts stall after you add cardio, cut back on cardio before you cut your lifting. Easy cardio is less likely to get in the way than long or very hard sessions.',
         ],
       },
     ],

@@ -4,29 +4,30 @@ export const SUPPORT_ARTICLES: HelpArticle[] = [
   {
     slug: 'body-image',
     category: 'support',
-    title: 'Body image and body dysmorphia',
-    summary: 'When thoughts about how you look start to take over.',
+    title: 'Obraz ciała i dysmorfia ciała',
+    summary: 'Gdy myśli o tym, jak wyglądasz, zaczynają przejmować kontrolę.',
     isMentalHealth: true,
     sections: [
       {
-        heading: 'Training for how you feel',
+        heading: 'Trenuj także dla samopoczucia',
         paragraphs: [
-          'Many people start training to change how they look, and that is fine. It can help to also set goals about what your body can do — lifting more, running further, feeling better — because those keep improving even when the mirror seems not to.',
+          'Wiele osób zaczyna trenować, żeby zmienić wygląd, i to jest w porządku. Pomaga też wyznaczać cele dotyczące tego, co potrafi twoje ciało, np. podnosić więcej, biegać dalej albo lepiej się czuć.',
+          'Takie cele dalej idą do przodu, nawet gdy w lustrze nic się nie zmienia.',
         ],
       },
       {
-        heading: 'What body dysmorphia is',
+        heading: 'Czym jest dysmorfia ciała',
         paragraphs: [
-          'Body dysmorphic disorder (BDD) is a mental health condition where someone spends a lot of time worrying about flaws in their appearance that others often can’t see.',
-          'One form, muscle dysmorphia, is the belief that your body is too small or not muscular enough, even when it is not. It was first described in weightlifters and bodybuilders.',
+          'Dysmorficzne zaburzenie ciała (BDD) to zaburzenie psychiczne. Osoby z BDD spędzają dużo czasu na zamartwianiu się wadami wyglądu, których inni często nie widzą.',
+          'Jedną z jego postaci jest dysmorfia mięśniowa. To przekonanie, że twoje ciało jest za małe lub za mało umięśnione, choć tak nie jest. Po raz pierwszy opisano ją u sztangistów i kulturystów.',
         ],
       },
       {
-        heading: 'Signs to take seriously',
+        heading: 'Sygnały, których nie wolno lekceważyć',
         paragraphs: [
-          'Checking mirrors constantly or avoiding them completely, comparing yourself to others all the time, training through injury, or feeling panic when you miss a session.',
-          'Rigid eating that controls your life, or using steroids or other substances to change your body.',
-          'If this sounds like you, you are not alone and it can be treated. Talk to your doctor, or contact one of the helplines below.',
+          'Ciągle przeglądasz się w lustrze albo całkiem go unikasz. Bez przerwy porównujesz się z innymi. Trenujesz mimo kontuzji albo wpadasz w panikę, gdy opuścisz trening.',
+          'Twoje jedzenie jest tak sztywno ułożone, że rządzi twoim życiem. Sięgasz po sterydy lub inne substancje, żeby zmienić ciało.',
+          'Jeśli to brzmi jak o tobie, nie zostajesz z tym sam ani sama. To da się leczyć. Porozmawiaj z lekarzem albo zadzwoń pod jeden z telefonów zaufania poniżej.',
         ],
       },
     ],

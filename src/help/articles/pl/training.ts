@@ -4,38 +4,44 @@ export const TRAINING_ARTICLES: HelpArticle[] = [
   {
     slug: 'your-first-8-weeks-of-lifting',
     category: 'training',
-    title: 'Your first 8 weeks: what to expect',
-    summary: 'Fast early strength, some soreness, slower visible change: what really happens when you start lifting.',
+    title: 'Pierwsze 8 tygodni: czego się spodziewać',
+    summary: 'Siła rośnie szybko, a zmiany w lustrze widać dopiero później. Tak wygląda początek treningu siłowego.',
     isMentalHealth: false,
     sections: [
       {
-        heading: 'Why you get stronger so fast',
+        heading: 'Dlaczego siła rośnie tak szybko',
         paragraphs: [
-          'Early on, much of your strength gain comes from your nervous system learning to use the muscle you already have. A classic 8-week study found these nerve-related changes drove most of the first gains, with muscle growth taking over after about 3 to 5 weeks.',
-          'You are also learning the movements. As your technique gets smoother, your numbers can climb quickly from week to week.',
+          'Na początku większość przyrostu siły bierze się stąd, że układ nerwowy uczy się używać mięśni, które już masz. Klasyczne 8-tygodniowe badanie wykazało, że to te zmiany nerwowe odpowiadały za większość pierwszych postępów. Po około 3 do 5 tygodniach główną rolę przejmował wzrost mięśni.',
+          'Uczysz się też samych ruchów. Gdy technika staje się płynniejsza, twoje wyniki mogą szybko rosnąć z tygodnia na tydzień.',
         ],
       },
       {
-        heading: 'Muscle growth starts, but slowly',
+        heading: 'Kiedy zaczynają rosnąć mięśnie',
         paragraphs: [
-          'Studies can measure bigger muscles after about 3 weeks of training. But early on, part of that increase is swelling from muscle damage, not new muscle.',
-          'In one 10-week study of untrained men, thigh muscle size was up about 3% at week 3 and about 10% by week 10. Change in the mirror tends to lag behind, so your log is a better guide.',
+          'Badania wykazują większe mięśnie już po około 3 tygodniach treningu. Na początku część tego przyrostu to jednak obrzęk po uszkodzeniu mięśni, a nie nowe mięśnie.',
+          'W 10-tygodniowym badaniu z udziałem niewytrenowanych mężczyzn mięśnie uda były większe o około 3% po 3 tygodniach i o około 10% po 10 tygodniach.',
+          'Lustro zwykle nie nadąża, więc twój dziennik treningowy lepiej pokazuje postępy.',
         ],
       },
       {
-        heading: 'Soreness is normal, then it fades',
+        heading: 'Ból mięśni jest normalny i mija',
         paragraphs: [
-          'Soreness after new exercises is common, especially from the lowering part of a lift. It usually peaks 2 to 3 days after the workout.',
-          'It tends to ease as your body adapts. In one study, signs of muscle damage were highest after the first session and much lower by week 3.',
-          'Light movement can ease soreness for a while. Pain that is sharp, sits in a joint, or does not fade is worth getting checked.',
+          'Nowe ćwiczenia często wywołują ból mięśni, zwłaszcza faza opuszczania ciężaru. Ból jest zwykle najsilniejszy 2 do 3 dni po treningu.',
+          'Słabnie, gdy ciało się przyzwyczaja. W jednym badaniu oznaki uszkodzenia mięśni były największe po pierwszym treningu, a w 3. tygodniu dużo mniejsze.',
+          'Lekki ruch może na chwilę złagodzić ból. Pokaż się lekarzowi, jeśli ból jest ostry, dotyczy stawu albo nie mija.',
         ],
       },
       {
-        heading: 'Realistic progress and consistency',
+        heading: 'Jak często trenować i kiedy dokładać ciężar',
         paragraphs: [
-          'The WHO recommends that adults train all major muscle groups on 2 or more days a week. For beginners, the American College of Sports Medicine suggests 2 to 3 days a week with weights you can lift for about 8 to 12 reps.',
-          'When you can do 1 to 2 reps more than your target, add a little weight. ACSM suggests steps of about 2 to 10%.',
-          'Progress varies a lot between people. In a study of 585 people training one arm for 12 weeks, strength gains ranged from none to more than double, so compare yourself with your own log, not with others.',
+          'WHO zaleca dorosłym trening wszystkich głównych grup mięśni co najmniej 2 dni w tygodniu. Początkującym American College of Sports Medicine (ACSM) proponuje 2 do 3 dni w tygodniu, z ciężarem, który podniesiesz około 8 do 12 razy.',
+          'Gdy zrobisz 1 do 2 powtórzeń ponad cel, dołóż trochę ciężaru. ACSM proponuje zwiększanie o około 2 do 10%.',
+        ],
+      },
+      {
+        heading: 'Postępy u każdego wyglądają inaczej',
+        paragraphs: [
+          'W badaniu, w którym 585 osób przez 12 tygodni trenowało jedną rękę, przyrost siły wahał się od zera do ponad dwukrotności. Porównuj się ze swoim dziennikiem, a nie z innymi.',
         ],
       },
     ],
@@ -54,30 +60,30 @@ export const TRAINING_ARTICLES: HelpArticle[] = [
   {
     slug: 'weekly-plan',
     category: 'training',
-    title: 'Building your training week',
-    summary: 'How often to train and how to split it up so it fits your life.',
+    title: 'Jak ułożyć tydzień treningowy',
+    summary: 'Jak często trenować i jak podzielić tydzień, żeby pasował do twojego życia.',
     isMentalHealth: false,
     sections: [
       {
-        heading: 'How often',
+        heading: 'Jak często trenować',
         paragraphs: [
-          'When the total weekly work is the same, training a muscle once, twice or three times a week builds about the same amount of muscle. Pick the schedule you can keep.',
-          'Two to four sessions a week is plenty for most people. The WHO recommends strength training on at least two days a week.',
+          'Dwa do czterech treningów w tygodniu w zupełności wystarczy większości osób. WHO zaleca trening siłowy co najmniej dwa dni w tygodniu.',
+          'Przy tej samej tygodniowej objętości trening mięśnia raz, dwa lub trzy razy w tygodniu daje mniej więcej taki sam przyrost. Wybierz więc plan, którego dasz radę się trzymać.',
         ],
       },
       {
-        heading: 'Three simple setups',
+        heading: 'Trzy proste podziały tygodnia',
         paragraphs: [
-          'Two or three days: full-body sessions, each with a squat or leg press, a push, a pull and a hinge like a deadlift or hip thrust.',
-          'Four days: upper body and lower body, twice each.',
-          'Five or more days: push, pull and legs. The built-in Push, Pull, Leg and Core templates are a ready-made start.',
+          'Dwa lub trzy dni: treningi całego ciała (FBW). Każdy ma przysiad lub wypychanie na suwnicy, ćwiczenie wypychające, ćwiczenie przyciągające i ruch z zawiasu biodrowego, np. martwy ciąg albo hip thrust.',
+          'Cztery dni: góra i dół ciała, każde po dwa razy.',
+          'Pięć lub więcej dni: push, pull i nogi. Wbudowane szablony Push, Pull, Leg i Core to gotowy start.',
         ],
       },
       {
-        heading: 'Make it stick',
+        heading: 'Żeby wytrwać',
         paragraphs: [
-          'Set a weekly goal you can hit even in a busy week. Hitting 3 sessions every week for a year beats 6 sessions for a month.',
-          'Put big, multi-joint exercises first in a session, while you are fresh, and smaller exercises after.',
+          'Ustal cel tygodniowy, który zrealizujesz nawet w zabiegany tydzień. 3 treningi co tydzień przez rok dają więcej niż 6 treningów przez miesiąc.',
+          'Duże ćwiczenia wielostawowe rób na początku, póki masz świeże siły. Mniejsze ćwiczenia zostaw na potem.',
         ],
       },
     ],
@@ -90,29 +96,29 @@ export const TRAINING_ARTICLES: HelpArticle[] = [
   {
     slug: 'sets-reps-rest',
     category: 'training',
-    title: 'Sets, reps and rest: what actually matters',
-    summary: 'How many reps, how many sets and how long to rest, without overthinking it.',
+    title: 'Serie, powtórzenia i przerwy: co się liczy',
+    summary: 'Ile powtórzeń, ile serii i jak długie przerwy, bez zbędnego kombinowania.',
     isMentalHealth: false,
     sections: [
       {
-        heading: 'Reps',
+        heading: 'Ile powtórzeń',
         paragraphs: [
-          'For muscle, a wide range of reps works, from heavy sets of around 6 to lighter sets of 20 or more, as long as the sets are hard. Heavy, low-rep sets matter most if your goal is the most you can lift once.',
-          'If you are new, sets of 8–12 reps are a good place to start. They are heavy enough to build strength and light enough to practise good form.',
+          'Jeśli dopiero zaczynasz, rób serie po 8 do 12 powtórzeń. To dość ciężko, żeby budować siłę, i dość lekko, żeby ćwiczyć dobrą technikę.',
+          'Dla masy mięśniowej sprawdza się szeroki zakres, od ciężkich serii po około 6 powtórzeń do lekkich po 20 i więcej, o ile serie są wymagające. Ciężkie serie z małą liczbą powtórzeń liczą się najbardziej, gdy twoim celem jest jak największy ciężar na jedno powtórzenie.',
         ],
       },
       {
-        heading: 'Sets',
+        heading: 'Ile serii',
         paragraphs: [
-          'More weekly sets for a muscle generally means more growth, up to a point. A good starting point is about 10 hard sets per muscle group a week, spread over your sessions.',
-          'Hard means the last few reps are a real effort, with 1–3 reps left in the tank.',
+          'Zacznij od około 10 wymagających serii na grupę mięśniową tygodniowo, rozłożonych na treningi. Więcej serii na mięsień w tygodniu zwykle daje większy przyrost, do pewnego momentu.',
+          'Wymagająca seria to taka, w której ostatnie powtórzenia kosztują prawdziwy wysiłek, a w zapasie zostają 1 do 3 powtórzeń.',
         ],
       },
       {
-        heading: 'Rest',
+        heading: 'Jak długo odpoczywać',
         paragraphs: [
-          'In one study, resting 3 minutes between sets built more strength and muscle than resting 1 minute, because people could do more reps on the next set.',
-          'Rest about 2–3 minutes on big lifts like squats, presses and rows, and 1–2 minutes on smaller exercises. The rest timer starts on its own after each set.',
+          'Odpoczywaj około 2 do 3 minut przy dużych ćwiczeniach, takich jak przysiady, wyciskania i wiosłowania, i 1 do 2 minut przy mniejszych. Minutnik przerwy włącza się sam po każdej serii.',
+          'W jednym badaniu 3 minuty przerwy między seriami dały więcej siły i mięśni niż 1 minuta. Dłuższa przerwa pozwalała zrobić więcej powtórzeń w kolejnej serii.',
         ],
       },
     ],
@@ -126,29 +132,29 @@ export const TRAINING_ARTICLES: HelpArticle[] = [
   {
     slug: 'progressive-overload',
     category: 'training',
-    title: 'Progressive overload: how you keep getting stronger',
-    summary: 'Your body adapts to what you ask of it, so ask for a little more over time.',
+    title: 'Progresywne przeciążenie: jak dalej robić postępy',
+    summary: 'Ciało dopasowuje się do tego, czego od niego wymagasz. Z czasem wymagaj trochę więcej.',
     isMentalHealth: false,
     sections: [
       {
-        heading: 'The one rule behind progress',
+        heading: 'Jedna zasada stojąca za postępem',
         paragraphs: [
-          'Muscles adapt to the work you give them. Once a weight feels easy, it stops being a reason to grow. To keep improving, the challenge has to rise slowly over weeks and months.',
+          'Żeby dalej robić postępy, trenuj z tygodnia na tydzień i z miesiąca na miesiąc odrobinę ciężej. Mięśnie dopasowują się do pracy, którą im dajesz. Gdy ciężar staje się łatwy, przestaje być powodem do wzrostu.',
         ],
       },
       {
-        heading: 'Ways to add a little more',
+        heading: 'Jak dołożyć trochę więcej',
         paragraphs: [
-          'Do one more rep with the same weight. Add a small amount of weight once you reach the top of your rep range. Add a set. Or do the same work with cleaner, more controlled reps.',
-          'A simple method: pick a range like 8–12 reps. When you can do 12 clean reps on every set, add the smallest weight step and start again near 8.',
-          'GetStrong fills in your last weights and suggests when to go up, so you can see what to beat each time.',
+          'Zrób jedno powtórzenie więcej z tym samym ciężarem. Dołóż trochę ciężaru, gdy dojdziesz do górnej granicy zakresu powtórzeń. Dodaj serię. Albo zrób tę samą pracę czyściej i z większą kontrolą.',
+          'Prosta metoda: wybierz zakres, np. 8 do 12 powtórzeń. Gdy zrobisz 12 czystych powtórzeń w każdej serii, dołóż najmniejszy możliwy ciężar i zacznij znowu od około 8.',
+          'GetStrong wpisuje ciężary z poprzedniego treningu i podpowiada, kiedy dołożyć, więc zawsze widzisz, co masz pobić.',
         ],
       },
       {
-        heading: 'Slow and steady wins',
+        heading: 'Postęp bywa powolny i nierówny',
         paragraphs: [
-          'Progress will not be a straight line. Some sessions you will match last time, and that is fine. Over months, small steps add up to big changes.',
-          'Never add weight at the cost of form. A heavier rep that breaks form is not progress.',
+          'Postęp nie idzie w linii prostej. Na niektórych treningach tylko powtórzysz poprzedni wynik i to jest w porządku. Przez miesiące małe kroki składają się na duże zmiany.',
+          'Nigdy nie dokładaj ciężaru kosztem techniki. Cięższe powtórzenie ze złą techniką to nie postęp.',
         ],
       },
     ],
@@ -159,40 +165,40 @@ export const TRAINING_ARTICLES: HelpArticle[] = [
   {
     slug: 'breaking-through-plateaus',
     category: 'training',
-    title: 'Stuck on a plateau? Why progress stalls and how to restart it',
-    summary: 'Progress slows for everyone. These evidence-based changes help you start moving again.',
+    title: 'Stoisz w miejscu? Dlaczego postęp staje i jak go ruszyć',
+    summary: 'Postęp zwalnia u każdego. Te zmiany, poparte badaniami, pomogą ci ruszyć dalej.',
     isMentalHealth: false,
     sections: [
       {
-        heading: 'Why progress stalls',
+        heading: 'Dlaczego postęp staje',
         paragraphs: [
-          'When you start lifting, almost any program works. As you get more experienced, the same program stops being enough of a challenge, and you need to change something.',
-          'Stalls usually come from a few common causes: the workload stopped increasing, there is not enough total work, fatigue has built up, or recovery and eating are not keeping up.',
-          'Before you change anything, check your log. A plateau means weeks with no progress in weight or reps, not one bad day.',
+          'Na początku działa prawie każdy plan. Z czasem ten sam plan przestaje być wystarczającym wyzwaniem i trzeba coś zmienić.',
+          'Zastój ma zwykle jedną z czterech przyczyn: obciążenie przestało rosnąć, łączna objętość jest za mała, narosło zmęczenie albo regeneracja i jedzenie nie nadążają.',
+          'Zanim cokolwiek zmienisz, sprawdź dziennik. Zastój to tygodnie bez postępu w ciężarze lub powtórzeniach, a nie jeden słabszy dzień.',
         ],
       },
       {
-        heading: 'Progress the right way',
+        heading: 'Dokładaj powtórzenia lub serie, nie tylko ciężar',
         paragraphs: [
-          'You do not have to add weight every week. A study in trained lifters found that adding reps at the same weight built muscle and strength about as well as adding weight.',
-          'A common guideline is to add about 2 to 10 percent to the load once you can do one or two reps more than your target. Then work back up the rep range with the new weight.',
-          'If you have done the same three sets for months, more work may help. A meta-analysis found that more weekly sets per muscle tended to produce more muscle growth.',
+          'Nie musisz dokładać ciężaru co tydzień. Badanie na osobach wytrenowanych wykazało, że dokładanie powtórzeń przy tym samym ciężarze budowało mięśnie i siłę mniej więcej tak samo jak dokładanie ciężaru.',
+          'Popularna zasada: gdy zrobisz 1 lub 2 powtórzenia ponad cel, zwiększ obciążenie o około 2 do 10 procent. Potem znowu idź w górę zakresu powtórzeń z nowym ciężarem.',
+          'Jeśli od miesięcy robisz te same 3 serie, więcej pracy może pomóc. Metaanaliza wykazała, że więcej serii na mięsień w tygodniu zwykle dawało większy przyrost mięśni.',
         ],
       },
       {
-        heading: 'Change the plan, not just the effort',
+        heading: 'Zmień plan, a nie tylko wysiłek',
         paragraphs: [
-          'Varying your training over time can help strength. In a meta-analysis, planned changes in load and volume gave more 1RM strength than a program that never changed, when total work was equal.',
-          'Switching between heavier and lighter days helped trained lifters more than beginners. Muscle growth did not differ between these approaches.',
-          'If you feel flat, a lighter week, often called a deload, is a common tool. Coaches broadly agree it helps manage fatigue, but it has barely been tested in studies, so treat it as sensible practice, not proven science.',
+          'Zmienianie treningu w czasie może pomóc w budowaniu siły. W metaanalizie zaplanowane zmiany obciążenia i objętości dały większy przyrost siły w 1RM niż plan, który się nie zmieniał, przy tej samej łącznej pracy.',
+          'Przeplatanie cięższych i lżejszych dni bardziej pomagało osobom wytrenowanym niż początkującym. Przyrost mięśni był taki sam przy obu podejściach.',
+          'Jeśli brakuje ci energii, spróbuj lżejszego tygodnia, czyli deloadu. Trenerzy w większości zgadzają się, że pomaga on panować nad zmęczeniem. Prawie nikt go jednak nie zbadał, więc traktuj go jako rozsądną praktykę, a nie udowodnioną naukę.',
         ],
       },
       {
-        heading: 'Practical takeaways',
+        heading: 'Co zrobić',
         paragraphs: [
-          'Log every session so you can see a real plateau. Use progression hints to add a rep or a small amount of weight when you hit your target.',
-          'Eat enough protein. Benefits for muscle gain level off around 1.6 g per kg of body weight per day in one large review.',
-          'Change one thing at a time, like reps, sets or exercise order, and give it a few weeks before you judge it.',
+          'Zapisuj każdy trening, żeby zobaczyć, czy to naprawdę zastój. Korzystaj z podpowiedzi progresji, żeby dołożyć powtórzenie lub trochę ciężaru, gdy osiągniesz cel.',
+          'Jedz wystarczająco dużo białka. W dużym przeglądzie korzyść dla przyrostu mięśni przestawała rosnąć przy około 1,6 g na kg masy ciała dziennie.',
+          'Zmieniaj jedną rzecz naraz, np. powtórzenia, serie albo kolejność ćwiczeń. Daj temu kilka tygodni, zanim ocenisz efekt.',
         ],
       },
     ],
@@ -208,38 +214,39 @@ export const TRAINING_ARTICLES: HelpArticle[] = [
   {
     slug: 'deload-weeks-and-rest-breaks',
     category: 'training',
-    title: 'Deload weeks: what they are and when you need one',
-    summary: 'What a deload is, signs you might need one, and what the limited research actually shows.',
+    title: 'Tydzień deloadu: czym jest i kiedy go potrzebujesz',
+    summary: 'Czym jest deload, kiedy może ci się przydać i co mówią nieliczne badania.',
     isMentalHealth: false,
     sections: [
       {
-        heading: 'What a deload is',
+        heading: 'Czym jest deload',
         paragraphs: [
-          'A deload is a planned stretch of easier training. A panel of expert coaches defined it as a period of reduced training stress meant to ease physical and mental fatigue and help you train better afterward.',
-          'In a survey of 246 competitive strength and physique athletes, a typical deload lasted about a week and came roughly every 5 to 6 weeks. Most cut sets, reps and weight and stopped further from failure, but kept training on their usual days.',
+          'Deload to zaplanowany okres lżejszego treningu. Panel doświadczonych trenerów określił go jako czas mniejszego obciążenia treningowego, który ma zmniejszyć zmęczenie fizyczne i psychiczne, żeby potem lepiej ci się trenowało.',
+          'W ankiecie wśród 246 zawodników sportów siłowych i sylwetkowych typowy deload trwał około tygodnia i wypadał mniej więcej co 5 do 6 tygodni.',
+          'Większość zmniejszała liczbę serii, powtórzeń i ciężar oraz kończyła serie dalej od upadku mięśniowego. Nadal trenowali w swoje zwykłe dni.',
         ],
       },
       {
-        heading: 'What the research says',
+        heading: 'Co mówią badania',
         paragraphs: [
-          'Honest answer: not much yet. The coaches’ consensus paper itself calls deloading widely used but under-researched.',
-          'In one 9-week study, trained lifters who took a full week off halfway gained about the same muscle as those who kept training, but gained a little less leg strength. Note that this was a week of no lifting, not a lighter week.',
-          'In an older study, men who took 3-week breaks between 6-week bench press blocks ended up with similar muscle and strength after 24 weeks as men who trained without breaks. So a short break is unlikely to cost you much.',
+          'Na razie niewiele. Sam dokument z konsensusem trenerów nazywa deload powszechnie stosowanym, ale słabo zbadanym.',
+          'W 9-tygodniowym badaniu wytrenowane osoby, które w połowie wzięły cały tydzień wolnego, zyskały mniej więcej tyle samo mięśni co te, które trenowały dalej. Zyskały za to trochę mniej siły nóg. Był to tydzień zupełnie bez treningu siłowego, a nie lżejszy tydzień.',
+          'W starszym badaniu mężczyźni robili 3-tygodniowe przerwy między 6-tygodniowymi blokami wyciskania na ławce. Po 24 tygodniach mieli podobne mięśnie i siłę jak mężczyźni trenujący bez przerw. Krótka przerwa raczej niewiele cię więc kosztuje.',
         ],
       },
       {
-        heading: 'Signs you might need one',
+        heading: 'Oznaki, że możesz go potrzebować',
         paragraphs: [
-          'Athletes in the survey said they deload when their lifts stall, or when muscle soreness or joint aches build up. Managing energy and fatigue was their main reason.',
-          'True overtraining seems rare in lifting, according to a 2020 review. A deload is about managing normal fatigue, not fixing something serious.',
+          'Zawodnicy z ankiety robili deload, gdy ich wyniki stawały w miejscu albo gdy narastał ból mięśni lub stawów. Głównym powodem było panowanie nad energią i zmęczeniem.',
+          'Według przeglądu z 2020 roku prawdziwe przetrenowanie w treningu siłowym zdarza się raczej rzadko. Deload służy do radzenia sobie ze zwykłym zmęczeniem, a nie do naprawiania czegoś poważnego.',
         ],
       },
       {
-        heading: 'Practical takeaways',
+        heading: 'Jak zrobić deload',
         paragraphs: [
-          'To deload, keep your usual days and exercises. Do fewer sets, use a bit less weight, and end each set with several reps left in the tank.',
-          'The deload research comes from experienced lifters. If you are new and your lifts keep going up, there is no clear reason to schedule one yet.',
-          'If you miss a week because of travel or illness, do not stress. Start back a little lighter and build up again.',
+          'Zostaw swoje zwykłe dni i ćwiczenia. Rób mniej serii, weź trochę mniejszy ciężar i kończ każdą serię z kilkoma powtórzeniami w zapasie.',
+          'Badania nad deloadem dotyczą doświadczonych osób. Jeśli dopiero zaczynasz, a twoje wyniki ciągle rosną, nie ma wyraźnego powodu, żeby już go planować.',
+          'Wypadł ci tydzień przez wyjazd albo chorobę? Bez stresu. Wróć trochę lżej i stopniowo się odbuduj.',
         ],
       },
     ],
@@ -254,40 +261,40 @@ export const TRAINING_ARTICLES: HelpArticle[] = [
   {
     slug: 'muscle-soreness-doms',
     category: 'training',
-    title: 'Sore after training? What DOMS means and what helps',
-    summary: 'Muscle soreness is normal after new or hard training, but it is not a score for how good your workout was.',
+    title: 'Zakwasy po treningu? Czym jest DOMS i co pomaga',
+    summary: 'Ból mięśni po nowym lub ciężkim treningu jest normalny. Nie mówi jednak, jak dobry był trening.',
     isMentalHealth: false,
     sections: [
       {
-        heading: 'What DOMS is',
+        heading: 'Czym jest DOMS',
         paragraphs: [
-          'DOMS stands for delayed onset muscle soreness. It is the stiff, tender feeling that shows up a day or so after a workout, not during it.',
-          'It usually starts one to three days after training and fades within a few days. It rarely lasts more than about five days.',
-          'It is most common when you try something new, come back after a break, or do more than you are used to. Lowering a weight slowly, lunges and walking downhill are classic triggers.',
+          'DOMS to skrót od angielskiego delayed onset muscle soreness, czyli opóźnionej bolesności mięśni. Potocznie mówimy na to zakwasy. To uczucie sztywności i tkliwości, które pojawia się mniej więcej dzień po treningu, a nie w jego trakcie.',
+          'Zwykle zaczyna się 1 do 3 dni po treningu i mija w ciągu kilku dni. Rzadko trwa dłużej niż około 5 dni.',
+          'Najczęściej pojawia się, gdy robisz coś nowego, wracasz po przerwie albo robisz więcej niż zwykle. Typowe przyczyny to powolne opuszczanie ciężaru, wykroki i schodzenie z góry.',
         ],
       },
       {
-        heading: 'Soreness is not a measure of a good workout',
+        heading: 'Zakwasy nie mierzą dobrego treningu',
         paragraphs: [
-          'Being sore does not mean you grew more muscle. In one study, two groups gained the same size and strength, even though only one group got sore and showed signs of muscle damage at the start.',
-          'Another study found that the early, damage-heavy weeks of training were not what drove muscle growth. Growth tracked better with training once the damage had calmed down.',
-          'Your muscles also adapt quickly. After one hard session, the same workout causes much less soreness next time. So feeling less sore usually means you adapted, not that the session was too easy.',
+          'Ból mięśni nie oznacza większego przyrostu mięśni. W jednym badaniu dwie grupy zyskały tyle samo masy i siły, choć tylko jedna miała zakwasy i na początku oznaki uszkodzenia mięśni.',
+          'Inne badanie wykazało, że pierwsze tygodnie, gdy uszkodzenie mięśni było duże, nie napędzały wzrostu mięśni. Wzrost lepiej szedł w parze z treningiem, gdy uszkodzenie już się wyciszyło.',
+          'Mięśnie też szybko się przyzwyczajają. Po jednym ciężkim treningu ten sam trening następnym razem daje dużo mniejsze zakwasy. Mniejszy ból zwykle oznacza więc, że ciało się dostosowało, a nie że trening był za łatwy.',
         ],
       },
       {
-        heading: 'What actually helps',
+        heading: 'Co pomaga',
         paragraphs: [
-          'Gentle movement is the most reliable way to ease the ache, but the relief only lasts while you are moving. Light cardio or an easy session for other muscles works well.',
-          'In a large review, massage did the most to reduce soreness. Active recovery, compression clothing, cold water and contrast baths helped a bit too.',
-          'Stretching does not seem to reduce soreness. Neither do ultrasound or electrical stimulation, based on an older review.',
+          'Lekki ruch to najpewniejszy sposób na złagodzenie bólu, ale ulga trwa tylko tak długo, jak się ruszasz. Dobrze sprawdza się lekkie cardio albo spokojny trening innych partii.',
+          'W dużym przeglądzie najbardziej zmniejszał ból masaż. Trochę pomagały też aktywna regeneracja, odzież kompresyjna, zimna woda i kąpiele kontrastowe.',
+          'Według starszego przeglądu rozciąganie raczej nie zmniejsza bólu. Ultradźwięki i elektrostymulacja też nie.',
         ],
       },
       {
-        heading: 'Practical takeaways',
+        heading: 'Jak sobie z tym radzić',
         paragraphs: [
-          'Ease into new exercises over one to two weeks instead of going all out on day one. Keep the first sessions of a new program a little lighter.',
-          'If you are very sore, train other muscle groups or go lighter for a day or two. You do not need to chase soreness to make progress.',
-          'Soreness that lasts more than a week, feels sharp and constant, or comes with a lot of swelling is not normal DOMS. Dark or bloody urine after hard training needs medical care straight away.',
+          'Wprowadzaj nowe ćwiczenia stopniowo przez 1 do 2 tygodni, zamiast dawać z siebie wszystko pierwszego dnia. Pierwsze treningi nowego planu rób trochę lżej.',
+          'Jeśli bardzo cię boli, trenuj inne partie albo przez dzień lub dwa ćwicz lżej. Nie musisz gonić za zakwasami, żeby robić postępy.',
+          'Ból, który trwa dłużej niż tydzień, jest ostry i stały albo wiąże się z dużym obrzękiem, to nie zwykły DOMS. Ciemny lub krwisty mocz po ciężkim treningu wymaga natychmiastowej pomocy lekarskiej.',
         ],
       },
     ],
@@ -303,38 +310,38 @@ export const TRAINING_ARTICLES: HelpArticle[] = [
   {
     slug: 'cardio-and-strength-together',
     category: 'training',
-    title: 'Cardio and strength together: does cardio kill your gains?',
-    summary: 'Doing cardio alongside lifting barely affects muscle or strength for most people. Here is how to combine them.',
+    title: 'Cardio i trening siłowy razem: czy cardio zjada twoje efekty?',
+    summary: 'U większości osób cardio obok treningu siłowego prawie nie wpływa na mięśnie ani siłę. Oto jak je połączyć.',
     isMentalHealth: false,
     sections: [
       {
-        heading: 'The interference effect',
+        heading: 'Obawa: efekt interferencji',
         paragraphs: [
-          'The worry is simple: cardio might blunt the muscle and strength you build from lifting. Researchers call this the interference effect.',
-          'Early studies did find some interference. A 2012 meta-analysis saw smaller gains when lifters added a lot of cardio, especially running, and more cardio sessions and longer sessions were linked to smaller gains.',
+          'Niektórzy boją się, że cardio osłabia przyrost mięśni i siły z treningu siłowego. Naukowcy nazywają to efektem interferencji.',
+          'Wczesne badania znalazły pewne jego ślady. Metaanaliza z 2012 roku wykazała mniejsze przyrosty, gdy osoby trenujące siłowo dodawały dużo cardio, zwłaszcza biegania. Więcej sesji cardio i dłuższe sesje wiązały się z mniejszymi przyrostami.',
         ],
       },
       {
-        heading: 'What newer research says',
+        heading: 'Co mówią nowsze badania',
         paragraphs: [
-          'A 2022 meta-analysis of 43 studies found that adding cardio did not reduce gains in muscle size or maximal strength compared with lifting alone.',
-          'The one thing that did suffer was explosive strength, like jumping and fast movements. That drop was bigger when cardio and lifting were done in the same session.',
-          'The two reviews disagree on whether running is worse than cycling. The newer one found no clear difference, so the honest answer is that it is not settled.',
+          'Metaanaliza z 2022 roku obejmująca 43 badania wykazała, że dodanie cardio nie zmniejszało przyrostu masy mięśniowej ani siły maksymalnej w porównaniu z samym treningiem siłowym.',
+          'Ucierpiała tylko siła eksplozywna, np. przy skokach i szybkich ruchach. Spadek był większy, gdy cardio i trening siłowy robiono na jednej sesji.',
+          'Oba przeglądy różnią się w ocenie, czy bieganie szkodzi bardziej niż jazda na rowerze. Nowszy nie znalazł wyraźnej różnicy, więc sprawa nie jest rozstrzygnięta.',
         ],
       },
       {
-        heading: 'Why it is worth doing both',
+        heading: 'Dlaczego robić jedno i drugie',
         paragraphs: [
-          'The WHO recommends 150 to 300 minutes of moderate cardio, or 75 to 150 minutes of vigorous cardio, each week for adults. It also recommends muscle-strengthening activity on two or more days a week.',
-          'So for health, the question is not whether to do cardio, but how to fit it in without wrecking your lifting.',
+          'WHO zaleca dorosłym 150 do 300 minut umiarkowanego cardio albo 75 do 150 minut intensywnego cardio tygodniowo. Zaleca też ćwiczenia wzmacniające mięśnie co najmniej 2 dni w tygodniu.',
+          'Dla zdrowia chodzi więc o to, jak zmieścić cardio, nie psując treningu siłowego.',
         ],
       },
       {
-        heading: 'How to combine them in practice',
+        heading: 'Jak je połączyć',
         paragraphs: [
-          'If you can, do cardio and lifting on different days or at least a few hours apart. If they share a session, lift first, then do cardio.',
-          'Keep hard cardio away from the day before heavy leg work, so tired legs do not hold back your squats and deadlifts.',
-          'If your lifts stall after adding cardio, cut back on cardio volume before cutting your lifting. Easy cardio is less likely to get in the way than long or very hard sessions.',
+          'Jeśli możesz, rób cardio i trening siłowy w różne dni albo przynajmniej w odstępie kilku godzin. Jeśli robisz je na jednej sesji, najpierw ćwicz siłowo, a cardio zrób potem.',
+          'Nie rób ciężkiego cardio dzień przed ciężkim treningiem nóg, żeby zmęczone nogi nie hamowały przysiadów i martwego ciągu.',
+          'Jeśli po dodaniu cardio twoje wyniki stoją w miejscu, najpierw ogranicz cardio, a dopiero potem trening siłowy. Lekkie cardio rzadziej przeszkadza niż długie albo bardzo intensywne sesje.',
         ],
       },
     ],

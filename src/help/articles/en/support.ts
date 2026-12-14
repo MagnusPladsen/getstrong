@@ -9,24 +9,25 @@ export const SUPPORT_ARTICLES: HelpArticle[] = [
     isMentalHealth: true,
     sections: [
       {
-        heading: 'Training for how you feel',
+        heading: 'Train for how you feel too',
         paragraphs: [
-          'Many people start training to change how they look, and that is fine. It can help to also set goals about what your body can do — lifting more, running further, feeling better — because those keep improving even when the mirror seems not to.',
+          'Many people start training to change how they look, and that is fine. It also helps to set goals about what your body can do, like lifting more, running further or feeling better.',
+          'Those goals keep improving even when the mirror seems not to.',
         ],
       },
       {
         heading: 'What body dysmorphia is',
         paragraphs: [
-          'Body dysmorphic disorder (BDD) is a mental health condition where someone spends a lot of time worrying about flaws in their appearance that others often can’t see.',
-          'One form, muscle dysmorphia, is the belief that your body is too small or not muscular enough, even when it is not. It was first described in weightlifters and bodybuilders.',
+          'Body dysmorphic disorder (BDD) is a mental health condition. People with it spend a lot of time worrying about flaws in their appearance that others often can’t see.',
+          'Muscle dysmorphia is one form of it. It is the belief that your body is too small or not muscular enough, even when it is not. It was first described in weightlifters and bodybuilders.',
         ],
       },
       {
         heading: 'Signs to take seriously',
         paragraphs: [
-          'Checking mirrors constantly or avoiding them completely, comparing yourself to others all the time, training through injury, or feeling panic when you miss a session.',
-          'Rigid eating that controls your life, or using steroids or other substances to change your body.',
-          'If this sounds like you, you are not alone and it can be treated. Talk to your doctor, or contact one of the helplines below.',
+          'You check mirrors all the time, or avoid them completely. You compare yourself to others constantly. You train through injury, or feel panic when you miss a session.',
+          'Your eating is so rigid that it controls your life. You use steroids or other substances to change your body.',
+          'If this sounds like you, you are not alone, and it can be treated. Talk to your doctor, or contact one of the helplines below.',
         ],
       },
     ],
