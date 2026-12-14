@@ -40,7 +40,7 @@ export function WaterReminder({ sessionId, startedAt }: WaterReminderProps) {
     <section
       role="status"
       aria-label="Water reminder"
-      className="fixed inset-x-0 top-[calc(env(safe-area-inset-top)+0.5rem)] z-40 mx-auto flex w-[calc(100%-2rem)] max-w-md items-center gap-3 rounded-2xl border border-primary bg-card p-3 shadow-lg lg:top-6"
+      className="sticky top-[calc(env(safe-area-inset-top)+0.5rem)] z-30 flex items-center gap-3 rounded-2xl border border-primary bg-card p-3 shadow-lg motion-safe:animate-[gs-line-in_250ms_ease-out] lg:top-6"
     >
       <Droplets aria-hidden="true" className="size-6 shrink-0 text-primary" />
       <div className="flex min-w-0 flex-1 flex-col">
