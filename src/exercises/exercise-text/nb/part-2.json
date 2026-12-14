@@ -1,462 +1,628 @@
 {
  "Face_Pull": {
-  "name": "Face Pull",
+  "name": "Face pull",
   "instructions": [
-   "Facing a high pulley with a rope or dual handles attached, pull the weight directly towards your face, separating your hands as you do so. Keep your upper arms parallel to the ground."
+   "Fest et tau eller to håndtak i en høy kabel og stå vendt mot den.",
+   "Trekk vekten rett mot ansiktet.",
+   "Dra hendene fra hverandre mens du trekker.",
+   "Hold overarmene parallelle med gulvet."
   ]
  },
  "Farmers_Walk": {
-  "name": "Farmer's Walk",
+  "name": "Farmer's walk",
   "instructions": [
-   "There are various implements that can be used for the farmers walk. These can also be performed with heavy dumbbells or short bars if these implements aren't available. Begin by standing between the implements.",
-   "After gripping the handles, lift them up by driving through your heels, keeping your back straight and your head up.",
-   "Walk taking short, quick steps, and don't forget to breathe. Move for a given distance, typically 50-100 feet, as fast as possible."
+   "Bruk farmer's walk-håndtak, eller tunge manualer eller korte stenger hvis du ikke har det.",
+   "Still deg mellom vektene.",
+   "Grip håndtakene og løft dem ved å presse gjennom hælene.",
+   "Hold ryggen rett og hodet oppe.",
+   "Gå med korte, raske skritt, og pust hele veien.",
+   "Gå en fast strekning, vanligvis 15 til 30 meter, så fort du kan."
   ]
  },
  "Flat_Bench_Lying_Leg_Raise": {
-  "name": "Flat Bench Lying Leg Raise",
+  "name": "Beinhev liggende på benk",
   "instructions": [
-   "Lie with your back flat on a bench and your legs extended in front of you off the end.",
-   "Place your hands either under your glutes with your palms down or by the sides holding on to the bench. This will be your starting position.",
-   "As you keep your legs extended, straight as possible with your knees slightly bent but locked raise your legs until they make a 90-degree angle with the floor. Exhale as you perform this portion of the movement and hold the contraction at the top for a second.",
-   "Now, as you inhale, slowly lower your legs back down to the starting position."
+   "Legg deg med ryggen flatt på en benk og beina rett ut over enden.",
+   "Legg hendene under setemusklene med håndflatene ned, eller hold i sidene av benken.",
+   "Hold beina så rette du kan, med knærne litt bøyd men låst i den stillingen.",
+   "Pust ut og løft beina til de står i 90 grader mot gulvet.",
+   "Hold på toppen i ett sekund.",
+   "Pust inn og senk beina rolig ned igjen."
   ]
  },
  "Flutter_Kicks": {
-  "name": "Flutter Kicks",
+  "name": "Flutter kicks",
   "instructions": [
-   "On a flat bench lie facedown with the hips on the edge of the bench, the legs straight with toes high off the floor and with the arms on top of the bench holding on to the front edge.",
-   "Squeeze your glutes and hamstrings and straighten the legs until they are level with the hips. This will be your starting position.",
-   "Start the movement by lifting the left leg higher than the right leg.",
-   "Then lower the left leg as you lift the right leg.",
-   "Continue alternating in this manner (as though you are doing a flutter kick in water) until you have done the recommended amount of repetitions for each leg. Make sure that you keep a controlled movement at all times. Tip: You will breathe normally as you perform this movement."
+   "Legg deg på magen på en flat benk med hoftene på kanten.",
+   "Legg armene på benken og hold i forkanten.",
+   "Hold beina rette med tærne godt over gulvet.",
+   "Stram setet og baksiden av lårene og løft beina i høyde med hoftene. Start her.",
+   "Løft venstre bein høyere enn det høyre.",
+   "Senk venstre bein mens du løfter det høyre.",
+   "Fortsett å veksle, som et crawlspark i vannet, til du har tatt alle repetisjonene på hvert bein.",
+   "Hold bevegelsen kontrollert hele tiden.",
+   "Pust som normalt underveis."
   ]
  },
  "Front_Barbell_Squat": {
-  "name": "Front Barbell Squat",
+  "name": "Frontknebøy",
   "instructions": [
-   "This exercise is best performed inside a squat rack for safety purposes. To begin, first set the bar on a rack that best matches your height. Once the correct height is chosen and the bar is loaded, bring your arms up under the bar while keeping the elbows high and the upper arm slightly above parallel to the floor. Rest the bar on top of the deltoids and cross your arms while grasping the bar for total control.",
-   "Lift the bar off the rack by first pushing with your legs and at the same time straightening your torso.",
-   "Step away from the rack and position your legs using a shoulder width medium stance with the toes slightly pointed out. Keep your head up at all times as looking down will get you off balance and also maintain a straight back. This will be your starting position. (Note: For the purposes of this discussion we will use the medium stance described above which targets overall development; however you can choose any of the three stances described in the foot positioning section).",
-   "Begin to slowly lower the bar by bending the knees and hips as you keep your torso upright and elbows high. Continue down until your thighs are at least parallel to the floor. Inhale as you perform this portion of the movement. Tip: Keep your knees in line with your toes; it is fine for them to move slightly past the toes.",
-   "Begin to raise the bar as you exhale by pushing the floor mainly with the middle of your foot as you straighten the legs again and go back to the starting position."
+   "Bruk et knebøystativ for sikkerhets skyld.",
+   "Sett stanga i en høyde som passer deg, og legg på vekt.",
+   "Før armene opp under stanga med albuene høyt og overarmene litt over parallelt med gulvet.",
+   "Legg stanga oppå fremre del av skuldrene.",
+   "Kryss armene og grip stanga så du har full kontroll.",
+   "Løft stanga av stativet ved å presse med beina og rette opp overkroppen samtidig.",
+   "Gå et steg bakover fra stativet.",
+   "Plasser føttene i skulderbredde med tærne litt utover.",
+   "Hold hodet oppe hele tiden. Ser du ned, mister du balansen.",
+   "Hold ryggen rett. Start her.",
+   "Bruk gjerne bredere eller smalere fotstilling. Middels bredde trener beina jevnt.",
+   "Pust inn og senk stanga rolig ved å bøye knær og hofter.",
+   "Hold overkroppen oppreist og albuene høyt.",
+   "Gå ned til lårene er minst parallelle med gulvet.",
+   "Hold knærne i linje med tærne. Det er greit om de går litt forbi.",
+   "Pust ut og press gulvet bort, mest gjennom midten av foten, for å reise deg opp igjen."
   ]
  },
  "Front_Dumbbell_Raise": {
-  "name": "Front Dumbbell Raise",
+  "name": "Fronthev med manualer",
   "instructions": [
-   "Pick a couple of dumbbells and stand with a straight torso and the dumbbells on front of your thighs at arms length with the palms of the hand facing your thighs. This will be your starting position.",
-   "While maintaining the torso stationary (no swinging), lift the left dumbbell to the front with a slight bend on the elbow and the palms of the hands always facing down. Continue to go up until you arm is slightly above parallel to the floor. Exhale as you execute this portion of the movement and pause for a second at the top. Inhale after the second pause.",
-   "Now lower the dumbbell back down slowly to the starting position as you simultaneously lift the right dumbbell.",
-   "Continue alternating in this fashion until all of the recommended amount of repetitions have been performed for each arm."
+   "Stå rett med en manual i hver hånd, armene strake foran lårene.",
+   "Vend håndflatene mot lårene. Start her.",
+   "Hold overkroppen i ro, uten å svinge.",
+   "Pust ut og løft venstre manual fram med en liten bøy i albuen og håndflaten ned.",
+   "Stopp når armen er litt over parallelt med gulvet.",
+   "Hold ett sekund på toppen, og pust så inn.",
+   "Senk manualen rolig mens du løfter den høyre.",
+   "Fortsett å veksle til du har tatt alle repetisjonene på hver arm."
   ]
  },
  "Glute_Kickback": {
-  "name": "Glute Kickback",
+  "name": "Glute kickback",
   "instructions": [
-   "Kneel on the floor or an exercise mat and bend at the waist with your arms extended in front of you (perpendicular to the torso) in order to get into a kneeling push-up position but with the arms spaced at shoulder width. Your head should be looking forward and the bend of the knees should create a 90-degree angle between the hamstrings and the calves. This will be your starting position.",
-   "As you exhale, lift up your right leg until the hamstrings are in line with the back while maintaining the 90-degree angle bend. Contract the glutes throughout this movement and hold the contraction at the top for a second. Tip: At the end of the movement the upper leg should be parallel to the floor while the calf should be perpendicular to it.",
-   "Go back to the initial position as you inhale and now repeat with the left leg.",
-   "Continue to alternate legs until all of the recommended repetitions have been performed."
+   "Stå på knærne på gulvet eller en matte.",
+   "Len deg fram og sett hendene i gulvet i skulderbredde, med strake armer rett ned fra overkroppen, som i armhevinger på knærne.",
+   "Se fram.",
+   "Bøy knærne til 90 grader mellom baksiden av lårene og leggene. Start her.",
+   "Pust ut og løft høyre bein til låret er i linje med ryggen, og behold 90 graders bøy i kneet.",
+   "Stram setet hele veien og hold på toppen i ett sekund.",
+   "Avslutt med låret parallelt med gulvet og leggen rett opp.",
+   "Pust inn og gå tilbake til start.",
+   "Gjenta med venstre bein.",
+   "Fortsett å veksle til du har tatt alle repetisjonene."
   ]
  },
  "Goblet_Squat": {
-  "name": "Goblet Squat",
+  "name": "Goblet squat",
   "instructions": [
-   "Stand holding a light kettlebell by the horns close to your chest. This will be your starting position.",
-   "Squat down between your legs until your hamstrings are on your calves. Keep your chest and head up and your back straight.",
-   "At the bottom position, pause and use your elbows to push your knees out. Return to the starting position, and repeat for 10-20 repetitions."
+   "Stå og hold en lett kettlebell i hornene, tett inntil brystet.",
+   "Sett deg ned mellom beina til baksiden av lårene hviler mot leggene.",
+   "Hold brystet og hodet oppe og ryggen rett.",
+   "Ta en pause i bunnen og bruk albuene til å presse knærne ut.",
+   "Reis deg opp igjen.",
+   "Ta 10 til 20 repetisjoner."
   ]
  },
  "Good_Morning": {
-  "name": "Good Morning",
+  "name": "Good morning",
   "instructions": [
-   "Begin with a bar on a rack at shoulder height. Rack the bar across the rear of your shoulders as you would a power squat, not on top of your shoulders. Keep your back tight, shoulder blades pinched together, and your knees slightly bent. Step back from the rack.",
-   "Begin by bending at the hips, moving them back as you bend over to near parallel. Keep your back arched and your cervical spine in proper alignment.",
-   "Reverse the motion by extending through the hips with your glutes and hamstrings. Continue until you have returned to the starting position."
+   "Sett stanga i stativet i skulderhøyde.",
+   "Legg stanga over baksiden av skuldrene, som i lav knebøy, ikke oppå dem.",
+   "Hold ryggen stram, skulderbladene samlet og knærne litt bøyd.",
+   "Gå et steg bakover fra stativet.",
+   "Bøy i hoftene og skyv dem bakover til overkroppen er nesten parallell med gulvet.",
+   "Hold svai i ryggen og nakken i linje med ryggraden.",
+   "Skyv hoftene fram med setet og baksiden av lårene for å komme tilbake til start."
   ]
  },
  "Hack_Squat": {
-  "name": "Hack Squat",
+  "name": "Hack squat",
   "instructions": [
-   "Place the back of your torso against the back pad of the machine and hook your shoulders under the shoulder pads provided.",
-   "Position your legs in the platform using a shoulder width medium stance with the toes slightly pointed out. Tip: Keep your head up at all times and also maintain the back on the pad at all times.",
-   "Place your arms on the side handles of the machine and disengage the safety bars (which on most designs is done by moving the side handles from a facing front position to a diagonal position).",
-   "Now straighten your legs without locking the knees. This will be your starting position. (Note: For the purposes of this discussion we will use the medium stance described above which targets overall development; however you can choose any of the three stances described in the foot positioning section).",
-   "Begin to slowly lower the unit by bending the knees, keeping your back on the pad at all times. Continue down until your thighs are about parallel to the platform. Inhale as you perform this portion of the movement. Tip: Keep your knees in line with your toes."
+   "Legg ryggen mot ryggputen i maskinen og få skuldrene under skulderputene.",
+   "Sett føttene på plattformen i skulderbredde med tærne litt utover.",
+   "Hold hodet oppe og ryggen mot puten hele tiden.",
+   "Ta tak i sidehåndtakene og løs ut sikkerhetsstengene. På de fleste maskiner vrir du håndtakene fra rett fram til på skrå.",
+   "Strekk beina uten å låse knærne. Start her.",
+   "Bruk gjerne bredere eller smalere fotstilling. Middels bredde trener beina jevnt.",
+   "Pust inn og senk deg rolig ved å bøye knærne, med ryggen mot puten.",
+   "Gå ned til lårene er omtrent parallelle med plattformen.",
+   "Hold knærne i linje med tærne.",
+   "Pust ut og press gjennom føttene for å strekke beina igjen."
   ]
  },
  "Hammer_Curls": {
-  "name": "Hammer Curls",
+  "name": "Hammercurl",
   "instructions": [
-   "Stand up with your torso upright and a dumbbell on each hand being held at arms length. The elbows should be close to the torso.",
-   "The palms of the hands should be facing your torso. This will be your starting position.",
-   "Now, while holding your upper arm stationary, exhale and curl the weight forward while contracting the biceps. Continue to raise the weight until the biceps are fully contracted and the dumbbell is at shoulder level. Hold the contracted position for a brief moment as you squeeze the biceps. Tip: Focus on keeping the elbow stationary and only moving your forearm.",
-   "After the brief pause, inhale and slowly begin the lower the dumbbells back down to the starting position.",
-   "Repeat for the recommended amount of repetitions."
+   "Stå oppreist med en manual i hver hånd og strake armer.",
+   "Hold albuene inntil kroppen.",
+   "Vend håndflatene mot kroppen. Start her.",
+   "Hold overarmene i ro, pust ut og curl vektene opp mens du strammer bicepsen.",
+   "Løft til bicepsen er helt sammentrukket og manualene er i skulderhøyde.",
+   "Hold et øyeblikk og klem bicepsen.",
+   "Hold albuene i ro og beveg bare underarmene.",
+   "Pust inn og senk manualene rolig ned igjen.",
+   "Ta så mange repetisjoner som planlagt."
   ]
  },
  "Hanging_Leg_Raise": {
-  "name": "Hanging Leg Raise",
+  "name": "Hengende beinhev",
   "instructions": [
-   "Hang from a chin-up bar with both arms extended at arms length in top of you using either a wide grip or a medium grip. The legs should be straight down with the pelvis rolled slightly backwards. This will be your starting position.",
-   "Raise your legs until the torso makes a 90-degree angle with the legs. Exhale as you perform this movement and hold the contraction for a second or so.",
-   "Go back slowly to the starting position as you breathe in.",
-   "Repeat for the recommended amount of repetitions."
+   "Heng i en stang med strake armer og bredt eller middels grep.",
+   "La beina henge rett ned med bekkenet litt vippet bakover. Start her.",
+   "Pust ut og løft beina til de står i 90 grader mot overkroppen.",
+   "Hold i omtrent ett sekund.",
+   "Pust inn og senk beina rolig ned igjen.",
+   "Ta så mange repetisjoner som planlagt."
   ]
  },
  "Hyperextensions_Back_Extensions": {
-  "name": "Hyperextensions (Back Extensions)",
+  "name": "Rygghev (hyperextensions)",
   "instructions": [
-   "Lie face down on a hyperextension bench, tucking your ankles securely under the footpads.",
-   "Adjust the upper pad if possible so your upper thighs lie flat across the wide pad, leaving enough room for you to bend at the waist without any restriction.",
-   "With your body straight, cross your arms in front of you (my preference) or behind your head. This will be your starting position. Tip: You can also hold a weight plate for extra resistance in front of you under your crossed arms.",
-   "Start bending forward slowly at the waist as far as you can while keeping your back flat. Inhale as you perform this movement. Keep moving forward until you feel a nice stretch on the hamstrings and you can no longer keep going without a rounding of the back. Tip: Never round the back as you perform this exercise. Also, some people can go farther than others. The key thing is that you go as far as your body allows you to without rounding the back.",
-   "Slowly raise your torso back to the start as you exhale. Tip: Don't arch your back past a straight line, and don't swing the torso."
+   "Legg deg på magen i et ryggstrekkapparat og hekt anklene under fotputene.",
+   "Juster den øvre puten hvis du kan, så lårene ligger flatt på den og du kan bøye fritt i hoftene.",
+   "Hold kroppen rett og kryss armene foran deg, eller legg hendene bak hodet. Start her.",
+   "Hold en vektskive under de kryssede armene hvis du vil ha mer motstand.",
+   "Pust inn og bøy deg rolig fram i hoftene, med flat rygg.",
+   "Gå ned til du kjenner en god strekk bak på lårene, eller til du ikke kommer lenger uten å runde ryggen.",
+   "Rund aldri ryggen. Hvor langt du kommer, varierer fra person til person.",
+   "Pust ut og løft overkroppen rolig tilbake til start.",
+   "Ikke svai ryggen forbi rett linje, og ikke sving."
   ]
  },
  "Incline_Cable_Chest_Press": {
-  "name": "Incline Cable Chest Press",
+  "name": "Skrå brystpress i kabel",
   "instructions": [
-   "Adjust the weight to an appropriate amount and be seated, grasping the handles. Your upper arms should be about 45 degrees to the body, with your head and chest up. The elbows should be bent to about 90 degrees. This will be your starting position.",
-   "Begin by extending through the elbow, pressing the handles together straight in front of you. Keep your shoulder blades retracted as you execute the movement.",
-   "After pausing at full extension, return to the starting position, keeping tension on the cables."
+   "Velg vekt og sett deg ned med et håndtak i hver hånd.",
+   "Hold overarmene i omtrent 45 grader ut fra kroppen, med hodet og brystet oppe.",
+   "Bøy albuene til omtrent 90 grader. Start her.",
+   "Strekk armene og press håndtakene sammen rett fram foran deg.",
+   "Hold skulderbladene trukket bakover hele veien.",
+   "Ta en pause med strake armer.",
+   "Gå tilbake til start, og hold spenningen i kablene."
   ]
  },
  "Incline_Dumbbell_Curl": {
-  "name": "Incline Dumbbell Curl",
+  "name": "Manualcurl på skråbenk",
   "instructions": [
-   "Sit back on an incline bench with a dumbbell in each hand held at arms length. Keep your elbows close to your torso and rotate the palms of your hands until they are facing forward. This will be your starting position.",
-   "While holding the upper arm stationary, curl the weights forward while contracting the biceps as you breathe out. Only the forearms should move. Continue the movement until your biceps are fully contracted and the dumbbells are at shoulder level. Hold the contracted position for a second.",
-   "Slowly begin to bring the dumbbells back to starting position as your breathe in.",
-   "Repeat for the recommended amount of repetitions."
+   "Sett deg bakover på en skråbenk med en manual i hver hånd og strake armer.",
+   "Hold albuene inntil kroppen og vend håndflatene fram. Start her.",
+   "Hold overarmene i ro, pust ut og curl vektene opp mens du strammer bicepsen.",
+   "Beveg bare underarmene.",
+   "Stopp når bicepsen er helt sammentrukket og manualene er i skulderhøyde.",
+   "Hold i ett sekund.",
+   "Pust inn og senk manualene rolig.",
+   "Ta så mange repetisjoner som planlagt."
   ]
  },
  "Incline_Dumbbell_Flyes": {
-  "name": "Incline Dumbbell Flyes",
+  "name": "Flyes på skråbenk",
   "instructions": [
-   "Hold a dumbbell on each hand and lie on an incline bench that is set to an incline angle of no more than 30 degrees.",
-   "Extend your arms above you with a slight bend at the elbows.",
-   "Now rotate the wrists so that the palms of your hands are facing you. Tip: The pinky fingers should be next to each other. This will be your starting position.",
-   "As you breathe in, start to slowly lower the arms to the side while keeping the arms extended and while rotating the wrists until the palms of the hand are facing each other. Tip: At the end of the movement the arms will be by your side with the palms facing the ceiling.",
-   "As you exhale start to bring the dumbbells back up to the starting position by reversing the motion and rotating the hands so that the pinky fingers are next to each other again. Tip: Keep in mind that the movement will only happen at the shoulder joint and at the wrist. There is no motion that happens at the elbow joint."
+   "Still en skråbenk til maks 30 grader.",
+   "Legg deg på den med en manual i hver hånd.",
+   "Løft armene over deg med en liten bøy i albuene.",
+   "Vri håndleddene så håndflatene peker mot deg og lillefingrene er inntil hverandre. Start her.",
+   "Pust inn og senk armene rolig ut til sidene, mens du vrir håndleddene til håndflatene peker mot hverandre.",
+   "Avslutt med armene ut til sidene og håndflatene mot taket.",
+   "Pust ut og før manualene opp samme vei tilbake, og vri hendene til lillefingrene møtes igjen.",
+   "Beveg bare skuldrene og håndleddene. Albuene holder samme vinkel."
   ]
  },
  "Incline_Dumbbell_Press": {
-  "name": "Incline Dumbbell Press",
+  "name": "Skråbenkpress med manualer",
   "instructions": [
-   "Lie back on an incline bench with a dumbbell in each hand atop your thighs. The palms of your hands will be facing each other.",
-   "Then, using your thighs to help push the dumbbells up, lift the dumbbells one at a time so that you can hold them at shoulder width.",
-   "Once you have the dumbbells raised to shoulder width, rotate your wrists forward so that the palms of your hands are facing away from you. This will be your starting position.",
-   "Be sure to keep full control of the dumbbells at all times. Then breathe out and push the dumbbells up with your chest.",
-   "Lock your arms at the top, hold for a second, and then start slowly lowering the weight. Tip Ideally, lowering the weights should take about twice as long as raising them."
+   "Sett deg bakover på en skråbenk med en manual på hvert lår, håndflatene mot hverandre.",
+   "Bruk lårene til å dytte manualene opp, én om gangen, til skulderbredde.",
+   "Vri håndleddene så håndflatene peker bort fra deg. Start her.",
+   "Ha full kontroll på manualene hele tiden.",
+   "Pust ut og press manualene opp med brystet.",
+   "Lås armene på toppen og hold i ett sekund.",
+   "Senk vektene rolig. Bruk gjerne dobbelt så lang tid ned som opp."
   ]
  },
  "Incline_Push-Up": {
-  "name": "Incline Push-Up",
+  "name": "Skrå armhevinger",
   "instructions": [
-   "Stand facing bench or sturdy elevated platform. Place hands on edge of bench or platform, slightly wider than shoulder width.",
-   "Position forefoot back from bench or platform with arms and body straight. Arms should be perpendicular to body. Keeping body straight, lower chest to edge of box or platform by bending arms.",
-   "Push body up until arms are extended. Repeat."
+   "Stå vendt mot en benk eller en stødig forhøyning.",
+   "Sett hendene på kanten, litt bredere enn skulderbredde.",
+   "Gå bakover på tå til armene og kroppen er rette.",
+   "Hold armene vinkelrett på kroppen.",
+   "Hold kroppen rett og bøy armene for å senke brystet ned mot kanten.",
+   "Press deg opp igjen til armene er strake.",
+   "Gjenta."
   ]
  },
  "Inverted_Row": {
-  "name": "Inverted Row",
+  "name": "Omvendt roing",
   "instructions": [
-   "Position a bar in a rack to about waist height. You can also use a smith machine.",
-   "Take a wider than shoulder width grip on the bar and position yourself hanging underneath the bar. Your body should be straight with your heels on the ground with your arms fully extended. This will be your starting position.",
-   "Begin by flexing the elbow, pulling your chest towards the bar. Retract your shoulder blades as you perform the movement.",
-   "Pause at the top of the motion, and return yourself to the start position.",
-   "Repeat for the desired number of repetitions."
+   "Sett en stang i stativet i omtrent hoftehøyde, eller bruk en smithmaskin.",
+   "Grip stanga bredere enn skulderbredde og heng under den.",
+   "Hold kroppen rett, hælene i gulvet og armene helt strake. Start her.",
+   "Bøy albuene og trekk brystet opp mot stanga.",
+   "Klem skulderbladene sammen mens du trekker.",
+   "Ta en pause på toppen, og senk deg så ned igjen.",
+   "Ta så mange repetisjoner som planlagt."
   ]
  },
  "Jumping_Jacks": {
-  "name": "Jumping Jacks",
+  "name": "Sprellemann",
   "instructions": [
-   "Stand upright with your feet together and arms at your sides. Jump your feet out to the sides while simultaneously raising your arms overhead.",
-   "Jump again to bring your feet back together and your arms back down to your sides, landing softly on the balls of your feet. Repeat at a steady, rhythmic pace.",
-   "Jumping jacks are a simple, equipment-free way to raise your heart rate. A 150 lb person will burn about 300 calories doing jumping jacks continuously for 30 minutes."
+   "Stå rett med føttene samlet og armene langs siden.",
+   "Hopp føttene ut til sidene mens du fører armene over hodet.",
+   "Hopp igjen og før føttene sammen og armene ned langs siden.",
+   "Land mykt på fremre del av foten.",
+   "Gjenta i jevn rytme.",
+   "Bruk øvelsen til å få opp pulsen uten utstyr. Veier du 68 kg, forbrenner du rundt 300 kalorier på 30 minutter uten pause."
   ]
  },
  "Knee_Hip_Raise_On_Parallel_Bars": {
-  "name": "Knee/Hip Raise On Parallel Bars",
+  "name": "Kne- og hoftehev i stativ",
   "instructions": [
-   "Position your body on the vertical leg raise bench so that your forearms are resting on the pads next to the torso and holding on to the handles. Your arms will be bent at a 90 degree angle.",
-   "The torso should be straight with the lower back pressed against the pad of the machine and the legs extended pointing towards the floor. This will be your starting position.",
-   "Now as you breathe out, lift your legs up as you keep them extended. Continue this movement until your legs are roughly parallel to the floor and then hold the contraction for a second. Tip: Do not use any momentum or swinging as you perform this exercise.",
-   "Slowly go back to the starting position as you breathe in.",
-   "Repeat for the recommended amount of repetitions."
+   "Still deg i et beinhevstativ med underarmene på putene langs kroppen og hendene på håndtakene.",
+   "Bøy armene til 90 grader.",
+   "Hold overkroppen rett med korsryggen presset mot ryggputen.",
+   "La beina henge rett ned mot gulvet. Start her.",
+   "Pust ut og løft beina, fortsatt strake, til de er omtrent parallelle med gulvet.",
+   "Hold i ett sekund.",
+   "Ikke bruk fart eller sving.",
+   "Pust inn og senk beina rolig.",
+   "Ta så mange repetisjoner som planlagt."
   ]
  },
  "Leg_Extensions": {
-  "name": "Leg Extensions",
+  "name": "Leg extension",
   "instructions": [
-   "For this exercise you will need to use a leg extension machine. First choose your weight and sit on the machine with your legs under the pad (feet pointed forward) and the hands holding the side bars. This will be your starting position. Tip: You will need to adjust the pad so that it falls on top of your lower leg (just above your feet). Also, make sure that your legs form a 90-degree angle between the lower and upper leg. If the angle is less than 90-degrees then that means the knee is over the toes which in turn creates undue stress at the knee joint. If the machine is designed that way, either look for another machine or just make sure that when you start executing the exercise you stop going down once you hit the 90-degree angle.",
-   "Using your quadriceps, extend your legs to the maximum as you exhale. Ensure that the rest of the body remains stationary on the seat. Pause a second on the contracted position.",
-   "Slowly lower the weight back to the original position as you inhale, ensuring that you do not go past the 90-degree angle limit.",
-   "Repeat for the recommended amount of times."
+   "Velg vekt i et leg extension-apparat.",
+   "Sett deg med beina under puten, tærne rett fram, og hold i sidehåndtakene.",
+   "Juster puten så den ligger nederst på leggen, rett over foten.",
+   "Sjekk at knærne er bøyd i 90 grader i startposisjonen.",
+   "Pass på om vinkelen er mindre enn 90 grader. Da kommer knærne foran tærne og belaster leddet. Finn et annet apparat, eller stopp hver repetisjon på 90 grader.",
+   "Pust ut og strekk beina helt ut med forsiden av lårene.",
+   "Hold resten av kroppen i ro i setet.",
+   "Hold ett sekund på toppen.",
+   "Pust inn og senk vekten rolig, uten å gå forbi 90 grader.",
+   "Ta så mange repetisjoner som planlagt."
   ]
  },
  "Leg_Press": {
-  "name": "Leg Press",
+  "name": "Beinpress",
   "instructions": [
-   "Using a leg press machine, sit down on the machine and place your legs on the platform directly in front of you at a medium (shoulder width) foot stance. (Note: For the purposes of this discussion we will use the medium stance described above which targets overall development; however you can choose any of the three stances described in the foot positioning section).",
-   "Lower the safety bars holding the weighted platform in place and press the platform all the way up until your legs are fully extended in front of you. Tip: Make sure that you do not lock your knees. Your torso and the legs should make a perfect 90-degree angle. This will be your starting position.",
-   "As you inhale, slowly lower the platform until your upper and lower legs make a 90-degree angle.",
-   "Pushing mainly with the heels of your feet and using the quadriceps go back to the starting position as you exhale.",
-   "Repeat for the recommended amount of repetitions and ensure to lock the safety pins properly once you are done. You do not want that platform falling on you fully loaded."
+   "Sett deg i beinpressen.",
+   "Sett føttene på plattformen foran deg i skulderbredde.",
+   "Bruk gjerne bredere eller smalere fotstilling. Middels bredde trener beina jevnt.",
+   "Løs ut sikkerhetsstengene og press plattformen opp til beina er strake.",
+   "Ikke lås knærne.",
+   "Hold overkroppen og beina i 90 graders vinkel. Start her.",
+   "Pust inn og senk plattformen rolig til knærne er bøyd i 90 grader.",
+   "Pust ut og press opp igjen, mest gjennom hælene, med forsiden av lårene.",
+   "Ta så mange repetisjoner som planlagt.",
+   "Lås sikkerhetsstengene når du er ferdig. En fullt lastet plattform kan falle ned på deg."
   ]
  },
  "Leverage_High_Row": {
-  "name": "Leverage High Row",
+  "name": "Høy roing i maskin",
   "instructions": [
-   "Load an appropriate weight onto the pins and adjust the seat height so that you can just reach the handles above you. Adjust the knee pad to help keep you down. Grasp the handles with a pronated grip. This will be your starting position.",
-   "Pull the handles towards your torso, retracting your shoulder blades as you flex the elbow.",
-   "Pause at the bottom of the motion, and then slowly return the handles to the starting position.",
-   "For multiple repetitions, avoid completely returning the weight to the stops to keep tension on the muscles being worked."
+   "Legg på vekt og still setet så du akkurat når håndtakene over deg.",
+   "Juster kneputen så den holder deg nede.",
+   "Grip håndtakene med overtak. Start her.",
+   "Bøy albuene og trekk håndtakene mot overkroppen mens du klemmer skulderbladene sammen.",
+   "Ta en pause i bunnen.",
+   "Før håndtakene rolig tilbake til start.",
+   "Ikke la vekten hvile på stopperne mellom repetisjonene, så holder du spenningen i musklene."
   ]
  },
  "Leverage_Iso_Row": {
-  "name": "Machine Row",
+  "name": "Roing i maskin",
   "instructions": [
-   "Load an appropriate weight onto the pins and adjust the seat height so that the handles are at chest level. Grasp the handles with either a neutral or pronated grip. This will be your starting position.",
-   "Pull the handles towards your torso, retracting your shoulder blades as you flex the elbow.",
-   "Pause at the bottom of the motion, and then slowly return the handles to the starting position. For multiple repetitions, avoid completely returning the weight to the stops to keep tension on the muscles being worked."
+   "Legg på vekt og still setet så håndtakene er i brysthøyde.",
+   "Grip håndtakene med håndflatene mot hverandre eller ned. Start her.",
+   "Bøy albuene og trekk håndtakene mot overkroppen mens du klemmer skulderbladene sammen.",
+   "Ta en pause når du har trukket helt inn.",
+   "Før håndtakene rolig tilbake til start.",
+   "Ikke la vekten hvile på stopperne mellom repetisjonene, så holder du spenningen i musklene."
   ]
  },
  "Low_Cable_Crossover": {
-  "name": "Low Cable Crossover",
+  "name": "Kabelflyes nedenfra",
   "instructions": [
-   "To move into the starting position, place the pulleys at the low position, select the resistance to be used and grasp a handle in each hand.",
-   "Step forward, gaining tension in the pulleys. Your palms should be facing forward, hands below the waist, and your arms straight. This will be your starting position.",
-   "With a slight bend in your arms, draw your hands upward and toward the midline of your body. Your hands should come together in front of your chest, palms facing up.",
-   "Return your arms back to the starting position after a brief pause."
+   "Sett begge kablene i laveste posisjon og velg vekt.",
+   "Ta et håndtak i hver hånd.",
+   "Gå et steg fram til det er spenning i kablene.",
+   "Vend håndflatene fram, med hendene under hoftehøyde og strake armer. Start her.",
+   "Hold en liten bøy i armene og før hendene opp og inn mot midten av kroppen.",
+   "Før hendene sammen foran brystet med håndflatene opp.",
+   "Ta en kort pause, og senk armene tilbake til start."
   ]
  },
  "Lying_Leg_Curls": {
-  "name": "Lying Leg Curls",
+  "name": "Liggende lårcurl",
   "instructions": [
-   "Adjust the machine lever to fit your height and lie face down on the leg curl machine with the pad of the lever on the back of your legs (just a few inches under the calves). Tip: Preferably use a leg curl machine that is angled as opposed to flat since an angled position is more favorable for hamstrings recruitment.",
-   "Keeping the torso flat on the bench, ensure your legs are fully stretched and grab the side handles of the machine. Position your toes straight (or you can also use any of the other two stances described on the foot positioning section). This will be your starting position.",
-   "As you exhale, curl your legs up as far as possible without lifting the upper legs from the pad. Once you hit the fully contracted position, hold it for a second.",
-   "As you inhale, bring the legs back to the initial position. Repeat for the recommended amount of repetitions."
+   "Juster armen på maskinen etter høyden din.",
+   "Legg deg på magen i lårcurlmaskinen med puten bak på beina, noen centimeter under leggmusklene.",
+   "Velg en skrå maskin framfor en flat hvis du kan. Vinkelen gir bedre jobb for baksiden av lårene.",
+   "Hold overkroppen flatt mot benken og beina helt strake, og hold i sidehåndtakene.",
+   "Pek tærne rett fram, eller vri dem inn eller ut for en annen fotstilling. Start her.",
+   "Pust ut og curl beina så langt opp du kan uten å løfte lårene fra puten.",
+   "Hold på toppen i ett sekund.",
+   "Pust inn og senk beina ned igjen.",
+   "Ta så mange repetisjoner som planlagt."
   ]
  },
  "Lying_Triceps_Press": {
-  "name": "Lying Triceps Press",
+  "name": "Liggende tricepspress",
   "instructions": [
-   "Lie on a flat bench with either an e-z bar (my preference) or a straight bar placed on the floor behind your head and your feet on the floor.",
-   "Grab the bar behind you, using a medium overhand (pronated) grip, and raise the bar in front of you at arms length. Tip: The arms should be perpendicular to the torso and the floor. The elbows should be tucked in. This is the starting position.",
-   "As you breathe in, slowly lower the weight until the bar lightly touches your forehead while keeping the upper arms and elbows stationary.",
-   "At that point, use the triceps to bring the weight back up to the starting position as you breathe out.",
-   "Repeat for the recommended amount of repetitions."
+   "Legg en EZ-stang eller en rett stang på gulvet bak hodeenden av en flat benk. EZ-stanga er et godt førstevalg.",
+   "Legg deg på benken med føttene i gulvet.",
+   "Strekk deg bakover og grip stanga med middels bredt overtak (håndflatene ned).",
+   "Løft stanga opp over deg med strake armer.",
+   "Hold armene vinkelrett på overkroppen og gulvet, med albuene inn. Start her.",
+   "Pust inn og senk stanga rolig til den så vidt berører pannen.",
+   "Hold overarmene og albuene i ro.",
+   "Pust ut og bruk tricepsen til å presse stanga opp igjen.",
+   "Ta så mange repetisjoner som planlagt."
   ]
  },
  "Machine_Bench_Press": {
-  "name": "Machine Bench Press",
+  "name": "Brystpress i maskin",
   "instructions": [
-   "Sit down on the Chest Press Machine and select the weight.",
-   "Step on the lever provided by the machine since it will help you to bring the handles forward so that you can grab the handles and fully extend the arms.",
-   "Grab the handles with a palms-down grip and lift your elbows so that your upper arms are parallel to the floor to the sides of your torso. Tip: Your forearms will be pointing forward since you are grabbing the handles. Once you bring the handles forward and extend the arms you will be at the starting position.",
-   "Now bring the handles back towards you as you breathe in.",
-   "Push the handles away from you as you flex your pecs and you breathe out. Hold the contraction for a second before going back to the starting position."
+   "Sett deg i brystpressmaskinen og velg vekt.",
+   "Trå på fotspaken for å føre håndtakene fram.",
+   "Grip håndtakene med håndflatene ned og strekk armene.",
+   "Løft albuene så overarmene peker ut til sidene, parallelt med gulvet.",
+   "La underarmene peke fram. Start her, med strake armer.",
+   "Pust inn og før håndtakene tilbake mot deg.",
+   "Pust ut og press håndtakene fra deg mens du strammer brystet.",
+   "Hold i ett sekund før neste repetisjon."
   ]
  },
  "Machine_Bicep_Curl": {
-  "name": "Machine Bicep Curl",
+  "name": "Bicepscurl i maskin",
   "instructions": [
-   "Adjust the seat to the appropriate height and make your weight selection. Place your upper arms against the pads and grasp the handles. This will be your starting position.",
-   "Perform the movement by flexing the elbow, pulling your lower arm towards your upper arm.",
-   "Pause at the top of the movement, and then slowly return the weight to the starting position.",
-   "Avoid returning the weight all the way to the stops until the set is complete to keep tension on the muscles being worked."
+   "Still setehøyden og velg vekt.",
+   "Legg overarmene mot putene og grip håndtakene. Start her.",
+   "Bøy albuene og curl underarmene mot overarmene.",
+   "Ta en pause på toppen.",
+   "Senk vekten rolig tilbake til start.",
+   "Ikke la vekten hvile på stopperne før settet er ferdig, så holder du spenningen i musklene."
   ]
  },
  "Machine_Shoulder_Military_Press": {
-  "name": "Machine Shoulder (Military) Press",
+  "name": "Skulderpress i maskin",
   "instructions": [
-   "Sit down on the Shoulder Press Machine and select the weight.",
-   "Grab the handles to your sides as you keep the elbows bent and in line with your torso. This will be your starting position.",
-   "Now lift the handles as you exhale and you extend the arms fully. At the top of the position make sure that you hold the contraction for a second.",
-   "Lower the handles slowly back to the starting position as you inhale.",
-   "Repeat for the recommended amount of repetitions."
+   "Sett deg i skulderpressmaskinen og velg vekt.",
+   "Grip håndtakene ved siden av deg med albuene bøyd og i linje med overkroppen. Start her.",
+   "Pust ut og press håndtakene opp til armene er strake.",
+   "Hold på toppen i ett sekund.",
+   "Pust inn og senk håndtakene rolig.",
+   "Ta så mange repetisjoner som planlagt."
   ]
  },
  "Machine_Triceps_Extension": {
-  "name": "Machine Triceps Extension",
+  "name": "Tricepsekstensjon i maskin",
   "instructions": [
-   "Adjust the seat to the appropriate height and make your weight selection. Place your upper arms against the pads and grasp the handles. This will be your starting position.",
-   "Perform the movement by extending the elbow, pulling your lower arm away from your upper arm.",
-   "Pause at the completion of the movement, and then slowly return the weight to the starting position.",
-   "Avoid returning the weight all the way to the stops until the set is complete to keep tension on the muscles being worked."
+   "Still setehøyden og velg vekt.",
+   "Legg overarmene mot putene og grip håndtakene. Start her.",
+   "Strekk albuene og press underarmene bort fra overarmene.",
+   "Ta en pause når armene er strake.",
+   "Før vekten rolig tilbake til start.",
+   "Ikke la vekten hvile på stopperne før settet er ferdig, så holder du spenningen i musklene."
   ]
  },
  "Mountain_Climbers": {
-  "name": "Mountain Climbers",
+  "name": "Mountain climbers",
   "instructions": [
-   "Begin in a pushup position, with your weight supported by your hands and toes. Flexing the knee and hip, bring one leg until the knee is approximately under the hip. This will be your starting position.",
-   "Explosively reverse the positions of your legs, extending the bent leg until the leg is straight and supported by the toe, and bringing the other foot up with the hip and knee flexed. Repeat in an alternating fashion for 20-30 seconds."
+   "Gå ned i armhevingsposisjon med vekten på hendene og tærne.",
+   "Bøy den ene hoften og kneet og trekk kneet opp under hoften. Start her.",
+   "Bytt bein eksplosivt. Strekk det bøyde beinet bakover på tå og trekk det andre kneet opp under hoften.",
+   "Fortsett å veksle i 20 til 30 sekunder."
   ]
  },
  "Oblique_Crunches": {
-  "name": "Oblique Crunches",
+  "name": "Skrå crunch",
   "instructions": [
-   "Lie flat on the floor with your lower back pressed to the ground. For this exercise, you will need to put one hand beside your head and the other to the side against the floor.",
-   "Make sure your feet are elevated and resting on a flat surface.",
-   "Now lift the shoulder in which your hand is touching your head.",
-   "Simply elevate your shoulder and body upward until you touch your knee. For example, if you have your right hand besides your head, then you want to elevate your body upwards until your right elbow touches your left knee. The same variation can be applied doing the inverse and using your left elbow to touch your right knee.",
-   "After your knee touches your elbow, lower your body until you have reached the starting position."
+   "Ligg på ryggen med korsryggen presset mot gulvet.",
+   "Legg den ene hånden ved siden av hodet og den andre i gulvet ved siden av deg.",
+   "Legg føttene opp på en flat forhøyning.",
+   "Løft skulderen på samme side som hånden ved hodet.",
+   "Løft skulderen og overkroppen til albuen treffer motsatt kne. Med høyre hånd ved hodet fører du høyre albue mot venstre kne.",
+   "Senk kroppen tilbake til start.",
+   "Bytt side og før venstre albue mot høyre kne på samme måte."
   ]
  },
  "One-Arm_Dumbbell_Row": {
-  "name": "One-Arm Dumbbell Row",
+  "name": "Ettarms manualroing",
   "instructions": [
-   "Choose a flat bench and place a dumbbell on each side of it.",
-   "Place the right leg on top of the end of the bench, bend your torso forward from the waist until your upper body is parallel to the floor, and place your right hand on the other end of the bench for support.",
-   "Use the left hand to pick up the dumbbell on the floor and hold the weight while keeping your lower back straight. The palm of the hand should be facing your torso. This will be your starting position.",
-   "Pull the resistance straight up to the side of your chest, keeping your upper arm close to your side and keeping the torso stationary. Breathe out as you perform this step. Tip: Concentrate on squeezing the back muscles once you reach the full contracted position. Also, make sure that the force is performed with the back muscles and not the arms. Finally, the upper torso should remain stationary and only the arms should move. The forearms should do no other work except for holding the dumbbell; therefore do not try to pull the dumbbell up using the forearms.",
-   "Lower the resistance straight down to the starting position. Breathe in as you perform this step."
+   "Legg en manual på hver side av en flat benk.",
+   "Sett høyre bein på enden av benken.",
+   "Bøy deg fram i hoftene til overkroppen er parallell med gulvet.",
+   "Sett høyre hånd på den andre enden av benken for støtte.",
+   "Ta opp en manual med venstre hånd, håndflaten mot kroppen, og hold korsryggen rett. Start her.",
+   "Pust ut og trekk manualen rett opp til siden av brystet.",
+   "Hold overarmen inntil kroppen og overkroppen i ro.",
+   "Klem ryggmusklene på toppen.",
+   "Trekk med ryggen, ikke armen. Underarmen skal bare holde manualen.",
+   "Pust inn og senk manualen rett ned."
   ]
  },
  "One-Arm_Kettlebell_Swings": {
-  "name": "Kettlebell Swing",
+  "name": "Kettlebell swing",
   "instructions": [
-   "Stand with feet a little wider than hip-width with a kettlebell on the floor in front of you. Hinge at the hips and grab the handle with one hand.",
-   "Hike the kettlebell back between your legs, keeping your back flat.",
-   "Drive your hips forward forcefully to swing the kettlebell up to about chest height. The power comes from the hips, not the arm.",
-   "Let the kettlebell swing back down between your legs as you hinge at the hips again, and go straight into the next rep.",
-   "Repeat for the recommended amount of repetitions, then switch arms."
+   "Stå med føttene litt bredere enn hoftebredde og en kettlebell på gulvet foran deg.",
+   "Bøy i hoftene og grip håndtaket med én hånd.",
+   "Sving kettlebellen bakover mellom beina, med flat rygg.",
+   "Skyv hoftene kraftig fram og sving kettlebellen opp til omtrent brysthøyde.",
+   "La kraften komme fra hoftene, ikke armen.",
+   "La kettlebellen svinge ned mellom beina mens du bøyer i hoftene igjen, og gå rett over i neste repetisjon.",
+   "Ta så mange repetisjoner som planlagt, og bytt så arm."
   ]
  },
  "One-Legged_Cable_Kickback": {
-  "name": "One-Legged Cable Kickback",
+  "name": "Ettbeins kickback i kabel",
   "instructions": [
-   "Hook a leather ankle cuff to a low cable pulley and then attach the cuff to your ankle.",
-   "Face the weight stack from a distance of about two feet, grasping the steel frame for support.",
-   "While keeping your knees and hips bent slightly and your abs tight, contract your glutes to slowly \"kick\" the working leg back in a semicircular arc as high as it will comfortably go as you breathe out. Tip: At full extension, squeeze your glutes for a second in order to achieve a peak contraction.",
-   "Now slowly bring your working leg forward, resisting the pull of the cable until you reach the starting position.",
-   "Repeat for the recommended amount of repetitions."
+   "Fest en ankelmansjett i en lav kabel og stram den rundt ankelen.",
+   "Stå vendt mot vektmagasinet omtrent 60 cm unna og hold deg i rammen.",
+   "Hold knærne og hoftene litt bøyd og magen stram.",
+   "Pust ut og stram setet mens du rolig sparker arbeidsbeinet bakover i en halvsirkel, så høyt det føles behagelig.",
+   "Klem setet i ett sekund på toppen.",
+   "Før beinet rolig fram igjen, og hold igjen mot draget fra kabelen.",
+   "Ta så mange repetisjoner som planlagt."
   ]
  },
  "Pallof_Press": {
-  "name": "Pallof Press",
+  "name": "Pallof press",
   "instructions": [
-   "Connect a standard handle to a tower, and—if possible—position the cable to shoulder height. If not, a low pulley will suffice.",
-   "With your side to the cable, grab the handle with both hands and step away from the tower. You should be approximately arm's length away from the pulley, with the tension of the weight on the cable.",
-   "With your feet positioned hip-width apart and knees slightly bent, hold the cable to the middle of your chest. This will be your starting position.",
-   "Press the cable away from your chest, fully extending both arms. You core should be tight and engaged.",
-   "Hold the repetition for several seconds before returning to the starting position."
+   "Fest et enkelt håndtak i et kabeltårn, i skulderhøyde hvis du kan. En lav kabel fungerer også.",
+   "Stå med siden mot kabelen, grip håndtaket med begge hender og gå bort fra tårnet.",
+   "Stopp omtrent en armlengde fra trinsa, med spenning i kabelen.",
+   "Sett føttene i hoftebredde og bøy knærne litt.",
+   "Hold håndtaket midt foran brystet. Start her.",
+   "Press håndtaket rett ut fra brystet til begge armene er strake.",
+   "Hold magen stram.",
+   "Hold i noen sekunder, og før så håndtaket tilbake til brystet."
   ]
  },
  "Palms-Down_Wrist_Curl_Over_A_Bench": {
-  "name": "Palms-Down Wrist Curl Over A Bench",
+  "name": "Håndleddscurl med overtak over benk",
   "instructions": [
-   "Start out by placing a barbell on one side of a flat bench.",
-   "Kneel down on both of your knees so that your body is facing the flat bench.",
-   "Use your arms to grab the barbell with a pronated grip (palms down) and bring them up so that your forearms are resting against the flat bench. Your wrists should be hanging over the edge.",
-   "Start out by curling your wrist upwards and exhaling.",
-   "Slowly lower your wrists back down to the starting position while inhaling."
+   "Legg en stang på den ene siden av en flat benk.",
+   "Sett deg på knærne, vendt mot benken.",
+   "Grip stanga med overtak (håndflatene ned).",
+   "Legg underarmene på benken med håndleddene over kanten.",
+   "Pust ut og bøy håndleddene opp.",
+   "Pust inn og senk håndleddene rolig ned igjen."
   ]
  },
  "Palms-Up_Barbell_Wrist_Curl_Over_A_Bench": {
-  "name": "Palms-Up Barbell Wrist Curl Over A Bench",
+  "name": "Håndleddscurl med undertak over benk",
   "instructions": [
-   "Start out by placing a barbell on one side of a flat bench.",
-   "Kneel down on both of your knees so that your body is facing the flat bench.",
-   "Use your arms to grab the barbell with a supinated grip (palms up) and bring them up so that your forearms are resting against the flat bench. Your wrists should be hanging over the edge.",
-   "Start out by curling your wrist upwards and exhaling.",
-   "Slowly lower your wrists back down to the starting position while inhaling."
+   "Legg en stang på den ene siden av en flat benk.",
+   "Sett deg på knærne, vendt mot benken.",
+   "Grip stanga med undertak (håndflatene opp).",
+   "Legg underarmene på benken med håndleddene over kanten.",
+   "Pust ut og bøy håndleddene opp.",
+   "Pust inn og senk håndleddene rolig ned igjen."
   ]
  },
  "Plank": {
-  "name": "Plank",
+  "name": "Planke",
   "instructions": [
-   "Get into a prone position on the floor, supporting your weight on your toes and your forearms. Your arms are bent and directly below the shoulder.",
-   "Keep your body straight at all times, and hold this position as long as possible. To increase difficulty, an arm or leg can be raised."
+   "Legg deg på magen og løft deg opp på tærne og underarmene.",
+   "Hold albuene bøyd og rett under skuldrene.",
+   "Hold kroppen rett hele tiden.",
+   "Hold så lenge du klarer.",
+   "Løft én arm eller ett bein for å gjøre det tyngre."
   ]
  },
  "Preacher_Curl": {
-  "name": "Preacher Curl",
+  "name": "Preacher curl",
   "instructions": [
-   "To perform this movement you will need a preacher bench and an E-Z bar. Grab the E-Z curl bar at the close inner handle (either have someone hand you the bar which is preferable or grab the bar from the front bar rest provided by most preacher benches). The palm of your hands should be facing forward and they should be slightly tilted inwards due to the shape of the bar.",
-   "With the upper arms positioned against the preacher bench pad and the chest against it, hold the E-Z Curl Bar at shoulder length. This will be your starting position.",
-   "As you breathe in, slowly lower the bar under control until your arms are almost straight.",
-   "As you exhale, use the biceps to curl the weight up until your biceps is fully contracted and the bar is at shoulder height. Squeeze the biceps hard and hold this position for a second.",
-   "Repeat for the recommended amount of repetitions."
+   "Bruk en preacherbenk og en EZ-stang.",
+   "Grip EZ-stanga på de smale indre gripene. Få gjerne noen til å gi deg stanga, eller ta den fra stangholderen foran på benken.",
+   "Vend håndflatene fram, litt vridd innover av formen på stanga.",
+   "Legg overarmene og brystet mot puten.",
+   "Hold stanga i skulderhøyde. Start her.",
+   "Pust inn og senk stanga rolig til armene er nesten strake.",
+   "Pust ut og curl stanga opp med bicepsen til den er helt sammentrukket og stanga er i skulderhøyde.",
+   "Klem bicepsen hardt og hold i ett sekund.",
+   "Ta så mange repetisjoner som planlagt."
   ]
  },
  "Pullups": {
-  "name": "Pullups",
+  "name": "Pull-ups",
   "instructions": [
-   "Grab the pull-up bar with the palms facing forward using the prescribed grip. Note on grips: For a wide grip, your hands need to be spaced out at a distance wider than your shoulder width. For a medium grip, your hands need to be spaced out at a distance equal to your shoulder width and for a close grip at a distance smaller than your shoulder width.",
-   "As you have both arms extended in front of you holding the bar at the chosen grip width, bring your torso back around 30 degrees or so while creating a curvature on your lower back and sticking your chest out. This is your starting position.",
-   "Pull your torso up until the bar touches your upper chest by drawing the shoulders and the upper arms down and back. Exhale as you perform this portion of the movement. Tip: Concentrate on squeezing the back muscles once you reach the full contracted position. The upper torso should remain stationary as it moves through space and only the arms should move. The forearms should do no other work other than hold the bar.",
-   "After a second on the contracted position, start to inhale and slowly lower your torso back to the starting position when your arms are fully extended and the lats are fully stretched.",
-   "Repeat this motion for the prescribed amount of repetitions."
+   "Grip stanga med håndflatene fram.",
+   "Velg grep. Bredt er bredere enn skuldrene, middels er skulderbredde og smalt er smalere enn skuldrene.",
+   "Heng med strake armer.",
+   "Len overkroppen omtrent 30 grader bakover, svai korsryggen og skyv brystet fram. Start her.",
+   "Pust ut og trekk skuldrene og overarmene ned og bak til stanga treffer øvre del av brystet.",
+   "Klem ryggmusklene på toppen.",
+   "Hold overkroppen i ro og la armene gjøre bevegelsen. Underarmene skal bare holde stanga.",
+   "Hold i ett sekund på toppen.",
+   "Pust inn og senk deg rolig til armene er strake og latsen er helt strukket.",
+   "Ta så mange repetisjoner som planlagt."
   ]
  },
  "Push-Up_Wide": {
-  "name": "Wide Push-Up",
+  "name": "Brede armhevinger",
   "instructions": [
-   "With your hands wide apart, support your body on your toes and hands in a plank position. Your elbows should be extended and your body straight. Do not allow your hips to sag. This will be your starting position.",
-   "To begin, allow the elbows to flex, lowering your chest to the floor as you inhale.",
-   "Using your pectoral muscles, press your upper body back up to the starting position by extending the elbows. Exhale as you perform this step.",
-   "After pausing at the contracted position, repeat the movement for the prescribed amount of repetitions."
+   "Sett hendene bredt og hold en planke på hendene og tærne.",
+   "Hold armene strake og kroppen i en rett linje. Ikke la hoftene henge. Start her.",
+   "Pust inn og bøy albuene for å senke brystet mot gulvet.",
+   "Pust ut og press deg opp igjen med brystmusklene til armene er strake.",
+   "Ta en pause på toppen, og gjør så mange repetisjoner som planlagt."
   ]
  },
  "Push_Press": {
-  "name": "Push Press",
+  "name": "Push press",
   "instructions": [
-   "Hold a barbell at shoulder height with hands just wider than your shoulders, elbows slightly in front of the bar and feet hip-width apart.",
-   "Bend your knees a few inches in a quick dip, keeping your torso upright.",
-   "Drive up hard through your legs and use that momentum to press the bar straight overhead until your arms are straight.",
-   "Lower the bar under control back to your shoulders, bending your knees slightly to absorb it.",
-   "Repeat for the recommended amount of repetitions."
+   "Hold en stang i skulderhøyde med hendene litt bredere enn skuldrene og albuene litt foran stanga.",
+   "Stå med føttene i hoftebredde.",
+   "Bøy knærne noen centimeter i et raskt dykk, med overkroppen oppreist.",
+   "Press hardt opp med beina og bruk farten til å presse stanga rett over hodet til armene er strake.",
+   "Senk stanga kontrollert tilbake til skuldrene, og bøy knærne litt for å ta imot.",
+   "Ta så mange repetisjoner som planlagt."
   ]
  },
  "Pushups": {
-  "name": "Pushups",
+  "name": "Armhevinger",
   "instructions": [
-   "Lie on the floor face down and place your hands slightly wider than shoulder width while holding your torso up at arms length.",
-   "Next, lower yourself downward until your chest almost touches the floor as you inhale.",
-   "Now breathe out and press your upper body back up to the starting position while squeezing your chest.",
-   "After a brief pause at the top contracted position, you can begin to lower yourself downward again for as many repetitions as needed."
+   "Legg deg på magen og sett hendene litt bredere enn skulderbredde.",
+   "Press deg opp til armene er strake og hold kroppen oppe.",
+   "Pust inn og senk deg til brystet nesten treffer gulvet.",
+   "Pust ut og press deg opp igjen mens du strammer brystet.",
+   "Ta en kort pause på toppen, og senk deg igjen for så mange repetisjoner du trenger."
   ]
  },
  "Rack_Pulls": {
-  "name": "Rack Pulls",
+  "name": "Rack pulls",
   "instructions": [
-   "Set up in a power rack with the bar on the pins. The pins should be set to the desired point; just below the knees, just above, or in the mid thigh position. Position yourself against the bar in proper deadlifting position. Your feet should be under your hips, your grip shoulder width, back arched, and hips back to engage the hamstrings. Since the weight is typically heavy, you may use a mixed grip, a hook grip, or use straps to aid in holding the weight.",
-   "With your head looking forward, extend through the hips and knees, pulling the weight up and back until lockout. Be sure to pull your shoulders back as you complete the movement.",
-   "Return the weight to the pins and repeat."
+   "Legg stanga på sikkerhetsstengene i et stativ.",
+   "Still stengene rett under knærne, rett over dem eller midt på låret.",
+   "Still deg ved stanga i vanlig markløftposisjon.",
+   "Sett føttene under hoftene og grip stanga i skulderbredde.",
+   "Svai ryggen og skyv hoftene bakover så baksiden av lårene tar belastningen.",
+   "Bruk mixgrep, hookgrep eller løftestropper for å holde vekten, siden den som regel er tung.",
+   "Se fram og strekk hofter og knær, og trekk stanga opp og bakover til du står helt oppreist.",
+   "Trekk skuldrene bakover på toppen.",
+   "Senk stanga ned på stengene og gjenta."
   ]
  },
  "Reverse_Barbell_Curl": {
-  "name": "Reverse Barbell Curl",
+  "name": "Omvendt curl med stang",
   "instructions": [
-   "Stand up with your torso upright while holding a barbell at shoulder width with the elbows close to the torso. The palm of your hands should be facing down (pronated grip). This will be your starting position.",
-   "While holding the upper arms stationary, curl the weights while contracting the biceps as you breathe out. Only the forearms should move. Continue the movement until your biceps are fully contracted and the bar is at shoulder level. Hold the contracted position for a second as you squeeze the muscle.",
-   "Slowly begin to bring the bar back to starting position as your breathe in.",
-   "Repeat for the recommended amount of repetitions."
+   "Stå oppreist og hold en stang i skulderbredde med håndflatene ned (overtak).",
+   "Hold albuene inntil kroppen. Start her.",
+   "Hold overarmene i ro, pust ut og curl stanga opp mens du strammer bicepsen.",
+   "Beveg bare underarmene.",
+   "Stopp når bicepsen er helt sammentrukket og stanga er i skulderhøyde.",
+   "Hold i ett sekund og klem.",
+   "Pust inn og senk stanga rolig.",
+   "Ta så mange repetisjoner som planlagt."
   ]
  },
  "Reverse_Crunch": {
-  "name": "Reverse Crunch",
+  "name": "Omvendt crunch",
   "instructions": [
-   "Lie down on the floor with your legs fully extended and arms to the side of your torso with the palms on the floor. Your arms should be stationary for the entire exercise.",
-   "Move your legs up so that your thighs are perpendicular to the floor and feet are together and parallel to the floor. This is the starting position.",
-   "While inhaling, move your legs towards the torso as you roll your pelvis backwards and you raise your hips off the floor. At the end of this movement your knees will be touching your chest.",
-   "Hold the contraction for a second and move your legs back to the starting position while exhaling.",
-   "Repeat for the recommended amount of repetitions."
+   "Ligg på ryggen med strake bein og armene langs siden, håndflatene i gulvet.",
+   "Hold armene i ro gjennom hele øvelsen.",
+   "Løft beina så lårene står rett opp fra gulvet, med føttene samlet og parallelle med gulvet. Start her.",
+   "Pust inn og trekk beina mot overkroppen mens du ruller bekkenet bakover og løfter hoftene fra gulvet.",
+   "Avslutt med knærne inntil brystet.",
+   "Hold i ett sekund, og pust så ut og senk beina tilbake til start.",
+   "Ta så mange repetisjoner som planlagt."
   ]
  },
  "Reverse_Flyes": {
-  "name": "Reverse Flyes",
+  "name": "Omvendte flyes",
   "instructions": [
-   "To begin, lie down on an incline bench with the chest and stomach pressing against the incline. Have the dumbbells in each hand with the palms facing each other (neutral grip).",
-   "Extend the arms in front of you so that they are perpendicular to the angle of the bench. The legs should be stationary while applying pressure with the ball of your toes. This is the starting position.",
-   "Maintaining the slight bend of the elbows, move the weights out and away from each other (to the side) in an arc motion while exhaling. Tip: Try to squeeze your shoulder blades together to get the best results from this exercise.",
-   "The arms should be elevated until they are parallel to the floor.",
-   "Feel the contraction and slowly lower the weights back down to the starting position while inhaling."
+   "Legg deg på magen på en skråbenk med brystet og magen mot puten.",
+   "Hold en manual i hver hånd med håndflatene mot hverandre (nøytralt grep).",
+   "La armene henge rett ned foran deg, vinkelrett på benken.",
+   "Hold beina i ro og press gjennom fremre del av føttene. Start her.",
+   "Hold en liten bøy i albuene og løft vektene ut til sidene i en bue mens du puster ut.",
+   "Klem skulderbladene sammen mens du løfter.",
+   "Stopp når armene er parallelle med gulvet.",
+   "Kjenn klemmen, og pust så inn og senk vektene rolig."
   ]
  }
 }
