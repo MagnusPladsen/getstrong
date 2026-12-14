@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { formatSessionDay } from '@/history/format-session'
 import { describeReceivedHighFive, receivedHighFives } from './high-fives'
 import { useHighFives } from './use-high-fives'
+import { t } from '@/i18n/translate'
 
 const SHOWN_COUNT = 3
 
@@ -15,7 +16,7 @@ export function ReceivedHighFives() {
   if (received.length === 0) return null
 
   return (
-    <ul aria-label="High-fives you got" className="flex flex-col gap-1 rounded-xl bg-card px-4 py-2">
+    <ul aria-label={t('social.highFive.receivedList')} className="flex flex-col gap-1 rounded-xl bg-card px-4 py-2">
       {received.slice(0, SHOWN_COUNT).map((highFive) => (
         <li key={`${highFive.friendId}-${highFive.kind}-${highFive.at}`} className="flex min-h-11 items-center gap-3">
           <Hand aria-hidden="true" className="size-5 shrink-0 text-primary" />
@@ -24,7 +25,7 @@ export function ReceivedHighFives() {
         </li>
       ))}
       {received.length > SHOWN_COUNT && (
-        <li className="pb-1 text-xs text-muted-foreground">and {received.length - SHOWN_COUNT} more this week</li>
+        <li className="pb-1 text-xs text-muted-foreground">{t('social.highFive.moreThisWeek', { count: received.length - SHOWN_COUNT })}</li>
       )}
     </ul>
   )

@@ -2,6 +2,7 @@ import type { GetStrongDb } from '@/db/db'
 import { getSupabase } from '@/sync/supabase-client'
 import { parseHighFiveCounts, parseHighFiveRows, type HighFive, type HighFiveTarget } from './high-fives'
 import { buildProfileSnapshot, parseProfileSnapshot, type ProfileSnapshot } from './profile-snapshot'
+import { t } from '@/i18n/translate'
 
 export const USERNAME_PATTERN = /^[a-z0-9_]{3,20}$/
 
@@ -26,7 +27,7 @@ export interface Friend {
 
 async function requireClient() {
   const client = await getSupabase()
-  if (!client) throw new Error('Sign-in is not available in this build.')
+  if (!client) throw new Error(t('social.errors.unavailable'))
   return client
 }
 
@@ -48,14 +49,14 @@ export async function getMyProfile(): Promise<MyProfile | null> {
 /** Creates or updates the signed-in person's profile, publishing a fresh snapshot. */
 export async function saveMyProfile(db: GetStrongDb, profile: MyProfile): Promise<void> {
   const username = profile.username.trim().toLowerCase()
-  if (!USERNAME_PATTERN.test(username)) throw new Error('Use 3–20 letters, numbers or _.')
+  if (!USERNAME_PATTERN.test(username)) throw new Error(t('social.errors.usernameRule'))
   const userId = await currentUserId()
-  if (!userId) throw new Error('Sign in first.')
+  if (!userId) throw new Error(t('social.errors.signInFirst'))
   const snapshot = await buildProfileSnapshot(db)
   const { error } = await (await requireClient())
     .from('public_profiles')
     .upsert({ user_id: userId, username, is_public: profile.isPublic, snapshot, updated_at: new Date().toISOString() })
-  if (error) throw new Error(error.code === '23505' ? 'That username is taken.' : error.message)
+  if (error) throw new Error(error.code === '23505' ? t('social.errors.usernameTaken') : error.message)
 }
 
 /** Refreshes the published snapshot after a sync; does nothing without a public profile. */

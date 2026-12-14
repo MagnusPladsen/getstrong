@@ -8,6 +8,7 @@ import { FriendRequestsLink } from './FriendRequestsLink'
 import { ReceivedHighFives } from './ReceivedHighFives'
 import { useFriends } from './use-friends'
 import { WeekRankLink } from './WeekBoard'
+import { t } from '@/i18n/translate'
 
 const HOME_FRIEND_COUNT = 2
 const LINK_CLASS = 'flex min-h-11 items-center justify-center rounded-xl border border-border px-3 text-sm font-medium'
@@ -17,10 +18,10 @@ function QuietFriendsNudge({ hasFriends }: { hasFriends: boolean }) {
     <div className="flex flex-col gap-3 rounded-2xl bg-card p-4">
       <p className="text-sm text-muted-foreground">
         {hasFriends
-          ? 'None of your friends have trained in the last two weeks. Be the first to train, or add more friends.'
-          : 'Add friends to see what they train.'}
+          ? t('social.activityCard.quietFriends')
+          : t('social.activityCard.noFriends')}
       </p>
-      <Link to="/friends" className={LINK_CLASS}>Add friends</Link>
+      <Link to="/friends" className={LINK_CLASS}>{t('social.activityCard.addFriends')}</Link>
     </div>
   )
 }
@@ -36,10 +37,10 @@ export function FriendActivityCard() {
   const requestCount = countIncomingRequests(state.friends)
 
   return (
-    <section aria-label="Friend activity" className="flex flex-col gap-2">
+    <section aria-label={t('social.activityCard.title')} className="flex flex-col gap-2">
       <div className="flex items-center justify-between">
-        <h2 className="text-lg font-semibold">Friend activity</h2>
-        {active.length > 0 && <Link to="/friends" className="flex min-h-11 items-center text-sm font-medium text-primary">See all</Link>}
+        <h2 className="text-lg font-semibold">{t('social.activityCard.title')}</h2>
+        {active.length > 0 && <Link to="/friends" className="flex min-h-11 items-center text-sm font-medium text-primary">{t('social.activityCard.seeAll')}</Link>}
       </div>
       {requestCount > 0 && <FriendRequestsLink count={requestCount} />}
       <ReceivedHighFives />

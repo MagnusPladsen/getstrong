@@ -4,6 +4,7 @@ import type { HighFive } from './high-fives'
 import { useIncomingRequestCount } from './incoming-requests'
 import { fetchNotificationsSeenAt, saveNotificationsSeenAt } from './social-api'
 import { useHighFives } from './use-high-fives'
+import { t } from '@/i18n/translate'
 
 const SEEN_KEY_PREFIX = 'getstrong.notificationsSeenAt.'
 const listeners = new Set<() => void>()
@@ -61,7 +62,7 @@ export function countUnseenHighFives(highFives: HighFive[], since: number): numb
 }
 
 export function formatNotificationCount(count: number): string {
-  return `${count} new ${count === 1 ? 'notification' : 'notifications'}`
+  return t('social.notifications.count', { count })
 }
 
 /** Friend requests waiting plus high-fives you have not seen yet. */

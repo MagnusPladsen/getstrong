@@ -8,6 +8,7 @@ import { HighFiveSummary } from './HighFiveSummary'
 import { describeMilestone } from './milestones'
 import type { Friend } from './social-api'
 import { toggleHighFive, useHighFives } from './use-high-fives'
+import { t } from '@/i18n/translate'
 
 const MILESTONE_FRESH_MS = 14 * 86_400_000
 
@@ -19,7 +20,7 @@ function LatestWorkoutHighFive({ friend, workout }: { friend: Friend; workout: {
     <HighFiveButton
       isCompact
       isGiven={isHighFived(state.highFives, friend.id, target)}
-      label={`@${friend.username}'s latest workout`}
+      label={t('social.activityLink.latestWorkout', { username: friend.username })}
       onToggle={() => toggleHighFive(friend.id, target)}
     />
   )
@@ -36,7 +37,7 @@ export function FriendActivityLink({ friend }: { friend: Friend }) {
         <span className="flex flex-1 flex-col">
           <span className="font-medium">@{friend.username}</span>
           <span className="text-sm text-muted-foreground">
-            {latest ? `${latest.name} · ${formatSessionDay(latest.startedAt)}` : friend.snapshot ? 'No workouts yet' : 'Profile is private'}
+            {latest ? `${latest.name} · ${formatSessionDay(latest.startedAt)}` : friend.snapshot ? t('social.activityLink.noWorkouts') : t('social.activityLink.privateProfile')}
           </span>
           {latest && <HighFiveSummary friendId={friend.id} target={{ kind: 'workout', at: latest.startedAt }} />}
           {milestone && (

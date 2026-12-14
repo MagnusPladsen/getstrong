@@ -5,6 +5,7 @@ import { CountBadge } from '@/components/CountBadge'
 import { useAuth } from '@/sync/use-auth'
 import { syncFriendPush } from './friend-push'
 import { formatNotificationCount, useNotificationCount } from './notifications'
+import { t } from '@/i18n/translate'
 
 /** Bell linking to Notifications, with a count of what is new. Only for signed-in people. */
 export function NotificationBell() {
@@ -18,7 +19,7 @@ export function NotificationBell() {
   return (
     <Link
       to="/notifications"
-      aria-label={count > 0 ? `Notifications, ${formatNotificationCount(count)}` : 'Notifications'}
+      aria-label={count > 0 ? `${t('social.notifications.title')}, ${formatNotificationCount(count)}` : t('social.notifications.title')}
       className="relative flex size-11 shrink-0 items-center justify-center rounded-full border border-border hover:bg-secondary"
     >
       <Bell aria-hidden="true" className="size-5" />

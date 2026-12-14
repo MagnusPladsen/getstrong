@@ -9,6 +9,8 @@ import { getNotificationsSeenAt, markNotificationsSeen } from './notifications'
 import { RequestRow } from './RequestRow'
 import { useFriends } from './use-friends'
 import { useHighFives } from './use-high-fives'
+import { t } from '@/i18n/translate'
+import { TextWithSlot } from './TextWithSlot'
 
 function HighFiveList({ seenBefore }: { seenBefore: number }) {
   const state = useHighFives()
@@ -16,15 +18,15 @@ function HighFiveList({ seenBefore }: { seenBefore: number }) {
   const received = state.highFives.filter((item) => !item.isMine).sort((first, second) => second.createdAt - first.createdAt)
 
   return (
-    <section aria-label="High-fives" className="flex flex-col gap-2">
-      <h2 className="text-lg font-semibold">High-fives</h2>
-      {received.length === 0 && <p className="text-muted-foreground">High-fives from friends on your workouts show here.</p>}
+    <section aria-label={t('social.notifications.highFivesTitle')} className="flex flex-col gap-2">
+      <h2 className="text-lg font-semibold">{t('social.notifications.highFivesTitle')}</h2>
+      {received.length === 0 && <p className="text-muted-foreground">{t('social.notifications.highFivesEmpty')}</p>}
       <ul className="flex flex-col gap-2">
         {received.map((highFive) => (
           <li key={`${highFive.friendId}-${highFive.kind}-${highFive.at}`} className="flex min-h-14 items-center gap-3 rounded-xl bg-card px-4 py-2">
             <Hand aria-hidden="true" className="size-5 shrink-0 text-primary" />
             <span className="flex-1 font-medium">{describeReceivedHighFive(highFive)}</span>
-            {highFive.createdAt > seenBefore && <span className="rounded-full bg-primary/15 px-2 py-0.5 text-xs font-semibold text-primary">New</span>}
+            {highFive.createdAt > seenBefore && <span className="rounded-full bg-primary/15 px-2 py-0.5 text-xs font-semibold text-primary">{t('social.notifications.new')}</span>}
             <span className="shrink-0 text-sm text-muted-foreground">{formatSessionDay(highFive.createdAt)}</span>
           </li>
         ))}
@@ -40,8 +42,8 @@ function RequestList() {
   if (incoming.length === 0) return null
 
   return (
-    <section aria-label="Friend requests" className="flex flex-col gap-2">
-      <h2 className="text-lg font-semibold">Friend requests</h2>
+    <section aria-label={t('social.notifications.requestsTitle')} className="flex flex-col gap-2">
+      <h2 className="text-lg font-semibold">{t('social.notifications.requestsTitle')}</h2>
       <ul className="flex flex-col gap-2">
         {incoming.map((friend) => <RequestRow key={friend.id} friend={friend} onChanged={reload} />)}
       </ul>
@@ -62,8 +64,8 @@ export default function NotificationsPage() {
 
   return (
     <main className="mx-auto flex max-w-xl flex-col gap-4 p-4">
-      <BackButton fallback="/" label="Home" />
-      <h1 className="text-2xl font-bold">Notifications</h1>
+      <BackButton fallback="/" label={t('social.notifications.home')} />
+      <h1 className="text-2xl font-bold">{t('social.notifications.title')}</h1>
       {isSignedIn ? (
         <>
           <RequestList />
@@ -71,7 +73,11 @@ export default function NotificationsPage() {
         </>
       ) : (
         <p className="text-muted-foreground">
-          <Link to="/settings" className="text-primary underline">Sign in</Link> to get friend requests and high-fives.
+          <TextWithSlot
+            text={t('social.notifications.signedOut')}
+            name="link"
+            slot={<Link to="/settings" className="text-primary underline">{t('social.common.signIn')}</Link>}
+          />
         </p>
       )}
     </main>

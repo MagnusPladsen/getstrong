@@ -1,6 +1,7 @@
 import { ACHIEVEMENTS } from '@/xp/achievements'
 import { levelProgress } from '@/xp/levels'
 import type { XpProfile } from '@/xp/xp-engine'
+import { t } from '@/i18n/translate'
 
 export const MILESTONE_COUNT = 6
 
@@ -58,8 +59,8 @@ export function parseMilestones(value: unknown): SharedMilestone[] {
 }
 
 export function describeMilestone(milestone: SharedMilestone): string {
-  if (milestone.kind === 'level') return `Reached level ${milestone.level}`
-  if (milestone.kind === 'records') return `Set ${milestone.count} personal ${milestone.count === 1 ? 'record' : 'records'}`
+  if (milestone.kind === 'level') return t('social.milestones.level', { level: milestone.level })
+  if (milestone.kind === 'records') return t('social.milestones.records', { count: milestone.count })
   const achievement = ACHIEVEMENTS.find((item) => item.id === milestone.achievementId)
-  return `Earned ${achievement?.name ?? 'an achievement'}`
+  return t('social.milestones.achievement', { name: achievement?.name ?? t('social.milestones.anAchievement') })
 }

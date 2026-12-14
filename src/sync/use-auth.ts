@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { db } from '@/db/db'
+import { t } from '@/i18n/translate'
 import { getSupabase, isSupabaseConfigured } from './supabase-client'
 import { stopFriendPushOnSignOut } from '@/social/friend-push'
 import { forgetSyncedAccount } from './sync-engine'
@@ -37,7 +38,7 @@ export function useAuth(): AuthState {
 
 async function requireSupabase() {
   const supabase = await getSupabase()
-  if (!supabase) throw new Error('Sign-in is not available in this build.')
+  if (!supabase) throw new Error(t('sync.errors.unavailable'))
   return supabase
 }
 

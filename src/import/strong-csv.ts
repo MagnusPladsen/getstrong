@@ -1,4 +1,5 @@
 import type { SetKind } from '@/db/types'
+import { t } from '@/i18n/translate'
 import { displayToKg, type WeightUnit } from '@/lib/units'
 import { toCsvTable, type CsvTable } from './csv-parse'
 import { hasSetValues, parseOptionalNumber, WorkoutCollector, type ImportedSet, type ImportedWorkout } from './imported-workout'
@@ -9,7 +10,7 @@ const METERS_PER_MILE = 1609.344
 
 function parseStrongDate(text: string): number {
   const timestamp = new Date(text.trim().replace(' ', 'T')).getTime()
-  if (Number.isNaN(timestamp)) throw new Error(`Unreadable date "${text}" in the Strong file`)
+  if (Number.isNaN(timestamp)) throw new Error(t('importer.errors.unreadableDate', { date: text, app: 'Strong' }))
   return timestamp
 }
 
@@ -45,7 +46,7 @@ function readSetKind(setOrder: string): SetKind | undefined {
 export function parseStrongCsv(text: string, fallbackUnit: WeightUnit): ImportedWorkout[] {
   const table = toCsvTable(text)
   if (!table.header('exercise name') || !table.header('set order')) {
-    throw new Error('This doesn’t look like a Strong export. Pick the CSV from Strong › Settings › Export data.')
+    throw new Error(t('importer.errors.notStrong'))
   }
   const weightUnit = weightUnitOf(table, fallbackUnit)
   const metersPerDistance = metersPerDistanceUnit(table, fallbackUnit)

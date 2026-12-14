@@ -1,4 +1,5 @@
 import type { SetKind } from '@/db/types'
+import { t } from '@/i18n/translate'
 import { displayToKg } from '@/lib/units'
 import { toCsvTable } from './csv-parse'
 import { hasSetValues, parseOptionalNumber, WorkoutCollector, type ImportedSet, type ImportedWorkout } from './imported-workout'
@@ -15,7 +16,7 @@ export function parseHevyDate(text: string): number {
   const timestamp = match && monthIndex !== -1
     ? new Date(Number(match[3]), monthIndex, Number(match[1]), Number(match[4]), Number(match[5])).getTime()
     : new Date(text).getTime()
-  if (Number.isNaN(timestamp)) throw new Error(`Unreadable date "${text}" in the Hevy file`)
+  if (Number.isNaN(timestamp)) throw new Error(t('importer.errors.unreadableDate', { date: text, app: 'Hevy' }))
   return timestamp
 }
 
@@ -23,7 +24,7 @@ export function parseHevyDate(text: string): number {
 export function parseHevyCsv(text: string): ImportedWorkout[] {
   const table = toCsvTable(text)
   if (!table.header('exercise_title') || !table.header('start_time')) {
-    throw new Error('This doesn’t look like a Hevy export. Pick the CSV from Hevy › Settings › Export & import data.')
+    throw new Error(t('importer.errors.notHevy'))
   }
   const collector = new WorkoutCollector()
   for (const row of table.rows) {

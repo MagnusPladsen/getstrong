@@ -1,6 +1,7 @@
 import { startOfWeek } from '@/progress/weekly-muscle-sets'
 import { RECENT_WORKOUT_COUNT, type ProfileSnapshot } from './profile-snapshot'
 import type { Friend } from './social-api'
+import { t } from '@/i18n/translate'
 
 export interface WeekBoardRow {
   username: string
@@ -38,5 +39,5 @@ export function buildWeekBoard(me: MyWeek, friends: Friend[], now: number): Week
 }
 
 export function formatBoardWorkouts(row: WeekBoardRow): string {
-  return `${row.workouts}${row.isAtLeast ? '+' : ''} ${row.workouts === 1 && !row.isAtLeast ? 'workout' : 'workouts'}`
+  return row.isAtLeast ? t('social.weekBoard.workoutsAtLeast', { count: row.workouts }) : t('social.weekBoard.workouts', { count: row.workouts })
 }
