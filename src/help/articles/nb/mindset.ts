@@ -4,29 +4,29 @@ export const MINDSET_ARTICLES: HelpArticle[] = [
   {
     slug: 'low-motivation',
     category: 'mindset',
-    title: 'When motivation is low',
-    summary: 'Practical ways to keep going on the days you don’t feel like it.',
+    title: 'Når motivasjonen er lav',
+    summary: 'Måter å holde det gående på de dagene du ikke har lyst.',
     isMentalHealth: true,
     sections: [
       {
-        heading: 'Motivation follows action',
+        heading: 'Motivasjonen kommer etter at du starter',
         paragraphs: [
-          'Most people don’t feel motivated before they start — the feeling often shows up a few minutes in. Aim to start, not to feel ready.',
-          'Make the first step tiny: put on your training clothes, or promise yourself just one exercise. You can stop after that if you still want to.',
+          'Sikt på å komme i gang, ikke på å føle deg klar. De fleste kjenner ikke på motivasjon før de starter. Den dukker ofte opp etter noen minutter.',
+          'Gjør første steg bitte lite: ta på deg treningstøyet, eller lov deg selv bare én øvelse. Du kan stoppe der om du fortsatt vil.',
         ],
       },
       {
-        heading: 'Make it easier to show up',
+        heading: 'Gjør det lettere å komme seg av gårde',
         paragraphs: [
-          'Train at the same times each week so it becomes routine rather than a daily decision.',
-          'Use templates so you never have to plan on the spot, and keep sessions short when life is busy. A 20-minute workout you do beats a 90-minute one you skip.',
-          'Look at your Progress page. Seeing the line go up over months is more motivating than any single day.',
+          'Tren på de samme tidene hver uke. Da blir det en rutine og ikke et valg du må ta hver dag.',
+          'Bruk maler så du slipper å planlegge på stedet, og hold øktene korte når hverdagen er travel. En økt på 20 minutter som blir gjort, slår en på 90 minutter som du dropper.',
+          'Se på Fremgang-siden. Å se kurven gå opp over flere måneder motiverer mer enn en enkelt dag.',
         ],
       },
       {
-        heading: 'When it is more than a slump',
+        heading: 'Når det er mer enn en dårlig periode',
         paragraphs: [
-          'If you have lost interest in most things, feel low most days for more than two weeks, or struggle with sleep, appetite or hope, that can be depression — and it is treatable. Talk to your doctor.',
+          'Kanskje har du mistet interessen for det meste, følt deg nedfor de fleste dager i mer enn to uker, eller slitt med søvn, matlyst eller håp. Det kan være depresjon, og det kan behandles. Snakk med fastlegen din.',
         ],
       },
     ],
@@ -37,22 +37,22 @@ export const MINDSET_ARTICLES: HelpArticle[] = [
   {
     slug: 'back-after-a-break',
     category: 'mindset',
-    title: 'Getting back after a break',
-    summary: 'How to return to training without getting hurt or discouraged.',
+    title: 'Tilbake etter en pause',
+    summary: 'Slik kommer du tilbake til treningen uten å skade deg eller miste motet.',
     isMentalHealth: false,
     sections: [
       {
-        heading: 'Start lighter than you think',
+        heading: 'Start lettere enn du tror',
         paragraphs: [
-          'Strength comes back faster than it was first built, but your joints and tendons need time too. For your first sessions, use clearly lighter weights than before and fewer sets, and let the first week feel easy.',
-          'Expect some muscle soreness in the first week. It fades quickly as you train regularly again.',
+          'Styrken kommer raskere tilbake enn den tok å bygge første gang, men ledd og sener trenger også tid. De første øktene bruker du tydelig lettere vekter enn før og færre sett. La den første uka føles lett.',
+          'Regn med litt støle muskler den første uka. Det går fort over når du trener jevnlig igjen.',
         ],
       },
       {
-        heading: 'Build back over a few weeks',
+        heading: 'Bygg deg opp over noen uker',
         paragraphs: [
-          'Add weight or a set each session as long as your form stays good. How quickly your old numbers come back depends on how long the break was — after a short one it can be a few weeks, after a long one expect longer.',
-          'A break is not lost progress. Coming back is the habit that matters most over a lifetime of training.',
+          'Legg på vekt eller et sett hver økt så lenge teknikken holder. Hvor fort de gamle tallene kommer tilbake, kommer an på hvor lang pausen var. Etter en kort pause kan det ta noen uker. Etter en lang pause tar det lengre tid.',
+          'En pause er ikke tapt fremgang. Å komme tilbake er den vanen som betyr mest gjennom et helt liv med trening.',
         ],
       },
     ],
@@ -61,37 +61,37 @@ export const MINDSET_ARTICLES: HelpArticle[] = [
   {
     slug: 'gym-anxiety',
     category: 'mindset',
-    title: 'Nervous at the gym? You’re not alone',
-    summary: 'Gym nerves are common and understandable. A plan, the right timing and a bit of practice make it easier.',
+    title: 'Nervøs på treningssenteret? Du er ikke alene',
+    summary: 'Det er vanlig å være nervøs på treningssenteret. En plan, et rolig tidspunkt og litt øving gjør det lettere.',
     isMentalHealth: false,
     sections: [
       {
-        heading: 'A very normal feeling',
+        heading: 'En helt vanlig følelse',
         paragraphs: [
-          'If walking into a gym makes your stomach turn, you’re in good company. Feeling uneasy about joining a gym is common, especially among people who have never been a member.',
-          'Researchers who study this describe gym anxiety as an understandable reaction to a busy, unfamiliar space. It isn’t a sign that something is wrong with you.',
+          'Hvis det knyter seg i magen når du går inn på treningssenteret, er du i godt selskap. Mange kjenner på uro ved å begynne på et senter, særlig hvis de aldri har vært medlem før.',
+          'Forskere som studerer dette, beskriver treningsangst som en forståelig reaksjon på et travelt og ukjent sted. Det er ikke et tegn på at noe er galt med deg.',
         ],
       },
       {
-        heading: 'Fewer eyes on you than you think',
+        heading: 'Færre ser på deg enn du tror',
         paragraphs: [
-          'People tend to overestimate how much others notice their looks and actions. Psychologists call this the spotlight effect.',
-          'Your own nerves make every mistake feel loud. To everyone else, you are most likely just another person doing a set while they focus on their own.',
+          'Vi har en tendens til å overvurdere hvor mye andre legger merke til hvordan vi ser ut og hva vi gjør. Psykologer kaller det spotlighteffekten.',
+          'Nervene dine får hver tabbe til å føles stor. For alle andre er du mest sannsynlig bare enda en som tar et sett, mens de er opptatt med sitt eget.',
         ],
       },
       {
-        heading: 'Take the guesswork out',
+        heading: 'Fjern gjettingen',
         paragraphs: [
-          'Much of the stress comes from not knowing what to do next. Pick a template before you leave home, so you walk in knowing your first exercise, your sets and your reps.',
-          'Make the plan concrete: which days, what time, and what you’ll do if your machine is taken. Studies show that if-then plans like this help people follow through on exercise, though the effect is modest.',
+          'Mye av stresset kommer av å ikke vite hva du skal gjøre. Velg en mal før du drar hjemmefra. Da går du inn og vet første øvelse, antall sett og antall repetisjoner.',
+          'Gjør planen konkret: hvilke dager, hvilket klokkeslett, og hva du gjør hvis maskinen din er opptatt. Studier viser at slike hvis-så-planer hjelper folk å gjennomføre treningen, selv om effekten er moderat.',
         ],
       },
       {
-        heading: 'Make it easier on yourself',
+        heading: 'Gjør det lettere for deg selv',
         paragraphs: [
-          'Going at a quieter time, wearing headphones or bringing a friend are all reasonable ways to ease in. Researchers suggest these as practical options for people who feel intimidated.',
-          'Treat them as a starting point, not a hiding place. The goal is for the gym to feel more like your space each time you go.',
-          'Takeaway: plan the session, pick a calm time, start with exercises you know, and count showing up as the win.',
+          'Å trene på et roligere tidspunkt, bruke hodetelefoner eller ta med en venn er gode måter å komme i gang på. Forskere foreslår dette for folk som føler seg skremt av treningssenteret.',
+          'Bruk det som et startpunkt, ikke et gjemmested. Målet er at senteret skal føles litt mer som ditt sted hver gang du er der.',
+          'Planlegg økta, velg et rolig tidspunkt, start med øvelser du kan, og tell det å møte opp som seieren.',
         ],
       },
     ],
@@ -104,36 +104,36 @@ export const MINDSET_ARTICLES: HelpArticle[] = [
   {
     slug: 'building-a-training-habit',
     category: 'mindset',
-    title: 'Building a training habit that lasts',
-    summary: 'Habits form through steady repetition in the same context. Here’s how to make training automatic.',
+    title: 'Bygg en treningsvane som varer',
+    summary: 'Vaner dannes når du gjentar det samme i samme situasjon. Slik gjør du treningen automatisk.',
     isMentalHealth: false,
     sections: [
       {
-        heading: 'Habits take longer than 21 days',
+        heading: 'Vaner tar mer enn 21 dager',
         paragraphs: [
-          'In a well-known study, people repeated a simple daily behaviour in the same setting for 12 weeks. On average it took about 66 days for the behaviour to feel close to automatic.',
-          'The spread was huge, from 18 to 254 days. If training still feels like effort after a month, nothing is wrong. You are simply still in the middle of the process.',
+          'Regn med rundt to måneder. I en kjent studie gjentok folk en enkel daglig handling i samme situasjon i 12 uker. I snitt tok det rundt 66 dager før den føltes nesten automatisk.',
+          'Spredningen var enorm, fra 18 til 254 dager. Føles treningen fortsatt tung å komme i gang med etter en måned, er ingenting galt. Du er bare midt i prosessen.',
         ],
       },
       {
-        heading: 'Consistency beats intensity',
+        heading: 'Jevnhet slår intensitet',
         paragraphs: [
-          'A study of new gym members found that consistency, keeping the routine simple, and enjoying it all predicted a stronger exercise habit. In that group, a habit tended to form after about six weeks of training at least four times a week.',
-          'That is one study, so treat the numbers as a rough guide. The lesson is clearer than the exact figure: a workout you can repeat beats a heroic one you dread.',
+          'En studie av nye medlemmer på treningssenter så på hva som ga en sterkere treningsvane. Jevn trening, en enkel rutine og det å trives hjalp alle sammen. I den gruppa dannet vanen seg gjerne etter rundt seks uker med trening minst fire ganger i uka.',
+          'Det er én studie, så se på tallene som en grov pekepinn. Lærdommen er tydeligere enn tallet: en økt du klarer å gjenta, slår en heroisk økt du gruer deg til.',
         ],
       },
       {
-        heading: 'Link training to a cue',
+        heading: 'Knytt treningen til noe fast',
         paragraphs: [
-          'Habits grow when the same action follows the same cue. Tie your session to something already in your day, like straight after work or after dropping the kids off.',
-          'Spell the plan out as "If it is Monday at 17:30, then I go to the gym." Research across many kinds of goals shows that if-then plans like this help people act on what they intend to do.',
+          'Vaner vokser når den samme handlingen følger det samme signalet. Knytt økta til noe som allerede er i dagen din, som rett etter jobb eller etter at du har levert barna.',
+          'Skriv planen ut: «Hvis det er mandag klokka 17.30, drar jeg på trening.» Forskning på mange slags mål viser at slike hvis-så-planer hjelper folk å gjøre det de har tenkt.',
         ],
       },
       {
-        heading: 'Missing once is fine',
+        heading: 'Det går fint å droppe én gang',
         paragraphs: [
-          'In the habit study, missing a single day did not seriously set people back. What matters is getting back on track at the next opportunity.',
-          'Takeaway: set a weekly goal you can hit on a busy week, attach it to a fixed time, keep sessions simple with a template, and never miss twice in a row if you can help it.',
+          'I vanestudien satte én glipp ikke folk nevneverdig tilbake. Det viktige er å komme i gang igjen ved neste mulighet.',
+          'Sett et ukesmål du klarer også i en travel uke, og knytt det til et fast tidspunkt. Hold øktene enkle med en mal. Unngå å droppe to ganger på rad hvis du kan.',
         ],
       },
     ],
@@ -147,37 +147,37 @@ export const MINDSET_ARTICLES: HelpArticle[] = [
   {
     slug: 'comparing-yourself-on-social-media',
     category: 'mindset',
-    title: 'Comparing yourself to others online',
-    summary: 'Fitness feeds can leave you feeling worse about your body. Your own progress is the comparison that counts.',
+    title: 'Når du sammenligner deg med andre på nett',
+    summary: 'Treningsinnhold i feeden kan få deg til å føle deg verre i egen kropp. Din egen fremgang er den sammenligningen som teller.',
     isMentalHealth: true,
     sections: [
       {
-        heading: 'Why scrolling can sting',
+        heading: 'Hvorfor scrolling kan svi',
         paragraphs: [
-          'In one experiment, women who looked at fitness-inspiration images on Instagram felt worse about their bodies and their mood than women who looked at travel photos. The effect ran through comparing their appearance with the people in the pictures.',
-          'Another study found that athletic-ideal images also raised body dissatisfaction, and they did not make people exercise any harder afterwards. Content meant to motivate can quietly do the opposite.',
+          'Treningsinnlegg kan få deg til å føle deg verre, selv når de er ment å motivere. I ett forsøk følte kvinner som så på «fitspiration»-bilder på Instagram seg verre i kroppen og i humøret enn kvinner som så på reisebilder. Effekten kom av at de sammenlignet utseendet sitt med personene på bildene.',
+          'En annen studie fant at bilder av atletiske idealkropper også økte misnøyen med egen kropp. De fikk ikke folk til å trene noe hardere etterpå.',
         ],
       },
       {
-        heading: 'What you see is often edited',
+        heading: 'Det du ser er ofte redigert',
         paragraphs: [
-          'In a study of teenage girls, retouched Instagram selfies lowered body image more than the original photos. The girls spotted filters, but body reshaping mostly went unnoticed.',
-          'Lighting, angles, posing, pumps and editing all shape a photo. You are comparing your everyday self with someone’s best frame.',
+          'I en studie av tenåringsjenter svekket retusjerte selfier på Instagram kroppsbildet mer enn originalbildene. Jentene la merke til filtre, men endringer i kroppsformen gikk stort sett ubemerket hen.',
+          'Lys, vinkler, posering, pump og redigering former et bilde. Du sammenligner deg selv en vanlig dag med noens beste bilde.',
         ],
       },
       {
-        heading: 'How strong is the link?',
+        heading: 'Hvor sterk er sammenhengen?',
         paragraphs: [
-          'Reviews of many studies find a small but real link between social media use and body image concerns. It looks stronger when people use social media in an appearance-focused way, such as viewing and posting photos of bodies.',
-          'Most of this research is correlational, so it can’t prove cause and effect. Still, it is reasonable to notice how certain accounts make you feel and act on it.',
+          'Gjennomganger av mange studier finner en liten, men reell sammenheng mellom bruk av sosiale medier og bekymring for kroppen. Sammenhengen ser sterkere ut når folk bruker sosiale medier med fokus på utseende, som å se på og legge ut bilder av kropper.',
+          'Det meste av denne forskningen viser sammenhenger, så den kan ikke bevise årsak og virkning. Likevel er det fornuftig å legge merke til hvordan enkelte kontoer får deg til å føle deg, og gjøre noe med det.',
         ],
       },
       {
-        heading: 'Compare with the old you',
+        heading: 'Sammenlign deg med deg selv',
         paragraphs: [
-          'The only fair comparison is with yourself a few months ago. Your progress graphs and journal show what your body can now do, which says more than how it looks in a photo.',
-          'Mute or unfollow accounts that leave you feeling worse, and follow ones that teach or make you laugh. Notice when you scroll before training and whether it helps.',
-          'If thoughts about your body or comparing yourself are affecting your eating, sleep, mood or daily life, please talk to a doctor or a mental health professional.',
+          'Den eneste rettferdige sammenligningen er med deg selv for noen måneder siden. Fremgangsgrafene og dagboka viser hva kroppen din klarer nå. Det sier mer enn hvordan den ser ut på et bilde.',
+          'Demp eller slutt å følge kontoer som får deg til å føle deg verre, og følg kontoer som lærer deg noe eller får deg til å le. Legg merke til om du scroller før trening, og om det hjelper.',
+          'Hvis tanker om kroppen eller sammenligning går ut over matlyst, søvn, humør eller hverdagen, snakk med en lege eller en psykolog.',
         ],
       },
     ],
@@ -192,37 +192,38 @@ export const MINDSET_ARTICLES: HelpArticle[] = [
   {
     slug: 'setting-goals-that-keep-you-going',
     category: 'mindset',
-    title: 'Setting goals that keep you going',
-    summary: 'Goals help you train more, but the type matters. Focus on what you do, not only on the result.',
+    title: 'Mål som holder deg i gang',
+    summary: 'Mål hjelper deg å trene mer, men typen mål betyr noe. Fokuser på det du gjør, ikke bare på resultatet.',
     isMentalHealth: false,
     sections: [
       {
-        heading: 'Goals do help',
+        heading: 'Mål hjelper',
         paragraphs: [
-          'A review of 45 studies found that people who set physical activity goals became clearly more active than people who didn’t. A broader review across many health behaviours found a smaller but reliable benefit.',
-          'So a goal is worth having. The question is what kind.',
+          'Det lønner seg å ha et mål. En gjennomgang av 45 studier fant at folk som satte seg mål for fysisk aktivitet, ble tydelig mer aktive enn de som ikke gjorde det. En bredere gjennomgang av mange helsevaner fant en mindre, men pålitelig effekt.',
+          'Spørsmålet er hva slags mål.',
         ],
       },
       {
-        heading: 'Focus on the process',
+        heading: 'Fokuser på prosessen',
         paragraphs: [
-          'An outcome goal is about the result, like hitting a certain number on the scale. A process goal is about what you do, like three sessions this week or keeping your back straight on every squat.',
-          'In a review of sport studies, process goals had by far the biggest effect on performance and also boosted confidence, while outcome goals did little. That research is from sport, not gym beginners, but the idea carries over: control what you can control.',
+          'Et resultatmål handler om utfallet, som å nå et bestemt tall på vekta. Et prosessmål handler om det du gjør, som tre økter denne uka eller rett rygg på hver knebøy.',
+          'I en gjennomgang av idrettsstudier hadde prosessmål klart størst effekt på prestasjonen, og de ga også bedre selvtillit. Resultatmål gjorde lite.',
+          'Den forskningen gjelder idrett, ikke nybegynnere på treningssenteret, men tanken holder: styr det du kan styre.',
         ],
       },
       {
-        heading: 'SMART isn’t the only way',
+        heading: 'SMART er ikke den eneste veien',
         paragraphs: [
-          'SMART goals (specific, measurable, achievable, realistic, time-bound) are everywhere, but researchers point out the acronym wasn’t built on solid evidence. Very rigid targets can add pressure, especially when you are new.',
-          'In a small walking study, people with SMART goals felt more pressure. Those with open goals, like "see how far I can walk", felt they did better and were keener to do it again.',
-          'Both can work. If you’re starting out, an open goal can take the pressure off. Once training feels routine, a specific target can give you something to chase.',
+          'SMART-mål (spesifikke, målbare, oppnåelige, realistiske og tidsbestemte) er overalt. Forskere påpeker at forkortelsen ikke bygger på solid forskning. Veldig stramme mål kan gi press, særlig når du er ny.',
+          'I en liten gåstudie kjente de med SMART-mål mer press. De med åpne mål, som «se hvor langt jeg klarer å gå», følte at de gjorde det bedre og hadde mer lyst til å gjøre det igjen.',
+          'Begge kan fungere. Er du ny, kan et åpent mål ta bort presset. Når treningen har blitt rutine, gir et konkret mål deg noe å strekke deg etter.',
         ],
       },
       {
-        heading: 'Make goals work for you',
+        heading: 'Få målene til å virke for deg',
         paragraphs: [
-          'In the broader review, goals worked better when they were challenging and when people shared them with others. Telling a friend or training together can help.',
-          'Takeaway: set a weekly session goal you can hit on a normal week, add one small process goal per session, and keep a longer-term target in the background. Let your progress graphs show you the results.',
+          'I den bredere gjennomgangen virket mål bedre når de var utfordrende, og når folk delte dem med andre. Det kan hjelpe å fortelle det til en venn eller trene sammen.',
+          'Sett et ukesmål for antall økter som du klarer i en vanlig uke. Legg til ett lite prosessmål per økt, og ha et mer langsiktig mål i bakhodet. La fremgangsgrafene vise deg resultatene.',
         ],
       },
     ],
