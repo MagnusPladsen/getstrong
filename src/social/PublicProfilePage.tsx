@@ -1,3 +1,4 @@
+import { rankForLevel } from '@/xp/levels'
 import { Check, Flame, UserPlus } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { formatTrainingTime, formatWeekStreak } from '@/lib/format-totals'
@@ -117,7 +118,7 @@ export default function PublicProfilePage() {
       <header className="flex items-center justify-between gap-3">
         <span className="flex flex-col">
           <h1 className="text-2xl font-bold">@{load.profile.username}</h1>
-          <span className="text-muted-foreground">{t('social.publicProfile.level', { level: snapshot.level, rank: snapshot.rank })}</span>
+          <span className="text-muted-foreground">{t('social.publicProfile.level', { level: snapshot.level, rank: rankForLevel(snapshot.level).name })}</span>
         </span>
         <span className="flex items-center gap-1 font-semibold">
           <Flame aria-hidden="true" className={cn('size-5', snapshot.weekStreak > 0 ? 'fill-primary text-primary' : 'text-muted-foreground')} />
