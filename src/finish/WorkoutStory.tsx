@@ -1,6 +1,8 @@
 import { X } from 'lucide-react'
 import { useCallback, useEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react'
+import { t } from '@/i18n/translate'
 import type { WeightUnit } from '@/lib/units'
+import { workoutDisplayName } from '@/templates/template-display-name'
 import type { FinishData } from './finish-data'
 import type { StorySlide } from './story-slides'
 import { StorySlideView } from './StorySlides'
@@ -76,12 +78,12 @@ export function StoryPlayer({ label, caption, slideKeys, renderSlide, startIndex
         </div>
         <div className="flex items-center justify-between">
           <p className="text-sm text-muted-foreground">
-            {caption} · {index + 1} of {slideKeys.length}
+            {caption} · {t('finish.story.position', { index: index + 1, total: slideKeys.length })}
           </p>
           <button
             ref={closeButton}
             type="button"
-            aria-label="Close story"
+            aria-label={t('finish.story.close')}
             onClick={onClose}
             className="flex size-11 items-center justify-center rounded-full bg-card"
           >
@@ -101,20 +103,20 @@ export function StoryPlayer({ label, caption, slideKeys, renderSlide, startIndex
           </div>
           {isHolding && (
             <span className="pointer-events-none absolute left-1/2 top-2 -translate-x-1/2 rounded-full bg-foreground px-3 py-1 text-xs font-bold text-background">
-              Paused
+              {t('finish.story.paused')}
             </span>
           )}
         </div>
         <div className="flex justify-between gap-2">
           <button type="button" onClick={() => goTo(index - 1)} disabled={index === 0} className="min-h-11 rounded-full px-4 text-sm text-muted-foreground disabled:opacity-40">
-            Back
+            {t('finish.story.back')}
           </button>
           <button
             type="button"
             onClick={() => (index === slideKeys.length - 1 ? onClose() : goTo(index + 1))}
             className="min-h-11 rounded-full px-4 text-sm font-semibold"
           >
-            {index === slideKeys.length - 1 ? 'Done' : 'Next'}
+            {index === slideKeys.length - 1 ? t('finish.story.done') : t('finish.story.next')}
           </button>
         </div>
       </div>
@@ -133,8 +135,8 @@ interface WorkoutStoryProps {
 export function WorkoutStory({ data, unit, slides, startIndex, onClose }: WorkoutStoryProps) {
   return (
     <StoryPlayer
-      label="Workout story"
-      caption={data.session.name}
+      label={t('finish.story.label')}
+      caption={workoutDisplayName(data.session)}
       slideKeys={slides}
       renderSlide={(index) => <StorySlideView slide={slides[index]} data={data} unit={unit} />}
       startIndex={startIndex}

@@ -5,7 +5,9 @@ import { loadFinishData, type FinishData } from '@/finish/finish-data'
 import { buildStorySlides } from '@/finish/story-slides'
 import { WorkoutStory } from '@/finish/WorkoutStory'
 import { XpCard } from '@/finish/XpCard'
+import { t } from '@/i18n/translate'
 import type { WeightUnit } from '@/lib/units'
+import { workoutDisplayName } from '@/templates/template-display-name'
 
 type OpenView = 'story' | 'xp' | undefined
 
@@ -27,10 +29,10 @@ function useFinishDataWhen(sessionId: string, isNeeded: boolean): FinishData | u
 function XpDialog({ data, onClose }: { data: FinishData; onClose: () => void }) {
   return (
     <div className="fixed inset-0 z-[60] flex items-end justify-center bg-black/60 p-4 lg:items-center">
-      <div role="dialog" aria-modal="true" aria-label={`XP for ${data.session.name}`} className="flex w-full max-w-lg flex-col gap-3 rounded-2xl border border-border bg-background p-4">
+      <div role="dialog" aria-modal="true" aria-label={t('history.extras.xpDialog', { name: workoutDisplayName(data.session) })} className="flex w-full max-w-lg flex-col gap-3 rounded-2xl border border-border bg-background p-4">
         <XpCard workoutXp={data.workoutXp} />
         <button type="button" onClick={onClose} className="min-h-11 rounded-full bg-primary font-semibold text-primary-foreground">
-          Close
+          {t('history.extras.close')}
         </button>
       </div>
     </div>
@@ -45,10 +47,10 @@ export function PastWorkoutExtras({ sessionId, unit }: { sessionId: string; unit
   return (
     <>
       <OverflowMenu
-        label="Workout options"
+        label={t('history.extras.menu')}
         items={[
-          { label: 'Watch workout story', onSelect: () => setOpenView('story') },
-          { label: 'XP earned', onSelect: () => setOpenView('xp') },
+          { label: t('history.extras.story'), onSelect: () => setOpenView('story') },
+          { label: t('history.extras.xp'), onSelect: () => setOpenView('xp') },
         ]}
       />
       {data && openView === 'story' && <WorkoutStory data={data} unit={unit} slides={buildStorySlides(data)} startIndex={0} onClose={close} />}

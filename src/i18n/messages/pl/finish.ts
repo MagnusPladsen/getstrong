@@ -1,4 +1,107 @@
 import type { Widen } from '../../types'
 import type { Messages } from '../en'
 
-export const finish: Widen<Messages['finish']> = {}
+export const finish: Widen<Messages['finish']> = {
+  title: 'Trening zrobiony!',
+  notFound: 'Nie znaleziono treningu',
+  backToHistory: 'Wróć do historii',
+  stats: {
+    label: 'Statystyki treningu',
+    time: 'Czas',
+    volume: 'Objętość',
+    sets: 'Serie',
+    records: 'Rekordy',
+  },
+  watchStory: 'Obejrzyj relację z treningu',
+  shareImage: 'Udostępnij obrazek',
+  shareText: 'Udostępnij tekst',
+  done: 'Gotowe',
+  imageFailed: 'Nie udało się zrobić obrazka.',
+  cannotDraw: 'Ta przeglądarka nie potrafi tworzyć obrazków.',
+  copied: 'Trening skopiowany. Wklej go, gdzie chcesz.',
+  shareFailed: 'Nie udało się udostępnić treningu.',
+  muscles: {
+    title: 'Pracujące mięśnie',
+    sets: { one: '{count} seria', few: '{count} serie', many: '{count} serii', other: '{count} serii' },
+    shading: 'Legenda',
+    atLeast: { one: '{count}+ seria', few: '{count}+ serie', many: '{count}+ serii', other: '{count}+ serii' },
+    some: 'Trochę',
+  },
+  xp: {
+    label: 'XP',
+    notCounted: 'Zrób co najmniej 3 serie, żeby dostać XP za trening.',
+    earned: 'Zdobyte XP',
+    summary: 'Zdobyte XP: {xp}. Poziom {level}, do poziomu {next} brakuje {left} XP.',
+    toNext: '{left} XP do poziomu {next}',
+    level: 'Poziom {level}',
+    levelUp: 'Nowy poziom!',
+    replay: 'Odtwórz ponownie',
+  },
+  story: {
+    label: 'Relacja z treningu',
+    position: '{index} z {total}',
+    close: 'Zamknij relację',
+    paused: 'Pauza',
+    back: 'Wstecz',
+    next: 'Dalej',
+    done: 'Gotowe',
+    records: {
+      kicker: 'Rekordy osobiste',
+      title: { one: 'Nowy rekord!', few: '{count} nowe rekordy!', many: '{count} nowych rekordów!', other: '{count} nowych rekordów!' },
+    },
+    level: {
+      kickerUp: 'Nowy poziom',
+      kickerAchievements: 'Osiągnięcia',
+      titleUp: 'Masz poziom {level}',
+      titleAchievement: 'Nowe osiągnięcie',
+      toRank: {
+        one: '{count} poziom do rangi {rank}',
+        few: '{count} poziomy do rangi {rank}',
+        many: '{count} poziomów do rangi {rank}',
+        other: '{count} poziomów do rangi {rank}',
+      },
+    },
+    beatLast: {
+      kicker: '{name}: lepiej niż ostatnio?',
+      compared: 'W porównaniu z ostatnim razem',
+      more: '{change} objętości',
+      same: 'Ta sama objętość co ostatnio',
+      lighter: 'Lżejszy dzień',
+      was: 'wcześniej {value}',
+    },
+    streak: {
+      kicker: 'Passa',
+      title: 'Nie odpuszczasz',
+      weeks: { one: 'tydzień z rzędu', few: 'tygodnie z rzędu', many: 'tygodni z rzędu', other: 'tygodni z rzędu' },
+      days: { one: 'dzień z rzędu', few: 'dni z rzędu', many: 'dni z rzędu', other: 'dni z rzędu' },
+      alsoDays: 'i {count} dni z rzędu',
+    },
+    goals: {
+      kicker: 'Cele',
+      done: 'Cel tygodnia zaliczony',
+      left: 'Jeszcze {count} w tym tygodniu',
+      progress: {
+        one: '{done} z {count} treningu w tym tygodniu',
+        few: '{done} z {count} treningów w tym tygodniu',
+        many: '{done} z {count} treningów w tym tygodniu',
+        other: '{done} z {count} treningów w tym tygodniu',
+      },
+      timeVsAverage: 'Czas a twoja średnia',
+      volumeVsAverage: 'Objętość a twoja średnia',
+    },
+    muscles: {
+      kicker: 'Mięśnie',
+      title: 'Co dziś pracowało',
+    },
+  },
+  shareCard: {
+    kicker: 'Trening zrobiony',
+    records: {
+      one: 'Nowy rekord osobisty',
+      few: '{count} nowe rekordy osobiste',
+      many: '{count} nowych rekordów osobistych',
+      other: '{count} nowych rekordów osobistych',
+    },
+    more: '+ {count} więcej',
+  },
+}

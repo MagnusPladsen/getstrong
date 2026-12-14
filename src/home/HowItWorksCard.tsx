@@ -1,14 +1,17 @@
 import { CircleCheck, Dumbbell, Trophy, X } from 'lucide-react'
 import { ArticleTeaser } from '@/help/ArticleTeaser'
 import { useState } from 'react'
+import { t } from '@/i18n/translate'
 
 const DISMISSED_KEY = 'getstrong.howItWorksDismissed'
 
-const STEPS = [
-  { Icon: Dumbbell, title: 'Start a workout', text: 'Start empty and add exercises, or pick a template.' },
-  { Icon: CircleCheck, title: 'Tick off each set', text: 'Weights fill in from last time. The rest timer starts on its own.' },
-  { Icon: Trophy, title: 'Finish to level up', text: 'Earn XP, records and achievements. Progress shows your graphs.' },
-]
+function buildSteps() {
+  return [
+    { Icon: Dumbbell, title: t('home.howItWorks.startTitle'), text: t('home.howItWorks.startText') },
+    { Icon: CircleCheck, title: t('home.howItWorks.tickTitle'), text: t('home.howItWorks.tickText') },
+    { Icon: Trophy, title: t('home.howItWorks.finishTitle'), text: t('home.howItWorks.finishText') },
+  ]
+}
 
 function readDismissed(): boolean {
   try {
@@ -40,14 +43,14 @@ export function HowItWorksCard() {
     <section aria-labelledby="how-it-works-title" className="flex flex-col gap-3 rounded-xl bg-card p-4">
       <div className="flex items-start justify-between gap-3">
         <h2 id="how-it-works-title" className="font-semibold">
-          How GetStrong works
+          {t('home.howItWorks.title')}
         </h2>
-        <button type="button" aria-label="Hide guide" onClick={handleDismiss} className="-m-2 flex size-11 shrink-0 items-center justify-center rounded-full text-muted-foreground">
+        <button type="button" aria-label={t('home.howItWorks.hide')} onClick={handleDismiss} className="-m-2 flex size-11 shrink-0 items-center justify-center rounded-full text-muted-foreground">
           <X aria-hidden="true" className="size-5" />
         </button>
       </div>
       <ol className="flex flex-col gap-3">
-        {STEPS.map(({ Icon, title, text }) => (
+        {buildSteps().map(({ Icon, title, text }) => (
           <li key={title} className="flex gap-3">
             <span aria-hidden="true" className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary/15 text-primary">
               <Icon className="size-5" />

@@ -1,7 +1,9 @@
+import { t } from '@/i18n/translate'
 import type { WeightUnit } from '@/lib/units'
 import { formatPrevious } from '@/session/prefill'
 import { calculateVolumeKg, type SessionDetail } from '@/session/session-repo'
 import { buildSetBadges } from '@/session/set-kind'
+import { workoutDisplayName } from '@/templates/template-display-name'
 import { formatDurationMinutes, formatSessionDay, formatVolume } from './format-session'
 
 /** Plain-text recap of a finished workout for sharing in a message. */
@@ -9,7 +11,7 @@ export function buildWorkoutSummary(detail: SessionDetail, unit: WeightUnit): st
   const { session } = detail
   const durationMs = (session.endedAt ?? session.startedAt) - session.startedAt
   const lines = [
-    session.name,
+    workoutDisplayName(session),
     `${formatSessionDay(session.startedAt)} · ${formatDurationMinutes(durationMs)} · ${formatVolume(calculateVolumeKg(detail.exercises), unit)}`,
   ]
   for (const { exercise, sets } of detail.exercises) {
@@ -19,6 +21,6 @@ export function buildWorkoutSummary(detail: SessionDetail, unit: WeightUnit): st
     lines.push('', exercise.name, ...doneSets.map((set, index) => `${badges[index]}. ${formatPrevious(set, exercise.setType, unit)}`))
   }
   if (session.comment.trim()) lines.push('', session.comment.trim())
-  lines.push('', 'Logged with GetStrong')
+  lines.push('', t('history.summary.footer'))
   return lines.join('\n')
 }

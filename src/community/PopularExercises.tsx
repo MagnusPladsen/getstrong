@@ -2,6 +2,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { Link } from 'react-router'
 import { db } from '@/db/db'
 import { ExerciseThumb } from '@/exercises/ExerciseThumb'
+import { t } from '@/i18n/translate'
 import type { RankedItem } from './community-stats'
 
 const SHOWN_COUNT = 5
@@ -18,9 +19,9 @@ export function PopularExercises({ items }: { items: RankedItem[] }) {
   if (!exercises || exercises.length === 0) return null
 
   return (
-    <section aria-label="Popular with others" className="flex flex-col gap-2">
-      <h2 className="text-lg font-semibold">Popular with others</h2>
-      <p className="-mt-1 text-sm text-muted-foreground">What GetStrong users trained most this month</p>
+    <section aria-label={t('community.popularWithOthers')} className="flex flex-col gap-2">
+      <h2 className="text-lg font-semibold">{t('community.popularWithOthers')}</h2>
+      <p className="-mt-1 text-sm text-muted-foreground">{t('community.popularHint')}</p>
       <ul className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
         {exercises.map(({ item, exercise }) => (
           <li key={item.id} className="shrink-0">
@@ -30,7 +31,7 @@ export function PopularExercises({ items }: { items: RankedItem[] }) {
             >
               <ExerciseThumb exerciseId={item.id} name={exercise?.name ?? ''} muscles={exercise?.primaryMuscles} />
               <span className="line-clamp-2 text-sm font-medium">{exercise?.name}</span>
-              {item.people !== undefined && <span className="text-xs text-muted-foreground">{item.people} people</span>}
+              {item.people !== undefined && <span className="text-xs text-muted-foreground">{t('community.people', { count: item.people })}</span>}
             </Link>
           </li>
         ))}

@@ -1,4 +1,92 @@
 import type { Widen } from '../../types'
 import type { Messages } from '../en'
 
-export const finish: Widen<Messages['finish']> = {}
+export const finish: Widen<Messages['finish']> = {
+  title: 'Økta er ferdig!',
+  notFound: 'Fant ikke økta',
+  backToHistory: 'Tilbake til historikken',
+  stats: {
+    label: 'Tall fra økta',
+    time: 'Tid',
+    volume: 'Volum',
+    sets: 'Sett',
+    records: 'Rekorder',
+  },
+  watchStory: 'Se historien fra økta',
+  shareImage: 'Del bilde',
+  shareText: 'Del tekst',
+  done: 'Ferdig',
+  imageFailed: 'Klarte ikke å lage bildet.',
+  cannotDraw: 'Denne nettleseren kan ikke lage bilder.',
+  copied: 'Økta er kopiert. Lim den inn hvor du vil.',
+  shareFailed: 'Klarte ikke å dele økta.',
+  muscles: {
+    title: 'Muskler du trente',
+    sets: { one: '{count} sett', other: '{count} sett' },
+    shading: 'Fargeforklaring',
+    atLeast: { one: '{count}+ sett', other: '{count}+ sett' },
+    some: 'Litt',
+  },
+  xp: {
+    label: 'XP',
+    notCounted: 'Fullfør minst 3 sett for å få XP for en økt.',
+    earned: 'Opptjent XP',
+    summary: '{xp} XP opptjent. Nivå {level}, {left} XP til nivå {next}.',
+    toNext: '{left} XP til nivå {next}',
+    level: 'Nivå {level}',
+    levelUp: 'Nytt nivå!',
+    replay: 'Spill av igjen',
+  },
+  story: {
+    label: 'Historien fra økta',
+    position: '{index} av {total}',
+    close: 'Lukk historien',
+    paused: 'Pause',
+    back: 'Tilbake',
+    next: 'Neste',
+    done: 'Ferdig',
+    records: {
+      kicker: 'Personlige rekorder',
+      title: { one: 'Ny pers!', other: '{count} nye perser!' },
+    },
+    level: {
+      kickerUp: 'Nytt nivå',
+      kickerAchievements: 'Prestasjoner',
+      titleUp: 'Du er på nivå {level}',
+      titleAchievement: 'Ny prestasjon',
+      toRank: { one: '{count} nivå til {rank}', other: '{count} nivåer til {rank}' },
+    },
+    beatLast: {
+      kicker: '{name}: bedre enn sist?',
+      compared: 'Sammenlignet med sist',
+      more: '{change} volum',
+      same: 'Samme volum som sist',
+      lighter: 'En lettere dag',
+      was: 'før: {value}',
+    },
+    streak: {
+      kicker: 'Rekke',
+      title: 'Du fortsetter å møte opp',
+      weeks: { one: 'uke på rad', other: 'uker på rad' },
+      days: { one: 'dag på rad', other: 'dager på rad' },
+      alsoDays: 'og {count} dager på rad',
+    },
+    goals: {
+      kicker: 'Mål',
+      done: 'Ukesmålet er nådd',
+      left: '{count} igjen denne uka',
+      progress: { one: '{done} av {count} økt denne uka', other: '{done} av {count} økter denne uka' },
+      timeVsAverage: 'Tid mot snittet ditt',
+      volumeVsAverage: 'Volum mot snittet ditt',
+    },
+    muscles: {
+      kicker: 'Muskler',
+      title: 'Dette trente du',
+    },
+  },
+  shareCard: {
+    kicker: 'Økt fullført',
+    records: { one: 'Ny personlig rekord', other: '{count} nye personlige rekorder' },
+    more: '+ {count} til',
+  },
+}

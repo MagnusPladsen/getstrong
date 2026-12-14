@@ -1,5 +1,6 @@
 import { RotateCcw } from 'lucide-react'
 import { useState } from 'react'
+import { t } from '@/i18n/translate'
 import { cn } from '@/lib/utils'
 import { XpBar } from '@/profile/xp-parts'
 import { levelProgress } from '@/xp/levels'
@@ -31,19 +32,19 @@ export function XpCard({ workoutXp }: { workoutXp: WorkoutXp }) {
 
   if (!workoutXp.isCounted) {
     return (
-      <section aria-label="XP" className="rounded-2xl bg-card p-4 text-sm text-muted-foreground">
-        Complete at least 3 sets to earn XP for a workout.
+      <section aria-label={t('finish.xp.label')} className="rounded-2xl bg-card p-4 text-sm text-muted-foreground">
+        {t('finish.xp.notCounted')}
       </section>
     )
   }
 
   return (
-    <section aria-label="XP earned" className="flex flex-col gap-3 rounded-2xl bg-card p-4">
+    <section aria-label={t('finish.xp.earned')} className="flex flex-col gap-3 rounded-2xl bg-card p-4">
       <p className="sr-only">
-        {xp} XP earned. Level {final.level}, {final.xpToNext} XP to level {final.level + 1}.
+        {t('finish.xp.summary', { xp, level: final.level, left: final.xpToNext, next: final.level + 1 })}
       </p>
       <div aria-hidden="true" className="flex items-baseline justify-between">
-        <span className="text-xs font-bold uppercase tracking-widest text-muted-foreground">XP earned</span>
+        <span className="text-xs font-bold uppercase tracking-widest text-muted-foreground">{t('finish.xp.earned')}</span>
         <span className="font-display text-4xl font-bold tabular-nums text-primary">+{shownXp}</span>
       </div>
       <ul aria-hidden="true" className="flex flex-col gap-1.5 text-sm">
@@ -65,15 +66,15 @@ export function XpCard({ workoutXp }: { workoutXp: WorkoutXp }) {
           <XpBar fraction={now.fraction} className="h-2 [&>span]:transition-none" />
           <span className="flex justify-between text-xs text-muted-foreground">
             <span>{now.rank.name}</span>
-            <span>{isDone && final.levelCostXp > 0 ? `${final.xpToNext} XP to level ${final.level + 1}` : `Level ${now.level}`}</span>
+            <span>{isDone && final.levelCostXp > 0 ? t('finish.xp.toNext', { left: final.xpToNext, next: final.level + 1 }) : t('finish.xp.level', { level: now.level })}</span>
           </span>
         </div>
       </div>
-      {isLevelUp && <p aria-hidden="true" className="font-display text-xl font-bold text-primary motion-safe:animate-[gs-pop_500ms_ease-out]">Level up!</p>}
+      {isLevelUp && <p aria-hidden="true" className="font-display text-xl font-bold text-primary motion-safe:animate-[gs-pop_500ms_ease-out]">{t('finish.xp.levelUp')}</p>}
       {isDone && (
         <button type="button" onClick={() => setRunKey((key) => key + 1)} className="flex min-h-9 items-center gap-1.5 self-end text-xs text-muted-foreground">
           <RotateCcw aria-hidden="true" className="size-3.5" />
-          Replay
+          {t('finish.xp.replay')}
         </button>
       )}
     </section>

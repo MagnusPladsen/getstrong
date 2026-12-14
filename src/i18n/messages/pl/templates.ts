@@ -1,4 +1,56 @@
 import type { Widen } from '../../types'
 import type { Messages } from '../en'
 
-export const templates: Widen<Messages['templates']> = {}
+export const templates: Widen<Messages['templates']> = {
+  exerciseCount: { one: '{count} ćwiczenie', few: '{count} ćwiczenia', many: '{count} ćwiczeń', other: '{count} ćwiczenia' },
+  setCount: { one: '{count} seria', few: '{count} serie', many: '{count} serii', other: '{count} serii' },
+  newName: 'Nowy szablon',
+  copyName: '{name} (kopia)',
+  builtInNames: {
+    'default-push-day-beginner': 'Trening push (początkujący)',
+    'default-pull-day-beginner': 'Trening pull (początkujący)',
+    'default-leg-day-beginner': 'Trening nóg (początkujący)',
+    'default-core-day-beginner': 'Trening brzucha (początkujący)',
+    'default-push-day-experienced': 'Trening push (zaawansowany)',
+    'default-pull-day-experienced': 'Trening pull (zaawansowany)',
+    'default-leg-day-experienced': 'Trening nóg (zaawansowany)',
+    'default-core-day-experienced': 'Trening brzucha (zaawansowany)',
+  },
+  page: {
+    newTemplate: 'Nowy szablon',
+    yours: 'Twoje szablony',
+    yoursEmpty: 'Tu pojawią się szablony, które utworzysz lub zapiszesz z treningu.',
+    builtIn: 'Wbudowane',
+    builtInPopular: 'Wbudowane, od najpopularniejszych',
+  },
+  sheet: {
+    exercises: 'Ćwiczenia',
+    noExercises: 'Brak ćwiczeń',
+    start: 'Zacznij trening',
+    edit: 'Zobacz i edytuj szablon',
+    cancel: 'Anuluj',
+  },
+  editor: {
+    back: 'Szablony',
+    nameLabel: 'Nazwa szablonu',
+    moveUp: 'Przesuń w górę',
+    moveDown: 'Przesuń w dół',
+    remove: 'Usuń',
+    removeTitle: 'Usunąć {name}?',
+    removeMessage: 'Zniknie tylko z tego szablonu.',
+    fewerSets: 'Mniej serii',
+    moreSets: 'Więcej serii',
+    sets: 'Serie',
+    warmupFirst: 'Najpierw rozgrzewka',
+    unlink: 'Odłącz od następnego',
+    superset: 'Superseria z następnym',
+    unknownExercise: 'Nieznane ćwiczenie',
+    addExercise: 'Dodaj ćwiczenie',
+    duplicate: 'Duplikuj',
+    archive: 'Archiwizuj szablon',
+    archiveTitle: 'Zarchiwizować „{name}”?',
+    archiveMessage: 'Zniknie z twoich szablonów. Poprzednie treningi go zachowają.',
+    notFound: 'Nie znaleziono szablonu',
+    backToTemplates: 'Wróć do szablonów',
+  },
+}

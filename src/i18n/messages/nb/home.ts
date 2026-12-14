@@ -1,4 +1,72 @@
 import type { Widen } from '../../types'
 import type { Messages } from '../en'
 
-export const home: Widen<Messages['home']> = {}
+export const home: Widen<Messages['home']> = {
+  greeting: {
+    night: 'God natt',
+    morning: 'God morgen',
+    afternoon: 'God ettermiddag',
+    evening: 'God kveld',
+  },
+  start: {
+    label: 'Start en økt',
+    button: 'Start økt',
+  },
+  week: {
+    title: 'Denne uka',
+    progress: { one: '{done} av {count} økt', other: '{done} av {count} økter' },
+  },
+  lastWeek: {
+    highFives: { one: '{count} high five fra venner', other: '{count} high fives fra venner' },
+  },
+  install: {
+    title: 'Installer GetStrong',
+    text: 'Åpnes i fullskjerm fra Hjem-skjermen og virker uten nett.',
+    hide: 'Skjul installeringstipset',
+    button: 'Installer appen',
+  },
+  howItWorks: {
+    title: 'Slik virker GetStrong',
+    hide: 'Skjul guiden',
+    startTitle: 'Start en økt',
+    startText: 'Start tomt og legg til øvelser, eller velg en mal.',
+    tickTitle: 'Huk av hvert sett',
+    tickText: 'Vektene fylles inn fra forrige gang. Hviletimeren starter av seg selv.',
+    finishTitle: 'Fullfør og gå opp i nivå',
+    finishText: 'Få XP, rekorder og prestasjoner. Under Fremgang ser du grafene dine.',
+  },
+  whatsNew: {
+    badge: 'Nytt',
+    linkLabel: 'Nytt: {text}',
+    hide: 'Skjul nyheter',
+    items: {
+      tidierTabs: 'Roligere oppsett: totalene og ukegrafen ligger nå under Fremgang, og dagbok og protein under Fremgang › Kropp og mat.',
+      templatesTab: 'Maler har fått egen fane under Trening, ved siden av Start og Historikk.',
+      popularOnExercises: 'Populære øvelser ligger nå øverst i Øvelser-fanen.',
+      barRest: 'Hvile har fått egen farge. Treningslinjen teller ned og pulserer når det er tid for neste sett.',
+      workoutBar: 'Minimer økta med pilen øverst. En linje holder den ett trykk unna mens du ser deg rundt.',
+      progressionRpe: 'Vektforslagene bruker nå RPE. Klarer du repsene på RPE 9,5 eller 10, foreslår appen samme vekt i stedet for mer.',
+      shareImage: 'Del økta som bilde. Trykk Del bilde når du er ferdig, så er den klar for en story.',
+      weekBoard: 'Se hvordan uka di står seg: venner rangert etter antall økter denne uka.',
+      blocking: 'Blokker noen fra venneforespørselen eller siden deres. Da kan de ikke spørre igjen eller varsle deg. Opphev blokkeringen under Venner.',
+      friendPush: 'Slå på vennevarsler i Innstillinger for å se venneforespørsler og high fives på låseskjermen.',
+      lastWeekRecap: 'Mandag til onsdag viser Hjem forrige uke: økter, XP og high fives du fikk.',
+      rowHighFives: 'Gi en venn high five for siste økt rett fra raden deres på Hjem.',
+      notifications: 'Ny bjelle på Hjem: venneforespørsler og high fives samlet, med antall på hver venneøkt.',
+      highFives: 'Gi high five for en venns økt eller nye nivå fra siden deres under Venner.',
+      friendMilestones: 'Venneaktivitet viser nå nye nivåer, prestasjoner og personlige rekorder.',
+      articles: 'Nye artikler om kontrollerte løft, oppvarming, progressiv overbelastning, søvn, protein og mer.',
+      shareProfile: 'Del profillenken din øverst på Profil, og se nye venneforespørsler med en gang.',
+      proteinHistory: 'Se hvor mye protein du har igjen i dag, og bla bakover i protein og dagbok uke for uke.',
+      friends: 'Lag en offentlig profil, legg til venner og se hva de trener.',
+      homeTab: 'Ny Hjem-fane for dagen din, med Start og Historikk samlet under Trening.',
+      pinnedLifts: 'Fest løftene du bryr deg om øverst i Fremgang.',
+      community: 'Populære øvelser og maler fra andre på GetStrong dukker opp etter hvert som flere synkroniserer.',
+      protein: 'Regn ut hvor mye protein du trenger om dagen, og logg mat og kosttilskudd i dagboka.',
+      advice: 'Øvelsestipsene er nå sjekket mot pålitelige kilder, med råd om å sikre den som løfter.',
+      figures: 'Se start- og sluttposisjon for nesten alle øvelser.',
+      customBadge: 'Dine egne øvelser er merket i alle lister.',
+      sync: 'Logg inn for å ta sikkerhetskopi av treningen og synkronisere den mellom enheter.',
+    },
+  },
+}
