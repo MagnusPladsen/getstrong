@@ -14,6 +14,7 @@ import ImportOtherAppSection from './ImportOtherAppSection'
 import InstallAppSection from './InstallAppSection'
 import RestPushSection from './RestPushSection'
 import FriendPushSection from './FriendPushSection'
+import { useAuth } from '@/sync/use-auth'
 import { getSetting, setSetting } from './settings-repo'
 import { DEFAULT_WEEKLY_GOAL, WEEKLY_GOAL_KEY } from '@/xp/load-xp'
 import { SwitchRow } from '@/components/SwitchRow'
@@ -190,6 +191,7 @@ export default function SettingsPage() {
     weeklyGoal: await getSetting<number>(db, WEEKLY_GOAL_KEY, DEFAULT_WEEKLY_GOAL),
     isSharingStats: await getSetting<boolean>(db, SHARE_COMMUNITY_STATS_SETTING, true),
   }), [])
+  const isSignedIn = useAuth().status === 'signedIn'
   if (preferences === undefined) return null
 
   return (
@@ -199,12 +201,16 @@ export default function SettingsPage() {
       <JumpLinks />
       <SettingsGroup id="account">
         <AccountSection />
-        <Section title="Public profile">
-          <PublicProfileSection />
-        </Section>
-        <Section title="Friend notifications">
-          <FriendPushSection />
-        </Section>
+        {isSignedIn && (
+          <>
+            <Section title="Public profile">
+              <PublicProfileSection />
+            </Section>
+            <Section title="Friend notifications">
+              <FriendPushSection />
+            </Section>
+          </>
+        )}
         <Section title="Community">
           <SwitchRow
             label="Share my training in community stats"

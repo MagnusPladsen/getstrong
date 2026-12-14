@@ -4,7 +4,7 @@ import { Link, useNavigate } from 'react-router'
 import { db } from '@/db/db'
 import type { Template } from '@/db/types'
 import { createTemplate, listTemplates, NEW_TEMPLATE_NAME } from './template-repo'
-import { BackButton } from '@/components/BackButton'
+import { WorkoutHeader } from '@/workout/WorkoutTabs'
 import { popularTemplateIds } from '@/community/community-stats'
 import { PopularBadge } from '@/community/PopularBadge'
 import { useCommunityStats } from '@/community/use-community-stats'
@@ -58,19 +58,16 @@ export default function TemplatesPage() {
   }
 
   return (
-    <main className="mx-auto flex max-w-xl flex-col gap-3 p-4">
-      <BackButton fallback="/workout" label="Workout" />
-      <header className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold">Templates</h1>
-        <button
-          type="button"
-          onClick={handleCreate}
-          className="flex min-h-11 items-center gap-2 rounded-full bg-primary px-4 font-medium text-primary-foreground"
-        >
-          <Plus aria-hidden="true" className="size-4" />
-          New template
-        </button>
-      </header>
+    <main className="mx-auto flex max-w-xl flex-col gap-6 p-4">
+      <WorkoutHeader />
+      <button
+        type="button"
+        onClick={handleCreate}
+        className="flex min-h-12 items-center justify-center gap-2 rounded-xl border border-primary font-semibold text-primary"
+      >
+        <Plus aria-hidden="true" className="size-4" />
+        New template
+      </button>
       <TemplateList
         title="Your templates"
         templates={templates?.filter((template) => !template.isDefault)}

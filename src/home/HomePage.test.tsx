@@ -52,7 +52,7 @@ test('should keep the install tip hidden after it is dismissed', async () => {
   userAgent.mockRestore()
 })
 
-test('should show popular exercises from community stats', async () => {
+test('should show popular exercises on the Exercises tab', async () => {
   await db.exercises.add({
     id: 'Barbell_Squat', name: 'Barbell Squat', group: 'legs', equipment: 'barbell', primaryMuscles: [], secondaryMuscles: [],
     instructions: [], setType: 'weight_reps', isCustom: false, archived: false,
@@ -63,7 +63,7 @@ test('should show popular exercises from community stats', async () => {
     value: { fetchedAt: Date.now(), exercises: [{ id: 'Barbell_Squat', rank: 1 }], templates: [{ id: 'default-leg-day', rank: 1 }] },
   })
   render(
-    <MemoryRouter initialEntries={['/']}>
+    <MemoryRouter initialEntries={['/exercises']}>
       <App />
     </MemoryRouter>,
   )
@@ -86,9 +86,10 @@ test('should show what is new once a workout is finished', async () => {
   expect(await screen.findByRole('link', { name: /^New:/ })).toBeInTheDocument()
 })
 
-test('should offer two articles and a link to all of them', async () => {
+test('should leave resuming a running workout to the workout bar', async () => {
+  await db.sessions.add({ id: 'running', name: 'Push Day', startedAt: Date.now(), comment: '' })
   renderHome()
-  const read = await screen.findByRole('region', { name: 'Read' })
-  expect(within(read).getAllByRole('link').filter((link) => link.getAttribute('href')?.startsWith('/articles/'))).toHaveLength(2)
-  expect(within(read).getByRole('link', { name: 'All articles ›' })).toHaveAttribute('href', '/articles')
+  expect(await screen.findByRole('link', { name: /Open workout: Push Day/ })).toBeInTheDocument()
+  expect(screen.queryByRole('button', { name: 'Start workout' })).not.toBeInTheDocument()
+  expect(screen.queryByText('Workout in progress')).not.toBeInTheDocument()
 })

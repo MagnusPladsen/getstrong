@@ -1,5 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { BookOpen, Calculator, CalendarCheck, ChevronRight, Flame, Newspaper, Settings, Share2, Users } from 'lucide-react'
+import { CalendarCheck, ChevronRight, Flame, LifeBuoy, Settings, Share2, Users } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { db } from '@/db/db'
@@ -10,7 +10,7 @@ import { startOfWeek } from '@/progress/weekly-muscle-sets'
 import { getSetting } from '@/settings/settings-repo'
 import { loadXpInput, useXpProfile } from '@/xp/load-xp'
 import { dayNumber, type XpProfile } from '@/xp/xp-engine'
-import { closestAchievements, formatLifted, goalFromAchievement, type UpNextGoal } from './xp-format'
+import { closestAchievements, goalFromAchievement, type UpNextGoal } from './xp-format'
 import { buildWeekRecap } from './week-recap'
 import { getMyProfile, publicProfileUrl } from '@/social/social-api'
 import { useAuth } from '@/sync/use-auth'
@@ -27,26 +27,23 @@ interface ShareMessage {
   hasSettingsLink?: boolean
 }
 
-const LINK_GROUPS = [
-  {
-    title: 'You',
-    links: [
-      { to: '/friends', label: 'Friends', description: 'Friend activity and requests', Icon: Users },
-      { to: '/journal', label: 'Journal', description: 'Mood, sleep, bodyweight and food', Icon: BookOpen },
-      { to: '/protein', label: 'Protein calculator', description: 'How much protein you need each day', Icon: Calculator },
-      { to: '/articles', label: 'Articles', description: 'Technique, training plans, health and mindset', Icon: Newspaper },
-    ],
-  },
-  {
-    title: 'App',
-    links: [{ to: '/settings', label: 'Settings', description: 'Account, units, backup, help and feedback', Icon: Settings }],
-  },
+const PROFILE_LINKS = [
+  { to: '/friends', label: 'Friends', description: 'Friend activity and requests', Icon: Users },
+  { to: '/help', label: 'Help & articles', description: 'How it works, tips and feedback', Icon: LifeBuoy },
+]
+
+/** Pages people often look for on Profile, which live under other tabs. */
+const ELSEWHERE_LINKS = [
+  { to: '/progress', label: 'Progress' },
+  { to: '/history', label: 'History' },
+  { to: '/profile/records', label: 'Records' },
+  { to: '/journal', label: 'Journal' },
+  { to: '/protein', label: 'Protein' },
 ]
 
 const HEADER_BUTTON_CLASS = 'flex size-11 shrink-0 items-center justify-center rounded-full border border-border bg-card hover:bg-secondary'
 const DAY_MS = 86_400_000
 const WEEKDAY_LETTERS = ['M', 'T', 'W', 'T', 'F', 'S', 'S']
-const CHART_WEEKS = 8
 
 function weekDots(profile: XpProfile, now: number): { key: number; letter: string; isTrained: boolean }[] {
   const trained = new Set(profile.countedStarts.map(dayNumber))
@@ -54,16 +51,6 @@ function weekDots(profile: XpProfile, now: number): { key: number; letter: strin
   return WEEKDAY_LETTERS.map((letter, index) => {
     const day = monday + index * DAY_MS + DAY_MS / 2
     return { key: day, letter, isTrained: trained.has(dayNumber(day)) }
-  })
-}
-
-function weeklyBars(profile: XpProfile, now: number) {
-  const thisWeek = startOfWeek(now)
-  return Array.from({ length: CHART_WEEKS }, (_, index) => {
-    const start = startOfWeek(thisWeek - (CHART_WEEKS - 1 - index) * 7 * DAY_MS + DAY_MS / 2)
-    const end = start + 7 * DAY_MS
-    const label = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short' }).format(start)
-    return { key: String(start), label, value: profile.countedStarts.filter((time) => time >= start && time < end).length }
   })
 }
 
@@ -133,42 +120,6 @@ function StreakCard({ profile, now }: { profile: XpProfile; now: number }) {
   )
 }
 
-function WeekBars({ bars, goal }: { bars: { key: string; label: string; value: number }[]; goal: number }) {
-  const max = Math.max(goal, ...bars.map((bar) => bar.value))
-  const goalHeight = `${(goal / max) * 100}%`
-  return (
-    <span role="img" aria-label={`Workouts per week: ${bars.map((bar) => `${bar.label} ${bar.value}`).join(', ')}`} className="relative mt-2 flex h-14 items-end gap-1.5">
-      <span aria-hidden="true" className="absolute inset-x-0 border-t border-dashed border-border" style={{ bottom: goalHeight }} />
-      {bars.map((bar, index) => (
-        <span
-          key={bar.key}
-          aria-hidden="true"
-          className={cn('flex-1 rounded-t-md', index === bars.length - 1 ? 'bg-primary' : bar.value >= goal ? 'bg-primary/60' : 'bg-muted')}
-          style={{ height: `${Math.max(6, (bar.value / max) * 100)}%` }}
-        />
-      ))}
-    </span>
-  )
-}
-
-function Totals({ profile, unit }: { profile: XpProfile; unit: WeightUnit }) {
-  const tiles = [
-    { to: '/history', value: profile.stats.workouts.toLocaleString('en-US'), label: 'Workouts' },
-    { to: '/profile/lifted', value: formatLifted(profile.stats.volumeKg, unit), label: 'Lifted' },
-    { to: '/profile/records', value: profile.stats.records.toLocaleString('en-US'), label: 'Records', isAccent: true },
-  ]
-  return (
-    <section aria-label="Totals" className="grid grid-cols-3 gap-2">
-      {tiles.map((tile) => (
-        <Link key={tile.to} to={tile.to} className="flex flex-col rounded-2xl bg-card p-3 hover:bg-secondary">
-          <span className={cn('truncate font-display text-2xl font-bold', tile.isAccent && 'text-primary')}>{tile.value}</span>
-          <span className="text-xs text-muted-foreground">{tile.label} ›</span>
-        </Link>
-      ))}
-    </section>
-  )
-}
-
 function AchievementsPreview({ profile }: { profile: XpProfile }) {
   const earned = profile.achievements.filter((state) => state.isEarned).sort((first, second) => (second.earnedAt ?? 0) - (first.earnedAt ?? 0))
   const shown = (earned.length > 0 ? earned : closestAchievements(profile, 4)).slice(0, 4)
@@ -219,7 +170,7 @@ export default function ProfilePage() {
   }
 
   return (
-    <main className="mx-auto flex max-w-xl flex-col gap-4 p-4 lg:max-w-2xl">
+    <main className="mx-auto flex max-w-xl flex-col gap-6 p-4 lg:max-w-2xl">
       <h1 className="sr-only">Profile</h1>
       <Header profile={profile} onShare={() => void handleShare()} />
       {shareMessage && (
@@ -238,35 +189,36 @@ export default function ProfilePage() {
         </div>
         <UpNextRail goals={upNextGoals(profile)} label="Up next" />
       </section>
-      <Totals profile={profile} unit={unit} />
-      <Link to="/progress" className="flex flex-col gap-1 rounded-2xl bg-card p-4 hover:bg-secondary">
-        <span className="flex justify-between">
-          <span className="font-semibold">Workouts per week</span>
-          <span className="text-sm text-muted-foreground">Last {CHART_WEEKS} weeks ›</span>
-        </span>
-        <WeekBars bars={weeklyBars(profile, now)} goal={profile.weeklyGoal} />
-      </Link>
       <AchievementsPreview profile={profile} />
-      {LINK_GROUPS.map((group) => (
-        <nav key={group.title} aria-label={group.title} className="flex flex-col">
-          <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">{group.title}</h2>
-          <ul className="flex flex-col">
-            {group.links.map(({ to, label, description, Icon }) => (
-              <li key={to}>
-                <Link to={to} className="flex min-h-16 items-center gap-3 border-b border-border py-2">
-                  <Icon aria-hidden="true" className="size-5 shrink-0 text-primary" />
-                  <span className="flex flex-1 flex-col">
-                    <span className="font-medium">{label}</span>
-                    <span className="text-sm text-muted-foreground">{to === '/friends' && requestCount > 0 ? formatRequestCount(requestCount) : description}</span>
-                  </span>
-                  {to === '/friends' && <CountBadge count={requestCount} />}
-                  <ChevronRight aria-hidden="true" className="size-5 shrink-0 text-muted-foreground" />
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
-      ))}
+      <nav aria-label="More" className="flex flex-col">
+        <ul className="flex flex-col">
+          {PROFILE_LINKS.map(({ to, label, description, Icon }) => (
+            <li key={to}>
+              <Link to={to} className="flex min-h-16 items-center gap-3 border-b border-border py-2">
+                <Icon aria-hidden="true" className="size-5 shrink-0 text-primary" />
+                <span className="flex flex-1 flex-col">
+                  <span className="font-medium">{label}</span>
+                  <span className="text-sm text-muted-foreground">{to === '/friends' && requestCount > 0 ? formatRequestCount(requestCount) : description}</span>
+                </span>
+                {to === '/friends' && <CountBadge count={requestCount} />}
+                <ChevronRight aria-hidden="true" className="size-5 shrink-0 text-muted-foreground" />
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </nav>
+      <nav aria-label="Elsewhere in the app" className="flex flex-col gap-1 text-sm text-muted-foreground">
+        <span>Looking for something else?</span>
+        <ul className="flex flex-wrap gap-x-4">
+          {ELSEWHERE_LINKS.map((link) => (
+            <li key={link.to}>
+              <Link to={link.to} className="inline-flex min-h-11 items-center font-medium text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground">
+                {link.label}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </nav>
     </main>
   )
 }

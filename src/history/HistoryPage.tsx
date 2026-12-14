@@ -1,6 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { History as HistoryIcon } from 'lucide-react'
 import { Link } from 'react-router'
+import { StartOrResumeLink } from '@/session/StartOrResumeLink'
 import { WorkoutHeader } from '@/workout/WorkoutTabs'
 import { db } from '@/db/db'
 import type { WeightUnit } from '@/lib/units'
@@ -58,16 +59,14 @@ export default function HistoryPage() {
   if (history === undefined) return null
 
   return (
-    <main className="mx-auto flex max-w-xl flex-col gap-4 p-4">
+    <main className="mx-auto flex max-w-xl flex-col gap-6 p-4">
       <WorkoutHeader />
       {history.sessions.length === 0 && (
         <div className="flex flex-col items-center gap-3 rounded-xl border border-dashed border-border px-4 py-10 text-center">
           <HistoryIcon aria-hidden="true" className="size-8 text-muted-foreground" />
           <p className="font-medium">No workouts yet</p>
           <p className="text-sm text-muted-foreground">Finished workouts show up here with their sets, volume and records.</p>
-          <Link to="/workout" className="flex min-h-11 items-center rounded-full bg-primary px-5 font-semibold text-primary-foreground">
-            Start a workout
-          </Link>
+          <StartOrResumeLink />
         </div>
       )}
       {history.sessions.length > 0 && <HistoryCalendar sessions={history.sessions} now={history.now} />}

@@ -119,7 +119,6 @@ test('shows the exercise card, adds a set and reports completed sets', async () 
     </MemoryRouter>,
   )
   const card = await screen.findByRole('region', { name: 'Bench Press' })
-  expect(within(card).getByText('Chest')).toBeInTheDocument()
   expect(within(card).getByText('Seat on 4')).toBeInTheDocument()
 
   await user.click(within(card).getByRole('button', { name: 'Add set' }))

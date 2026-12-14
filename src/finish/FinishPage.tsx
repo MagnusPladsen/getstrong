@@ -14,6 +14,7 @@ import { pickFunFact } from '@/motivation/fun-facts'
 import { getSessionDetail } from '@/session/session-repo'
 import { getSetting } from '@/settings/settings-repo'
 import { Confetti } from './Confetti'
+import { QuoteCard } from '@/motivation/QuoteCard'
 import { renderShareCard } from './draw-share-card'
 import { loadFinishData, type FinishData } from './finish-data'
 import { buildShareCardContent, shareCardFileName } from './share-card'
@@ -152,6 +153,7 @@ export default function FinishPage() {
         Done
       </Link>
       {shareMessage && <p role="status" className="text-sm text-muted-foreground">{shareMessage}</p>}
+      <QuoteCard seed={data.session.id} />
       {storyStart !== undefined && (
         <WorkoutStory data={data} unit={unit} slides={slides} startIndex={storyStart} onClose={() => setStoryStart(undefined)} />
       )}

@@ -5,7 +5,6 @@ import { useEffect, useId, useState } from 'react'
 import { OverflowMenu } from '@/components/OverflowMenu'
 import { db } from '@/db/db'
 import type { Exercise, SessionExercise, SetEntry, SetType } from '@/db/types'
-import { formatMuscleLabel } from '@/exercises/muscles'
 import { kgToDisplay, type WeightUnit } from '@/lib/units'
 import { ExerciseRestSelect } from '@/rest-timer/ExerciseRestSelect'
 import PlateSheet from '@/plates/PlateSheet'
@@ -173,23 +172,14 @@ export default function ExerciseCard({
               <Info aria-hidden="true" className="size-4 shrink-0 opacity-70" />
             </Link>
           </h2>
-          <div className="flex items-center justify-between gap-2">
-            <ul className="flex flex-wrap gap-1">
-              {exercise.primaryMuscles.map((muscle) => (
-                <li key={muscle} className="rounded-full bg-muted px-2 py-0.5 text-xs">
-                  {formatMuscleLabel(muscle)}
-                </li>
-              ))}
-            </ul>
-            {rest && (
-              <ExerciseRestSelect
-                exerciseId={exercise.id}
-                exerciseName={exercise.name}
-                customSec={rest.customSec}
-                defaultSec={rest.defaultSec}
-              />
-            )}
-          </div>
+          {rest && (
+            <ExerciseRestSelect
+              exerciseId={exercise.id}
+              exerciseName={exercise.name}
+              customSec={rest.customSec}
+              defaultSec={rest.defaultSec}
+            />
+          )}
         </div>
         <div className="flex items-center">
           {hasPlates && (

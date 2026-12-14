@@ -11,7 +11,6 @@ import { kgToDisplay, type WeightUnit } from '@/lib/units'
 import { getDefaultRest, getExerciseRests, REST_OFF } from '@/rest-timer/rest-options'
 import { useRestTimerControls } from '@/rest-timer/rest-timer-context'
 import { getSetting } from '@/settings/settings-repo'
-import { QuoteCard } from '@/motivation/QuoteCard'
 import WorkoutStartPanel from '@/workout/WorkoutStartPanel'
 import ElapsedTimer from './ElapsedTimer'
 import { WaterReminder } from './WaterReminder'
@@ -213,7 +212,6 @@ function ActiveWorkoutView({ workout, onSetCompleted }: ActiveWorkoutViewProps) 
       </header>
       {workout.hasWaterReminders && <WaterReminder sessionId={session.id} startedAt={session.startedAt} />}
       <WorkoutSummary startedAt={session.startedAt} volumeKg={calculateVolumeKg(detail.exercises)} unit={unit} />
-      <QuoteCard seed={session.id} />
       {detail.exercises.map((entry) => (
         <ExerciseCard
           key={entry.sessionExercise.id}

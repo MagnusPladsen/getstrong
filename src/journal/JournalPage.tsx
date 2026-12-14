@@ -76,7 +76,7 @@ export default function JournalPage() {
 
   return (
     <main className="mx-auto flex max-w-xl flex-col gap-4 p-4">
-      <BackButton fallback="/profile" label="Profile" />
+      <BackButton fallback="/progress?tab=body" label="Progress" />
       <h1 className="text-2xl font-bold">Journal</h1>
       <div className="flex gap-2">
         <Link to={`/journal/${today}`} className={`${actionClass} bg-primary text-primary-foreground`}>

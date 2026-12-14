@@ -25,10 +25,9 @@ function HelplineItem({ helpline }: { helpline: Helpline }) {
   )
 }
 
-export function HelplineList() {
+function HelplineGroups() {
   return (
-    <section aria-label="Get help now" className="flex flex-col gap-3">
-      <h2 className="text-lg font-semibold">Get help now</h2>
+    <>
       <h3 className="text-sm font-medium text-muted-foreground">Norway</h3>
       <ul className="flex flex-col gap-2">
         {NORWAY_HELPLINES.map((helpline) => (
@@ -39,6 +38,29 @@ export function HelplineList() {
       <ul className="flex flex-col gap-2">
         <HelplineItem helpline={INTERNATIONAL_HELPLINE} />
       </ul>
+    </>
+  )
+}
+
+/** Crisis lines; collapsed behind one row where they are a fallback rather than the point of the page. */
+export function HelplineList({ isCollapsed = false }: { isCollapsed?: boolean }) {
+  if (isCollapsed) {
+    return (
+      <details aria-label="Get help now" className="group flex flex-col rounded-xl border border-border">
+        <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 px-4 font-medium [&::-webkit-details-marker]:hidden">
+          Need urgent help?
+          <span aria-hidden="true" className="text-muted-foreground transition-transform group-open:rotate-90">›</span>
+        </summary>
+        <div className="flex flex-col gap-3 px-4 pb-4">
+          <HelplineGroups />
+        </div>
+      </details>
+    )
+  }
+  return (
+    <section aria-label="Get help now" className="flex flex-col gap-3">
+      <h2 className="text-lg font-semibold">Get help now</h2>
+      <HelplineGroups />
     </section>
   )
 }

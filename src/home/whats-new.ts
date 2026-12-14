@@ -9,6 +9,9 @@ export interface WhatsNewItem {
  * rotates through the newest WHATS_NEW_COUNT, one per visit.
  */
 export const WHATS_NEW: WhatsNewItem[] = [
+  { id: 'tidier-tabs', text: 'A calmer layout: your totals and weekly chart now live on Progress, journal and protein under Progress › Body & food.', to: '/progress' },
+  { id: 'templates-tab', text: 'Templates now have their own tab under Workout, next to Start and History.', to: '/templates' },
+  { id: 'popular-on-exercises', text: 'Popular exercises moved to the top of the Exercises tab.', to: '/exercises' },
   { id: 'bar-rest', text: 'Rest now has its own colour, and the workout bar counts it down, then pulses like a radar when it’s time for your next set.', to: '/workout' },
   { id: 'workout-bar', text: 'Minimize your workout with the arrow at the top. A bar keeps it one tap away while you look around the app.', to: '/workout' },
   { id: 'progression-rpe', text: 'Weight suggestions now listen to RPE: hit your reps at 9.5 or 10 and it says hold, not add.', to: '/workout' },

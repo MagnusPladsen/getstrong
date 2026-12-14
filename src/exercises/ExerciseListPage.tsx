@@ -2,6 +2,8 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { Plus } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
+import { PopularExercises } from '@/community/PopularExercises'
+import { useCommunityStats } from '@/community/use-community-stats'
 import { db } from '@/db/db'
 import { ExerciseSummary } from './ExerciseSummary'
 import GroupChips from './GroupChips'
@@ -17,6 +19,8 @@ export default function ExerciseListPage() {
   const [equipment, setEquipment] = useState('')
   const arranged = useArrangedExercises(query, { group: groupFilter.group, muscle: groupFilter.muscle, equipment: equipment || undefined })
   const equipmentOptions = useLiveQuery(() => listEquipment(db), [], [])
+  const community = useCommunityStats()
+  const isUnfiltered = query === '' && !groupFilter.group && !groupFilter.muscle && equipment === ''
 
   return (
     <main className="mx-auto flex max-w-xl flex-col gap-3 p-4 lg:max-w-4xl">
@@ -55,6 +59,7 @@ export default function ExerciseListPage() {
         </select>
         {arranged && <ExerciseSortSelect sort={arranged.sort} hasPopularSort={arranged.hasPopularSort} />}
       </div>
+      {community && isUnfiltered && <PopularExercises items={community.exercises} />}
       {arranged && (
         <ExerciseSectionList
           arranged={arranged}

@@ -67,3 +67,22 @@ test('should pin a lift to the overview from the exercises tab', async () => {
   await userEvent.click(screen.getByRole('tab', { name: 'Overview' }))
   expect(await screen.findByText('Bench Press · est. 1RM')).toBeInTheDocument()
 })
+
+test('should show all-time totals and workouts per week on the overview', async () => {
+  const session = await startSession(db, {})
+  await addExerciseToSession(db, session.id, bench.id, { sets: 1, warmupSets: 0 })
+  const set = (await getSessionDetail(db, session.id)).exercises[0].sets[0]
+  await updateSet(db, set.id, { weightKg: 100, reps: 5 })
+  await toggleSetDone(db, set.id)
+  await finishSession(db, session.id)
+  renderProgress()
+  expect(await screen.findByRole('link', { name: /Lifted all time ›/ })).toHaveAttribute('href', '/profile/lifted')
+  expect(screen.getByRole('link', { name: /Records ›/ })).toHaveAttribute('href', '/profile/records')
+  expect(screen.getByRole('region', { name: 'Workouts per week' })).toBeInTheDocument()
+})
+
+test('should offer to open the running workout instead of starting one', async () => {
+  await startSession(db, {})
+  renderProgress()
+  expect(await screen.findByRole('link', { name: 'Open your workout' })).toHaveAttribute('href', '/workout')
+})

@@ -6,7 +6,7 @@ import type { RankedItem } from './community-stats'
 
 const SHOWN_COUNT = 5
 
-/** Start-page strip of the exercises most people trained this month. */
+/** Exercises-tab strip of the exercises most people trained this month. */
 export function PopularExercises({ items }: { items: RankedItem[] }) {
   const exercises = useLiveQuery(async () => {
     const found = await db.exercises.bulkGet(items.map((item) => item.id))

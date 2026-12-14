@@ -17,8 +17,8 @@ async function loadProteinToday(today: string) {
 }
 
 interface ProteinTodayCardProps {
-  /** Home shows the card only once a target is set; the journal has its own Log food button. */
-  placement: 'home' | 'journal' | 'body'
+  /** The journal has its own Log food button; Progress › Body & food has its own Protein calculator button. */
+  placement: 'journal' | 'body'
 }
 
 /** Today's protein against the daily target, with a shortcut to log food. */
@@ -27,7 +27,6 @@ export function ProteinTodayCard({ placement }: ProteinTodayCardProps) {
   const data = useLiveQuery(() => loadProteinToday(today), [today])
   if (data === undefined) return null
   const { targetGrams, eatenGrams } = data
-  if (targetGrams === undefined && placement === 'home') return null
   const percent = targetGrams ? Math.min(100, Math.round((eatenGrams / targetGrams) * 100)) : 0
 
   return (
@@ -51,9 +50,11 @@ export function ProteinTodayCard({ placement }: ProteinTodayCardProps) {
         )}
       </div>
       {targetGrams === undefined ? (
-        <Link to="/protein" className="flex min-h-11 items-center text-sm font-semibold text-primary">
-          Calculate your daily protein target ›
-        </Link>
+        placement === 'journal' && (
+          <Link to="/protein" className="flex min-h-11 items-center text-sm font-semibold text-primary">
+            Calculate your daily protein target ›
+          </Link>
+        )
       ) : (
         <div
           role="progressbar"
@@ -66,11 +67,9 @@ export function ProteinTodayCard({ placement }: ProteinTodayCardProps) {
           <div className="h-full rounded-full bg-primary transition-[width] duration-300" style={{ width: `${percent}%` }} />
         </div>
       )}
-      {placement !== 'home' && (
-        <Link to="/protein/history" className="flex min-h-11 items-center text-sm font-semibold text-primary">
-          Weekly protein history ›
-        </Link>
-      )}
+      <Link to="/protein/history" className="flex min-h-11 items-center text-sm font-semibold text-primary">
+        Weekly protein history ›
+      </Link>
     </section>
   )
 }

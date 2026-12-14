@@ -21,7 +21,7 @@ export default function RecordsPage() {
     .reverse()
     .flatMap((workout) => workout.records.map((record) => ({ ...record, workout })))
   return (
-    <DetailPage title="Records">
+    <DetailPage title="Records" backLabel="Progress" backTo="/progress">
       <p className="text-muted-foreground">
         {profile.stats.records} records · each one gives +{XP.record} XP
       </p>

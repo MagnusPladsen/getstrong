@@ -5,11 +5,6 @@ import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
 import { db } from '@/db/db'
 import type { Template } from '@/db/types'
-import { PopularExercises } from '@/community/PopularExercises'
-import { useCommunityStats } from '@/community/use-community-stats'
-import { QuoteCard } from '@/motivation/QuoteCard'
-import { ProteinTodayCard } from '@/nutrition/ProteinTodayCard'
-import { useToday } from '@/lib/use-today'
 import { cn } from '@/lib/utils'
 import { getActiveSession } from '@/session/session-repo'
 import { useStartWorkout } from '@/session/use-start-workout'
@@ -19,7 +14,6 @@ import { FriendActivityCard } from '@/social/FriendActivityCard'
 import { HowItWorksCard } from './HowItWorksCard'
 import { LastWeekCard } from './LastWeekCard'
 import { NotificationBell } from '@/social/NotificationBell'
-import { ReadCard } from './ReadCard'
 import { StartTips } from './StartTips'
 import { WhatsNewBanner } from './WhatsNewBanner'
 import { greetingFor, pickRecentTemplates } from './home-data'
@@ -73,20 +67,7 @@ interface StartCardProps {
 }
 
 function StartCard({ activeName, quickTemplates, onStartEmpty, onOpenTemplate }: StartCardProps) {
-  if (activeName !== undefined) {
-    return (
-      <Link
-        to="/workout"
-        className="flex min-h-16 items-center justify-between gap-3 rounded-xl bg-primary px-4 text-primary-foreground"
-      >
-        <span className="flex flex-col">
-          <span className="text-sm opacity-80">Workout in progress</span>
-          <span className="font-semibold">{activeName}</span>
-        </span>
-        <span className="font-semibold">Resume ›</span>
-      </Link>
-    )
-  }
+  if (activeName !== undefined) return null
   return (
     <section aria-label="Start a workout" className="flex flex-col gap-2">
       <button type="button" onClick={onStartEmpty} className="min-h-14 rounded-xl bg-primary px-4 font-semibold text-primary-foreground">
@@ -115,8 +96,6 @@ export default function HomePage() {
   const navigate = useNavigate()
   const { key: locationKey } = useLocation()
   const home = useLiveQuery(loadHome, [])
-  const today = useToday()
-  const community = useCommunityStats()
   const [greeting] = useState(() => greetingFor(new Date()))
   const { requestStart, openTemplate, dialog } = useStartWorkout(() => void navigate('/workout'))
 
@@ -130,7 +109,7 @@ export default function HomePage() {
   if (home === undefined) return null
 
   return (
-    <main className="mx-auto flex max-w-xl flex-col gap-4 p-4 lg:max-w-3xl">
+    <main className="mx-auto flex max-w-xl flex-col gap-6 p-4 lg:max-w-3xl">
       <header className="flex items-center justify-between gap-3">
         <h1 className="text-2xl font-bold">{greeting}</h1>
         <NotificationBell />
@@ -146,11 +125,7 @@ export default function HomePage() {
       <WeekCard />
       <LastWeekCard />
       <FriendActivityCard />
-      <ProteinTodayCard placement="home" />
-      <ReadCard seed={today} />
       <StartTips />
-      {community && <PopularExercises items={community.exercises} />}
-      <QuoteCard seed={today} />
       {dialog}
     </main>
   )

@@ -43,7 +43,7 @@ export default function LiftedPage() {
   const monthFormat = new Intl.DateTimeFormat('en', { month: 'short' })
   const comparison = comparisonText(totalKg)
   return (
-    <DetailPage title="Lifted">
+    <DetailPage title="Lifted" backLabel="Progress" backTo="/progress">
       <div>
         <p className="font-display text-5xl font-bold leading-none">{formatLifted(totalKg, unit)}</p>
         {comparison && <p className="mt-2 text-muted-foreground">{comparison}</p>}

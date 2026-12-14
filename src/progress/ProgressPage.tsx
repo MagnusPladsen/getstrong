@@ -8,12 +8,13 @@ import { formatSessionDay } from '@/history/format-session'
 import { BodyweightSection } from './BodyweightSection'
 import { MeasurementsSection } from './MeasurementsSection'
 import { StatsSection } from './StatsSection'
+import { TrainingTotals } from './TrainingTotals'
+import { StartOrResumeLink } from '@/session/StartOrResumeLink'
 import { WeeklyMusclesSection } from './WeeklyMusclesSection'
 import { listTrainedExercises } from './progress-data'
 import { getPinnedLiftIds, MAX_PINNED_LIFTS, togglePinnedLift } from './pinned-lifts'
 import { ExerciseThumb } from '@/exercises/ExerciseThumb'
 import { ProteinTodayCard } from '@/nutrition/ProteinTodayCard'
-import { useToday } from '@/lib/use-today'
 
 async function loadProgressList() {
   const trained = await listTrainedExercises(db)
@@ -32,9 +33,7 @@ function NoWorkoutsYet() {
       <ChartColumn aria-hidden="true" className="size-8 text-muted-foreground" />
       <p className="font-medium">No progress yet</p>
       <p className="text-sm text-muted-foreground">Finish a workout to see volume graphs, muscles trained this week and progress per exercise.</p>
-      <Link to="/workout" className="flex min-h-11 items-center rounded-full bg-primary px-5 font-semibold text-primary-foreground">
-        Start a workout
-      </Link>
+      <StartOrResumeLink />
     </div>
   )
 }
@@ -117,13 +116,12 @@ function ExerciseList({ entries }: { entries: ProgressEntry[] }) {
 }
 
 function BodyPanel() {
-  const today = useToday()
   const actionClass = 'flex min-h-11 flex-1 items-center justify-center rounded-xl border border-border bg-card px-3 text-sm font-semibold'
   return (
     <>
       <div className="flex gap-2">
-        <Link to={`/journal/${today}`} className={actionClass}>
-          Log weigh-in
+        <Link to="/journal" className={actionClass}>
+          Journal
         </Link>
         <Link to="/protein" className={actionClass}>
           Protein calculator
@@ -142,6 +140,7 @@ function TabPanel({ tab, entries }: { tab: ProgressTab; entries: ProgressEntry[]
   if (tab === 'exercises') return <ExerciseList entries={entries} />
   return (
     <>
+      <TrainingTotals />
       <StatsSection />
       <WeeklyMusclesSection />
     </>
@@ -155,10 +154,10 @@ export default function ProgressPage() {
   if (entries === undefined) return null
 
   return (
-    <main className="mx-auto flex max-w-xl flex-col gap-3 p-4">
+    <main className="mx-auto flex max-w-xl flex-col gap-6 p-4">
       <h1 className="text-2xl font-bold">Progress</h1>
       <ProgressTabs selected={tab} onSelect={(next) => setSearchParams(next === 'overview' ? {} : { tab: next }, { replace: true })} />
-      <div id="progress-panel" role="tabpanel" aria-labelledby={`progress-tab-${tab}`} className="flex flex-col gap-3">
+      <div id="progress-panel" role="tabpanel" aria-labelledby={`progress-tab-${tab}`} className="flex flex-col gap-4">
         <TabPanel tab={tab} entries={entries} />
       </div>
     </main>
