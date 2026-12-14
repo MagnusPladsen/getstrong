@@ -30,7 +30,7 @@ async function readNotification(event) {
   try {
     const message = event.data ? event.data.json() : null
     if (message && typeof message.title === 'string' && typeof message.url === 'string' && message.url.startsWith('/')) {
-      return { title: message.title, options: { body: message.body, tag: message.tag, data: { url: message.url } } }
+      return { title: message.title, options: { body: message.body || undefined, tag: message.tag, data: { url: message.url } } }
     }
   } catch {
     // Not JSON: fall back to the rest alert.
