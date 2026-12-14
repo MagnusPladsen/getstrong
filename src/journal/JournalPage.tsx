@@ -5,6 +5,7 @@ import { Link, useSearchParams } from 'react-router'
 import { db } from '@/db/db'
 import type { WeightUnit } from '@/lib/units'
 import { getSetting } from '@/settings/settings-repo'
+import { t } from '@/i18n/translate'
 import { formatJournalDay, hasNoteContent, summarizeJournalEntry } from './format-journal'
 import { useToday } from '@/lib/use-today'
 import { listJournalEntries } from './journal-repo'
@@ -34,7 +35,7 @@ function JournalHistory({ entries, unit, today }: { entries: JournalEntry[]; uni
 
   return (
     <section aria-labelledby="journal-history-heading" className="flex flex-col gap-3">
-      <h2 id="journal-history-heading" className="text-lg font-semibold">History</h2>
+      <h2 id="journal-history-heading" className="text-lg font-semibold">{t('journal.page.history')}</h2>
       <WeekSelector
         weekStart={weekStart}
         latestWeekStart={latestWeekStart}
@@ -42,7 +43,7 @@ function JournalHistory({ entries, unit, today }: { entries: JournalEntry[]; uni
         onChange={(next) => setParams({ week: next }, { replace: true })}
       />
       {weekEntries.length === 0 ? (
-        <p className="text-muted-foreground">Nothing logged this week.</p>
+        <p className="text-muted-foreground">{t('journal.page.nothingThisWeek')}</p>
       ) : (
         <ul className="flex flex-col">
           {weekEntries.map((entry) => (
@@ -76,28 +77,28 @@ export default function JournalPage() {
 
   return (
     <main className="mx-auto flex max-w-xl flex-col gap-4 p-4">
-      <BackButton fallback="/progress?tab=body" label="Progress" />
-      <h1 className="text-2xl font-bold">Journal</h1>
+      <BackButton fallback="/progress?tab=body" label={t('progress.page.title')} />
+      <h1 className="text-2xl font-bold">{t('journal.page.title')}</h1>
       <div className="flex gap-2">
         <Link to={`/journal/${today}`} className={`${actionClass} bg-primary text-primary-foreground`}>
           <NotebookPen aria-hidden="true" className="size-5" />
-          {hasTodayNote ? 'Edit note' : 'Journal note'}
+          {t(hasTodayNote ? 'journal.page.editNote' : 'journal.page.newNote')}
         </Link>
         <Link to={`/journal/${today}/food`} className={`${actionClass} border border-border bg-card`}>
           <Utensils aria-hidden="true" className="size-5 text-primary" />
-          Log food
+          {t('journal.page.logFood')}
         </Link>
       </div>
       <ProteinTodayCard placement="journal" />
       {todayEntry?.foods && (
-        <section aria-label="Today's food" className="flex flex-col gap-1">
-          <h2 className="text-lg font-semibold">Today’s food</h2>
+        <section aria-label={t('journal.page.todaysFood')} className="flex flex-col gap-1">
+          <h2 className="text-lg font-semibold">{t('journal.page.todaysFood')}</h2>
           <FoodLogList date={today} foods={todayEntry.foods} />
         </section>
       )}
       {journal.entries.length === 0 ? (
         <p className="text-muted-foreground">
-          Track mood, energy, sleep, bodyweight and what you eat to see how they line up with your training.
+          {t('journal.page.empty')}
         </p>
       ) : (
         <JournalHistory entries={journal.entries} unit={journal.unit} today={today} />

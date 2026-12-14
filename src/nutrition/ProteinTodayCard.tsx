@@ -5,6 +5,7 @@ import { db } from '@/db/db'
 import { listJournalEntries } from '@/journal/journal-repo'
 import { useToday } from '@/lib/use-today'
 import { getSetting } from '@/settings/settings-repo'
+import { t } from '@/i18n/translate'
 import { dailyProteinTarget, totalProtein, type ProteinTarget } from './protein'
 
 async function loadProteinToday(today: string) {
@@ -30,13 +31,15 @@ export function ProteinTodayCard({ placement }: ProteinTodayCardProps) {
   const percent = targetGrams ? Math.min(100, Math.round((eatenGrams / targetGrams) * 100)) : 0
 
   return (
-    <section aria-label="Protein today" className="flex flex-col gap-3 rounded-2xl bg-card p-4">
+    <section aria-label={t('nutrition.today.title')} className="flex flex-col gap-3 rounded-2xl bg-card p-4">
       <div className="flex items-center gap-3">
         <Beef aria-hidden="true" className="size-5 shrink-0 text-primary" />
         <span className="flex flex-1 flex-col">
-          <span className="font-medium">Protein today</span>
+          <span className="font-medium">{t('nutrition.today.title')}</span>
           <span className="text-sm text-muted-foreground">
-            {targetGrams === undefined ? `${eatenGrams} g logged` : `${eatenGrams} of ${targetGrams} g`}
+            {targetGrams === undefined
+              ? t('nutrition.today.logged', { grams: eatenGrams })
+              : t('nutrition.today.ofTarget', { eaten: eatenGrams, target: targetGrams })}
           </span>
         </span>
         {placement !== 'journal' && (
@@ -45,20 +48,20 @@ export function ProteinTodayCard({ placement }: ProteinTodayCardProps) {
             className="flex min-h-11 items-center gap-1 rounded-xl border border-primary px-3 text-sm font-semibold text-primary"
           >
             <Plus aria-hidden="true" className="size-4" />
-            Log food
+            {t('nutrition.today.logFood')}
           </Link>
         )}
       </div>
       {targetGrams === undefined ? (
         placement === 'journal' && (
           <Link to="/protein" className="flex min-h-11 items-center text-sm font-semibold text-primary">
-            Calculate your daily protein target ›
+            {t('nutrition.today.calculateTarget')}
           </Link>
         )
       ) : (
         <div
           role="progressbar"
-          aria-label="Protein eaten today"
+          aria-label={t('nutrition.today.progressLabel')}
           aria-valuemin={0}
           aria-valuemax={targetGrams}
           aria-valuenow={eatenGrams}
@@ -68,7 +71,7 @@ export function ProteinTodayCard({ placement }: ProteinTodayCardProps) {
         </div>
       )}
       <Link to="/protein/history" className="flex min-h-11 items-center text-sm font-semibold text-primary">
-        Weekly protein history ›
+        {t('nutrition.today.weeklyHistory')}
       </Link>
     </section>
   )

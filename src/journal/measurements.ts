@@ -1,10 +1,6 @@
 import type { BodyMeasurement } from '@/db/types'
+import { t } from '@/i18n/translate'
 
-export const MEASUREMENT_LABELS: Record<BodyMeasurement, string> = {
-  neck: 'Neck',
-  chest: 'Chest',
-  waist: 'Waist',
-  hips: 'Hips',
-  arm: 'Arm',
-  thigh: 'Thigh',
+export function measurementLabel(measurement: BodyMeasurement | 'bodyFat'): string {
+  return t(`journal.measurements.${measurement}`)
 }

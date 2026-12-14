@@ -1,3 +1,4 @@
+import { intlLocale, t } from '@/i18n/translate'
 import type { ProgressPoint } from './progress-data'
 
 interface LineChartProps {
@@ -12,14 +13,14 @@ const HEIGHT = 160
 const PAD_X = 8
 const PAD_TOP = 12
 const PAD_BOTTOM = 20
-const DATE_FORMAT = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short' })
 
 function scale(value: number, min: number, max: number, from: number, to: number): number {
   if (max === min) return (from + to) / 2
   return from + ((value - min) / (max - min)) * (to - from)
 }
 
-export function LineChart({ points, label, formatValue, highLabel = 'Best' }: LineChartProps) {
+export function LineChart({ points, label, formatValue, highLabel = t('progress.chart.best') }: LineChartProps) {
+  const dateFormat = new Intl.DateTimeFormat(intlLocale(), { day: 'numeric', month: 'short' })
   const values = points.map((point) => point.value)
   const minValue = Math.min(...values)
   const maxValue = Math.max(...values)
@@ -38,7 +39,7 @@ export function LineChart({ points, label, formatValue, highLabel = 'Best' }: Li
       <svg
         viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
         role="img"
-        aria-label={`${label}: from ${formatValue(first.value)} to ${formatValue(last.value)}`}
+        aria-label={t('progress.chart.lineSummary', { label, first: formatValue(first.value), last: formatValue(last.value) })}
         className="w-full"
       >
         <line x1={PAD_X} x2={WIDTH - PAD_X} y1={PAD_TOP} y2={PAD_TOP} className="stroke-border" strokeDasharray="4 4" />
@@ -48,14 +49,16 @@ export function LineChart({ points, label, formatValue, highLabel = 'Best' }: Li
           <circle key={`${points[index].date}-${index}`} cx={x} cy={y} r={3.5} className="fill-primary" />
         ))}
         <text x={PAD_X} y={HEIGHT - 4} className="fill-muted-foreground text-[10px]">
-          {DATE_FORMAT.format(first.date)}
+          {dateFormat.format(first.date)}
         </text>
         <text x={WIDTH - PAD_X} y={HEIGHT - 4} textAnchor="end" className="fill-muted-foreground text-[10px]">
-          {DATE_FORMAT.format(last.date)}
+          {dateFormat.format(last.date)}
         </text>
       </svg>
       <figcaption className="flex justify-between text-sm text-muted-foreground">
-        <span>Low {formatValue(minValue)}</span>
+        <span>
+          {t('progress.chart.low')} {formatValue(minValue)}
+        </span>
         <span>
           {highLabel} {formatValue(maxValue)}
         </span>

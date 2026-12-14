@@ -1,4 +1,54 @@
 import type { Widen } from '../../types'
 import type { Messages } from '../en'
 
-export const journal: Widen<Messages['journal']> = {}
+export const journal: Widen<Messages['journal']> = {
+  page: {
+    title: 'Dagbok',
+    newNote: 'Dagboknotat',
+    editNote: 'Rediger notat',
+    logFood: 'Logg mat',
+    todaysFood: 'Dagens mat',
+    empty: 'Før opp hvordan du føler deg, sover og spiser, og se hvordan det henger sammen med treningen.',
+    history: 'Historikk',
+    nothingThisWeek: 'Ingenting logget denne uka.',
+  },
+  summary: {
+    mood: 'Humør {value}/5',
+    energy: 'Energi {value}/5',
+    sleep: 'Søvn {value} t',
+    protein: '{grams} g protein',
+  },
+  entry: {
+    notFound: 'Fant ikke dagboknotatet',
+    backToJournal: 'Tilbake til dagboka',
+    mood: 'Humør',
+    moodLow: 'Lavt',
+    moodHigh: 'Kjempebra',
+    energy: 'Energi',
+    energyLow: 'Tom',
+    energyHigh: 'Pigg',
+    scoreLabel: '{label} {score} av 5',
+    sleep: 'Søvn (timer)',
+    bodyweight: 'Kroppsvekt ({unit})',
+    measurements: 'Kroppsmål',
+    bodyFat: 'Fettprosent',
+    measurementField: '{name} ({unit})',
+    notes: 'Notater',
+    notesPlaceholder: 'Hvordan kjentes dagen?',
+    save: 'Lagre',
+    delete: 'Slett notatet',
+    deleteTitle: 'Slette dette dagboknotatet?',
+    deleteMessage: 'Dette kan ikke angres.',
+    food: 'Mat',
+    foodHeading: 'Mat · {grams} g protein',
+  },
+  measurements: {
+    bodyFat: 'Fettprosent',
+    neck: 'Hals',
+    chest: 'Bryst',
+    waist: 'Midje',
+    hips: 'Hofter',
+    arm: 'Arm',
+    thigh: 'Lår',
+  },
+}

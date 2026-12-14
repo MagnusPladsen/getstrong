@@ -4,11 +4,12 @@ import type { Exercise } from '@/db/types'
 import { kgToDisplay, type WeightUnit } from '@/lib/units'
 import { WEIGHT_STEP } from '@/plates/plates'
 import { getSetting } from '@/settings/settings-repo'
+import { intlLocale, t } from '@/i18n/translate'
 import { listExerciseSessions } from './progress-data'
 import { bestOneRepMax, buildRepMaxTable } from './rep-max'
 
 function formatNumber(value: number): string {
-  return new Intl.NumberFormat(undefined, { maximumFractionDigits: 2 }).format(value)
+  return new Intl.NumberFormat(intlLocale(), { maximumFractionDigits: 2 }).format(value)
 }
 
 export function RepMaxSection({ exercise }: { exercise: Exercise }) {
@@ -26,13 +27,13 @@ export function RepMaxSection({ exercise }: { exercise: Exercise }) {
   return (
     <section aria-labelledby="rep-max-heading" className="flex flex-col gap-3">
       <div className="flex flex-col">
-        <h2 id="rep-max-heading" className="text-lg font-semibold">Rep maxes</h2>
-        <p className="text-sm text-muted-foreground">Estimated from your best set, in {data.unit}.</p>
+        <h2 id="rep-max-heading" className="text-lg font-semibold">{t('progress.repMax.title')}</h2>
+        <p className="text-sm text-muted-foreground">{t('progress.repMax.hint', { unit: data.unit })}</p>
       </div>
       <dl className="grid grid-cols-3 gap-2">
         {rows.map((row) => (
           <div key={row.reps} className="flex flex-col rounded-xl border border-border bg-card px-3 py-2">
-            <dt className="text-xs uppercase text-muted-foreground">{row.reps} {row.reps === 1 ? 'rep' : 'reps'}</dt>
+            <dt className="text-xs uppercase text-muted-foreground">{t('progress.units.reps', { count: row.reps })}</dt>
             <dd className="font-display text-lg font-bold tabular-nums">{formatNumber(row.weight)}</dd>
           </div>
         ))}

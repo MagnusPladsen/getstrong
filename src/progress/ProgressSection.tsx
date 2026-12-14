@@ -5,7 +5,8 @@ import type { Exercise } from '@/db/types'
 import type { WeightUnit } from '@/lib/units'
 import { cn } from '@/lib/utils'
 import { getSetting } from '@/settings/settings-repo'
-import { formatMetricValue, METRIC_LABELS } from './format-metric'
+import { t } from '@/i18n/translate'
+import { formatMetricValue, metricLabel } from './format-metric'
 import { LineChart } from './LineChart'
 import { buildProgressSeries, loadExerciseHistory, LOWER_IS_BETTER, metricsForExercise } from './progress-data'
 
@@ -25,10 +26,10 @@ export function ProgressSection({ exercise }: { exercise: Exercise }) {
   const formatValue = (value: number) => formatMetricValue(metric, value, data.unit)
 
   return (
-    <section aria-label="Progress" className="flex flex-col gap-3">
-      <h2 className="text-lg font-semibold">Progress</h2>
+    <section aria-label={t('progress.exercise.title')} className="flex flex-col gap-3">
+      <h2 className="text-lg font-semibold">{t('progress.exercise.title')}</h2>
       {metrics.length > 1 && (
-        <div role="group" aria-label="Progress metric" className="flex flex-wrap gap-2">
+        <div role="group" aria-label={t('progress.exercise.metricGroup')} className="flex flex-wrap gap-2">
           {metrics.map((option) => (
             <button
               key={option}
@@ -40,7 +41,7 @@ export function ProgressSection({ exercise }: { exercise: Exercise }) {
                 metric === option ? 'border-primary bg-primary text-primary-foreground' : 'border-border',
               )}
             >
-              {METRIC_LABELS[option]}
+              {metricLabel(option)}
             </button>
           ))}
         </div>
@@ -48,15 +49,15 @@ export function ProgressSection({ exercise }: { exercise: Exercise }) {
       {points.length >= 2 ? (
         <LineChart
           points={points}
-          label={METRIC_LABELS[metric]}
+          label={metricLabel(metric)}
           formatValue={formatValue}
-          highLabel={LOWER_IS_BETTER.has(metric) ? 'High' : 'Best'}
+          highLabel={t(LOWER_IS_BETTER.has(metric) ? 'progress.chart.high' : 'progress.chart.best')}
         />
       ) : (
         <p className="text-sm text-muted-foreground">
           {points.length === 1
-            ? `One workout logged (${formatValue(points[0].value)}). Log one more to see a trend.`
-            : 'Finish a workout with this exercise to start tracking progress.'}
+            ? t('progress.exercise.oneLogged', { value: formatValue(points[0].value) })
+            : t('progress.exercise.empty')}
         </p>
       )}
     </section>

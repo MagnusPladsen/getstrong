@@ -1,3 +1,5 @@
+import { t } from '@/i18n/translate'
+
 export interface Bar {
   key: string
   label: string
@@ -26,7 +28,7 @@ export function BarChart({ bars, label, formatValue }: BarChartProps) {
     <svg
       viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
       role="img"
-      aria-label={`${label}: highest ${formatValue(highestValue)}, latest ${formatValue(latest?.value ?? 0)}`}
+      aria-label={t('progress.chart.barSummary', { label, highest: formatValue(highestValue), latest: formatValue(latest?.value ?? 0) })}
       className="w-full"
     >
       <line x1={0} x2={WIDTH} y1={PAD_TOP} y2={PAD_TOP} className="stroke-border" strokeDasharray="4 4" />

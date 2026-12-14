@@ -2,6 +2,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { ChartColumn, ChevronRight, Pin, PinOff } from 'lucide-react'
 import { Link, useSearchParams } from 'react-router'
 import { cn } from '@/lib/utils'
+import { t } from '@/i18n/translate'
 import { confirmAction } from '@/lib/confirm-action'
 import { db } from '@/db/db'
 import { formatSessionDay } from '@/history/format-session'
@@ -31,39 +32,35 @@ function NoWorkoutsYet() {
   return (
     <div className="flex flex-col items-center gap-3 rounded-xl border border-dashed border-border px-4 py-10 text-center">
       <ChartColumn aria-hidden="true" className="size-8 text-muted-foreground" />
-      <p className="font-medium">No progress yet</p>
-      <p className="text-sm text-muted-foreground">Finish a workout to see volume graphs, muscles trained this week and progress per exercise.</p>
+      <p className="font-medium">{t('progress.page.emptyTitle')}</p>
+      <p className="text-sm text-muted-foreground">{t('progress.page.emptyBody')}</p>
       <StartOrResumeLink />
     </div>
   )
 }
 
-const TABS = [
-  { key: 'overview', label: 'Overview' },
-  { key: 'exercises', label: 'Exercises' },
-  { key: 'body', label: 'Body & food' },
-] as const
-type ProgressTab = (typeof TABS)[number]['key']
+const TABS = ['overview', 'exercises', 'body'] as const
+type ProgressTab = (typeof TABS)[number]
 
 function readTab(value: string | null): ProgressTab {
-  return TABS.find((tab) => tab.key === value)?.key ?? 'overview'
+  return TABS.find((tab) => tab === value) ?? 'overview'
 }
 
 function ProgressTabs({ selected, onSelect }: { selected: ProgressTab; onSelect: (tab: ProgressTab) => void }) {
   return (
-    <div role="tablist" aria-label="Progress views" className="grid grid-cols-3 gap-1 rounded-full bg-card p-1">
+    <div role="tablist" aria-label={t('progress.page.tabsLabel')} className="grid grid-cols-3 gap-1 rounded-full bg-card p-1">
       {TABS.map((tab) => (
         <button
-          key={tab.key}
+          key={tab}
           type="button"
           role="tab"
-          id={`progress-tab-${tab.key}`}
-          aria-selected={tab.key === selected}
+          id={`progress-tab-${tab}`}
+          aria-selected={tab === selected}
           aria-controls="progress-panel"
-          onClick={() => onSelect(tab.key)}
-          className={cn('min-h-11 rounded-full text-sm font-semibold', tab.key === selected ? 'bg-secondary text-foreground' : 'text-muted-foreground')}
+          onClick={() => onSelect(tab)}
+          className={cn('min-h-11 rounded-full text-sm font-semibold', tab === selected ? 'bg-secondary text-foreground' : 'text-muted-foreground')}
         >
-          {tab.label}
+          {t(`progress.page.tabs.${tab}`)}
         </button>
       ))}
     </div>
@@ -76,14 +73,19 @@ function PinButton({ exerciseId, name, isPinned }: { exerciseId: string; name: s
   async function handleToggle() {
     const isDone = await togglePinnedLift(db, exerciseId)
     if (isDone) return
-    await confirmAction({ title: `You can pin up to ${MAX_PINNED_LIFTS} lifts`, message: 'Unpin one first.', confirmLabel: 'OK', isDestructive: false })
+    await confirmAction({
+      title: t('progress.exerciseList.pinLimitTitle', { count: MAX_PINNED_LIFTS }),
+      message: t('progress.exerciseList.pinLimitMessage'),
+      confirmLabel: t('progress.exerciseList.ok'),
+      isDestructive: false,
+    })
   }
   const Icon = isPinned ? PinOff : Pin
   return (
     <button
       type="button"
       aria-pressed={isPinned}
-      aria-label={isPinned ? `Unpin ${name} from overview` : `Pin ${name} to overview`}
+      aria-label={t(isPinned ? 'progress.exerciseList.unpin' : 'progress.exerciseList.pin', { name })}
       onClick={() => void handleToggle()}
       className={cn('flex size-11 shrink-0 items-center justify-center rounded-full hover:bg-secondary', isPinned ? 'text-primary' : 'text-muted-foreground')}
     >
@@ -103,7 +105,7 @@ function ExerciseList({ entries }: { entries: ProgressEntry[] }) {
             <span className="flex flex-1 flex-col">
               <span className="font-medium">{entry.name}</span>
               <span className="text-sm text-muted-foreground">
-                {entry.sessionCount} {entry.sessionCount === 1 ? 'workout' : 'workouts'} · last {formatSessionDay(entry.lastDate)}
+                {t('progress.exerciseList.summary', { count: entry.sessionCount, date: formatSessionDay(entry.lastDate) })}
               </span>
             </span>
             <ChevronRight aria-hidden="true" className="size-5 shrink-0 text-muted-foreground" />
@@ -121,10 +123,10 @@ function BodyPanel() {
     <>
       <div className="flex gap-2">
         <Link to="/journal" className={actionClass}>
-          Journal
+          {t('progress.page.journal')}
         </Link>
         <Link to="/protein" className={actionClass}>
-          Protein calculator
+          {t('progress.page.proteinCalculator')}
         </Link>
       </div>
       <ProteinTodayCard placement="body" />
@@ -155,7 +157,7 @@ export default function ProgressPage() {
 
   return (
     <main className="mx-auto flex max-w-xl flex-col gap-6 p-4">
-      <h1 className="text-2xl font-bold">Progress</h1>
+      <h1 className="text-2xl font-bold">{t('progress.page.title')}</h1>
       <ProgressTabs selected={tab} onSelect={(next) => setSearchParams(next === 'overview' ? {} : { tab: next }, { replace: true })} />
       <div id="progress-panel" role="tabpanel" aria-labelledby={`progress-tab-${tab}`} className="flex flex-col gap-4">
         <TabPanel tab={tab} entries={entries} />

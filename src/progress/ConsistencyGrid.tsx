@@ -1,3 +1,4 @@
+import { t } from '@/i18n/translate'
 import { cn } from '@/lib/utils'
 import { buildConsistencyWeeks, CONSISTENCY_WEEKS, countWeekStreak, localDayKey } from './stats'
 
@@ -12,7 +13,7 @@ export function ConsistencyGrid({ trainedDays, now, isStreakShown = true }: Cons
   const daysTrained = weeks.flat().filter((day) => trainedDays.has(localDayKey(day))).length
   return (
     <div className="flex flex-col gap-2">
-      <div role="img" aria-label={`${daysTrained} ${daysTrained === 1 ? 'training day' : 'training days'} in the last ${CONSISTENCY_WEEKS} weeks`} className="flex gap-1">
+      <div role="img" aria-label={t('progress.consistency.summaryLabel', { count: daysTrained, weeks: CONSISTENCY_WEEKS })} className="flex gap-1">
         {weeks.map((week) => (
           <div key={week[0]} className="flex flex-1 flex-col gap-1">
             {week.map((day) => (
@@ -28,8 +29,8 @@ export function ConsistencyGrid({ trainedDays, now, isStreakShown = true }: Cons
         ))}
       </div>
       <p className="text-sm text-muted-foreground">
-        {daysTrained} {daysTrained === 1 ? 'training day' : 'training days'} in {CONSISTENCY_WEEKS} weeks
-        {isStreakShown && ` · ${countWeekStreak(trainedDays, now)} week streak`}
+        {t('progress.consistency.summary', { count: daysTrained, weeks: CONSISTENCY_WEEKS })}
+        {isStreakShown && ` · ${t('progress.consistency.streak', { count: countWeekStreak(trainedDays, now) })}`}
       </p>
     </div>
   )

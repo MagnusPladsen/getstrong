@@ -1,4 +1,54 @@
 import type { Widen } from '../../types'
 import type { Messages } from '../en'
 
-export const journal: Widen<Messages['journal']> = {}
+export const journal: Widen<Messages['journal']> = {
+  page: {
+    title: 'Dziennik',
+    newNote: 'Notatka w dzienniku',
+    editNote: 'Edytuj notatkę',
+    logFood: 'Dodaj jedzenie',
+    todaysFood: 'Dzisiejsze jedzenie',
+    empty: 'Zapisuj samopoczucie, sen i jedzenie, a zobaczysz, jak łączą się z treningiem.',
+    history: 'Historia',
+    nothingThisWeek: 'W tym tygodniu nic nie zapisano.',
+  },
+  summary: {
+    mood: 'Nastrój {value}/5',
+    energy: 'Energia {value}/5',
+    sleep: 'Sen {value} h',
+    protein: '{grams} g białka',
+  },
+  entry: {
+    notFound: 'Nie znaleziono wpisu',
+    backToJournal: 'Wróć do dziennika',
+    mood: 'Nastrój',
+    moodLow: 'Słabo',
+    moodHigh: 'Świetnie',
+    energy: 'Energia',
+    energyLow: 'Brak sił',
+    energyHigh: 'Pełnia sił',
+    scoreLabel: '{label} {score} z 5',
+    sleep: 'Sen (godziny)',
+    bodyweight: 'Waga ciała ({unit})',
+    measurements: 'Pomiary ciała',
+    bodyFat: 'Tkanka tłuszczowa (%)',
+    measurementField: '{name} ({unit})',
+    notes: 'Notatki',
+    notesPlaceholder: 'Jak minął dzień?',
+    save: 'Zapisz',
+    delete: 'Usuń wpis',
+    deleteTitle: 'Usunąć ten wpis?',
+    deleteMessage: 'Tego nie da się cofnąć.',
+    food: 'Jedzenie',
+    foodHeading: 'Jedzenie · {grams} g białka',
+  },
+  measurements: {
+    bodyFat: 'Tkanka tłuszczowa',
+    neck: 'Szyja',
+    chest: 'Klatka piersiowa',
+    waist: 'Talia',
+    hips: 'Biodra',
+    arm: 'Ramię',
+    thigh: 'Udo',
+  },
+}

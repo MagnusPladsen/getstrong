@@ -5,12 +5,10 @@ import { WeekSelector } from '@/components/WeekSelector'
 import { isDateKey } from '@/journal/journal-repo'
 import { useToday } from '@/lib/use-today'
 import { cn } from '@/lib/utils'
+import { intlLocale, t } from '@/i18n/translate'
 import { weekStartKey } from '@/lib/weeks'
 import { loadProteinData } from './protein-data'
 import { summarizeProteinWeek, type ProteinDay } from './protein-week'
-
-const WEEKDAY = new Intl.DateTimeFormat(undefined, { weekday: 'short' })
-const DAY_OF_MONTH = new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'short' })
 
 function parseDay(dateKey: string): Date {
   const [year, month, day] = dateKey.split('-').map(Number)
@@ -20,16 +18,17 @@ function parseDay(dateKey: string): Date {
 function DayRow({ day, targetGrams, scaleGrams }: { day: ProteinDay; targetGrams?: number; scaleGrams: number }) {
   const date = parseDay(day.date)
   const isOnTarget = targetGrams !== undefined && day.grams >= targetGrams
+  const locale = intlLocale()
   return (
     <li className={cn('flex items-center gap-3 py-2', day.isUpcoming && 'opacity-40')}>
       <span className="flex w-16 shrink-0 flex-col">
-        <span className="font-medium">{WEEKDAY.format(date)}</span>
-        <span className="text-xs text-muted-foreground">{DAY_OF_MONTH.format(date)}</span>
+        <span className="font-medium">{date.toLocaleDateString(locale, { weekday: 'short' })}</span>
+        <span className="text-xs text-muted-foreground">{date.toLocaleDateString(locale, { day: 'numeric', month: 'short' })}</span>
       </span>
       <span aria-hidden="true" className="h-2 flex-1 overflow-hidden rounded-full bg-secondary">
         <span className={cn('block h-full rounded-full', isOnTarget ? 'bg-primary' : 'bg-primary/50')} style={{ width: `${Math.min(100, (day.grams / scaleGrams) * 100)}%` }} />
       </span>
-      <span className="w-14 text-right text-sm font-medium">{day.isUpcoming ? '–' : `${day.grams} g`}</span>
+      <span className="w-14 text-right text-sm font-medium">{day.isUpcoming ? '–' : t('nutrition.grams', { grams: day.grams })}</span>
     </li>
   )
 }
@@ -60,27 +59,27 @@ export default function ProteinHistoryPage() {
 
   return (
     <main className="mx-auto flex max-w-xl flex-col gap-4 p-4">
-      <BackButton fallback="/journal" label="Journal" />
-      <h1 className="text-2xl font-bold">Protein history</h1>
+      <BackButton fallback="/journal" label={t('journal.page.title')} />
+      <h1 className="text-2xl font-bold">{t('nutrition.history.title')}</h1>
       <WeekSelector
         weekStart={weekStart}
         latestWeekStart={latestWeekStart}
         earliestWeekStart={earliestWeekStart}
         onChange={(next) => setParams({ week: next }, { replace: true })}
       />
-      <section aria-label="Week summary" className="grid grid-cols-2 gap-2">
-        <Stat value={`${week.averageGrams} g`} label="Average a logged day" />
+      <section aria-label={t('nutrition.history.summaryLabel')} className="grid grid-cols-2 gap-2">
+        <Stat value={t('nutrition.grams', { grams: week.averageGrams })} label={t('nutrition.history.average')} />
         <Stat
-          value={data.targetGrams === undefined ? '–' : `${week.daysOnTarget} of ${week.daysCounted}`}
-          label={data.targetGrams === undefined ? 'No daily target set' : `Days at ${data.targetGrams} g`}
+          value={data.targetGrams === undefined ? '–' : t('nutrition.history.daysOnTarget', { onTarget: week.daysOnTarget, counted: week.daysCounted })}
+          label={data.targetGrams === undefined ? t('nutrition.history.noTarget') : t('nutrition.history.daysAt', { grams: data.targetGrams })}
         />
       </section>
-      <ul aria-label="Protein per day" className="flex flex-col">
+      <ul aria-label={t('nutrition.history.perDayLabel')} className="flex flex-col">
         {week.days.map((day) => <DayRow key={day.date} day={day} targetGrams={data.targetGrams} scaleGrams={scaleGrams} />)}
       </ul>
       {data.targetGrams === undefined && (
         <Link to="/protein" className="flex min-h-11 items-center text-sm font-semibold text-primary">
-          Calculate your daily protein target ›
+          {t('nutrition.history.calculateTarget')}
         </Link>
       )}
     </main>
