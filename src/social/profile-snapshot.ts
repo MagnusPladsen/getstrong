@@ -2,7 +2,7 @@ import type { GetStrongDb } from '@/db/db'
 import { listFinishedSessions } from '@/session/session-repo'
 import { loadXpProfile } from '@/xp/load-xp'
 import { buildMilestones, parseMilestones, type SharedMilestone } from './milestones'
-import { t } from '@/i18n/translate'
+import { messagesIn, t } from '@/i18n/translate'
 
 export const RECENT_WORKOUT_COUNT = 5
 export const LATEST_ACHIEVEMENT_COUNT = 6
@@ -61,7 +61,8 @@ export async function buildProfileSnapshot(db: GetStrongDb, now: number = Date.n
     .sort((first, second) => (second.earnedAt ?? 0) - (first.earnedAt ?? 0))
   return {
     level: profile.level.level,
-    rank: profile.level.rank.name,
+    // The share preview is English, so the rank is stored in English; the app shows it from the level.
+    rank: messagesIn('en').xp.ranks[profile.level.rank.key],
     weekStreak: profile.currentWeekStreak,
     workouts: profile.stats.workouts,
     minutes: Math.round(profile.stats.minutes),
