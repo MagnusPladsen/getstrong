@@ -1,4 +1,5 @@
 import type { JournalScore } from '@/db/types'
+import { t } from '@/i18n/translate'
 import { cn } from '@/lib/utils'
 
 const SCORES: JournalScore[] = [1, 2, 3, 4, 5]
@@ -21,7 +22,7 @@ export function ScorePicker({ label, lowLabel, highLabel, value, onChange }: Sco
             key={score}
             type="button"
             aria-pressed={value === score}
-            aria-label={`${label} ${score} of 5`}
+            aria-label={t('journal.entry.scoreLabel', { label, score })}
             onClick={() => onChange(value === score ? undefined : score)}
             className={cn(
               'min-h-11 flex-1 rounded-xl border font-semibold',

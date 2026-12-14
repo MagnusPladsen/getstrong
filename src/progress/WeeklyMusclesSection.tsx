@@ -1,5 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '@/db/db'
+import { t } from '@/i18n/translate'
 import { BodyFigure } from '@/exercises/BodyFigure'
 import { DIAGRAM_COLORS, formatMuscleLabel, MUSCLE_TO_DIAGRAM } from '@/exercises/muscles'
 import { loadWeeklyMuscleSets, type MuscleSetCount } from './weekly-muscle-sets'
@@ -22,10 +23,6 @@ function buildHeatColors(counts: MuscleSetCount[]): Map<string, string> {
   return new Map([...levelBySlug].filter(([, level]) => level > 0).map(([slug, level]) => [slug, HEAT_COLORS[level - 1]]))
 }
 
-function formatSets(sets: number): string {
-  return new Intl.NumberFormat(undefined, { maximumFractionDigits: 1 }).format(sets)
-}
-
 function MuscleSetList({ counts }: { counts: MuscleSetCount[] }) {
   return (
     <ul className="flex flex-col gap-2">
@@ -33,7 +30,7 @@ function MuscleSetList({ counts }: { counts: MuscleSetCount[] }) {
         <li key={muscle} className="flex flex-col gap-1">
           <span className="flex justify-between text-sm">
             <span className="font-medium">{formatMuscleLabel(muscle)}</span>
-            <span className="tabular-nums text-muted-foreground">{formatSets(sets)} sets</span>
+            <span className="tabular-nums text-muted-foreground">{t('progress.weeklyMuscles.sets', { count: Math.round(sets * 10) / 10 })}</span>
           </span>
           <span aria-hidden="true" className="h-1.5 overflow-hidden rounded-full bg-muted">
             <span
@@ -55,11 +52,11 @@ export function WeeklyMusclesSection() {
   return (
     <section aria-labelledby="weekly-muscles-title" className="flex flex-col gap-3">
       <div className="flex items-baseline justify-between">
-        <h2 id="weekly-muscles-title" className="text-lg font-semibold">This week</h2>
-        <span className="text-sm text-muted-foreground">Working sets per muscle</span>
+        <h2 id="weekly-muscles-title" className="text-lg font-semibold">{t('progress.weeklyMuscles.title')}</h2>
+        <span className="text-sm text-muted-foreground">{t('progress.weeklyMuscles.subtitle')}</span>
       </div>
       {counts.length === 0 ? (
-        <p className="text-muted-foreground">No sets yet this week. Finish a set to light up the map.</p>
+        <p className="text-muted-foreground">{t('progress.weeklyMuscles.empty')}</p>
       ) : (
         <>
           <div aria-hidden="true" className="flex justify-center gap-6">
@@ -68,7 +65,7 @@ export function WeeklyMusclesSection() {
           </div>
           <MuscleSetList counts={counts} />
           <p className="text-xs text-muted-foreground">
-            Bars fill at {TARGET_SETS} sets, a common weekly target. Secondary muscles count as half a set.
+            {t('progress.weeklyMuscles.footnote', { count: TARGET_SETS })}
           </p>
         </>
       )}

@@ -1,4 +1,140 @@
 import type { Widen } from '../../types'
 import type { Messages } from '../en'
 
-export const progress: Widen<Messages['progress']> = {}
+export const progress: Widen<Messages['progress']> = {
+  page: {
+    title: 'Postępy',
+    tabsLabel: 'Widoki postępów',
+    tabs: { overview: 'Przegląd', exercises: 'Ćwiczenia', body: 'Ciało i jedzenie' },
+    emptyTitle: 'Brak treningów',
+    emptyBody: 'Ukończ pierwszy trening, a zobaczysz tu wykresy i postępy w każdym ćwiczeniu.',
+    journal: 'Dziennik',
+    proteinCalculator: 'Kalkulator białka',
+  },
+  exerciseList: {
+    summary: {
+      one: '{count} trening · ostatnio {date}',
+      few: '{count} treningi · ostatnio {date}',
+      many: '{count} treningów · ostatnio {date}',
+      other: '{count} treningu · ostatnio {date}',
+    },
+    pin: 'Przypnij {name} do przeglądu',
+    unpin: 'Odepnij {name} z przeglądu',
+    pinLimitTitle: {
+      one: 'Możesz przypiąć najwyżej {count} ćwiczenie',
+      few: 'Możesz przypiąć najwyżej {count} ćwiczenia',
+      many: 'Możesz przypiąć najwyżej {count} ćwiczeń',
+      other: 'Możesz przypiąć najwyżej {count} ćwiczenia',
+    },
+    pinLimitMessage: 'Najpierw odepnij jedno.',
+    ok: 'OK',
+  },
+  metrics: {
+    topWeight: 'Maks. ciężar',
+    estimatedOneRepMax: 'Szac. 1RM',
+    volume: 'Objętość',
+    maxReps: 'Maks. powtórzeń',
+    totalReps: 'Suma powtórzeń',
+    longestTime: 'Najdłuższy czas',
+    totalDistance: 'Dystans',
+    leastAssistance: 'Najmniejsze wspomaganie',
+  },
+  units: {
+    reps: {
+      one: '{count} powtórzenie',
+      few: '{count} powtórzenia',
+      many: '{count} powtórzeń',
+      other: '{count} powtórzenia',
+    },
+    minutes: '{count} min',
+  },
+  chart: {
+    barSummary: '{label}: najwyżej {highest}, ostatnio {latest}',
+    lineSummary: '{label}: od {first} do {last}',
+    low: 'Min.',
+    high: 'Maks.',
+    best: 'Rekord',
+  },
+  exercise: {
+    title: 'Postępy',
+    metricGroup: 'Co pokazuje wykres',
+    oneLogged: 'Jeden trening zapisany ({value}). Zrób jeszcze jeden, aby zobaczyć trend.',
+    empty: 'Ukończ trening z tym ćwiczeniem, aby śledzić postępy.',
+  },
+  stats: {
+    empty: 'Ukończ trening, aby zobaczyć tu wykresy.',
+    rangeLabel: 'Zakres czasu',
+    ranges: { '4w': '4 tygodnie', '3m': '3 miesiące', '1y': '1 rok', all: 'Wszystko' },
+    workouts: 'Treningi',
+    volume: 'Objętość',
+    time: 'Czas',
+    averageWorkout: 'Średni trening',
+    volumeLifted: 'Objętość treningowa',
+    timeTraining: 'Czas treningu',
+    liftTitle: '{name} · szac. 1RM',
+    liftLabel: '{name}, szacowany 1RM',
+    notEnoughWorkouts: 'Za mało treningów w tym okresie.',
+    showingPinned: 'Widzisz przypięte ćwiczenia. Zmienisz je w zakładce Ćwiczenia.',
+    showingMostTrained: 'Widzisz ćwiczenia, które robisz najczęściej. Przypnij wybrane w zakładce Ćwiczenia.',
+    setsPerGroup: 'Serie na partię mięśni',
+    consistency: 'Regularność',
+  },
+  consistency: {
+    summaryLabel: {
+      one: '{count} dzień treningowy w ciągu ostatnich {weeks} tygodni',
+      few: '{count} dni treningowe w ciągu ostatnich {weeks} tygodni',
+      many: '{count} dni treningowych w ciągu ostatnich {weeks} tygodni',
+      other: '{count} dnia treningowego w ciągu ostatnich {weeks} tygodni',
+    },
+    summary: {
+      one: '{count} dzień treningowy w {weeks} tygodni',
+      few: '{count} dni treningowe w {weeks} tygodni',
+      many: '{count} dni treningowych w {weeks} tygodni',
+      other: '{count} dnia treningowego w {weeks} tygodni',
+    },
+    streak: {
+      one: '{count} tydzień z rzędu',
+      few: '{count} tygodnie z rzędu',
+      many: '{count} tygodni z rzędu',
+      other: '{count} tygodnia z rzędu',
+    },
+  },
+  totals: {
+    label: 'Podsumowanie',
+    liftedAllTime: 'Podniesione łącznie',
+    records: 'Rekordy',
+    perWeek: 'Treningi w tygodniu',
+    perWeekLabel: 'Treningi w tygodniu: {list}',
+    lastWeeks: {
+      one: 'Ostatni tydzień',
+      few: 'Ostatnie {count} tygodnie',
+      many: 'Ostatnich {count} tygodni',
+      other: 'Ostatnie {count} tygodnia',
+    },
+  },
+  weeklyMuscles: {
+    title: 'Ten tydzień',
+    subtitle: 'Serie robocze na mięsień',
+    empty: 'W tym tygodniu nie ma jeszcze serii. Ukończ serię, aby podświetlić mapę.',
+    sets: { one: '{count} seria', few: '{count} serie', many: '{count} serii', other: '{count} serii' },
+    footnote: 'Pasek wypełnia się przy {count} seriach, to częsty cel na tydzień. Mięśnie pomocnicze liczą się jako pół serii.',
+  },
+  bodyweight: {
+    title: 'Waga ciała',
+    oneLogged: 'Jeden pomiar wagi ({value}).',
+    empty: 'Zapisuj wagę w {link}, aby zobaczyć tu trend.',
+    emptyLink: 'dzienniku',
+  },
+  measurements: {
+    title: 'Pomiary ciała',
+    group: 'Pomiar',
+    oneLogged: 'Jeden wpis ({value}). Dodaj kolejny, aby zobaczyć trend.',
+  },
+  records: {
+    title: 'Rekordy osobiste',
+  },
+  repMax: {
+    title: 'Maks. ciężar na powtórzenia',
+    hint: 'Szacowane na podstawie najlepszej serii, w {unit}.',
+  },
+}

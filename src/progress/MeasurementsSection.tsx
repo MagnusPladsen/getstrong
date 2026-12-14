@@ -3,7 +3,8 @@ import { useState } from 'react'
 import { db } from '@/db/db'
 import { BODY_MEASUREMENTS, type BodyMeasurement, type JournalEntry } from '@/db/types'
 import { listJournalEntries } from '@/journal/journal-repo'
-import { MEASUREMENT_LABELS } from '@/journal/measurements'
+import { measurementLabel } from '@/journal/measurements'
+import { intlLocale, t } from '@/i18n/translate'
 import { cmToDisplay, lengthUnitFor, type WeightUnit } from '@/lib/units'
 import { cn } from '@/lib/utils'
 import { getSetting } from '@/settings/settings-repo'
@@ -19,7 +20,7 @@ function valueOf(metric: MeasurementMetric) {
 }
 
 function labelOf(metric: MeasurementMetric): string {
-  return metric === 'bodyFat' ? 'Body fat' : MEASUREMENT_LABELS[metric]
+  return measurementLabel(metric)
 }
 
 async function loadMeasurements() {
@@ -35,12 +36,14 @@ export function MeasurementsSection() {
   if (data === undefined || data.series.length === 0) return null
   const current = data.series.find(({ metric }) => metric === selected) ?? data.series[0]
   const formatValue = (value: number) =>
-    current.metric === 'bodyFat' ? `${value}%` : `${cmToDisplay(value, data.lengthUnit)} ${data.lengthUnit}`
+    current.metric === 'bodyFat'
+      ? new Intl.NumberFormat(intlLocale(), { style: 'percent', maximumFractionDigits: 1 }).format(value / 100)
+      : `${cmToDisplay(value, data.lengthUnit).toLocaleString(intlLocale())} ${data.lengthUnit}`
 
   return (
-    <section aria-label="Body measurements" className="flex flex-col gap-3">
-      <h2 className="text-lg font-semibold">Body measurements</h2>
-      <div role="group" aria-label="Measurement" className="flex flex-wrap gap-2">
+    <section aria-label={t('progress.measurements.title')} className="flex flex-col gap-3">
+      <h2 className="text-lg font-semibold">{t('progress.measurements.title')}</h2>
+      <div role="group" aria-label={t('progress.measurements.group')} className="flex flex-wrap gap-2">
         {data.series.map(({ metric }) => (
           <button
             key={metric}
@@ -57,10 +60,10 @@ export function MeasurementsSection() {
         ))}
       </div>
       {current.points.length >= 2 ? (
-        <LineChart points={current.points} label={labelOf(current.metric)} formatValue={formatValue} highLabel="High" />
+        <LineChart points={current.points} label={labelOf(current.metric)} formatValue={formatValue} highLabel={t('progress.chart.high')} />
       ) : (
         <p className="text-sm text-muted-foreground">
-          One entry logged ({formatValue(current.points[0].value)}). Log one more to see a trend.
+          {t('progress.measurements.oneLogged', { value: formatValue(current.points[0].value) })}
         </p>
       )}
     </section>

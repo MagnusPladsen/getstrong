@@ -6,6 +6,7 @@ import type { Exercise, MuscleGroup } from '@/db/types'
 import { formatMuscleLabel } from '@/exercises/muscles'
 import { kgToDisplay, type WeightUnit } from '@/lib/units'
 import { cn } from '@/lib/utils'
+import { intlLocale, t } from '@/i18n/translate'
 import { listFinishedSessions } from '@/session/session-repo'
 import { getSetting } from '@/settings/settings-repo'
 import { BarChart } from './BarChart'
@@ -18,17 +19,14 @@ import {
   countSetsByGroup,
   localDayKey,
   rangeStart,
-  STATS_RANGE_LABELS,
   STATS_RANGES,
+  statsRangeLabel,
   summarize,
   type StatsBucket,
   type StatsRange,
 } from './stats'
 
 const TOP_LIFT_COUNT = 3
-const COMPACT = new Intl.NumberFormat(undefined, { notation: 'compact', maximumFractionDigits: 1 })
-const WEEK_LABEL = new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'short' })
-const MONTH_LABEL = new Intl.DateTimeFormat(undefined, { month: 'short', year: 'numeric' })
 
 function isChartableLift(exercise: Exercise | undefined): exercise is Exercise {
   return exercise?.setType === 'weight_reps' && !exercise.isAssisted
@@ -78,7 +76,7 @@ async function loadStats(range: StatsRange) {
 
 function toBars(buckets: StatsBucket[], pick: (bucket: StatsBucket) => number) {
   const isMonthly = buckets.length > 1 && buckets[1].start - buckets[0].start > 8 * 86_400_000
-  const format = isMonthly ? MONTH_LABEL : WEEK_LABEL
+  const format = new Intl.DateTimeFormat(intlLocale(), isMonthly ? { month: 'short', year: 'numeric' } : { day: 'numeric', month: 'short' })
   return buckets.map((bucket) => ({ key: String(bucket.start), label: format.format(bucket.start), value: pick(bucket) }))
 }
 
@@ -102,7 +100,7 @@ function ChartCard({ title, children }: { title: string; children: ReactNode }) 
 
 function RangePicker({ range, onChange }: { range: StatsRange; onChange: (range: StatsRange) => void }) {
   return (
-    <div role="group" aria-label="Time range" className="grid grid-cols-4 gap-1 rounded-full bg-muted p-1">
+    <div role="group" aria-label={t('progress.stats.rangeLabel')} className="grid grid-cols-4 gap-1 rounded-full bg-muted p-1">
       {STATS_RANGES.map((option) => (
         <button
           key={option}
@@ -111,7 +109,7 @@ function RangePicker({ range, onChange }: { range: StatsRange; onChange: (range:
           onClick={() => onChange(option)}
           className={cn('min-h-11 rounded-full text-sm font-medium', option === range ? 'bg-primary/15 text-primary' : 'text-muted-foreground')}
         >
-          {STATS_RANGE_LABELS[option]}
+          {statsRangeLabel(option)}
         </button>
       ))}
     </div>
@@ -139,49 +137,50 @@ export function StatsSection() {
   const [range, setRange] = useState<StatsRange>('3m')
   const stats = useLiveQuery(() => loadStats(range), [range])
   if (stats === undefined) return null
-  if (!stats.hasAnyWorkout) return <p className="text-muted-foreground">Finish a workout to see your graphs here.</p>
+  if (!stats.hasAnyWorkout) return <p className="text-muted-foreground">{t('progress.stats.empty')}</p>
   const { unit } = stats
   const summary = summarize(stats.buckets)
-  const formatWeight = (kg: number) => `${COMPACT.format(kgToDisplay(kg, unit))} ${unit}`
+  const compact = new Intl.NumberFormat(intlLocale(), { notation: 'compact', maximumFractionDigits: 1 })
+  const formatWeight = (kg: number) => `${compact.format(kgToDisplay(kg, unit))} ${unit}`
   const formatLift = (point: number) => `${Math.round(kgToDisplay(point, unit))} ${unit}`
+  const formatMinutes = (minutes: number) => t('progress.units.minutes', { count: minutes })
 
   return (
     <div className="flex flex-col gap-3">
       <RangePicker range={range} onChange={setRange} />
       <div className="grid grid-cols-2 gap-2">
-        <StatTile label="Workouts" value={String(summary.workouts)} />
-        <StatTile label="Volume" value={formatWeight(summary.volumeKg)} />
-        <StatTile label="Time" value={formatTrainingTime(summary.minutes)} />
-        <StatTile label="Avg workout" value={`${summary.averageMinutes} min`} />
+        <StatTile label={t('progress.stats.workouts')} value={summary.workouts.toLocaleString(intlLocale())} />
+        <StatTile label={t('progress.stats.volume')} value={formatWeight(summary.volumeKg)} />
+        <StatTile label={t('progress.stats.time')} value={formatTrainingTime(summary.minutes)} />
+        <StatTile label={t('progress.stats.averageWorkout')} value={formatMinutes(summary.averageMinutes)} />
       </div>
-      <ChartCard title="Workouts">
-        <BarChart bars={toBars(stats.buckets, (bucket) => bucket.workouts)} label="Workouts" formatValue={String} />
+      <ChartCard title={t('progress.stats.workouts')}>
+        <BarChart bars={toBars(stats.buckets, (bucket) => bucket.workouts)} label={t('progress.stats.workouts')} formatValue={String} />
       </ChartCard>
-      <ChartCard title="Volume lifted">
-        <BarChart bars={toBars(stats.buckets, (bucket) => bucket.volumeKg)} label="Volume lifted" formatValue={formatWeight} />
+      <ChartCard title={t('progress.stats.volumeLifted')}>
+        <BarChart bars={toBars(stats.buckets, (bucket) => bucket.volumeKg)} label={t('progress.stats.volumeLifted')} formatValue={formatWeight} />
       </ChartCard>
-      <ChartCard title="Time training">
-        <BarChart bars={toBars(stats.buckets, (bucket) => bucket.minutes)} label="Time training" formatValue={(minutes) => `${minutes} min`} />
+      <ChartCard title={t('progress.stats.timeTraining')}>
+        <BarChart bars={toBars(stats.buckets, (bucket) => bucket.minutes)} label={t('progress.stats.timeTraining')} formatValue={formatMinutes} />
       </ChartCard>
       {stats.lifts.lifts.map(({ exercise, points }) => (
-        <ChartCard key={exercise.id} title={`${exercise.name} · est. 1RM`}>
+        <ChartCard key={exercise.id} title={t('progress.stats.liftTitle', { name: exercise.name })}>
           {points.length >= 2 ? (
-            <LineChart points={points} label={`${exercise.name} estimated one rep max`} formatValue={formatLift} />
+            <LineChart points={points} label={t('progress.stats.liftLabel', { name: exercise.name })} formatValue={formatLift} />
           ) : (
-            <p className="text-sm text-muted-foreground">Not enough sessions in this range yet</p>
+            <p className="text-sm text-muted-foreground">{t('progress.stats.notEnoughWorkouts')}</p>
           )}
         </ChartCard>
       ))}
       <p className="text-sm text-muted-foreground">
-        {stats.lifts.isPinned ? 'Showing your pinned lifts. ' : 'Showing the lifts you train most. '}
-        Pin the lifts you care about from the Exercises tab.
+        {t(stats.lifts.isPinned ? 'progress.stats.showingPinned' : 'progress.stats.showingMostTrained')}
       </p>
       {stats.groups.length > 0 && (
-        <ChartCard title="Sets per muscle group">
+        <ChartCard title={t('progress.stats.setsPerGroup')}>
           <GroupBars groups={stats.groups} />
         </ChartCard>
       )}
-      <ChartCard title="Consistency">
+      <ChartCard title={t('progress.stats.consistency')}>
         <ConsistencyGrid trainedDays={stats.trainedDays} now={stats.now} />
       </ChartCard>
     </div>

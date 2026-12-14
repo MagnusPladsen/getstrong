@@ -9,9 +9,10 @@ import { BODY_MEASUREMENTS, type BodyMeasurement, type JournalEntry, type Journa
 import { parseNumberInput } from '@/lib/parse-number'
 import { cmToDisplay, displayToCm, displayToKg, kgToDisplay, lengthUnitFor, type LengthUnit, type WeightUnit } from '@/lib/units'
 import { getSetting } from '@/settings/settings-repo'
+import { t } from '@/i18n/translate'
 import { formatJournalDay } from './format-journal'
 import { deleteJournalEntry, getJournalEntry, isDateKey, saveJournalEntry } from './journal-repo'
-import { MEASUREMENT_LABELS } from './measurements'
+import { measurementLabel } from './measurements'
 import { ScorePicker } from './ScorePicker'
 import { BackButton } from '@/components/BackButton'
 import { NotFoundMessage } from '@/components/NotFoundMessage'
@@ -54,17 +55,17 @@ function MeasurementFields({ drafts, bodyFat, lengthUnit, onDraftChange, onBodyF
   return (
     <details open={hasAnyValue} className="group rounded-xl border border-border bg-card p-3">
       <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between font-medium">
-        Body measurements
+        {t('journal.entry.measurements')}
         <ChevronDown aria-hidden="true" className="size-5 text-muted-foreground transition-transform group-open:rotate-180" />
       </summary>
       <div className="grid grid-cols-2 gap-3 pt-2">
         <label className="flex flex-col gap-2 font-medium">
-          Body fat (%)
+          {t('journal.entry.bodyFat')}
           <input inputMode="decimal" value={bodyFat} onChange={(event) => onBodyFatChange(event.target.value)} className={nestedInputClass} />
         </label>
         {BODY_MEASUREMENTS.map((name) => (
           <label key={name} className="flex flex-col gap-2 font-medium">
-            {MEASUREMENT_LABELS[name]} ({lengthUnit})
+            {t('journal.entry.measurementField', { name: measurementLabel(name), unit: lengthUnit })}
             <input
               inputMode="decimal"
               value={drafts[name]}
@@ -115,7 +116,11 @@ function JournalForm({ date, entry, unit }: JournalFormProps) {
   }
 
   async function handleDelete() {
-    const isConfirmed = await confirmAction({ title: 'Delete this journal entry?', message: 'This can’t be undone.', confirmLabel: 'Delete entry' })
+    const isConfirmed = await confirmAction({
+      title: t('journal.entry.deleteTitle'),
+      message: t('journal.entry.deleteMessage'),
+      confirmLabel: t('journal.entry.delete'),
+    })
     if (!isConfirmed) return
     await deleteJournalEntry(db, date)
     navigate('/journal', { replace: true })
@@ -123,15 +128,27 @@ function JournalForm({ date, entry, unit }: JournalFormProps) {
 
   return (
     <form onSubmit={(event) => void handleSubmit(event)} className="flex flex-col gap-5">
-      <ScorePicker label="Mood" lowLabel="Low" highLabel="Great" value={mood} onChange={setMood} />
-      <ScorePicker label="Energy" lowLabel="Drained" highLabel="Energised" value={energy} onChange={setEnergy} />
+      <ScorePicker
+        label={t('journal.entry.mood')}
+        lowLabel={t('journal.entry.moodLow')}
+        highLabel={t('journal.entry.moodHigh')}
+        value={mood}
+        onChange={setMood}
+      />
+      <ScorePicker
+        label={t('journal.entry.energy')}
+        lowLabel={t('journal.entry.energyLow')}
+        highLabel={t('journal.entry.energyHigh')}
+        value={energy}
+        onChange={setEnergy}
+      />
       <div className="grid grid-cols-2 gap-3">
         <label className="flex flex-col gap-2 font-medium">
-          Sleep (hours)
+          {t('journal.entry.sleep')}
           <input inputMode="decimal" value={sleep} onChange={(event) => setSleep(event.target.value)} className={inputClass} />
         </label>
         <label className="flex flex-col gap-2 font-medium">
-          Bodyweight ({unit})
+          {t('journal.entry.bodyweight', { unit })}
           <input
             inputMode="decimal"
             value={bodyweight}
@@ -148,21 +165,21 @@ function JournalForm({ date, entry, unit }: JournalFormProps) {
         onBodyFatChange={setBodyFat}
       />
       <label className="flex flex-col gap-2 font-medium">
-        Notes
+        {t('journal.entry.notes')}
         <textarea
           value={notes}
           onChange={(event) => setNotes(event.target.value)}
           rows={5}
-          placeholder="How did today feel?"
+          placeholder={t('journal.entry.notesPlaceholder')}
           className="rounded-lg border border-border bg-card p-3"
         />
       </label>
       <button type="submit" className="min-h-12 rounded-xl bg-primary font-semibold text-primary-foreground">
-        Save
+        {t('journal.entry.save')}
       </button>
       {entry && (
         <button type="button" onClick={() => void handleDelete()} className="min-h-11 text-destructive underline">
-          Delete entry
+          {t('journal.entry.delete')}
         </button>
       )}
     </form>
@@ -178,19 +195,19 @@ export default function JournalEntryPage() {
     }),
     [date],
   )
-  if (!isDateKey(date)) return <NotFoundMessage title="Journal entry not found" backTo="/journal" backLabel="Back to journal" />
+  if (!isDateKey(date)) return <NotFoundMessage title={t('journal.entry.notFound')} backTo="/journal" backLabel={t('journal.entry.backToJournal')} />
   if (data === undefined) return null
 
   return (
     <main className="mx-auto flex max-w-xl flex-col gap-4 p-4">
-      <BackButton fallback="/journal" label="Journal" />
+      <BackButton fallback="/journal" label={t('journal.page.title')} />
       <h1 className="text-2xl font-bold">{formatJournalDay(date)}</h1>
       <JournalForm key={date} date={date} entry={data.entry} unit={data.unit} />
-      <section aria-label="Food" className="flex flex-col gap-2">
+      <section aria-label={t('journal.entry.food')} className="flex flex-col gap-2">
         <div className="flex items-center justify-between">
-          <h2 className="text-lg font-semibold">Food · {totalProtein(data.entry?.foods)} g protein</h2>
+          <h2 className="text-lg font-semibold">{t('journal.entry.foodHeading', { grams: totalProtein(data.entry?.foods) })}</h2>
           <Link to={`/journal/${date}/food`} className="flex min-h-11 items-center text-sm font-semibold text-primary">
-            Log food
+            {t('journal.page.logFood')}
           </Link>
         </div>
         <FoodLogList date={date} foods={data.entry?.foods ?? []} />

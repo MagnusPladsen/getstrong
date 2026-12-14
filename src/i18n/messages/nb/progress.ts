@@ -1,4 +1,105 @@
 import type { Widen } from '../../types'
 import type { Messages } from '../en'
 
-export const progress: Widen<Messages['progress']> = {}
+export const progress: Widen<Messages['progress']> = {
+  page: {
+    title: 'Fremgang',
+    tabsLabel: 'Visninger',
+    tabs: { overview: 'Oversikt', exercises: 'Øvelser', body: 'Kropp og mat' },
+    emptyTitle: 'Ingen økter ennå',
+    emptyBody: 'Fullfør en økt for å se grafer og fremgang per øvelse her.',
+    journal: 'Dagbok',
+    proteinCalculator: 'Proteinkalkulator',
+  },
+  exerciseList: {
+    summary: { one: '{count} økt · sist {date}', other: '{count} økter · sist {date}' },
+    pin: 'Fest {name} til oversikten',
+    unpin: 'Fjern {name} fra oversikten',
+    pinLimitTitle: { one: 'Du kan feste opptil {count} løft', other: 'Du kan feste opptil {count} løft' },
+    pinLimitMessage: 'Fjern et først.',
+    ok: 'OK',
+  },
+  metrics: {
+    topWeight: 'Toppvekt',
+    estimatedOneRepMax: 'Est. 1RM',
+    volume: 'Volum',
+    maxReps: 'Flest reps',
+    totalReps: 'Reps totalt',
+    longestTime: 'Lengste tid',
+    totalDistance: 'Distanse',
+    leastAssistance: 'Minst assistanse',
+  },
+  units: {
+    reps: { one: '{count} rep', other: '{count} reps' },
+    minutes: '{count} min',
+  },
+  chart: {
+    barSummary: '{label}: høyest {highest}, sist {latest}',
+    lineSummary: '{label}: fra {first} til {last}',
+    low: 'Lavest',
+    high: 'Høyest',
+    best: 'Best',
+  },
+  exercise: {
+    title: 'Fremgang',
+    metricGroup: 'Hva grafen viser',
+    oneLogged: 'Én økt logget ({value}). Logg én til for å se utviklingen.',
+    empty: 'Fullfør en økt med denne øvelsen for å se fremgangen din.',
+  },
+  stats: {
+    empty: 'Fullfør en økt for å se grafene dine her.',
+    rangeLabel: 'Periode',
+    ranges: { '4w': '4 uker', '3m': '3 måneder', '1y': '1 år', all: 'Alt' },
+    workouts: 'Økter',
+    volume: 'Volum',
+    time: 'Tid',
+    averageWorkout: 'Snitt per økt',
+    volumeLifted: 'Løftet volum',
+    timeTraining: 'Treningstid',
+    liftTitle: '{name} · est. 1RM',
+    liftLabel: '{name}, estimert 1RM',
+    notEnoughWorkouts: 'Ikke nok økter i denne perioden ennå.',
+    showingPinned: 'Viser løftene du har festet. Endre dem under Øvelser.',
+    showingMostTrained: 'Viser løftene du trener mest. Fest de du bryr deg om under Øvelser.',
+    setsPerGroup: 'Sett per muskelgruppe',
+    consistency: 'Regelmessighet',
+  },
+  consistency: {
+    summaryLabel: { one: '{count} treningsdag de siste {weeks} ukene', other: '{count} treningsdager de siste {weeks} ukene' },
+    summary: { one: '{count} treningsdag på {weeks} uker', other: '{count} treningsdager på {weeks} uker' },
+    streak: { one: '{count} uke på rad', other: '{count} uker på rad' },
+  },
+  totals: {
+    label: 'Totalt',
+    liftedAllTime: 'Løftet totalt',
+    records: 'Rekorder',
+    perWeek: 'Økter per uke',
+    perWeekLabel: 'Økter per uke: {list}',
+    lastWeeks: { one: 'Siste uke', other: 'Siste {count} uker' },
+  },
+  weeklyMuscles: {
+    title: 'Denne uka',
+    subtitle: 'Arbeidssett per muskel',
+    empty: 'Ingen sett denne uka ennå. Fullfør et sett for å fargelegge kartet.',
+    sets: { one: '{count} sett', other: '{count} sett' },
+    footnote: 'Stolpene er fulle ved {count} sett, et vanlig ukemål. Muskler som bare hjelper til, teller som et halvt sett.',
+  },
+  bodyweight: {
+    title: 'Kroppsvekt',
+    oneLogged: 'Én veiing logget ({value}).',
+    empty: 'Logg kroppsvekten din i {link} for å se utviklingen her.',
+    emptyLink: 'dagboka',
+  },
+  measurements: {
+    title: 'Kroppsmål',
+    group: 'Mål',
+    oneLogged: 'Én måling logget ({value}). Logg én til for å se utviklingen.',
+  },
+  records: {
+    title: 'Personlige rekorder',
+  },
+  repMax: {
+    title: 'Maks per antall reps',
+    hint: 'Beregnet ut fra ditt beste sett, i {unit}.',
+  },
+}

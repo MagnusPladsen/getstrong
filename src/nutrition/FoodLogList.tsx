@@ -2,6 +2,7 @@ import { Trash2 } from 'lucide-react'
 import { db } from '@/db/db'
 import type { FoodLog } from '@/db/types'
 import { removeFoodLog } from '@/journal/journal-repo'
+import { t } from '@/i18n/translate'
 import { describeFoodLog, FOOD_KIND_INFO, foodLogTitle } from './food-kinds'
 
 interface FoodLogListProps {
@@ -10,9 +11,9 @@ interface FoodLogListProps {
 }
 
 export function FoodLogList({ date, foods }: FoodLogListProps) {
-  if (foods.length === 0) return <p className="text-sm text-muted-foreground">Nothing logged yet</p>
+  if (foods.length === 0) return <p className="text-sm text-muted-foreground">{t('nutrition.foodList.empty')}</p>
   return (
-    <ul aria-label="Food and supplements" className="flex flex-col">
+    <ul aria-label={t('nutrition.foodList.label')} className="flex flex-col">
       {foods.map((food) => {
         const { Icon } = FOOD_KIND_INFO[food.kind]
         const title = foodLogTitle(food)
@@ -25,7 +26,7 @@ export function FoodLogList({ date, foods }: FoodLogListProps) {
             </span>
             <button
               type="button"
-              aria-label={`Remove ${title}`}
+              aria-label={t('nutrition.foodList.remove', { name: title })}
               onClick={() => void removeFoodLog(db, date, food.id)}
               className="flex size-11 items-center justify-center rounded-full text-muted-foreground hover:bg-secondary"
             >

@@ -10,6 +10,7 @@ import { listJournalEntries } from '@/journal/journal-repo'
 import { parseNumberInput } from '@/lib/parse-number'
 import { displayToKg, kgToDisplay, type WeightUnit } from '@/lib/units'
 import { cn } from '@/lib/utils'
+import { t } from '@/i18n/translate'
 import { getSetting, setSetting } from '@/settings/settings-repo'
 import { ArticleTeaser } from '@/help/ArticleTeaser'
 import {
@@ -55,7 +56,7 @@ function ProteinForm({ target, weighInKg, unit }: ProteinFormProps) {
   return (
     <div className="flex flex-col gap-5">
       <div className="flex flex-col gap-2">
-        <label htmlFor="protein-bodyweight" className="font-medium">Your bodyweight ({unit})</label>
+        <label htmlFor="protein-bodyweight" className="font-medium">{t('nutrition.calculator.bodyweight', { unit })}</label>
         <input
           id="protein-bodyweight"
           inputMode="decimal"
@@ -63,10 +64,10 @@ function ProteinForm({ target, weighInKg, unit }: ProteinFormProps) {
           onChange={(event) => setWeight(event.target.value)}
           className="min-h-11 w-full rounded-lg border border-border bg-card px-3"
         />
-        {weighInKg !== undefined && <p className="text-sm text-muted-foreground">From your latest journal weigh-in</p>}
+        {weighInKg !== undefined && <p className="text-sm text-muted-foreground">{t('nutrition.calculator.fromWeighIn')}</p>}
       </div>
       <fieldset className="flex flex-col gap-2">
-        <legend className="mb-2 font-medium">Your goal</legend>
+        <legend className="mb-2 font-medium">{t('nutrition.calculator.goal')}</legend>
         {PROTEIN_GOALS.map((option) => (
           <button
             key={option.id}
@@ -79,21 +80,22 @@ function ProteinForm({ target, weighInKg, unit }: ProteinFormProps) {
             )}
           >
             <span className="font-medium">
-              {option.label} <span className="text-muted-foreground">· {option.gramsPerKg} g/kg</span>
+              {t(`nutrition.goals.${option.id}.label`)}{' '}
+              <span className="text-muted-foreground">· {t('nutrition.calculator.gramsPerKg', { value: option.gramsPerKg })}</span>
             </span>
-            <span className="text-sm text-muted-foreground">{option.description}</span>
+            <span className="text-sm text-muted-foreground">{t(`nutrition.goals.${option.id}.description`)}</span>
           </button>
         ))}
       </fieldset>
-      <section aria-label="Your protein target" className="flex flex-col items-center gap-1 rounded-2xl bg-card p-5 text-center">
+      <section aria-label={t('nutrition.calculator.targetLabel')} className="flex flex-col items-center gap-1 rounded-2xl bg-card p-5 text-center">
         {dailyGrams === undefined ? (
-          <p className="text-muted-foreground">Enter your bodyweight to see your target</p>
+          <p className="text-muted-foreground">{t('nutrition.calculator.enterBodyweight')}</p>
         ) : (
           <>
-            <span className="text-sm text-muted-foreground">Eat about</span>
-            <span className="text-4xl font-bold">{dailyGrams} g</span>
+            <span className="text-sm text-muted-foreground">{t('nutrition.calculator.eatAbout')}</span>
+            <span className="text-4xl font-bold">{t('nutrition.grams', { grams: dailyGrams })}</span>
             <span className="text-sm text-muted-foreground">
-              protein a day, or {Math.round(dailyGrams / MEALS_PER_DAY)} g in each of {MEALS_PER_DAY} meals
+              {t('nutrition.calculator.perDay', { perMeal: Math.round(dailyGrams / MEALS_PER_DAY), meals: MEALS_PER_DAY })}
             </span>
           </>
         )}
@@ -104,12 +106,10 @@ function ProteinForm({ target, weighInKg, unit }: ProteinFormProps) {
         onClick={() => void handleSave()}
         className="min-h-12 rounded-xl bg-primary font-semibold text-primary-foreground disabled:opacity-50"
       >
-        Save as my daily target
+        {t('nutrition.calculator.save')}
       </button>
       <p className="text-sm text-muted-foreground">
-        Based on the International Society of Sports Nutrition (1.4–2.0 g/kg for people who train) and a 2018 review that found
-        muscle gains level off around 1.6 g/kg. Spreading protein over the day helps. If you have kidney disease, ask your doctor
-        first.
+        {t('nutrition.calculator.sources')}
       </p>
     </div>
   )
@@ -121,8 +121,8 @@ export default function ProteinPage() {
   if (data === undefined) return null
   return (
     <main className="mx-auto flex max-w-xl flex-col gap-4 p-4">
-      <BackButton fallback="/journal" label="Journal" />
-      <h1 className="text-2xl font-bold">Protein calculator</h1>
+      <BackButton fallback="/journal" label={t('journal.page.title')} />
+      <h1 className="text-2xl font-bold">{t('nutrition.calculator.title')}</h1>
       <ProteinStatus date={today} hasLogFoodLink />
       <ProteinForm target={data.target} weighInKg={data.weighInKg} unit={data.unit} />
       <ArticleTeaser slug="protein-basics" />

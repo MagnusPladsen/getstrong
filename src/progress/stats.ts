@@ -1,11 +1,14 @@
 import type { Exercise, MuscleGroup, SetEntry } from '@/db/types'
+import { t } from '@/i18n/translate'
 import type { FinishedSessionSummary } from '@/session/session-repo'
 import { startOfWeek } from './weekly-muscle-sets'
 
 export const STATS_RANGES = ['4w', '3m', '1y', 'all'] as const
 export type StatsRange = (typeof STATS_RANGES)[number]
 
-export const STATS_RANGE_LABELS: Record<StatsRange, string> = { '4w': '4 weeks', '3m': '3 months', '1y': '1 year', all: 'All time' }
+export function statsRangeLabel(range: StatsRange): string {
+  return t(`progress.stats.ranges.${range}`)
+}
 
 const DAY_MS = 86_400_000
 const RANGE_DAYS: Record<StatsRange, number> = { '4w': 28, '3m': 91, '1y': 365, all: Number.POSITIVE_INFINITY }

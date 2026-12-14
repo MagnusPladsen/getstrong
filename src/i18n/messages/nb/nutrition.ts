@@ -1,4 +1,82 @@
 import type { Widen } from '../../types'
 import type { Messages } from '../en'
 
-export const nutrition: Widen<Messages['nutrition']> = {}
+export const nutrition: Widen<Messages['nutrition']> = {
+  kinds: {
+    food: 'Mat',
+    proteinShake: 'Proteinshake',
+    preWorkout: 'Pre-workout',
+    massGainer: 'Gainer',
+    creatine: 'Kreatin',
+    otherSupplement: 'Annet kosttilskudd',
+  },
+  grams: '{grams} g',
+  gramsProtein: '{grams} g protein',
+  foodList: {
+    empty: 'Ingenting logget ennå.',
+    label: 'Mat og kosttilskudd',
+    remove: 'Fjern {name}',
+  },
+  foodLog: {
+    title: 'Logg mat',
+    kindQuestion: 'Hva fikk du i deg?',
+    name: 'Navn (valgfritt)',
+    namePlaceholder: 'Kylling og ris',
+    protein: 'Protein (g)',
+    proteinHint: 'Sjekk etiketten eller anslå. 100 g kyllingfilet har rundt 31 g.',
+    amount: 'Mengde (g)',
+    amountHint: '3 til 5 g om dagen er vanlig dose.',
+    add: 'Legg til',
+  },
+  goals: {
+    health: { label: 'Holde meg frisk', description: 'Minimum for voksne som ikke trener' },
+    active: { label: 'Trene av og til', description: 'Hjelper deg å hente deg inn etter vanlig trening' },
+    muscle: { label: 'Bygge muskler', description: 'Her flater muskelveksten ut for de fleste' },
+    cutting: { label: 'Ned i fett, behold muskler', description: 'Mer protein hjelper deg å beholde muskler når du spiser mindre' },
+  },
+  calculator: {
+    title: 'Proteinkalkulator',
+    bodyweight: 'Kroppsvekten din ({unit})',
+    fromWeighIn: 'Fra siste veiing i dagboka',
+    goal: 'Målet ditt',
+    gramsPerKg: '{value} g/kg',
+    targetLabel: 'Proteinmålet ditt',
+    enterBodyweight: 'Skriv inn kroppsvekten din for å se målet.',
+    eatAbout: 'Spis rundt',
+    perDay: 'protein om dagen, eller {perMeal} g i hvert av {meals} måltider',
+    save: 'Lagre som dagsmål',
+    sources:
+      'Basert på International Society of Sports Nutrition (1,4 til 2,0 g/kg for folk som trener) og en oversikt fra 2018 over 49 studier, som fant at muskelveksten flater ut rundt 1,6 g/kg. Det hjelper å fordele proteinet utover dagen. Har du nyresykdom, snakk med legen din først.',
+  },
+  status: {
+    label: 'Protein for dagen',
+    today: 'I dag',
+    logged: '{grams} g protein logget',
+    ofTarget: '{eaten} av {target} g protein',
+    left: '{grams} g igjen',
+    reached: 'Målet er nådd',
+    progressLabel: 'Protein spist',
+    setBodyweight: 'Legg inn kroppsvekten din for å se hvor mye du trenger',
+    logFood: 'Logg mat',
+    weeklyHistory: 'Ukeshistorikk',
+  },
+  today: {
+    title: 'Protein i dag',
+    logged: '{grams} g logget',
+    ofTarget: '{eaten} av {target} g',
+    logFood: 'Logg mat',
+    progressLabel: 'Protein spist i dag',
+    calculateTarget: 'Regn ut det daglige proteinmålet ditt ›',
+    weeklyHistory: 'Proteinhistorikk per uke ›',
+  },
+  history: {
+    title: 'Proteinhistorikk',
+    summaryLabel: 'Ukesoppsummering',
+    average: 'Snitt per logget dag',
+    daysOnTarget: '{onTarget} av {counted}',
+    daysAt: 'Dager med {grams} g',
+    noTarget: 'Inget dagsmål satt',
+    perDayLabel: 'Protein per dag',
+    calculateTarget: 'Regn ut det daglige proteinmålet ditt ›',
+  },
+}

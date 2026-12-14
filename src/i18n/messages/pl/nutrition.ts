@@ -1,4 +1,82 @@
 import type { Widen } from '../../types'
 import type { Messages } from '../en'
 
-export const nutrition: Widen<Messages['nutrition']> = {}
+export const nutrition: Widen<Messages['nutrition']> = {
+  kinds: {
+    food: 'Jedzenie',
+    proteinShake: 'Shake białkowy',
+    preWorkout: 'Przedtreningówka',
+    massGainer: 'Gainer',
+    creatine: 'Kreatyna',
+    otherSupplement: 'Inny suplement',
+  },
+  grams: '{grams} g',
+  gramsProtein: '{grams} g białka',
+  foodList: {
+    empty: 'Nic jeszcze nie zapisano.',
+    label: 'Jedzenie i suplementy',
+    remove: 'Usuń: {name}',
+  },
+  foodLog: {
+    title: 'Dodaj jedzenie',
+    kindQuestion: 'Co dodajesz?',
+    name: 'Nazwa (opcjonalnie)',
+    namePlaceholder: 'Kurczak z ryżem',
+    protein: 'Białko (g)',
+    proteinHint: 'Sprawdź etykietę albo oszacuj. 100 g piersi z kurczaka ma około 31 g.',
+    amount: 'Ilość (g)',
+    amountHint: 'Zwykła dawka to 3 do 5 g dziennie.',
+    add: 'Dodaj',
+  },
+  goals: {
+    health: { label: 'Zdrowie na co dzień', description: 'Minimum dla dorosłych, którzy nie trenują' },
+    active: { label: 'Trenuję od czasu do czasu', description: 'Pomaga w regeneracji po regularnym ruchu' },
+    muscle: { label: 'Budowa mięśni', description: 'Powyżej tej ilości u większości osób mięśnie nie rosną już szybciej' },
+    cutting: { label: 'Mniej tłuszczu, te same mięśnie', description: 'Więcej białka pomaga zachować mięśnie, gdy jesz mniej' },
+  },
+  calculator: {
+    title: 'Kalkulator białka',
+    bodyweight: 'Twoja waga ({unit})',
+    fromWeighIn: 'Z ostatniego ważenia w dzienniku',
+    goal: 'Twój cel',
+    gramsPerKg: '{value} g/kg',
+    targetLabel: 'Twój cel białka',
+    enterBodyweight: 'Wpisz swoją wagę, aby zobaczyć cel.',
+    eatAbout: 'Jedz około',
+    perDay: 'białka dziennie, czyli {perMeal} g w każdym z {meals} posiłków',
+    save: 'Zapisz jako dzienny cel',
+    sources:
+      'Na podstawie stanowiska International Society of Sports Nutrition (1,4 do 2,0 g/kg dla osób trenujących) i przeglądu 49 badań z 2018 roku, według którego przyrost mięśni przestaje rosnąć przy około 1,6 g/kg. Pomaga rozłożenie białka na cały dzień. Jeśli chorujesz na nerki, najpierw zapytaj lekarza.',
+  },
+  status: {
+    label: 'Białko w tym dniu',
+    today: 'Dzisiaj',
+    logged: 'Zapisano {grams} g białka',
+    ofTarget: '{eaten} z {target} g białka',
+    left: 'Zostało {grams} g',
+    reached: 'Cel osiągnięty',
+    progressLabel: 'Zjedzone białko',
+    setBodyweight: 'Podaj swoją wagę, aby zobaczyć, ile potrzebujesz',
+    logFood: 'Dodaj jedzenie',
+    weeklyHistory: 'Historia tygodnia',
+  },
+  today: {
+    title: 'Białko dzisiaj',
+    logged: 'Zapisano {grams} g',
+    ofTarget: '{eaten} z {target} g',
+    logFood: 'Dodaj jedzenie',
+    progressLabel: 'Białko zjedzone dzisiaj',
+    calculateTarget: 'Oblicz swój dzienny cel białka ›',
+    weeklyHistory: 'Historia białka w tygodniu ›',
+  },
+  history: {
+    title: 'Historia białka',
+    summaryLabel: 'Podsumowanie tygodnia',
+    average: 'Średnio w zapisany dzień',
+    daysOnTarget: '{onTarget} z {counted}',
+    daysAt: 'Dni z {grams} g',
+    noTarget: 'Brak dziennego celu',
+    perDayLabel: 'Białko dziennie',
+    calculateTarget: 'Oblicz swój dzienny cel białka ›',
+  },
+}

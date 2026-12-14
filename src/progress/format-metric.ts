@@ -1,20 +1,18 @@
+import { intlLocale, t } from '@/i18n/translate'
 import { formatDuration } from '@/lib/parse-number'
 import { kgToDisplay, type WeightUnit } from '@/lib/units'
 import type { ProgressMetric } from './progress-data'
 
-export const METRIC_LABELS: Record<ProgressMetric, string> = {
-  topWeight: 'Top weight',
-  estimatedOneRepMax: 'Est. 1RM',
-  volume: 'Volume',
-  maxReps: 'Max reps',
-  totalReps: 'Total reps',
-  longestTime: 'Longest time',
-  totalDistance: 'Distance',
-  leastAssistance: 'Least assistance',
+export function metricLabel(metric: ProgressMetric): string {
+  return t(`progress.metrics.${metric}`)
+}
+
+function formatNumber(value: number, maximumFractionDigits: number): string {
+  return new Intl.NumberFormat(intlLocale(), { maximumFractionDigits }).format(value)
 }
 
 function formatDistance(meters: number): string {
-  return meters >= 1000 ? `${Math.round(meters / 10) / 100} km` : `${Math.round(meters)} m`
+  return meters >= 1000 ? `${formatNumber(meters / 1000, 2)} km` : `${formatNumber(meters, 0)} m`
 }
 
 export function formatMetricValue(metric: ProgressMetric, value: number, unit: WeightUnit): string {
@@ -22,12 +20,12 @@ export function formatMetricValue(metric: ProgressMetric, value: number, unit: W
     case 'topWeight':
     case 'estimatedOneRepMax':
     case 'leastAssistance':
-      return `${Math.round(kgToDisplay(value, unit) * 10) / 10} ${unit}`
+      return `${formatNumber(kgToDisplay(value, unit), 1)} ${unit}`
     case 'volume':
-      return `${Math.round(kgToDisplay(value, unit)).toLocaleString('en-US')} ${unit}`
+      return `${formatNumber(kgToDisplay(value, unit), 0)} ${unit}`
     case 'maxReps':
     case 'totalReps':
-      return `${value} reps`
+      return t('progress.units.reps', { count: value })
     case 'longestTime':
       return formatDuration(value)
     case 'totalDistance':
