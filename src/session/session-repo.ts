@@ -2,6 +2,7 @@ import { newId, type GetStrongDb } from '@/db/db'
 import type { Exercise, Session, SessionExercise, SetEntry, SetKind, SetValues, TemplateExercise } from '@/db/types'
 import { JOG_WARMUP_SECONDS } from '@/exercises/default-templates'
 import { t } from '@/i18n/translate'
+import { templateDisplayName } from '@/templates/template-display-name'
 import { loadSessionPlan } from './session-plan'
 import { buildPrefilledSet, buildWarmupValues, defaultSetPlan, getPreviousSets, planSets, type SetPlan } from './prefill'
 
@@ -124,7 +125,7 @@ interface LoadedPlan {
 async function loadTemplatePlan(db: GetStrongDb, templateId: string): Promise<LoadedPlan> {
   const template = await db.templates.get(templateId)
   if (!template || template.archived) throw new Error('Template not found')
-  return { name: template.name, templateId: template.id, entries: await withExerciseFlags(db, template.exercises) }
+  return { name: templateDisplayName(template), templateId: template.id, entries: await withExerciseFlags(db, template.exercises) }
 }
 
 async function loadRepeatPlan(db: GetStrongDb, sessionId: string): Promise<LoadedPlan> {
