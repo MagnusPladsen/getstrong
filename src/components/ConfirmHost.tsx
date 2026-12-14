@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { setConfirmListener, type ConfirmOptions } from '@/lib/confirm-action'
 import { cn } from '@/lib/utils'
+import { t } from '@/i18n/translate'
 
 type OpenRequest = ConfirmOptions & { resolve: (isConfirmed: boolean) => void }
 
@@ -55,7 +56,7 @@ export function ConfirmHost() {
         )}
         <div className="grid grid-cols-2 gap-2">
           <button ref={cancelButton} type="button" onClick={() => close(false)} className="min-h-12 rounded-xl border border-border bg-card font-medium">
-            Cancel
+            {t('common.cancel')}
           </button>
           <button
             type="button"

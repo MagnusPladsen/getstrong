@@ -2,6 +2,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '@/db/db'
 import { useDraft } from '@/lib/use-draft'
 import { getStickyNote, setStickyNote } from '@/session/notes-repo'
+import { t } from '@/i18n/translate'
 
 interface StickyNoteEditorProps {
   exerciseId: string
@@ -19,10 +20,10 @@ function StickyNoteField({ exerciseId, savedText }: StickyNoteEditorProps & { sa
   return (
     <section data-slot="sticky-note" className="flex flex-col gap-1">
       <label htmlFor={`sticky-note-${exerciseId}`} className="text-lg font-semibold">
-        Sticky note
+        {t('exercises.stickyNote.label')}
       </label>
       <p id={`sticky-note-help-${exerciseId}`} className="text-sm text-muted-foreground">
-        Shows every time you do this exercise
+        {t('exercises.stickyNote.help')}
       </p>
       <textarea
         id={`sticky-note-${exerciseId}`}

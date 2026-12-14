@@ -1,10 +1,10 @@
-const GENERIC_FAILURE_MESSAGE = 'Something went wrong and your last change may not be saved. Please try again.'
-const STORAGE_FULL_MESSAGE = 'Your device is out of storage, so changes could not be saved. Free up some space and try again.'
+import { t } from '@/i18n/translate'
+
 const ALERT_THROTTLE_MS = 3000
 
 export function describeFailure(reason: unknown): string {
   const name = reason instanceof Error || reason instanceof DOMException ? reason.name : ''
-  return name === 'QuotaExceededError' ? STORAGE_FULL_MESSAGE : GENERIC_FAILURE_MESSAGE
+  return name === 'QuotaExceededError' ? t('common.errors.storageFull') : t('common.errors.generic')
 }
 
 export function createUnhandledRejectionReporter(now: () => number = Date.now) {

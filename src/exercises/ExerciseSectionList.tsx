@@ -3,9 +3,10 @@ import type { ReactNode } from 'react'
 import { db } from '@/db/db'
 import type { Exercise } from '@/db/types'
 import { cn } from '@/lib/utils'
-import { EXERCISE_SORT_LABELS, EXERCISE_SORTS, type ExerciseSort } from './exercise-ordering'
+import { EXERCISE_SORTS, type ExerciseSort } from './exercise-ordering'
 import { setExerciseSort, toggleFavorite } from './favorites-repo'
 import type { ArrangedExercises } from './use-arranged-exercises'
+import { t } from '@/i18n/translate'
 
 interface ExerciseSectionListProps {
   arranged: ArrangedExercises
@@ -18,7 +19,7 @@ function FavoriteButton({ exercise, isFavorite }: { exercise: Exercise; isFavori
     <button
       type="button"
       aria-pressed={isFavorite}
-      aria-label={`Favourite ${exercise.name}`}
+      aria-label={t('exercises.list.favourite', { name: exercise.name })}
       onClick={() => void toggleFavorite(db, exercise.id)}
       className="flex size-11 shrink-0 items-center justify-center rounded-full"
     >
@@ -32,14 +33,14 @@ export function ExerciseSortSelect({ sort, hasPopularSort }: { sort: ExerciseSor
   const options = EXERCISE_SORTS.filter((option) => option !== 'popular' || hasPopularSort || sort === 'popular')
   return (
     <select
-      aria-label="Sort exercises"
+      aria-label={t('exercises.list.sortLabel')}
       value={sort}
       onChange={(event) => void setExerciseSort(db, event.target.value as ExerciseSort)}
       className="min-h-11 rounded-lg border border-border bg-card px-3"
     >
       {options.map((option) => (
         <option key={option} value={option}>
-          Sort: {EXERCISE_SORT_LABELS[option]}
+          {t('exercises.list.sortOption', { sort: t(`exercises.sorts.${option}`) })}
         </option>
       ))}
     </select>
@@ -47,9 +48,9 @@ export function ExerciseSortSelect({ sort, hasPopularSort }: { sort: ExerciseSor
 }
 
 export function ExerciseSectionList({ arranged, renderExercise, listClassName }: ExerciseSectionListProps) {
-  if (arranged.sections.length === 0) return <p className="py-8 text-center">No exercises found</p>
+  if (arranged.sections.length === 0) return <p className="py-8 text-center">{t('exercises.list.empty')}</p>
   return arranged.sections.map((section) => (
-    <section key={section.key} aria-label={section.title || 'Exercises'} className="flex flex-col">
+    <section key={section.key} aria-label={section.title || t('exercises.title')} className="flex flex-col">
       {section.title && <h2 className="pt-2 text-sm font-semibold text-muted-foreground">{section.title}</h2>}
       <ul className={cn('flex flex-col', listClassName)}>
         {section.exercises.map((exercise) => (

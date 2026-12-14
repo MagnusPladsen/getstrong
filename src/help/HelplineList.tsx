@@ -1,4 +1,5 @@
-import { INTERNATIONAL_HELPLINE, NORWAY_HELPLINES, type Helpline } from './help-content'
+import { internationalHelpline, norwayHelplines, type Helpline } from './help-content'
+import { t } from '@/i18n/translate'
 
 function HelplineItem({ helpline }: { helpline: Helpline }) {
   return (
@@ -8,17 +9,17 @@ function HelplineItem({ helpline }: { helpline: Helpline }) {
       <span className="flex flex-wrap gap-x-4">
         {helpline.phone && (
           <a href={`tel:${helpline.phone.replaceAll(' ', '')}`} className="flex min-h-11 items-center font-semibold text-primary">
-            Call {helpline.phone}
+            {t('help.helplines.call', { phone: helpline.phone })}
           </a>
         )}
         <a
           href={helpline.url}
           target="_blank"
           rel="noopener noreferrer"
-          aria-label={`${helpline.name} website`}
+          aria-label={t('help.helplines.websiteLabel', { name: helpline.name })}
           className="flex min-h-11 items-center underline"
         >
-          Website
+          {t('help.helplines.website')}
         </a>
       </span>
     </li>
@@ -28,15 +29,15 @@ function HelplineItem({ helpline }: { helpline: Helpline }) {
 function HelplineGroups() {
   return (
     <>
-      <h3 className="text-sm font-medium text-muted-foreground">Norway</h3>
+      <h3 className="text-sm font-medium text-muted-foreground">{t('help.helplines.norway')}</h3>
       <ul className="flex flex-col gap-2">
-        {NORWAY_HELPLINES.map((helpline) => (
+        {norwayHelplines().map((helpline) => (
           <HelplineItem key={helpline.name} helpline={helpline} />
         ))}
       </ul>
-      <h3 className="text-sm font-medium text-muted-foreground">Other countries</h3>
+      <h3 className="text-sm font-medium text-muted-foreground">{t('help.helplines.otherCountries')}</h3>
       <ul className="flex flex-col gap-2">
-        <HelplineItem helpline={INTERNATIONAL_HELPLINE} />
+        <HelplineItem helpline={internationalHelpline()} />
       </ul>
     </>
   )
@@ -46,9 +47,9 @@ function HelplineGroups() {
 export function HelplineList({ isCollapsed = false }: { isCollapsed?: boolean }) {
   if (isCollapsed) {
     return (
-      <details aria-label="Get help now" className="group flex flex-col rounded-xl border border-border">
+      <details aria-label={t('help.helplines.title')} className="group flex flex-col rounded-xl border border-border">
         <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 px-4 font-medium [&::-webkit-details-marker]:hidden">
-          Need urgent help?
+          {t('help.helplines.urgent')}
           <span aria-hidden="true" className="text-muted-foreground transition-transform group-open:rotate-90">›</span>
         </summary>
         <div className="flex flex-col gap-3 px-4 pb-4">
@@ -58,8 +59,8 @@ export function HelplineList({ isCollapsed = false }: { isCollapsed?: boolean })
     )
   }
   return (
-    <section aria-label="Get help now" className="flex flex-col gap-3">
-      <h2 className="text-lg font-semibold">Get help now</h2>
+    <section aria-label={t('help.helplines.title')} className="flex flex-col gap-3">
+      <h2 className="text-lg font-semibold">{t('help.helplines.title')}</h2>
       <HelplineGroups />
     </section>
   )

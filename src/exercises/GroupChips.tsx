@@ -1,6 +1,7 @@
 import { MUSCLE_GROUPS } from '@/db/types'
 import { formatMuscleLabel, formatSubgroupLabel, MUSCLE_SUBGROUPS } from './muscles'
 import type { GroupFilter } from './use-group-filter'
+import { t } from '@/i18n/translate'
 
 const CHIP_BASE = 'min-h-11 shrink-0 rounded-full border px-4 text-sm font-medium'
 const CHIP_ACTIVE = 'border-primary bg-primary text-primary-foreground'
@@ -33,10 +34,10 @@ function SubgroupChips({ filter }: { filter: GroupFilter }) {
   const subgroups = filter.group ? MUSCLE_SUBGROUPS[filter.group] : undefined
   if (!filter.group || !subgroups) return null
   return (
-    <div role="group" aria-label={`${formatMuscleLabel(filter.group)} muscles`} className="scrollbar-none flex gap-2 overflow-x-auto pb-1">
+    <div role="group" aria-label={t('exercises.chips.groupMuscles', { group: formatMuscleLabel(filter.group) })} className="scrollbar-none flex gap-2 overflow-x-auto pb-1">
       <GroupChip
         isSubgroup
-        label={`All ${formatMuscleLabel(filter.group).toLowerCase()}`}
+        label={t('exercises.chips.allInGroup', { group: formatMuscleLabel(filter.group).toLowerCase() })}
         isSelected={filter.muscle === undefined}
         onSelect={() => filter.selectMuscle(undefined)}
       />
@@ -58,7 +59,7 @@ export default function GroupChips({ filter }: { filter: GroupFilter }) {
   return (
     <div className="flex flex-col gap-1">
       <div className="scrollbar-none flex gap-2 overflow-x-auto pb-1">
-        <GroupChip label="All" isSelected={selected === undefined} onSelect={() => onSelect(undefined)} />
+        <GroupChip label={t('exercises.chips.all')} isSelected={selected === undefined} onSelect={() => onSelect(undefined)} />
         {MUSCLE_GROUPS.map((muscleGroup) => (
           <GroupChip
             key={muscleGroup}

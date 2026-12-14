@@ -1,4 +1,6 @@
 import { getLocale } from '@/i18n/locale-store'
+import type { Messages } from '@/i18n/messages/en'
+import { t } from '@/i18n/translate'
 import type { Locale } from '@/i18n/locales'
 import { ARTICLES as EN_ARTICLES } from './articles/en'
 import { ARTICLES as NB_ARTICLES } from './articles/nb'
@@ -11,13 +13,11 @@ export interface HelpSource {
 
 export type ArticleCategory = 'technique' | 'training' | 'mindset' | 'health' | 'support'
 
-export const ARTICLE_CATEGORIES: { id: ArticleCategory; title: string }[] = [
-  { id: 'technique', title: 'Technique' },
-  { id: 'training', title: 'Plan your training' },
-  { id: 'mindset', title: 'Mindset' },
-  { id: 'health', title: 'Health' },
-  { id: 'support', title: 'Support' },
-]
+export const ARTICLE_CATEGORIES: readonly ArticleCategory[] = ['technique', 'training', 'mindset', 'health', 'support']
+
+export function categoryTitle(category: ArticleCategory): string {
+  return t(`help.categories.${category}`)
+}
 
 export interface HelpArticle {
   slug: string
@@ -36,18 +36,24 @@ export interface Helpline {
   url: string
 }
 
-export const NORWAY_HELPLINES: Helpline[] = [
-  { name: 'Emergency (ambulance)', phone: '113', detail: 'If someone is in immediate danger.', url: 'https://www.helsenorge.no/en/' },
-  { name: 'Legevakt (out-of-hours doctor)', phone: '116 117', detail: 'Urgent help when your GP is closed.', url: 'https://www.helsenorge.no/en/' },
-  { name: 'Mental Helse Hjelpetelefonen', phone: '116 123', detail: 'Free, anonymous, open 24/7.', url: 'https://mentalhelse.no' },
-  { name: 'Kirkens SOS', phone: '22 40 00 40', detail: 'Crisis line, open 24/7. Chat also available.', url: 'https://www.kirkens-sos.no' },
-  { name: 'ROS — eating disorders', detail: 'Advice and support about eating disorders.', url: 'https://www.nettros.no' },
-]
+type HelplineKey = Exclude<keyof Messages['help']['helplines'], 'title' | 'urgent' | 'norway' | 'otherCountries' | 'call' | 'website' | 'websiteLabel'>
 
-export const INTERNATIONAL_HELPLINE: Helpline = {
-  name: 'Find A Helpline',
-  detail: 'Free directory of crisis lines in over 130 countries.',
-  url: 'https://findahelpline.com',
+function helpline(key: HelplineKey, url: string, phone?: string): Helpline {
+  return { name: t(`help.helplines.${key}.name`), detail: t(`help.helplines.${key}.detail`), url, phone }
+}
+
+export function norwayHelplines(): Helpline[] {
+  return [
+    helpline('emergency', 'https://www.helsenorge.no/en/', '113'),
+    helpline('legevakt', 'https://www.helsenorge.no/en/', '116 117'),
+    helpline('mentalHelse', 'https://mentalhelse.no', '116 123'),
+    helpline('kirkensSos', 'https://www.kirkens-sos.no', '22 40 00 40'),
+    helpline('ros', 'https://www.nettros.no'),
+  ]
+}
+
+export function internationalHelpline(): Helpline {
+  return helpline('findAHelpline', 'https://findahelpline.com')
 }
 
 const ARTICLES_BY_LOCALE: Readonly<Record<Locale, HelpArticle[]>> = { en: EN_ARTICLES, nb: NB_ARTICLES, pl: PL_ARTICLES }

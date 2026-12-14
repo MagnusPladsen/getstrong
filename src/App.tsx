@@ -9,6 +9,7 @@ import { useSync } from '@/sync/use-sync'
 import RestTimerProvider from '@/rest-timer/RestTimerProvider'
 import HomePage from '@/home/HomePage'
 import { NotFoundMessage } from '@/components/NotFoundMessage'
+import { t } from '@/i18n/translate'
 
 const ExerciseDetailPage = lazy(() => import('@/exercises/ExerciseDetailPage'))
 const ExerciseListPage = lazy(() => import('@/exercises/ExerciseListPage'))
@@ -59,7 +60,7 @@ export default function App() {
               <Route path="/history" element={<HistoryPage />} />
               <Route path="/history/:sessionId" element={<SessionDetailPage />} />
               <Route path="/done/:sessionId" element={<FinishPage />} />
-              <Route path="*" element={<NotFoundMessage title="Page not found" backTo="/" backLabel="Go to Home" />} />
+              <Route path="*" element={<NotFoundMessage title={t('app.notFound.title')} backTo="/" backLabel={t('app.notFound.backHome')} />} />
               <Route path="/exercises" element={<ExerciseListPage />} />
               <Route path="/exercises/new" element={<NewExercisePage />} />
               <Route path="/exercises/:exerciseId" element={<ExerciseDetailPage />} />

@@ -1,3 +1,5 @@
+import type { Messages } from '@/i18n/messages/en'
+import { messages } from '@/i18n/translate'
 import type { Muscle, MuscleGroup } from '@/db/types'
 
 export const MUSCLE_TO_DIAGRAM: Record<Muscle, string[]> = {
@@ -35,14 +37,10 @@ export const MUSCLE_SUBGROUPS: Partial<Record<MuscleGroup, Muscle[]>> = {
   legs: ['quadriceps', 'hamstrings', 'glutes', 'calves'],
 }
 
-const SUBGROUP_LABELS: Partial<Record<Muscle, string>> = {
-  lats: 'Lats',
-  middle_back: 'Upper back',
-  quadriceps: 'Quads',
-}
-
+/** Subgroup chips use shorter names for a few muscles, e.g. "Quads". */
 export function formatSubgroupLabel(muscle: Muscle): string {
-  return SUBGROUP_LABELS[muscle] ?? formatMuscleLabel(muscle)
+  const subgroups: Partial<Record<Muscle, string>> = messages().exercises.subgroups
+  return subgroups[muscle] ?? formatMuscleLabel(muscle)
 }
 
 function capitalize(text: string): string {
@@ -50,10 +48,27 @@ function capitalize(text: string): string {
 }
 
 export function formatMuscleLabel(value: Muscle | MuscleGroup): string {
-  return capitalize(value.replace('_', ' '))
+  const { muscles, groups } = messages().exercises
+  const labels: Partial<Record<Muscle | MuscleGroup, string>> = { ...muscles, ...groups }
+  return labels[value] ?? capitalize(value.replace('_', ' '))
 }
 
-/** Capitalises stored equipment ("body only" → "Body only") for display. */
+type EquipmentKey = keyof Messages['exercises']['equipmentNames']
+
+/** Equipment values stored on built-in exercises, mapped to their message keys. */
+const EQUIPMENT_KEYS: Readonly<Record<string, EquipmentKey>> = {
+  barbell: 'barbell',
+  'body only': 'bodyweight',
+  cable: 'cable',
+  dumbbell: 'dumbbell',
+  'e-z curl bar': 'ezBar',
+  kettlebells: 'kettlebell',
+  machine: 'machine',
+  other: 'otherEquipment',
+}
+
+/** Names for the built-in equipment in the active language; custom equipment is shown as typed, capitalised. */
 export function formatEquipmentLabel(equipment: string): string {
-  return capitalize(equipment)
+  const key = Object.hasOwn(EQUIPMENT_KEYS, equipment) ? EQUIPMENT_KEYS[equipment] : undefined
+  return key ? messages().exercises.equipmentNames[key] : capitalize(equipment)
 }

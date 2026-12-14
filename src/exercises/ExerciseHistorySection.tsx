@@ -8,6 +8,7 @@ import { formatSessionDay } from '@/history/format-session'
 import { listExerciseSessions } from '@/progress/progress-data'
 import { formatPrevious } from '@/session/prefill'
 import { getSetting } from '@/settings/settings-repo'
+import { t } from '@/i18n/translate'
 
 const INITIAL_SESSIONS = 5
 const WEIGHTED_SET_TYPES = new Set(['weight_reps', 'bodyweight_reps', 'weight_distance'])
@@ -28,11 +29,11 @@ export function ExerciseHistorySection({ exercise }: { exercise: Exercise }) {
   return (
     <section id="exercise-history" aria-labelledby="exercise-history-heading" className="flex scroll-mt-4 flex-col gap-3">
       <div className="flex items-baseline justify-between">
-        <h2 id="exercise-history-heading" className="text-lg font-semibold">History</h2>
-        {data.sessions.length > 0 && WEIGHTED_SET_TYPES.has(exercise.setType) && <p className="text-sm text-muted-foreground">Weights in {data.unit}</p>}
+        <h2 id="exercise-history-heading" className="text-lg font-semibold">{t('exercises.detail.history')}</h2>
+        {data.sessions.length > 0 && WEIGHTED_SET_TYPES.has(exercise.setType) && <p className="text-sm text-muted-foreground">{t('exercises.history.weightsIn', { unit: data.unit })}</p>}
       </div>
       {data.sessions.length === 0 && (
-        <p className="text-sm text-muted-foreground">No workouts with this exercise yet.</p>
+        <p className="text-sm text-muted-foreground">{t('exercises.history.empty')}</p>
       )}
       <ul className="flex flex-col gap-2">
         {visible.map((session) => (
@@ -63,7 +64,7 @@ export function ExerciseHistorySection({ exercise }: { exercise: Exercise }) {
           onClick={() => setIsShowingAll(true)}
           className="min-h-11 self-start text-sm font-medium text-primary underline"
         >
-          Show {hiddenCount} older {hiddenCount === 1 ? 'workout' : 'workouts'}
+          {t('exercises.history.showOlder', { count: hiddenCount })}
         </button>
       )}
     </section>

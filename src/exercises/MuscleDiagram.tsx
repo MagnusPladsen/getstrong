@@ -1,6 +1,7 @@
 import type { Muscle } from '@/db/types'
 import { BodyFigure } from './BodyFigure'
 import { DIAGRAM_COLORS, formatMuscleLabel, MUSCLE_TO_DIAGRAM } from './muscles'
+import { t } from '@/i18n/translate'
 
 interface MuscleDiagramProps {
   primary: Muscle[]
@@ -16,7 +17,7 @@ function buildColorBySlug(primary: Muscle[], secondary: Muscle[]): Map<string, s
 
 function buildLabel(primary: Muscle[], secondary: Muscle[]): string {
   const names = [...primary, ...secondary].map((muscle) => formatMuscleLabel(muscle).toLowerCase())
-  return names.length > 0 ? `Worked muscles: ${names.join(', ')}` : 'No muscles highlighted'
+  return names.length > 0 ? t('exercises.diagram.worked', { muscles: names.join(', ') }) : t('exercises.diagram.none')
 }
 
 function LegendItem({ color, label }: { color: string; label: string }) {
@@ -37,8 +38,8 @@ export function MuscleDiagram({ primary, secondary }: MuscleDiagramProps) {
         <BodyFigure side="back" colorBySlug={colorBySlug} />
       </div>
       <ul aria-hidden="true" className="flex gap-4 text-xs text-muted-foreground">
-        <LegendItem color={DIAGRAM_COLORS.full} label="Primary" />
-        {secondary.length > 0 && <LegendItem color={DIAGRAM_COLORS.medium} label="Secondary" />}
+        <LegendItem color={DIAGRAM_COLORS.full} label={t('exercises.diagram.primary')} />
+        {secondary.length > 0 && <LegendItem color={DIAGRAM_COLORS.medium} label={t('exercises.diagram.secondary')} />}
       </ul>
     </div>
   )

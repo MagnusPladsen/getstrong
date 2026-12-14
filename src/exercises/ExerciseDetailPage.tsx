@@ -19,6 +19,7 @@ import { ExerciseAdviceList } from './ExerciseAdviceList'
 import { BackButton } from '@/components/BackButton'
 import { NotFoundMessage } from '@/components/NotFoundMessage'
 import { ArticleTeaser } from '@/help/ArticleTeaser'
+import { t } from '@/i18n/translate'
 
 function MuscleChips({ title, muscles }: { title: string; muscles: Muscle[] }) {
   if (muscles.length === 0) return null
@@ -44,16 +45,16 @@ function scrollToSection(sectionId: string) {
 
 function JumpLinks({ hasInstructions }: { hasInstructions: boolean }) {
   return (
-    <nav aria-label="Jump to" className="flex flex-wrap gap-2 lg:col-span-2">
+    <nav aria-label={t('exercises.detail.jumpTo')} className="flex flex-wrap gap-2 lg:col-span-2">
       {hasInstructions && (
         <button type="button" onClick={() => scrollToSection('exercise-how-to')} className={JUMP_LINK_CLASS}>
           <BookOpen aria-hidden="true" className="size-4" />
-          How to
+          {t('exercises.detail.howTo')}
         </button>
       )}
       <button type="button" onClick={() => scrollToSection('exercise-history')} className={JUMP_LINK_CLASS}>
         <History aria-hidden="true" className="size-4" />
-        History
+        {t('exercises.detail.history')}
       </button>
     </nav>
   )
@@ -67,7 +68,7 @@ export default function ExerciseDetailPage() {
   )
 
   if (exercise === undefined) return null
-  if (exercise === null) return <NotFoundMessage title="Exercise not found" backTo="/exercises" backLabel="Back to exercises" />
+  if (exercise === null) return <NotFoundMessage title={t('exercises.notFound')} backTo="/exercises" backLabel={t('exercises.backToList')} />
   const hasFigure = !exercise.isCustom && hasExerciseFigure(exercise.id)
   const advice = exercise.isCustom ? undefined : getExerciseAdvice(exercise.id)
   const hasHowTo = hasFigure || advice !== undefined || exercise.instructions.length > 0
@@ -75,7 +76,7 @@ export default function ExerciseDetailPage() {
   return (
     <main className="mx-auto flex max-w-xl flex-col gap-4 p-4 lg:grid lg:max-w-5xl lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-start lg:gap-x-10">
       <div className="lg:col-span-2">
-        <BackButton fallback="/exercises" label="Exercises" />
+        <BackButton fallback="/exercises" label={t('exercises.title')} />
       </div>
       <header className="flex items-center gap-3 lg:col-span-2">
         <ExerciseThumb exerciseId={exercise.id} name={exercise.name} muscles={exercise.primaryMuscles} className="size-16 rounded-xl" />
@@ -88,21 +89,21 @@ export default function ExerciseDetailPage() {
             to={`/exercises/${exercise.id}/edit`}
             className="flex min-h-11 items-center rounded-lg border border-border px-4"
           >
-            Edit
+            {t('exercises.detail.edit')}
           </Link>
         )}
       </header>
       <JumpLinks hasInstructions={hasHowTo} />
       <div className="flex flex-col gap-4 lg:sticky lg:top-6">
         <MuscleDiagram primary={exercise.primaryMuscles} secondary={exercise.secondaryMuscles} />
-        <MuscleChips title="Primary muscles" muscles={exercise.primaryMuscles} />
-        <MuscleChips title="Secondary muscles" muscles={exercise.secondaryMuscles} />
+        <MuscleChips title={t('exercises.detail.primaryMuscles')} muscles={exercise.primaryMuscles} />
+        <MuscleChips title={t('exercises.detail.secondaryMuscles')} muscles={exercise.secondaryMuscles} />
       </div>
       <div className="flex flex-col gap-4">
         <StickyNoteEditor key={exercise.id} exerciseId={exercise.id} />
         {hasHowTo && (
-          <section id="exercise-how-to" aria-label="How to" className="flex scroll-mt-4 flex-col gap-2">
-            <h2 className="text-lg font-semibold">How to</h2>
+          <section id="exercise-how-to" aria-label={t('exercises.detail.howTo')} className="flex scroll-mt-4 flex-col gap-2">
+            <h2 className="text-lg font-semibold">{t('exercises.detail.howTo')}</h2>
             {hasFigure && <ExerciseFigure exerciseId={exercise.id} name={exercise.name} />}
             {advice && <ExerciseAdviceList advice={advice} />}
             <ol className="flex list-decimal flex-col gap-2 pl-5">

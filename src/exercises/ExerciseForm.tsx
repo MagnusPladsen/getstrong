@@ -2,14 +2,7 @@ import { useState, type FormEvent } from 'react'
 import { MUSCLE_GROUPS, MUSCLES, SET_TYPES, type Muscle, type MuscleGroup, type SetType } from '@/db/types'
 import type { CustomExerciseInput } from './exercise-repo'
 import { formatMuscleLabel } from './muscles'
-
-const SET_TYPE_LABELS: Record<SetType, string> = {
-  weight_reps: 'Weight × reps',
-  bodyweight_reps: 'Bodyweight reps',
-  time: 'Time',
-  distance_time: 'Distance + time',
-  weight_distance: 'Weight + distance',
-}
+import { t } from '@/i18n/translate'
 
 const DEFAULT_EQUIPMENT = 'other'
 
@@ -85,18 +78,18 @@ export default function ExerciseForm({ initialValue, submitLabel, isSetTypeLocke
         setType,
       })
     } catch (error) {
-      setErrorMessage(error instanceof Error ? error.message : 'Something went wrong')
+      setErrorMessage(error instanceof Error ? error.message : t('exercises.form.genericError'))
     }
   }
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-4">
       <label className="flex flex-col gap-1">
-        Name
+        {t('exercises.form.name')}
         <input value={name} onChange={(event) => setName(event.target.value)} className={FIELD_CLASS} />
       </label>
       <label className="flex flex-col gap-1">
-        Group
+        {t('exercises.form.group')}
         <select
           value={group}
           onChange={(event) => setGroup(event.target.value as MuscleGroup)}
@@ -110,7 +103,7 @@ export default function ExerciseForm({ initialValue, submitLabel, isSetTypeLocke
         </select>
       </label>
       <label className="flex flex-col gap-1">
-        Equipment
+        {t('exercises.form.equipment')}
         <input
           value={equipment}
           onChange={(event) => setEquipment(event.target.value)}
@@ -118,7 +111,7 @@ export default function ExerciseForm({ initialValue, submitLabel, isSetTypeLocke
         />
       </label>
       <label className="flex flex-col gap-1">
-        Set type
+        {t('exercises.form.setType')}
         <select
           value={setType}
           disabled={isSetTypeLocked}
@@ -128,18 +121,18 @@ export default function ExerciseForm({ initialValue, submitLabel, isSetTypeLocke
         >
           {SET_TYPES.map((value) => (
             <option key={value} value={value}>
-              {SET_TYPE_LABELS[value]}
+              {t(`exercises.setTypes.${value}`)}
             </option>
           ))}
         </select>
         {isSetTypeLocked && (
           <span id="set-type-locked" className="text-sm text-muted-foreground">
-            Locked because this exercise has logged sets. Create a new exercise to track it differently.
+            {t('exercises.form.setTypeLocked')}
           </span>
         )}
       </label>
-      <MuscleChips title="Primary muscles" selected={primaryMuscles} onToggle={togglePrimary} />
-      <MuscleChips title="Secondary muscles" selected={secondaryMuscles} onToggle={toggleSecondary} />
+      <MuscleChips title={t('exercises.detail.primaryMuscles')} selected={primaryMuscles} onToggle={togglePrimary} />
+      <MuscleChips title={t('exercises.detail.secondaryMuscles')} selected={secondaryMuscles} onToggle={toggleSecondary} />
       {errorMessage && <p role="alert">{errorMessage}</p>}
       <button type="submit" className="min-h-11 rounded-lg bg-primary px-4 text-primary-foreground">
         {submitLabel}

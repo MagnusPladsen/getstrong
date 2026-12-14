@@ -16,7 +16,7 @@ test('alerts once for a burst and logs every error', () => {
   time += 500
   report(rejection(new Error('second')))
   expect(window.alert).toHaveBeenCalledTimes(1)
-  expect(window.alert).toHaveBeenCalledWith('Something went wrong and your last change may not be saved. Please try again.')
+  expect(window.alert).toHaveBeenCalledWith('Something went wrong, so your last change may not be saved. Try again.')
   expect(console.error).toHaveBeenCalledTimes(2)
 })
 

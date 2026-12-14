@@ -1,4 +1,5 @@
 import { Component, type ErrorInfo, type ReactNode } from 'react'
+import { t } from '@/i18n/translate'
 
 interface PageErrorBoundaryProps {
   /** Clears the error when it changes, e.g. the current path, so moving to another page tries again. */
@@ -31,14 +32,14 @@ export class PageErrorBoundary extends Component<PageErrorBoundaryProps, PageErr
     if (!this.state.hasError) return this.props.children
     return (
       <main className="mx-auto flex max-w-xl flex-col gap-3 p-4">
-        <h1 className="text-2xl font-bold">This page didn’t load</h1>
-        <p className="text-muted-foreground">Your workouts are safe on this device. Reload to get the latest version of the app.</p>
+        <h1 className="text-2xl font-bold">{t('common.pageError.title')}</h1>
+        <p className="text-muted-foreground">{t('common.pageError.message')}</p>
         <button
           type="button"
           onClick={() => window.location.reload()}
           className="flex min-h-11 items-center justify-center rounded-full bg-primary px-5 font-medium text-primary-foreground"
         >
-          Reload
+          {t('common.reload')}
         </button>
       </main>
     )
