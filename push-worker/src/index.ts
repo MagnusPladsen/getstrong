@@ -1,5 +1,6 @@
 import { DurableObject } from 'cloudflare:workers'
 import { encryptPushPayload } from './encrypt'
+import { localizeMessage } from './messages'
 import { readLimitedJson } from './read-limited-json'
 import { isSameSecret, parseCancelRequest, parseScheduleRequest, parseSocialRequest, type SocialSubscription } from './validation'
 import { sendEmptyPush, sendEncryptedPush, type VapidKeys } from './vapid'
@@ -86,9 +87,11 @@ async function handleSocial(request: Request, env: Env): Promise<Response> {
   if (!isSameSecret(presented, env.SOCIAL_PUSH_SECRET ?? '')) return new Response('Forbidden', { status: 403 })
   const parsed = parseSocialRequest(await readLimitedJson(request, MAX_SOCIAL_BODY_BYTES))
   if (!parsed.ok) return new Response(parsed.error, { status: 400 })
-  const payload = JSON.stringify(parsed.value.message)
+  const { message } = parsed.value
   const nowSec = Math.floor(Date.now() / 1000)
-  const results = await Promise.all(parsed.value.subscriptions.map((subscription) => pushToDevice(subscription, payload, env, nowSec)))
+  const results = await Promise.all(
+    parsed.value.subscriptions.map((subscription) => pushToDevice(subscription, JSON.stringify(localizeMessage(message, subscription.locale)), env, nowSec)),
+  )
   const gone = [...parsed.value.invalidEndpoints, ...results.filter((endpoint) => endpoint !== undefined)]
   return Response.json({ gone })
 }

@@ -45,15 +45,29 @@ describe('parseSocialRequest', () => {
   const subscription = { endpoint: 'https://web.push.apple.com/abc', p256dh: 'B'.repeat(87), auth: 'a'.repeat(22) }
   const message = { title: 'High-five', body: '@anna high-fived your workout', url: '/notifications', tag: 'high-five' }
 
+  const englishDevice = { ...subscription, locale: 'en' }
+
   it('should accept a friend notification for known push services', () => {
-    expect(parseSocialRequest({ subscriptions: [subscription], message })).toEqual({ ok: true, value: { subscriptions: [subscription], invalidEndpoints: [], message } })
+    expect(parseSocialRequest({ subscriptions: [subscription], message })).toEqual({ ok: true, value: { subscriptions: [englishDevice], invalidEndpoints: [], message } })
+  })
+
+  it('should keep each device language and fall back to English for unknown ones', () => {
+    const parsed = parseSocialRequest({ subscriptions: [{ ...subscription, locale: 'nb' }, { ...subscription, locale: 'de' }], message })
+    expect(parsed.ok && parsed.value.subscriptions.map((device) => device.locale)).toEqual(['nb', 'en'])
+  })
+
+  it('should read the event behind the message and drop a malformed username', () => {
+    const highFive = parseSocialRequest({ subscriptions: [subscription], message: { ...message, kind: 'high-five', username: 'anna_b', target: 'level' } })
+    expect(highFive.ok && highFive.value.message.event).toEqual({ kind: 'high-five', username: 'anna_b', target: 'level' })
+    const odd = parseSocialRequest({ subscriptions: [subscription], message: { ...message, kind: 'high-five', username: '<b>x</b>' } })
+    expect(odd.ok && odd.value.message.event).toBeUndefined()
   })
 
   it('should skip endpoints outside the push services and report them, still reaching the other devices', () => {
     const outside = { ...subscription, endpoint: 'https://evil.example/x' }
     expect(parseSocialRequest({ subscriptions: [outside, subscription], message })).toEqual({
       ok: true,
-      value: { subscriptions: [subscription], invalidEndpoints: ['https://evil.example/x'], message },
+      value: { subscriptions: [englishDevice], invalidEndpoints: ['https://evil.example/x'], message },
     })
   })
 

@@ -44,10 +44,26 @@ const MAX_SUBSCRIPTIONS = 10
 const KEY_PATTERN = /^[A-Za-z0-9_-]{16,120}$/
 const TEXT_LIMITS = { title: 80, body: 160, url: 100, tag: 64 } as const
 
+export const PUSH_LOCALES = ['en', 'nb', 'pl'] as const
+export type PushLocale = (typeof PUSH_LOCALES)[number]
+
 export interface SocialSubscription {
   endpoint: string
   p256dh: string
   auth: string
+  /** The app language on that device; older rows without one get English. */
+  locale: PushLocale
+}
+
+export const SOCIAL_KINDS = ['high-five', 'friend-request', 'friend-accepted'] as const
+export const HIGH_FIVE_TARGETS = ['workout', 'level', 'achievement', 'record'] as const
+const USERNAME_PATTERN = /^[a-z0-9_]{3,20}$/
+
+/** What happened, so the text can be written in each device's language. */
+export interface SocialEvent {
+  kind: (typeof SOCIAL_KINDS)[number]
+  username: string
+  target?: (typeof HIGH_FIVE_TARGETS)[number]
 }
 
 export interface SocialMessage {
@@ -56,13 +72,24 @@ export interface SocialMessage {
   /** An in-app path such as `/notifications`. */
   url: string
   tag: string
+  event?: SocialEvent
+}
+
+function isOneOf<T extends string>(list: readonly T[], value: unknown): value is T {
+  return typeof value === 'string' && (list as readonly string[]).includes(value)
+}
+
+function parseEvent(value: Record<string, unknown>): SocialEvent | undefined {
+  if (!isOneOf(SOCIAL_KINDS, value.kind) || typeof value.username !== 'string' || !USERNAME_PATTERN.test(value.username)) return undefined
+  if (value.kind !== 'high-five') return { kind: value.kind, username: value.username }
+  return { kind: value.kind, username: value.username, target: isOneOf(HIGH_FIVE_TARGETS, value.target) ? value.target : 'record' }
 }
 
 function parseSubscription(value: unknown): SocialSubscription | undefined {
   if (!isRecord(value) || !isPushServiceEndpoint(value.endpoint)) return undefined
   if (typeof value.p256dh !== 'string' || !KEY_PATTERN.test(value.p256dh)) return undefined
   if (typeof value.auth !== 'string' || !KEY_PATTERN.test(value.auth)) return undefined
-  return { endpoint: value.endpoint, p256dh: value.p256dh, auth: value.auth }
+  return { endpoint: value.endpoint, p256dh: value.p256dh, auth: value.auth, locale: isOneOf(PUSH_LOCALES, value.locale) ? value.locale : 'en' }
 }
 
 function parseMessage(value: unknown): SocialMessage | undefined {
@@ -70,7 +97,9 @@ function parseMessage(value: unknown): SocialMessage | undefined {
   const fields = Object.keys(TEXT_LIMITS) as (keyof typeof TEXT_LIMITS)[]
   const isValidText = fields.every((field) => typeof value[field] === 'string' && value[field].length > 0 && value[field].length <= TEXT_LIMITS[field])
   if (!isValidText || !(value.url as string).startsWith('/') || (value.url as string).startsWith('//')) return undefined
-  return { title: value.title as string, body: value.body as string, url: value.url as string, tag: value.tag as string }
+  const message: SocialMessage = { title: value.title as string, body: value.body as string, url: value.url as string, tag: value.tag as string }
+  const event = parseEvent(value)
+  return event ? { ...message, event } : message
 }
 
 export interface SocialRequest {

@@ -1,10 +1,32 @@
-const REST_NOTIFICATION = {
-  title: 'Rest over',
-  options: { body: 'Time for your next set.', tag: 'rest-timer', renotify: true, vibrate: [200, 100, 200], data: { url: '/workout' } },
+const REST_TEXT = {
+  en: { title: 'Rest over', body: 'Time for your next set.' },
+  nb: { title: 'Pausen er over', body: 'Tid for neste sett.' },
+  pl: { title: 'Koniec przerwy', body: 'Czas na kolejną serię.' },
+}
+const LOCALE_CACHE = 'gs-preferences'
+const LOCALE_PATH = '/__gs-locale'
+
+/** The app stores its language here, since a service worker cannot read localStorage. */
+async function readLocale() {
+  try {
+    const response = await (await caches.open(LOCALE_CACHE)).match(LOCALE_PATH)
+    const locale = response ? await response.text() : 'en'
+    return locale in REST_TEXT ? locale : 'en'
+  } catch {
+    return 'en'
+  }
 }
 
-/** Friend notifications carry encrypted JSON; an empty push is the rest timer. */
-function readNotification(event) {
+async function restNotification() {
+  const text = REST_TEXT[await readLocale()]
+  return {
+    title: text.title,
+    options: { body: text.body, tag: 'rest-timer', renotify: true, vibrate: [200, 100, 200], data: { url: '/workout' } },
+  }
+}
+
+/** Friend notifications carry encrypted JSON (already in the device language); an empty push is the rest timer. */
+async function readNotification(event) {
   try {
     const message = event.data ? event.data.json() : null
     if (message && typeof message.title === 'string' && typeof message.url === 'string' && message.url.startsWith('/')) {
@@ -13,12 +35,15 @@ function readNotification(event) {
   } catch {
     // Not JSON: fall back to the rest alert.
   }
-  return REST_NOTIFICATION
+  return restNotification()
 }
 
 self.addEventListener('push', (event) => {
-  const { title, options } = readNotification(event)
-  event.waitUntil(self.registration.showNotification(title, { icon: '/pwa-192x192.png', badge: '/pwa-64x64.png', ...options }))
+  event.waitUntil(
+    readNotification(event).then(({ title, options }) =>
+      self.registration.showNotification(title, { icon: '/pwa-192x192.png', badge: '/pwa-64x64.png', ...options }),
+    ),
+  )
 })
 
 self.addEventListener('notificationclick', (event) => {
