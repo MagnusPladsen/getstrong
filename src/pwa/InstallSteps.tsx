@@ -1,9 +1,11 @@
+import { t } from '@/i18n/translate'
+
 export function IosInstallSteps() {
   return (
     <ol className="list-decimal space-y-1 pl-5 text-sm">
-      <li>Open this page in Safari.</li>
-      <li>Tap the Share button.</li>
-      <li>Choose “Add to Home Screen”, then tap Add.</li>
+      <li>{t('pwa.iosSteps.safari')}</li>
+      <li>{t('pwa.iosSteps.share')}</li>
+      <li>{t('pwa.iosSteps.add')}</li>
     </ol>
   )
 }
@@ -11,9 +13,9 @@ export function IosInstallSteps() {
 export function AndroidInstallSteps() {
   return (
     <ol className="list-decimal space-y-1 pl-5 text-sm">
-      <li>Open this page in Chrome.</li>
-      <li>Tap the ⋮ menu.</li>
-      <li>Choose “Install app” or “Add to Home screen”.</li>
+      <li>{t('pwa.androidSteps.chrome')}</li>
+      <li>{t('pwa.androidSteps.menu')}</li>
+      <li>{t('pwa.androidSteps.install')}</li>
     </ol>
   )
 }

@@ -1,4 +1,5 @@
 import { getSupabase } from '@/sync/supabase-client'
+import { t } from '@/i18n/translate'
 
 export type FeedbackKind = 'bug' | 'feature' | 'other'
 
@@ -11,17 +12,15 @@ export interface FeedbackInput {
 
 export type SendOutcome = { status: 'sent' } | { status: 'failed'; message: string }
 
-const OFFLINE_MESSAGE = 'You’re offline. Send it again when you’re connected.'
-
 /** Sends feedback to the send-feedback edge function, which saves it and emails the owner. */
 export async function sendFeedback(input: FeedbackInput): Promise<SendOutcome> {
   const supabase = await getSupabase()
-  if (!supabase) return { status: 'failed', message: 'Feedback isn’t available in this build.' }
-  if (typeof navigator !== 'undefined' && navigator.onLine === false) return { status: 'failed', message: OFFLINE_MESSAGE }
+  if (!supabase) return { status: 'failed', message: t('feedback.errors.unavailable') }
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) return { status: 'failed', message: t('feedback.errors.offline') }
   const { error } = await supabase.functions.invoke('send-feedback', { body: input })
   if (!error) return { status: 'sent' }
   const body = await readErrorBody(error)
-  return { status: 'failed', message: body ?? 'Couldn’t send. Try again later.' }
+  return { status: 'failed', message: body ?? t('feedback.errors.failed') }
 }
 
 async function readErrorBody(error: unknown): Promise<string | undefined> {

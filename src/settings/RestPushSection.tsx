@@ -2,8 +2,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { useState } from 'react'
 import { SwitchRow } from '@/components/SwitchRow'
 import { disableRestPush, enableRestPush, getRestPushSupport, isRestPushEnabled } from '@/rest-timer/rest-push'
-
-const EXPLANATION = 'Buzz when rest ends, even with the phone locked. Only the end time is sent, never your workouts.'
+import { t } from '@/i18n/translate'
 
 export default function RestPushSection() {
   const [support] = useState(getRestPushSupport)
@@ -11,27 +10,27 @@ export default function RestPushSection() {
   const isEnabled = useLiveQuery(isRestPushEnabled, [])
 
   if (support === 'needs-install') {
-    return <p className="text-sm text-muted-foreground">Install GetStrong to your Home Screen first (see Install app above), then turn this on.</p>
+    return <p className="text-sm text-muted-foreground">{t('settings.notifications.needsInstall')}</p>
   }
   if (support === 'unsupported') {
-    return <p className="text-sm text-muted-foreground">This browser can’t show notifications from web apps.</p>
+    return <p className="text-sm text-muted-foreground">{t('settings.notifications.unsupported')}</p>
   }
 
   async function handleEnable() {
     setMessage(null)
     try {
       const isGranted = await enableRestPush()
-      if (!isGranted) setMessage('Notifications are blocked. Allow them for GetStrong in your phone’s settings.')
+      if (!isGranted) setMessage(t('settings.notifications.blocked'))
     } catch {
-      setMessage('Couldn’t turn on alerts — please try again.')
+      setMessage(t('settings.restPush.failed'))
     }
   }
 
   return (
     <>
       <SwitchRow
-        label="Lock-screen alerts"
-        description={EXPLANATION}
+        label={t('settings.restPush.label')}
+        description={t('settings.restPush.description')}
         isOn={isEnabled === true}
         onChange={(isOn) => void (isOn ? handleEnable() : disableRestPush())}
       />

@@ -9,11 +9,14 @@ import {
   type ImportOptions,
   type ImportPlan,
 } from '@/import/import-workouts'
-import { plural } from './import-result-lines'
+import { t, type TranslationKey } from '@/i18n/translate'
 
-const MATCH_LABELS = { sure: 'Matched', likely: 'Check this match', none: 'No match found' } as const
+const MATCH_LABELS: Record<'sure' | 'likely' | 'none', TranslationKey> = {
+  sure: 'settings.importReview.matchSure',
+  likely: 'settings.importReview.matchLikely',
+  none: 'settings.importReview.matchNone',
+}
 const NEEDS_CHECK_FIRST = { none: 0, likely: 1, sure: 2 } as const
-
 
 function DialogFrame({ title, children, footer }: { title: string; children: ReactNode; footer: ReactNode }) {
   return (
@@ -53,10 +56,10 @@ function ExerciseChoice({ summary, exercises, value, onChange }: { summary: Impo
         <span id={label} className="font-medium">
           {summary.name}
         </span>
-        <span className="shrink-0 text-xs text-muted-foreground">{plural(summary.workoutCount, 'workout')}</span>
+        <span className="shrink-0 text-xs text-muted-foreground">{t('settings.importReview.workoutCount', { count: summary.workoutCount })}</span>
       </div>
       <span className={summary.match.confidence === 'sure' ? 'text-xs text-primary' : 'text-xs text-muted-foreground'}>
-        {MATCH_LABELS[summary.match.confidence]}
+        {t(MATCH_LABELS[summary.match.confidence])}
       </span>
       <select
         aria-labelledby={label}
@@ -66,12 +69,12 @@ function ExerciseChoice({ summary, exercises, value, onChange }: { summary: Impo
       >
         {value === UNCHOSEN && (
           <option value={UNCHOSEN} disabled>
-            Choose a match or create new
+            {t('settings.importReview.chooseMatch')}
           </option>
         )}
-        <option value={NEW_EXERCISE}>{summary.earlierImportId ? `Keep as my exercise “${summary.name}”` : `New exercise “${summary.name}”`}</option>
+        <option value={NEW_EXERCISE}>{t(summary.earlierImportId ? 'settings.importReview.keepOwn' : 'settings.importReview.newExercise', { name: summary.name })}</option>
         {suggested.length > 0 && (
-          <optgroup label="Closest matches">
+          <optgroup label={t('settings.importReview.closest')}>
             {suggested.map((exercise) => (
               <option key={exercise.id} value={exercise.id}>
                 {exercise.name}
@@ -79,7 +82,7 @@ function ExerciseChoice({ summary, exercises, value, onChange }: { summary: Impo
             ))}
           </optgroup>
         )}
-        <optgroup label="All exercises">
+        <optgroup label={t('settings.importReview.all')}>
           {exercises.map((exercise) => (
             <option key={exercise.id} value={exercise.id}>
               {exercise.name}
@@ -131,11 +134,11 @@ export function ImportReview({ sourceLabel, workoutTotal, plan, onImport, onCanc
 
   return (
     <DialogFrame
-      title={`Import from ${sourceLabel}`}
+      title={t('settings.importReview.title', { app: sourceLabel })}
       footer={
         <>
           <button type="button" onClick={onCancel} className="min-h-11 flex-1 rounded-full border border-border font-medium">
-            Cancel
+            {t('settings.importReview.cancel')}
           </button>
           <button
             type="button"
@@ -143,28 +146,28 @@ export function ImportReview({ sourceLabel, workoutTotal, plan, onImport, onCanc
             onClick={() => onImport({ choices, isAddingWorkouts, isKeepingNotes, isRelinkingEarlierImports })}
             className="min-h-11 flex-1 rounded-full bg-primary font-semibold text-primary-foreground disabled:opacity-50"
           >
-            Import
+            {t('settings.importReview.import')}
           </button>
         </>
       }
     >
       <p className="text-sm text-muted-foreground">
-        {plural(workoutTotal, 'workout')} in this file: {plan.newWorkoutCount} new, {plan.existingWorkoutCount} already here.
+        {t('settings.importReview.fileSummary', { count: workoutTotal, new: plan.newWorkoutCount, existing: plan.existingWorkoutCount })}
       </p>
-      <section aria-label="What to import" className="flex flex-col">
-        <h3 className="font-semibold">What to import</h3>
-        <CheckRow label={`New workouts (${plan.newWorkoutCount})`} isChecked={isAddingWorkouts} isDisabled={plan.newWorkoutCount === 0} onChange={setIsAddingWorkouts} />
-        <CheckRow label="Workout and exercise notes" isChecked={isKeepingNotes} onChange={setIsKeepingNotes} />
+      <section aria-label={t('settings.importReview.whatToImport')} className="flex flex-col">
+        <h3 className="font-semibold">{t('settings.importReview.whatToImport')}</h3>
+        <CheckRow label={t('settings.importReview.newWorkouts', { count: plan.newWorkoutCount })} isChecked={isAddingWorkouts} isDisabled={plan.newWorkoutCount === 0} onChange={setIsAddingWorkouts} />
+        <CheckRow label={t('settings.importReview.notes')} isChecked={isKeepingNotes} onChange={setIsKeepingNotes} />
         {hasEarlierImports && (
-          <CheckRow label="Move earlier imported workouts onto the exercises picked below" isChecked={isRelinkingEarlierImports} onChange={setIsRelinkingEarlierImports} />
+          <CheckRow label={t('settings.importReview.relink')} isChecked={isRelinkingEarlierImports} onChange={setIsRelinkingEarlierImports} />
         )}
       </section>
-      <section aria-label="Exercises" className="flex flex-col gap-2">
-        <h3 className="font-semibold">Exercises</h3>
-        <p className="text-sm text-muted-foreground">Linking to a GetStrong exercise counts these workouts toward its progress and records.</p>
+      <section aria-label={t('settings.importReview.exercises')} className="flex flex-col gap-2">
+        <h3 className="font-semibold">{t('settings.importReview.exercises')}</h3>
+        <p className="text-sm text-muted-foreground">{t('settings.importReview.exercisesHint')}</p>
         {unchosenCount > 0 && (
           <p role="status" className="text-sm font-medium text-primary">
-            {unchosenCount} {unchosenCount === 1 ? 'exercise needs' : 'exercises need'} a match before importing.
+            {t('settings.importReview.needsMatch', { count: unchosenCount })}
           </p>
         )}
         <ul className="flex flex-col gap-2">
@@ -187,10 +190,10 @@ export function ImportReview({ sourceLabel, workoutTotal, plan, onImport, onCanc
 export function ImportOutcome({ lines, error, onClose }: { lines?: string[]; error?: string; onClose: () => void }) {
   return (
     <DialogFrame
-      title={error ? 'Import failed' : 'Import complete'}
+      title={error ? t('settings.importReview.failedTitle') : t('settings.importReview.doneTitle')}
       footer={
         <button type="button" onClick={onClose} className="min-h-11 flex-1 rounded-full bg-primary font-semibold text-primary-foreground">
-          Close
+          {t('settings.importReview.close')}
         </button>
       }
     >

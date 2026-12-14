@@ -35,34 +35,30 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
   )
 }
 
-const GROUPS = [
-  { id: 'account', title: 'Account' },
-  { id: 'workout', title: 'Workout' },
-  { id: 'appearance', title: 'Appearance' },
-  { id: 'data', title: 'Data' },
-  { id: 'help', title: 'Help' },
-] as const
+const GROUP_IDS = ['account', 'workout', 'appearance', 'data', 'help'] as const
+type GroupId = (typeof GROUP_IDS)[number]
 
 /** A card of related settings with an anchor the jump links at the top point to. */
-function SettingsGroup({ id, children }: { id: (typeof GROUPS)[number]['id']; children: ReactNode }) {
-  const title = GROUPS.find((group) => group.id === id)?.title
+function SettingsGroup({ id, children }: { id: GroupId; children: ReactNode }) {
   return (
     <div id={`settings-${id}`} className="flex scroll-mt-4 flex-col gap-6 rounded-2xl bg-card p-4">
-      <h2 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{title}</h2>
+      <h2 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{t(`settings.groups.${id}`)}</h2>
       {children}
     </div>
   )
 }
 
-const HELP_LINKS = [
-  { to: '/help', label: 'Help', description: 'How GetStrong works', Icon: CircleHelp },
-  { to: '/feedback', label: 'Send feedback', description: 'Report a bug or ask for a feature', Icon: MessageSquarePlus },
-]
+function helpLinks() {
+  return [
+    { to: '/help', label: t('settings.helpLinks.help'), description: t('settings.helpLinks.helpDescription'), Icon: CircleHelp },
+    { to: '/feedback', label: t('settings.helpLinks.feedback'), description: t('settings.helpLinks.feedbackDescription'), Icon: MessageSquarePlus },
+  ]
+}
 
 function HelpLinks() {
   return (
     <ul className="-my-2 flex flex-col">
-      {HELP_LINKS.map(({ to, label, description, Icon }) => (
+      {helpLinks().map(({ to, label, description, Icon }) => (
         <li key={to}>
           <Link to={to} className="flex min-h-14 items-center gap-3 border-b border-border py-2 last:border-b-0">
             <Icon aria-hidden="true" className="size-5 shrink-0 text-primary" />
@@ -80,10 +76,10 @@ function HelpLinks() {
 
 function JumpLinks() {
   return (
-    <nav aria-label="Settings groups" className="flex gap-2 overflow-x-auto [scrollbar-width:none]">
-      {GROUPS.map((group) => (
-        <a key={group.id} href={`#settings-${group.id}`} className="flex min-h-11 shrink-0 items-center rounded-full border border-border px-4 text-sm font-medium">
-          {group.title}
+    <nav aria-label={t('settings.page.jumpLinks')} className="flex gap-2 overflow-x-auto [scrollbar-width:none]">
+      {GROUP_IDS.map((id) => (
+        <a key={id} href={`#settings-${id}`} className="flex min-h-11 shrink-0 items-center rounded-full border border-border px-4 text-sm font-medium">
+          {t(`settings.groups.${id}`)}
         </a>
       ))}
     </nav>
@@ -126,8 +122,8 @@ function UnitSelect({ unit }: { unit: WeightUnit }) {
   return (
     <label className="flex items-center justify-between gap-3">
       <span className="flex flex-col">
-        Weight unit
-        <span className="text-sm text-muted-foreground">Used for every weight in the app.</span>
+        {t('settings.unit.label')}
+        <span className="text-sm text-muted-foreground">{t('settings.unit.hint')}</span>
       </span>
       <select
         value={unit}
@@ -144,7 +140,7 @@ function UnitSelect({ unit }: { unit: WeightUnit }) {
 function RestDefaultSelect({ seconds }: { seconds: number }) {
   return (
     <label className="flex items-center justify-between gap-3">
-      Rest timer default
+      {t('settings.restDefault.label')}
       <select
         value={seconds}
         onChange={(event) => void setSetting(db, DEFAULT_REST_SETTING, Number(event.target.value))}
@@ -166,8 +162,8 @@ function WeeklyGoalSelect({ goal }: { goal: number }) {
   return (
     <label className="flex items-center justify-between gap-3">
       <span className="flex flex-col">
-        Weekly goal
-        <span className="text-sm text-muted-foreground">Workouts a week for your week streak and its bonus XP.</span>
+        {t('settings.weeklyGoal.label')}
+        <span className="text-sm text-muted-foreground">{t('settings.weeklyGoal.hint')}</span>
       </span>
       <select
         value={goal}
@@ -176,7 +172,7 @@ function WeeklyGoalSelect({ goal }: { goal: number }) {
       >
         {WEEKLY_GOAL_OPTIONS.map((option) => (
           <option key={option} value={option}>
-            {option} a week
+            {t('settings.weeklyGoal.option', { count: option })}
           </option>
         ))}
       </select>
@@ -198,53 +194,53 @@ export default function SettingsPage() {
 
   return (
     <main className="mx-auto flex max-w-xl flex-col gap-6 p-4 lg:max-w-2xl">
-      <BackButton fallback="/profile" label="Profile" />
-      <h1 className="text-2xl font-bold">Settings</h1>
+      <BackButton fallback="/profile" label={t('settings.page.back')} />
+      <h1 className="text-2xl font-bold">{t('settings.page.title')}</h1>
       <JumpLinks />
       <SettingsGroup id="account">
         <AccountSection />
         {isSignedIn && (
           <>
-            <Section title="Public profile">
+            <Section title={t('settings.sections.publicProfile')}>
               <PublicProfileSection />
             </Section>
-            <Section title="Friend notifications">
+            <Section title={t('settings.sections.friendNotifications')}>
               <FriendPushSection />
             </Section>
           </>
         )}
-        <Section title="Community">
+        <Section title={t('settings.sections.community')}>
           <SwitchRow
-            label="Share my training in community stats"
-            description="When you sync, the exercises and built-in templates you use add to the Popular lists for everyone. Only totals are shown, never who did what, and custom exercises are never shared."
+            label={t('settings.community.label')}
+            description={t('settings.community.description')}
             isOn={preferences.isSharingStats}
             onChange={(isOn) => void setSetting(db, SHARE_COMMUNITY_STATS_SETTING, isOn)}
           />
         </Section>
-        <Section title="Install app">
+        <Section title={t('settings.sections.installApp')}>
           <InstallAppSection actionButtonClass={actionButtonClass} />
         </Section>
       </SettingsGroup>
       <SettingsGroup id="workout">
-        <Section title="Units">
+        <Section title={t('settings.sections.units')}>
           <UnitSelect unit={preferences.unit} />
         </Section>
-        <Section title="Goals and reminders">
+        <Section title={t('settings.sections.goalsAndReminders')}>
           <WeeklyGoalSelect goal={preferences.weeklyGoal} />
           <SwitchRow
-            label="Track RPE"
-            description="RPE means how hard a set felt. Adds a column to rate each set: 10 = nothing left, 8 = two more reps left."
+            label={t('settings.rpe.label')}
+            description={t('settings.rpe.description')}
             isOn={preferences.showRpe}
             onChange={(isOn) => void setSetting(db, 'showRpe', isOn)}
           />
           <SwitchRow
-            label="Water reminders"
-            description={`A nudge to drink every ${WATER_INTERVAL_MIN} minutes of a workout. You can also mute it in a single workout.`}
+            label={t('settings.water.label')}
+            description={t('settings.water.description', { minutes: WATER_INTERVAL_MIN })}
             isOn={preferences.hasWaterReminders}
             onChange={(isOn) => void setSetting(db, WATER_REMINDER_SETTING, isOn)}
           />
         </Section>
-        <Section title="Rest timer">
+        <Section title={t('settings.sections.restTimer')}>
           <RestDefaultSelect seconds={preferences.restSeconds} />
           <RestPushSection />
         </Section>
@@ -253,13 +249,13 @@ export default function SettingsPage() {
         <Section title={t('settings.language.title')}>
           <LanguagePicker />
         </Section>
-        <Section title="Theme">
+        <Section title={t('settings.sections.theme')}>
           <ThemePicker />
         </Section>
       </SettingsGroup>
       <SettingsGroup id="data">
         <DataSection actionButtonClass={actionButtonClass} />
-        <Section title="Import from another app">
+        <Section title={t('settings.sections.importOtherApp')}>
           <ImportOtherAppSection actionButtonClass={actionButtonClass} />
         </Section>
       </SettingsGroup>
