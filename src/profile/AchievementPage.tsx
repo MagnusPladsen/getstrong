@@ -1,7 +1,8 @@
 import { Check } from 'lucide-react'
 import { Link, useParams } from 'react-router'
 import { NotFoundMessage } from '@/components/NotFoundMessage'
-import { TIER_INFO } from '@/xp/achievements'
+import { t } from '@/i18n/translate'
+import { seriesName, TIER_INFO } from '@/xp/achievements'
 import { useXpProfile } from '@/xp/load-xp'
 import { achievementLeft, formatEarnedDate } from './xp-format'
 import { AchievementBadge, DetailPage, TierChip } from './xp-parts'
@@ -11,12 +12,12 @@ export default function AchievementPage() {
   const profile = useXpProfile()
   if (!profile) return null
   const state = profile.achievements.find((candidate) => candidate.achievement.id === achievementId)
-  if (!state) return <NotFoundMessage title="Achievement not found" backTo="/profile/achievements" backLabel="All achievements" />
+  if (!state) return <NotFoundMessage title={t('profile.achievement.notFound')} backTo="/profile/achievements" backLabel={t('profile.achievement.allAchievements')} />
   const { achievement } = state
   const series = profile.achievements.filter((candidate) => candidate.achievement.series === achievement.series)
   const tier = TIER_INFO[achievement.tier]
   return (
-    <DetailPage title="Achievement" backLabel="Achievements" backTo="/profile/achievements">
+    <DetailPage title={t('profile.achievement.title')} backLabel={t('profile.achievement.back')} backTo="/profile/achievements">
       <section className="flex flex-col items-center gap-3 text-center">
         <AchievementBadge state={state} size="lg" />
         <TierChip state={state} />
@@ -29,19 +30,19 @@ export default function AchievementPage() {
             <span className="flex size-7 items-center justify-center rounded-full bg-primary text-primary-foreground">
               <Check aria-hidden="true" className="size-4" strokeWidth={3} />
             </span>
-            {state.earnedAt ? `Earned ${formatEarnedDate(state.earnedAt)}` : 'Earned'}
+            {state.earnedAt ? t('profile.achievement.earnedOn', { date: formatEarnedDate(state.earnedAt) }) : t('profile.achievement.earned')}
           </p>
         ) : (
           <div className="flex flex-col gap-2">
             <p className="flex justify-between text-sm">
-              <span className="font-semibold">Not earned yet</span>
+              <span className="font-semibold">{t('profile.achievement.notEarned')}</span>
               <span className="text-muted-foreground">
-                {achievement.formatProgress(state.value)} of {achievement.formatProgress(achievement.target)} · {achievementLeft(state)}
+                {t('profile.achievement.progress', { value: achievement.formatProgress(state.value), target: achievement.formatProgress(achievement.target) })} · {achievementLeft(state)}
               </span>
             </p>
             <div
               role="progressbar"
-              aria-label={`${achievement.name} progress`}
+              aria-label={t('profile.achievement.progressLabel', { name: achievement.name })}
               aria-valuenow={Math.round(state.fraction * 100)}
               aria-valuemin={0}
               aria-valuemax={100}
@@ -54,13 +55,13 @@ export default function AchievementPage() {
       </section>
       {!state.isEarned && (
         <section className="rounded-2xl bg-card p-4">
-          <h3 className="text-sm text-muted-foreground">How to get it</h3>
+          <h3 className="text-sm text-muted-foreground">{t('profile.achievement.howTo')}</h3>
           <p className="mt-1">{achievement.tip}</p>
         </section>
       )}
       {series.length > 1 && (
         <section className="flex flex-col gap-2 rounded-2xl bg-card p-4">
-          <h3 className="text-sm text-muted-foreground">Part of {achievement.series}</h3>
+          <h3 className="text-sm text-muted-foreground">{t('profile.achievement.partOf', { series: seriesName(achievement.series) })}</h3>
           <ul className="flex flex-wrap gap-2">
             {series.map((step) => (
               <li key={step.achievement.id}>

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
+import { t } from '@/i18n/translate'
 import { cn } from '@/lib/utils'
 import { TIER_INFO, TIERS } from '@/xp/achievements'
 import { useXpProfile } from '@/xp/load-xp'
@@ -7,45 +8,45 @@ import type { AchievementState } from '@/xp/xp-engine'
 import { achievementLeft, closestAchievements, goalFromAchievement } from './xp-format'
 import { AchievementBadge, DetailPage, UpNextRail } from './xp-parts'
 
-const FILTERS = ['All', 'Earned', 'Close to it', 'Locked'] as const
+const FILTERS = ['all', 'earned', 'close', 'locked'] as const
 type Filter = (typeof FILTERS)[number]
 
 const CLOSE_FRACTION = 0.5
 
 function matchesFilter(state: AchievementState, filter: Filter): boolean {
   switch (filter) {
-    case 'All':
+    case 'all':
       return true
-    case 'Earned':
+    case 'earned':
       return state.isEarned
-    case 'Close to it':
+    case 'close':
       return !state.isEarned && state.fraction >= CLOSE_FRACTION
-    case 'Locked':
+    case 'locked':
       return !state.isEarned
   }
 }
 
 function statusText(state: AchievementState): string {
-  return state.isEarned ? 'Earned' : achievementLeft(state)
+  return state.isEarned ? t('profile.achievements.earned') : achievementLeft(state)
 }
 
 export default function AchievementsPage() {
   const profile = useXpProfile()
-  const [filter, setFilter] = useState<Filter>('All')
+  const [filter, setFilter] = useState<Filter>('all')
   if (!profile) return null
   const earned = profile.achievements.filter((state) => state.isEarned)
   const earnedXp = earned.reduce((sum, state) => sum + TIER_INFO[state.achievement.tier].xp, 0)
   const shown = profile.achievements.filter((state) => matchesFilter(state, filter))
   return (
-    <DetailPage title="Achievements">
+    <DetailPage title={t('profile.achievements.title')}>
       <p className="text-muted-foreground">
-        {earned.length} of {profile.achievements.length} earned · {earnedXp.toLocaleString('en-US')} XP from achievements
+        {t('profile.achievements.summary', { earned: earned.length, total: profile.achievements.length, xp: earnedXp })}
       </p>
       <section className="flex flex-col gap-2">
-        <h2 className="font-semibold">Closest to unlock</h2>
-        <UpNextRail goals={closestAchievements(profile, 6).map(goalFromAchievement)} label="Closest to unlock" />
+        <h2 className="font-semibold">{t('profile.achievements.closest')}</h2>
+        <UpNextRail goals={closestAchievements(profile, 6).map(goalFromAchievement)} label={t('profile.achievements.closest')} />
       </section>
-      <div role="group" aria-label="Filter achievements" className="flex flex-wrap gap-2">
+      <div role="group" aria-label={t('profile.achievements.filterLabel')} className="flex flex-wrap gap-2">
         {FILTERS.map((option) => (
           <button
             key={option}
@@ -54,11 +55,11 @@ export default function AchievementsPage() {
             onClick={() => setFilter(option)}
             className={cn('min-h-9 rounded-full px-3 text-sm font-semibold', filter === option ? 'bg-foreground text-background' : 'bg-card')}
           >
-            {option}
+            {t(`profile.achievements.filters.${option}`)}
           </button>
         ))}
       </div>
-      <ul aria-label="Tiers" className="flex flex-wrap justify-between gap-2 text-xs text-muted-foreground">
+      <ul aria-label={t('profile.achievements.tiersLabel')} className="flex flex-wrap justify-between gap-2 text-xs text-muted-foreground">
         {TIERS.map((tier) => (
           <li key={tier} className="flex items-center gap-1">
             <span aria-hidden="true" className="size-2.5 rounded-full" style={{ background: TIER_INFO[tier].fill }} />
@@ -67,7 +68,7 @@ export default function AchievementsPage() {
         ))}
       </ul>
       {shown.length === 0 ? (
-        <p className="rounded-2xl bg-card p-4 text-sm text-muted-foreground">Nothing here yet. Keep training and check back.</p>
+        <p className="rounded-2xl bg-card p-4 text-sm text-muted-foreground">{t('profile.achievements.empty')}</p>
       ) : (
         <ul className="grid grid-cols-3 gap-x-2 gap-y-4 text-center">
           {shown.map((state) => (

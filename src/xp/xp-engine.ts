@@ -1,4 +1,5 @@
 import type { Exercise, MuscleGroup, Session, SetEntry } from '@/db/types'
+import { t } from '@/i18n/translate'
 import { LOWER_IS_BETTER, metricsForExercise, metricValue } from '@/progress/progress-data'
 import { startOfWeek } from '@/progress/weekly-muscle-sets'
 import {
@@ -258,15 +259,16 @@ function setLines(entries: CompletedEntry[]): XpLine[] {
   const warmups = sets.filter((set) => set.kind === 'warmup').length
   const working = sets.length - warmups
   const lines: XpLine[] = []
-  if (working > 0) lines.push({ kind: 'sets', label: `${working} ${working === 1 ? 'set' : 'sets'}`, xp: working * XP.workingSet })
-  if (warmups > 0) lines.push({ kind: 'sets', label: `${warmups} warm-up ${warmups === 1 ? 'set' : 'sets'}`, xp: warmups * XP.warmupSet })
+  if (working > 0) lines.push({ kind: 'sets', label: t('xp.reasons.sets', { count: working }), xp: working * XP.workingSet })
+  if (warmups > 0) lines.push({ kind: 'sets', label: t('xp.reasons.warmupSets', { count: warmups }), xp: warmups * XP.warmupSet })
   return lines
 }
 
 function exerciseLine(entries: CompletedEntry[], seen: Set<string>): XpLine {
   const newCount = entries.filter((entry) => !seen.has(entry.exercise.id)).length
   const xp = (entries.length - newCount) * XP.exercise + newCount * XP.newExercise
-  const label = `${entries.length} ${entries.length === 1 ? 'exercise' : 'exercises'}${newCount > 0 ? ` · ${newCount} new` : ''}`
+  const total = t('xp.reasons.exercises', { count: entries.length })
+  const label = newCount > 0 ? `${total} · ${t('xp.reasons.newExercises', { count: newCount })}` : total
   return { kind: 'exercises', label, xp }
 }
 
@@ -297,11 +299,11 @@ function scoreStreaks(tracker: Tracker, workout: WorkoutInput, lines: XpLine[]):
   if (tracker.lastStartedAt !== undefined && session.startedAt - tracker.lastStartedAt >= COMEBACK_GAP_DAYS * DAY_MS) tracker.stats.comebacks += 1
   tracker.lastStartedAt = session.startedAt
   const { isNewDay, streak } = tracker.advanceDayStreak(day)
-  if (isNewDay && streak >= 2) lines.push({ kind: 'dayStreak', label: `${streak}-day streak`, xp: Math.min(streak * XP.dayStreakPerDay, XP.dayStreakMax) })
+  if (isNewDay && streak >= 2) lines.push({ kind: 'dayStreak', label: t('xp.reasons.dayStreak', { count: streak }), xp: Math.min(streak * XP.dayStreakPerDay, XP.dayStreakMax) })
   const week = tracker.advanceWeek(startOfWeek(session.startedAt))
   if (week.isGoalHit) {
     const xp = Math.min(XP.weeklyGoalBase + XP.weeklyGoalPerWeek * (week.streak - 1), XP.weeklyGoalMax)
-    lines.push({ kind: 'weeklyGoal', label: week.streak === 1 ? 'Weekly goal hit' : `Weekly goal · ${week.streak}-week streak`, xp })
+    lines.push({ kind: 'weeklyGoal', label: week.streak === 1 ? t('xp.reasons.weeklyGoalHit') : t('xp.reasons.weeklyGoalStreak', { count: week.streak }), xp })
   }
   return { dayStreak: streak, weekStreak: week.streak, isGoalHit: week.isGoalHit }
 }
@@ -313,7 +315,7 @@ function scoreAchievements(tracker: Tracker, session: Session, lines: XpLine[]):
     if (achievement.valueOf(tracker.stats) < achievement.target) continue
     tracker.earned.set(achievement.id, { earnedAt: session.endedAt ?? session.startedAt, sessionId: session.id })
     const tier = TIER_INFO[achievement.tier]
-    lines.push({ kind: 'achievement', label: `${achievement.name} · ${tier.label}`, xp: tier.xp })
+    lines.push({ kind: 'achievement', label: t('xp.reasons.achievement', { name: achievement.name, tier: tier.label }), xp: tier.xp })
     ids.push(achievement.id)
   }
   return ids
@@ -328,16 +330,16 @@ function scoreWorkout(tracker: Tracker, workout: WorkoutInput): WorkoutXp {
   const lines: XpLine[] = []
   const day = dayNumber(session.startedAt)
   const finishes = tracker.finishesByDay.get(day) ?? 0
-  if (finishes < CAPS.finishBonusesPerDay) lines.push({ kind: 'finish', label: 'Workout finished', xp: XP.finish })
+  if (finishes < CAPS.finishBonusesPerDay) lines.push({ kind: 'finish', label: t('xp.reasons.workoutFinished'), xp: XP.finish })
   tracker.finishesByDay.set(day, finishes + 1)
   lines.push(...setLines(entries), exerciseLine(entries, tracker.seenExercises))
   const records = tracker.countRecords(entries)
   const paidRecords = Math.min(records.length, CAPS.recordsPerWorkout)
-  if (paidRecords > 0) lines.push({ kind: 'records', label: `${records.length} new ${records.length === 1 ? 'record' : 'records'}`, xp: paidRecords * XP.record })
+  if (paidRecords > 0) lines.push({ kind: 'records', label: t('xp.reasons.records', { count: records.length }), xp: paidRecords * XP.record })
   const comparisonKey = session.templateId ?? session.name
   const volume = volumeOf(entries)
   const previousVolume = tracker.lastVolumeByKey.get(comparisonKey)
-  if (previousVolume !== undefined && previousVolume > 0 && volume > previousVolume) lines.push({ kind: 'beatLast', label: `Beat last ${session.name}`, xp: XP.beatLast })
+  if (previousVolume !== undefined && previousVolume > 0 && volume > previousVolume) lines.push({ kind: 'beatLast', label: t('xp.reasons.beatLast', { name: session.name }), xp: XP.beatLast })
   if (volume > 0) tracker.lastVolumeByKey.set(comparisonKey, volume)
   updateStats(tracker, workout, entries, records.length)
   tracker.trackGroups(startOfWeek(session.startedAt), entries)

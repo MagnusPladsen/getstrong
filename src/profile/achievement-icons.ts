@@ -22,7 +22,7 @@ import {
   Weight,
   type LucideIcon,
 } from 'lucide-react'
-import type { Achievement } from '@/xp/achievements'
+import type { Achievement, SeriesKey } from '@/xp/achievements'
 
 const ICONS_BY_ID: Readonly<Record<string, LucideIcon>> = {
   'habit-early-bird': Sunrise,
@@ -36,18 +36,18 @@ const ICONS_BY_ID: Readonly<Record<string, LucideIcon>> = {
   'first-journal': BookOpen,
 }
 
-const ICONS_BY_SERIES: Readonly<Record<string, LucideIcon>> = {
-  'Workouts finished': Dumbbell,
-  'Sets completed': ListChecks,
-  'Total lifted': Weight,
-  'Personal records': Trophy,
-  'Weekly goal streak': CalendarCheck,
-  'Day streak': Flame,
-  'Exercise variety': Shapes,
-  'Time trained': Clock,
-  'Strength clubs': Medal,
-  'Strength vs bodyweight': BicepsFlexed,
-  Body: Scale,
+const ICONS_BY_SERIES: Readonly<Partial<Record<SeriesKey, LucideIcon>>> = {
+  workouts: Dumbbell,
+  sets: ListChecks,
+  lifted: Weight,
+  records: Trophy,
+  weekStreak: CalendarCheck,
+  dayStreak: Flame,
+  variety: Shapes,
+  time: Clock,
+  strengthClubs: Medal,
+  strengthVsBodyweight: BicepsFlexed,
+  body: Scale,
 }
 
 /** One icon per kind of achievement, so badges read at a glance at any size. */

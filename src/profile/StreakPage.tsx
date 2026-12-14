@@ -1,6 +1,7 @@
 import { Flame } from 'lucide-react'
 import { ArticleTeaser } from '@/help/ArticleTeaser'
 import { useState } from 'react'
+import { intlLocale, t } from '@/i18n/translate'
 import { Link } from 'react-router'
 import { ConsistencyGrid } from '@/progress/ConsistencyGrid'
 import { localDayKey } from '@/progress/stats'
@@ -16,24 +17,24 @@ export default function StreakPage() {
   const left = Math.max(0, profile.weeklyGoal - profile.thisWeekWorkouts)
   const nextBonus = Math.min(XP.weeklyGoalBase + XP.weeklyGoalPerWeek * weeks, XP.weeklyGoalMax)
   const stats = [
-    { label: 'Day streak', value: `${profile.currentDayStreak} ${profile.currentDayStreak === 1 ? 'day' : 'days'}` },
-    { label: 'Longest weeks', value: `${profile.stats.bestWeekStreak}` },
-    { label: 'Longest days', value: `${profile.stats.bestDayStreak}` },
+    { label: t('profile.streak.dayStreak'), value: t('profile.streak.days', { count: profile.currentDayStreak }) },
+    { label: t('profile.streak.longestWeeks'), value: profile.stats.bestWeekStreak.toLocaleString(intlLocale()) },
+    { label: t('profile.streak.longestDays'), value: profile.stats.bestDayStreak.toLocaleString(intlLocale()) },
   ]
   return (
-    <DetailPage title="Streak">
+    <DetailPage title={t('profile.streak.title')}>
       <section className="flex flex-col items-center gap-1 rounded-2xl bg-card p-6 text-center">
         <Flame aria-hidden="true" className="size-12 fill-primary text-primary motion-safe:animate-pulse" />
         <p className="font-display text-6xl font-bold leading-none">{weeks}</p>
-        <p className="font-semibold">week streak</p>
+        <p className="font-semibold">{t('profile.streak.weekStreak', { count: weeks })}</p>
         <p className="text-sm text-muted-foreground">
           {left === 0
-            ? `Weekly goal hit: ${profile.thisWeekWorkouts} of ${profile.weeklyGoal} this week`
-            : `${left} more ${left === 1 ? 'workout' : 'workouts'} this week: +${nextBonus} XP`}
+            ? t('profile.streak.goalHit', { done: profile.thisWeekWorkouts, goal: profile.weeklyGoal })
+            : t('profile.streak.moreThisWeek', { count: left, xp: nextBonus })}
         </p>
       </section>
       <ConsistencyGrid trainedDays={new Set(profile.countedStarts.map(localDayKey))} now={now} isStreakShown={false} />
-      <section aria-label="Streak records" className="grid grid-cols-3 gap-2">
+      <section aria-label={t('profile.streak.recordsLabel')} className="grid grid-cols-3 gap-2">
         {stats.map((stat) => (
           <div key={stat.label} className="rounded-2xl bg-card p-3">
             <p className="text-xs text-muted-foreground">{stat.label}</p>
@@ -42,8 +43,8 @@ export default function StreakPage() {
         ))}
       </section>
       <p className="text-sm text-muted-foreground">
-        Your week streak grows each week you hit your goal of {profile.weeklyGoal} {profile.weeklyGoal === 1 ? 'workout' : 'workouts'}.{' '}
-        <Link to="/settings" className="text-primary underline">Change goal</Link>. Up to 2 rest days in a row keep your day streak alive.
+        {t('profile.streak.explain', { count: profile.weeklyGoal })}{' '}
+        <Link to="/settings" className="text-primary underline">{t('profile.streak.changeGoal')}</Link>. {t('profile.streak.restDays')}
       </p>
       <ArticleTeaser slug="building-a-training-habit" />
     </DetailPage>
