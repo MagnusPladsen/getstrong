@@ -40,21 +40,25 @@ function useIsNextSetDue(pathname: string, sessionId: string | undefined, rest: 
   return due !== undefined && !isAnswered && !rest
 }
 
-function StatusDot({ isDue }: { isDue: boolean }) {
-  return (
-    <span aria-hidden="true" className={cn('relative flex shrink-0 items-center justify-center', isDue ? 'size-9' : 'size-3')}>
-      {isDue ? (
-        RADAR_RING_DELAYS_MS.map((delayMs) => (
+function StatusDot({ isDue, isResting }: { isDue: boolean; isResting: boolean }) {
+  if (isDue) {
+    return (
+      <span aria-hidden="true" className="relative flex size-11 shrink-0 items-center justify-center">
+        {RADAR_RING_DELAYS_MS.map((delayMs) => (
           <span
             key={delayMs}
-            className="absolute size-3 rounded-full border-2 border-primary opacity-0 motion-safe:animate-[gs-radar_1800ms_ease-out_infinite] motion-reduce:opacity-60"
+            className="absolute size-3.5 rounded-full border-[3px] border-primary opacity-0 motion-safe:animate-[gs-radar_1800ms_cubic-bezier(0.2,0.6,0.4,1)_infinite] motion-reduce:size-8 motion-reduce:opacity-70"
             style={{ animationDelay: `${delayMs}ms` }}
           />
-        ))
-      ) : (
-        <span className="absolute inset-0 rounded-full bg-primary motion-safe:animate-ping" />
-      )}
-      <span className={cn('relative rounded-full bg-primary', isDue ? 'size-3.5' : 'size-2.5')} />
+        ))}
+        <span className="relative size-3.5 rounded-full bg-primary shadow-[0_0_10px_var(--gs-accent)]" />
+      </span>
+    )
+  }
+  return (
+    <span aria-hidden="true" className="relative flex size-3 shrink-0 items-center justify-center">
+      {!isResting && <span className="absolute inset-0 rounded-full bg-primary motion-safe:animate-ping" />}
+      <span className={cn('relative size-2.5 rounded-full', isResting ? 'bg-rest' : 'bg-primary')} />
     </span>
   )
 }
@@ -66,11 +70,11 @@ function RestCountdown({ rest }: { rest: RestTimerState }) {
   return (
     <>
       <span className="flex flex-col items-end leading-tight">
-        <span className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">Rest</span>
-        <span className="font-display text-lg font-bold tabular-nums text-primary">{formatDuration(remaining)}</span>
+        <span className="text-[10px] font-semibold uppercase tracking-wide text-rest">Rest</span>
+        <span className="font-display text-lg font-bold tabular-nums text-rest">{formatDuration(remaining)}</span>
       </span>
       <span aria-hidden="true" className="absolute inset-x-4 top-0 h-0.5 overflow-hidden rounded-full bg-border">
-        <span className="block h-full bg-primary transition-[width] duration-200 ease-linear" style={{ width: `${percentLeft}%` }} />
+        <span className="block h-full bg-rest transition-[width] duration-200 ease-linear" style={{ width: `${percentLeft}%` }} />
       </span>
     </>
   )
@@ -101,7 +105,7 @@ function WorkoutBar({ status, rest, isDue }: { status: WorkoutStatus; rest?: Res
           isDue ? 'border-primary motion-safe:animate-[gs-glow_1800ms_ease-in-out_infinite]' : 'border-primary/40',
         )}
       >
-        <StatusDot isDue={isDue} />
+        <StatusDot isDue={isDue} isResting={rest !== undefined} />
         <span className="flex min-w-0 flex-1 flex-col">
           <span className="truncate font-semibold">{isDue ? 'Time for your next set' : status.name}</span>
           <span className="flex gap-1 text-xs text-muted-foreground">

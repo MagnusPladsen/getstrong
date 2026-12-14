@@ -14,6 +14,8 @@ test('has the ten themes with Volt as default', () => {
     muted: '#A3A3A3',
     accent: '#A3E635',
     onAccent: '#1A2E05',
+    rest: '#22D3EE',
+    onRest: '#062A30',
   })
   expect(THEMES['sage-light'].isLight).toBe(true)
 })
@@ -62,4 +64,14 @@ test('should use the default iOS status bar style when the theme is light', () =
   applyTheme('sage-light', document.documentElement)
   expect(meta.content).toBe('default')
   meta.remove()
+})
+
+test('should give every theme a rest colour that differs from its accent', () => {
+  for (const { colors } of Object.values(THEMES)) expect(colors.rest).not.toBe(colors.accent)
+})
+
+test('should set the rest colour when applying a theme', () => {
+  applyTheme('ember', document.documentElement)
+  expect(document.documentElement.style.getPropertyValue('--gs-rest')).toBe(THEMES.ember.colors.rest)
+  applyTheme('volt', document.documentElement)
 })

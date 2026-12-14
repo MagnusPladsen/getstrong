@@ -20,6 +20,8 @@ export function applyTheme(name: ThemeName, root: HTMLElement = document.documen
   root.style.setProperty('--gs-muted', colors.muted)
   root.style.setProperty('--gs-accent', colors.accent)
   root.style.setProperty('--gs-on-accent', colors.onAccent)
+  root.style.setProperty('--gs-rest', colors.rest)
+  root.style.setProperty('--gs-on-rest', colors.onRest)
   root.style.setProperty('--gs-done-tint', buildDoneTint(colors.accent, isLight))
   root.style.colorScheme = isLight ? 'light' : 'dark'
   document
