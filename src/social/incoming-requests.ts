@@ -1,6 +1,7 @@
 import { useEffect, useSyncExternalStore } from 'react'
 import { useAuth } from '@/sync/use-auth'
 import { listFriends, type Friend } from './social-api'
+import { t } from '@/i18n/translate'
 
 const REFRESH_INTERVAL_MS = 30_000
 
@@ -15,7 +16,7 @@ export function countIncomingRequests(friends: Friend[]): number {
 }
 
 export function formatRequestCount(count: number): string {
-  return `${count} friend request${count === 1 ? '' : 's'}`
+  return t('social.requests.count', { count })
 }
 
 export function getIncomingRequestCount(): number {

@@ -1,4 +1,5 @@
 import type { SharedMilestone } from './milestones'
+import { t } from '@/i18n/translate'
 
 export type HighFiveKind = 'workout' | SharedMilestone['kind']
 
@@ -18,13 +19,6 @@ export interface HighFive extends HighFiveTarget {
 const KINDS: HighFiveKind[] = ['workout', 'level', 'achievement', 'records']
 const RECEIVED_DAYS = 7
 const DAY_MS = 86_400_000
-
-const TARGET_WORDS: Record<HighFiveKind, string> = {
-  workout: 'your workout',
-  level: 'your level-up',
-  achievement: 'your achievement',
-  records: 'your new records',
-}
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
@@ -56,7 +50,7 @@ export function receivedHighFives(highFives: HighFive[], now: number): HighFive[
 }
 
 export function describeReceivedHighFive(highFive: HighFive): string {
-  return `@${highFive.username} high-fived ${TARGET_WORDS[highFive.kind]}`
+  return t(`social.highFive.received.${highFive.kind}`, { username: highFive.username })
 }
 
 const WORKOUT_KINDS: HighFiveKind[] = ['workout', 'level', 'records']
@@ -91,6 +85,6 @@ export function parseHighFiveCounts(rows: unknown): Record<string, number> {
 /** "You and 2 others", "3 high-fives" or nothing. */
 export function describeHighFiveCount(total: number, isGiven: boolean): string {
   if (total <= 0) return ''
-  if (isGiven) return total === 1 ? 'You high-fived' : `You and ${total - 1} ${total === 2 ? 'other' : 'others'}`
-  return `${total} ${total === 1 ? 'high-five' : 'high-fives'}`
+  if (isGiven) return total === 1 ? t('social.highFive.youOnly') : t('social.highFive.youAndOthers', { count: total - 1 })
+  return t('social.highFive.total', { count: total })
 }

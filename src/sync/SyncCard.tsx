@@ -1,6 +1,7 @@
 import { CloudUpload, X } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
+import { t } from '@/i18n/translate'
 import { useAuth } from './use-auth'
 
 const DISMISSED_KEY = 'getstrong.syncCardDismissed'
@@ -37,14 +38,14 @@ export function SyncCard() {
       <div className="flex items-start gap-3">
         <CloudUpload aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-primary" />
         <div className="flex flex-1 flex-col gap-1">
-          <h2 id="sync-card-title" className="font-semibold">Sync your progress</h2>
+          <h2 id="sync-card-title" className="font-semibold">{t('sync.card.title')}</h2>
           <p className="text-sm text-muted-foreground">
-            Back up your workouts, XP and achievements, and pick up where you left off on any device.
+            {t('sync.card.body')}
           </p>
         </div>
         <button
           type="button"
-          aria-label="Hide sync tip"
+          aria-label={t('sync.card.hide')}
           onClick={handleDismiss}
           className="-m-2 flex size-11 shrink-0 items-center justify-center rounded-full text-muted-foreground"
         >
@@ -55,7 +56,7 @@ export function SyncCard() {
         to="/settings"
         className="flex min-h-11 items-center justify-center rounded-xl border border-primary px-4 font-semibold text-primary"
       >
-        Sign in to sync
+        {t('sync.card.signIn')}
       </Link>
     </section>
   )

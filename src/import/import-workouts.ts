@@ -1,6 +1,7 @@
 import { newId, type GetStrongDb } from '@/db/db'
 import type { Exercise, MuscleGroup, SessionExercise, SetEntry, SetType } from '@/db/types'
 import { mergeExercises } from '@/db/exercise-sync'
+import { loadEnglishExerciseNames, type EnglishExerciseNames } from './english-exercise-names'
 import { matchExercise, normalizeName, type ExerciseMatch } from './exercise-matching'
 import type { ImportedExercise, ImportedSet, ImportedWorkout } from './imported-workout'
 
@@ -118,14 +119,14 @@ function countWorkoutsPerExercise(workouts: ImportedWorkout[]): Map<string, numb
 }
 
 /** Earlier imports are what is being fixed, so they never count as a match for the file. */
-function summarizeExercises(workouts: ImportedWorkout[], exercises: Exercise[]): ImportedExerciseSummary[] {
+function summarizeExercises(workouts: ImportedWorkout[], exercises: Exercise[], englishNames: EnglishExerciseNames): ImportedExerciseSummary[] {
   const counts = countWorkoutsPerExercise(workouts)
   const earlierImportIds = new Set([...counts.keys()].map((name) => findEarlierImport(name, exercises)?.id))
   const matchable = exercises.filter((exercise) => !earlierImportIds.has(exercise.id))
   return [...counts].map(([name, workoutCount]) => ({
     name,
     workoutCount,
-    match: matchExercise(name, matchable),
+    match: matchExercise(name, matchable, englishNames),
     earlierImportId: findEarlierImport(name, exercises)?.id,
   }))
 }
@@ -134,7 +135,7 @@ function summarizeExercises(workouts: ImportedWorkout[], exercises: Exercise[]):
 export async function planImport(db: GetStrongDb, workouts: ImportedWorkout[]): Promise<ImportPlan> {
   const existing = new Set((await db.sessions.toArray()).map((session) => workoutKey(session.name, session.startedAt)))
   const existingWorkoutCount = workouts.filter((workout) => existing.has(workoutKey(workout.name, workout.startedAt))).length
-  const exercises = summarizeExercises(workouts, await db.exercises.toArray())
+  const exercises = summarizeExercises(workouts, await db.exercises.toArray(), await loadEnglishExerciseNames())
   return {
     newWorkoutCount: workouts.length - existingWorkoutCount,
     existingWorkoutCount,
@@ -213,11 +214,12 @@ async function relinkEarlierImports(db: GetStrongDb, summaries: ImportedExercise
 const DEFAULT_OPTIONS: ImportOptions = { choices: {}, isAddingWorkouts: true, isRelinkingEarlierImports: true, isKeepingNotes: true }
 
 /** Adds imported workouts as finished sessions, skipping ones already present (same name and start minute). */
-export function importWorkouts(db: GetStrongDb, workouts: ImportedWorkout[], options: ImportOptions = DEFAULT_OPTIONS): Promise<ImportResult> {
+export async function importWorkouts(db: GetStrongDb, workouts: ImportedWorkout[], options: ImportOptions = DEFAULT_OPTIONS): Promise<ImportResult> {
+  const englishNames = await loadEnglishExerciseNames()
   const tables = [db.sessions, db.sessionExercises, db.sets, db.exercises, db.templates, db.stickyNotes, db.settings]
   return db.transaction('rw', tables, async () => {
     const exercises = await db.exercises.toArray()
-    const summaries = summarizeExercises(workouts, exercises)
+    const summaries = summarizeExercises(workouts, exercises, englishNames)
     const linker = new ExerciseLinker(db, new Map(summaries.map((summary) => [summary.name, summary])), options.choices)
     const relinked = options.isRelinkingEarlierImports ? await relinkEarlierImports(db, summaries, linker) : { relinkedExercises: 0, relinkedWorkouts: 0 }
     const existing = new Set((await db.sessions.toArray()).map((session) => workoutKey(session.name, session.startedAt)))

@@ -2,6 +2,7 @@ import { db } from '@/db/db'
 import { getPushSubscription, getRestPushSupport } from '@/rest-timer/rest-push'
 import { getSetting, setSetting } from '@/settings/settings-repo'
 import { removePushSubscription, savePushSubscription } from './social-api'
+import { t } from '@/i18n/translate'
 
 /** Per account, so someone else signing in on this device is never enrolled without asking. */
 const ENABLED_KEY_PREFIX = 'friendPushEnabled.'
@@ -21,7 +22,7 @@ async function currentSubscription(): Promise<PushSubscription | null> {
 
 async function saveThisDevice(): Promise<void> {
   const { endpoint, keys } = (await getPushSubscription()).toJSON()
-  if (!endpoint || !keys?.p256dh || !keys.auth) throw new Error('This browser gave no push keys.')
+  if (!endpoint || !keys?.p256dh || !keys.auth) throw new Error(t('social.errors.noPushKeys'))
   await savePushSubscription(endpoint, keys.p256dh, keys.auth)
 }
 

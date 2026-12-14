@@ -1,4 +1,5 @@
 import { Hand } from 'lucide-react'
+import { intlLocale, t } from '@/i18n/translate'
 import { highFiversForWorkout } from './high-fives'
 import { useHighFives } from './use-high-fives'
 
@@ -9,12 +10,12 @@ export function WorkoutHighFives({ startedAt }: { startedAt: number }) {
   const usernames = highFiversForWorkout(state.highFives, startedAt)
   if (usernames.length === 0) return null
   const names = usernames.map((username) => `@${username}`)
-  const text = names.length === 1 ? names[0] : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`
+  const text = new Intl.ListFormat(intlLocale(), { type: 'conjunction' }).format(names)
 
   return (
     <p className="flex items-center gap-2 rounded-xl bg-primary/10 px-4 py-3 text-sm font-medium text-primary">
       <Hand aria-hidden="true" className="size-4 shrink-0" />
-      High-fived by {text}
+      {t('social.highFive.byFriends', { names: text })}
     </p>
   )
 }

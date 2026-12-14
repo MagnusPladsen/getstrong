@@ -1,5 +1,6 @@
 import { createDb, type GetStrongDb } from '@/db/db'
 import type { Exercise } from '@/db/types'
+import { resetLocaleForTests } from '@/i18n/locale-store'
 import { parseCsv } from './csv-parse'
 import { parseHevyCsv } from './hevy-csv'
 import { guessGroup, importWorkouts, inferSetType, NEW_EXERCISE, planImport } from './import-workouts'
@@ -249,5 +250,31 @@ describe('planImport', () => {
   it('should list which exercises came from an earlier import', async () => {
     await db.exercises.add({ id: 'earlier-plank', name: 'Plank', group: 'core', equipment: 'body only', primaryMuscles: [], secondaryMuscles: [], instructions: [], setType: 'time', isCustom: true, archived: false })
     expect((await planImport(db, parseStrongCsv(STRONG_CLASSIC, 'kg'))).earlierImportIds).toEqual(['earlier-plank'])
+  })
+})
+
+describe('import while the app is in Norwegian', () => {
+  const BENCH_ID = 'Barbell_Bench_Press_-_Medium_Grip'
+  let db: GetStrongDb
+
+  beforeEach(async () => {
+    resetLocaleForTests('nb')
+    db = createDb(`import-nb-${crypto.randomUUID()}`)
+    await db.exercises.add({ id: BENCH_ID, name: 'Benkpress med stang', group: 'chest', equipment: 'barbell', primaryMuscles: [], secondaryMuscles: [], instructions: [], setType: 'weight_reps', isCustom: false, archived: false })
+  })
+
+  afterEach(() => {
+    db.close()
+    resetLocaleForTests('en')
+  })
+
+  it('should match the English Strong name to a built-in exercise stored under its Norwegian name', async () => {
+    const plan = await planImport(db, parseStrongCsv(STRONG_CLASSIC, 'kg'))
+    expect(plan.exercises[0].match).toMatchObject({ exerciseId: BENCH_ID, confidence: 'sure' })
+  })
+
+  it('should log the sets on the Norwegian-named built-in exercise', async () => {
+    await importWorkouts(db, parseStrongCsv(STRONG_CLASSIC, 'kg'))
+    expect(await db.sets.where('exerciseId').equals(BENCH_ID).count()).toBe(2)
   })
 })

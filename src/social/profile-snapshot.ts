@@ -2,6 +2,7 @@ import type { GetStrongDb } from '@/db/db'
 import { listFinishedSessions } from '@/session/session-repo'
 import { loadXpProfile } from '@/xp/load-xp'
 import { buildMilestones, parseMilestones, type SharedMilestone } from './milestones'
+import { t } from '@/i18n/translate'
 
 export const RECENT_WORKOUT_COUNT = 5
 export const LATEST_ACHIEVEMENT_COUNT = 6
@@ -92,7 +93,7 @@ function toWorkout(value: unknown): SharedWorkout[] {
   if (!isRecord(value) || typeof value.startedAt !== 'number') return []
   return [
     {
-      name: toText(value.name) || 'Workout',
+      name: toText(value.name) || t('social.sharedWorkout.fallbackName'),
       startedAt: value.startedAt,
       minutes: toCount(value.minutes),
       exerciseCount: toCount(value.exerciseCount),

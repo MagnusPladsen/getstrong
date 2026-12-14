@@ -1,5 +1,6 @@
 import { Hand } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { t } from '@/i18n/translate'
 
 interface HighFiveButtonProps {
   isGiven: boolean
@@ -15,7 +16,7 @@ export function HighFiveButton({ isGiven, label, onToggle, isCompact = false }: 
     <button
       type="button"
       aria-pressed={isGiven}
-      aria-label={isGiven ? `Take back high-five for ${label}` : `High-five ${label}`}
+      aria-label={isGiven ? t('social.highFive.takeBack', { label }) : t('social.highFive.give', { label })}
       onClick={onToggle}
       className={cn(
         'flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-1 rounded-full border px-3 text-sm font-medium transition-colors duration-150',
@@ -23,7 +24,7 @@ export function HighFiveButton({ isGiven, label, onToggle, isCompact = false }: 
       )}
     >
       <Hand aria-hidden="true" className={cn('size-4', isGiven && 'fill-primary/30')} />
-      {!isCompact && (isGiven ? 'High-fived' : 'High-five')}
+      {!isCompact && (isGiven ? t('social.highFive.given') : t('social.highFive.button'))}
     </button>
   )
 }
