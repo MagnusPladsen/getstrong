@@ -5,7 +5,7 @@ export const progress: Widen<Messages['progress']> = {
   page: {
     title: 'Postępy',
     tabsLabel: 'Widoki postępów',
-    tabs: { overview: 'Przegląd', exercises: 'Ćwiczenia', body: 'Ciało i jedzenie' },
+    tabs: { overview: 'Przegląd', exercises: 'Ćwiczenia', body: 'Ciało i dieta' },
     emptyTitle: 'Brak treningów',
     emptyBody: 'Ukończ pierwszy trening, a zobaczysz tu wykresy i postępy w każdym ćwiczeniu.',
     journal: 'Dziennik',

@@ -34,6 +34,7 @@ import {
   replaceExerciseInSession,
   type SessionDetail,
 } from './session-repo'
+import { workoutDisplayName } from '@/templates/template-display-name'
 import SessionCommentField from './SessionCommentField'
 
 interface ActiveWorkout {
@@ -212,7 +213,7 @@ function ActiveWorkoutView({ workout, onSetCompleted }: ActiveWorkoutViewProps) 
         </button>
       </div>
       <header className="-mt-2 flex flex-col">
-        <h1 className="text-2xl font-bold">{session.name}</h1>
+        <h1 className="text-2xl font-bold">{workoutDisplayName(session)}</h1>
         <p className="text-sm text-muted-foreground">{formatSessionDate(session.startedAt)}</p>
       </header>
       {workout.hasWaterReminders && <WaterReminder sessionId={session.id} startedAt={session.startedAt} />}

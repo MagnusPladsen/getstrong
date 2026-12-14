@@ -12,6 +12,7 @@ import {
   type EventSources,
   type TrainingStats,
 } from './achievements'
+import { workoutDisplayName } from '@/templates/template-display-name'
 import { levelProgress, type LevelProgress } from './levels'
 
 export const XP = {
@@ -325,7 +326,7 @@ function scoreWorkout(tracker: Tracker, workout: WorkoutInput): WorkoutXp {
   const { session } = workout
   const entries = completedEntries(workout)
   const setCount = entries.reduce((sum, entry) => sum + entry.sets.length, 0)
-  const base = { sessionId: session.id, sessionName: session.name, startedAt: session.startedAt, xpBefore: 0, records: [], achievementIds: [], dayStreak: 0, weekStreak: 0, isWeeklyGoalHit: false }
+  const base = { sessionId: session.id, sessionName: workoutDisplayName(session), startedAt: session.startedAt, xpBefore: 0, records: [], achievementIds: [], dayStreak: 0, weekStreak: 0, isWeeklyGoalHit: false }
   if (setCount < CAPS.minSetsToCount) return { ...base, isCounted: false, lines: [], xp: 0 }
   const lines: XpLine[] = []
   const day = dayNumber(session.startedAt)
@@ -339,7 +340,7 @@ function scoreWorkout(tracker: Tracker, workout: WorkoutInput): WorkoutXp {
   const comparisonKey = session.templateId ?? session.name
   const volume = volumeOf(entries)
   const previousVolume = tracker.lastVolumeByKey.get(comparisonKey)
-  if (previousVolume !== undefined && previousVolume > 0 && volume > previousVolume) lines.push({ kind: 'beatLast', label: t('xp.reasons.beatLast', { name: session.name }), xp: XP.beatLast })
+  if (previousVolume !== undefined && previousVolume > 0 && volume > previousVolume) lines.push({ kind: 'beatLast', label: t('xp.reasons.beatLast', { name: workoutDisplayName(session) }), xp: XP.beatLast })
   if (volume > 0) tracker.lastVolumeByKey.set(comparisonKey, volume)
   updateStats(tracker, workout, entries, records.length)
   tracker.trackGroups(startOfWeek(session.startedAt), entries)

@@ -1,5 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '@/db/db'
+import { workoutDisplayName } from '@/templates/template-display-name'
 import { getActiveSession, isWorkingSet } from './session-repo'
 
 export interface WorkoutStatus {
@@ -14,7 +15,7 @@ async function loadWorkoutStatus(): Promise<WorkoutStatus | null> {
   const session = await getActiveSession(db)
   if (!session) return null
   const sets = (await db.sets.where('sessionId').equals(session.id).toArray()).filter(isWorkingSet)
-  return { sessionId: session.id, name: session.name, startedAt: session.startedAt, doneSets: sets.filter((set) => set.done).length, totalSets: sets.length }
+  return { sessionId: session.id, name: workoutDisplayName(session), startedAt: session.startedAt, doneSets: sets.filter((set) => set.done).length, totalSets: sets.length }
 }
 
 /** The workout page and its own finish screen already show the workout, so the bar would only repeat it there. */

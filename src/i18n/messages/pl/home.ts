@@ -51,7 +51,7 @@ export const home: Widen<Messages['home']> = {
     hide: 'Ukryj nowości',
     items: {
       languages: 'GetStrong działa teraz też po polsku i norwesku. Język jest taki jak w telefonie, a zmienisz go w Ustawieniach.',
-      tidierTabs: 'Spokojniejszy układ: podsumowania i wykres tygodnia są teraz w Postępach, a dziennik i białko w Postępy › Ciało i jedzenie.',
+      tidierTabs: 'Spokojniejszy układ: podsumowania i wykres tygodnia są teraz w Postępach, a dziennik i białko w Postępy › Ciało i dieta.',
       templatesTab: 'Szablony mają własną zakładkę w Treningu, obok Startu i Historii.',
       popularOnExercises: 'Popularne ćwiczenia są teraz na górze zakładki Ćwiczenia.',
       barRest: 'Przerwa ma teraz własny kolor. Pasek treningu ją odlicza, a potem pulsuje, gdy czas na następną serię.',
