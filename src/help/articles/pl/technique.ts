@@ -4,46 +4,46 @@ export const TECHNIQUE_ARTICLES: HelpArticle[] = [
   {
     slug: 'control-beats-heavy',
     category: 'technique',
-    title: 'Control beats heavy: get more from every rep',
-    summary: 'Why a lighter weight lifted slowly and cleanly builds more than a heavy one thrown around.',
+    title: 'Kontrola wygrywa z ciężarem: wyciśnij więcej z każdego powtórzenia',
+    summary: 'Lżejszy ciężar podnoszony powoli i czysto buduje więcej niż ciężki, którym rzucasz.',
     isMentalHealth: false,
     sections: [
       {
-        heading: 'Fight gravity, don’t throw the weight',
+        heading: 'Walcz z grawitacją, nie rzucaj ciężarem',
         paragraphs: [
-          'Your muscles grow from the work they do, not from the number on the plate. When you swing, bounce or jerk a weight, momentum and other body parts do part of the job, and the muscle you meant to train gets less of it.',
-          'Treat every rep as a fight with gravity. Lift with control, lower with control, and keep the weight on the muscle the whole way.',
+          'Mięśnie rosną od pracy, którą wykonują, a nie od liczby na talerzu. Kiedy bujasz ciężarem, odbijasz go albo szarpiesz, część pracy przejmuje rozpęd i inne partie ciała. Mięsień, który chciałeś trenować, dostaje jej mniej.',
+          'Traktuj każde powtórzenie jak walkę z grawitacją. Podnoś pod kontrolą, opuszczaj pod kontrolą i trzymaj napięcie na mięśniu przez cały ruch.',
         ],
       },
       {
-        heading: 'Lighter weights build muscle too',
+        heading: 'Lżejsze ciężary też budują mięśnie',
         paragraphs: [
-          'A review of 21 studies found that lighter loads (60% of your max or less) built as much muscle as heavy loads, as long as the sets were taken close to failure.',
-          'Heavy weights are better for one thing: your maximal one-rep strength. If muscle and everyday strength are your goal, a weight you can move cleanly for 8–15 reps does the job, with less strain on joints and tendons.',
-          'So adding weight that forces bad form buys you risk, not extra growth.',
+          'Przegląd 21 badań wykazał, że lżejsze obciążenia (60% maksa lub mniej) budowały tyle samo mięśni co ciężkie, o ile serie kończono blisko upadku mięśniowego.',
+          'Ciężkie obciążenia są lepsze w jednym: w sile maksymalnej na jedno powtórzenie. Jeśli zależy ci na mięśniach i sile na co dzień, wystarczy ciężar, który czysto podniesiesz 8 do 15 razy. Taki ciężar jest też łagodniejszy dla stawów i ścięgien.',
+          'Dokładanie ciężaru kosztem techniki daje ci ryzyko, a nie dodatkowy wzrost.',
         ],
       },
       {
-        heading: 'Slow on the way down',
+        heading: 'Powoli w dół',
         paragraphs: [
-          'The lowering half of a rep is half of the work. Don’t let the weight drop. Take about 2–3 seconds to lower it, feel the stretch at the bottom, then lift.',
-          'Muscles are strongest while lowering, and training that phase well has been linked to bigger gains in strength and size.',
-          'Slow does not mean super slow. Studies show reps lasting from half a second up to about 8 seconds build muscle about equally, while very slow reps of 10 seconds or more seem to work less well. Controlled is the goal, not crawling.',
+          'Opuszczanie ciężaru to połowa pracy. Nie pozwól mu opaść. Opuszczaj go przez około 2 do 3 sekund, poczuj rozciągnięcie na dole i dopiero wtedy podnieś.',
+          'Mięśnie są najsilniejsze podczas opuszczania. Dobry trening tej fazy wiąże się z większymi przyrostami siły i masy.',
+          'Powoli nie znaczy bardzo powoli. Powtórzenia trwające od pół sekundy do około 8 sekund budują mięśnie mniej więcej tak samo. Bardzo wolne powtórzenia, po 10 sekund lub dłużej, wydają się działać gorzej. Chodzi o kontrolę, nie o ślimacze tempo.',
         ],
       },
       {
-        heading: 'How it looks in practice',
+        heading: 'Jak to wygląda w praktyce',
         paragraphs: [
-          'Lift in about 1–2 seconds, lower in about 2–3 seconds, and use the full range you can control. No bouncing out of the bottom.',
-          'Pick a weight you can do for 8–15 clean reps. The last 1–3 reps should be hard, but your form should still look like the first rep. Going all the way to failure is not needed.',
-          'When your form breaks, the set is over. Next session, try for one more clean rep before you add weight.',
+          'Podnoś przez około 1 do 2 sekund, opuszczaj przez około 2 do 3 sekund. Pracuj w pełnym zakresie, nad którym masz kontrolę. Bez odbijania się z dołu.',
+          'Wybierz ciężar, z którym zrobisz 8 do 15 czystych powtórzeń. Ostatnie 1 do 3 powinny być ciężkie, ale technika ma wyglądać jak w pierwszym. Nie musisz dochodzić do upadku mięśniowego.',
+          'Kiedy technika się sypie, seria się kończy. Na następnym treningu spróbuj zrobić jedno czyste powtórzenie więcej, zanim dołożysz ciężaru.',
         ],
       },
       {
-        heading: 'Nobody is impressed by ego lifting',
+        heading: 'Dźwiganie dla ego nikomu nie imponuje',
         paragraphs: [
-          'Everyone who has trained for a few years has learned this, usually the hard way. They can tell a heavy, sloppy rep from a controlled one at a glance, and it is the controlled one they respect.',
-          'Leave your ego at the door. The person lifting lighter with perfect form is the one still training and still growing years from now.',
+          'Każdy, kto trenuje od kilku lat, przekonał się o tym, zwykle na własnej skórze. Taka osoba od razu odróżni ciężkie, niechlujne powtórzenie od kontrolowanego, i to kontrolowane szanuje.',
+          'Zostaw ego w szatni. Ten, kto podnosi mniej, ale z idealną techniką, za kilka lat wciąż będzie trenował i wciąż robił postępy.',
         ],
       },
     ],
@@ -57,29 +57,29 @@ export const TECHNIQUE_ARTICLES: HelpArticle[] = [
   {
     slug: 'warming-up',
     category: 'technique',
-    title: 'How to warm up',
-    summary: 'A short warm-up that gets you ready to lift without wasting time.',
+    title: 'Jak się rozgrzać',
+    summary: 'Krótka rozgrzewka, która przygotuje cię do dźwigania bez marnowania czasu.',
     isMentalHealth: false,
     sections: [
       {
-        heading: 'Why bother',
+        heading: 'Po co się rozgrzewać',
         paragraphs: [
-          'A review of 32 studies found that warming up improved performance in most of the measures tested, with little sign that it ever hurts.',
-          'It also gives you a few minutes to check how your body feels today before the weights get heavy.',
+          'Rozgrzewka pomaga ci lepiej trenować. Przegląd 32 badań wykazał, że poprawiała wyniki w większości badanych testów, a niewiele wskazuje na to, by kiedykolwiek szkodziła.',
+          'Daje ci też kilka minut, żeby sprawdzić, jak dziś czuje się twoje ciało, zanim ciężary zrobią się duże.',
         ],
       },
       {
-        heading: 'A simple routine',
+        heading: 'Prosta rozgrzewka',
         paragraphs: [
-          'Start with 5–10 minutes of easy cardio, like a brisk walk, a light jog or the bike, until you feel warm and breathe a little faster.',
-          'Then move through the joints you are about to use: leg swings, hip circles, arm circles, bodyweight squats or lunges.',
-          'Finish with 1–2 lighter warm-up sets of your first exercise, for example half your working weight for 8–10 reps, then a bit heavier for a few reps.',
+          'Zacznij od 5 do 10 minut lekkiego cardio, na przykład szybkiego marszu, truchtu albo rowerka. Rób to, aż poczujesz ciepło i zaczniesz oddychać trochę szybciej.',
+          'Potem porusz stawami, których będziesz używać: wymachy nóg, krążenia bioder, krążenia ramion, przysiady lub wykroki bez obciążenia.',
+          'Na koniec zrób 1 lub 2 lżejsze serie pierwszego ćwiczenia. Na przykład połowa ciężaru roboczego na 8 do 10 powtórzeń, a potem trochę więcej na kilka powtórzeń.',
         ],
       },
       {
-        heading: 'Save long stretches for later',
+        heading: 'Długie rozciąganie zostaw na później',
         paragraphs: [
-          'Holding long static stretches right before lifting can briefly reduce strength. Use moving stretches in your warm-up, and keep long holds for after training or a separate session.',
+          'Długie rozciąganie statyczne tuż przed treningiem siłowym może na chwilę obniżyć twoją siłę. W rozgrzewce używaj rozciągania dynamicznego. Długie przytrzymania zostaw na po treningu albo na osobną sesję.',
         ],
       },
     ],
@@ -91,37 +91,37 @@ export const TECHNIQUE_ARTICLES: HelpArticle[] = [
   {
     slug: 'breathing-and-bracing-on-heavy-lifts',
     category: 'technique',
-    title: 'How to breathe and brace on heavy lifts',
-    summary: 'Why a held breath helps on heavy sets, how to brace, and who should breathe through the lift instead.',
+    title: 'Jak oddychać i usztywniać tułów przy ciężkich bojach',
+    summary: 'Dlaczego wstrzymany oddech pomaga w ciężkich seriach, jak się usztywnić i kto powinien raczej oddychać w trakcie ruchu.',
     isMentalHealth: false,
     sections: [
       {
-        heading: 'What bracing does',
+        heading: 'Co daje usztywnienie',
         paragraphs: [
-          'Bracing means taking a big breath and tightening your stomach muscles around it before you move the weight. Holding that breath against a closed throat is called the Valsalva maneuver.',
-          'A 2013 review found that this breath hold raises the pressure inside your abdomen. That pressure may help keep your spine and trunk stiff under a heavy load.',
+          'Usztywnienie tułowia to wzięcie dużego wdechu i napięcie wokół niego mięśni brzucha, zanim ruszysz ciężar. Wstrzymanie tego oddechu przy zamkniętej głośni to manewr Valsalvy.',
+          'Przegląd z 2013 roku wykazał, że takie wstrzymanie oddechu podnosi ciśnienie w jamie brzusznej. To ciśnienie może pomagać utrzymać sztywny kręgosłup i tułów pod dużym obciążeniem.',
         ],
       },
       {
-        heading: 'When to breathe',
+        heading: 'Kiedy oddychać',
         paragraphs: [
-          'On a heavy set, breathe in and brace before each rep, whether it starts at the top like a squat or at the floor like a deadlift. Hold the brace through the hardest part of the rep, then breathe out at the end and reset for the next one.',
-          'The same review notes that a short breath hold is hard to avoid with loads above about 80% of your max, or when a lighter set gets close to failure. On warm-ups and small exercises like curls, just breathe steadily: out as you lift, in as you lower.',
+          'W ciężkiej serii przed każdym powtórzeniem weź wdech i się usztywnij. Dotyczy to bojów zaczynanych z góry, jak przysiad, i z podłogi, jak martwy ciąg. Trzymaj napięcie przez najtrudniejszą część powtórzenia. Potem zrób wydech na końcu i przygotuj się do następnego.',
+          'Ten sam przegląd zauważa, że krótkiego wstrzymania oddechu trudno uniknąć powyżej około 80% maksa albo gdy lżejsza seria zbliża się do upadku mięśniowego. W seriach rozgrzewkowych i małych ćwiczeniach, jak uginanie ramion, po prostu oddychaj równo: wydech przy podnoszeniu, wdech przy opuszczaniu.',
         ],
       },
       {
-        heading: 'Blood pressure and who should be careful',
+        heading: 'Ciśnienie krwi i kto powinien uważać',
         paragraphs: [
-          'Blood pressure climbs a lot during heavy lifting. In a small 1985 study of five experienced bodybuilders, the average peak during a heavy double-leg press reached 320/250 mmHg, and part of that rise came from the breath hold.',
-          'In another small study, athletes did a max leg press two ways. With a full breath hold the average peak was about 311/284 mmHg, and with a slow breath out it was about 198/175 mmHg.',
-          'If you have high blood pressure, especially if it is not well controlled, skip very heavy lifts and do not hold your breath. Breathe out as you lift or push and in as you lower, and talk to a doctor before lifting heavy if you have high blood pressure or a heart condition.',
+          'Ciśnienie krwi mocno rośnie przy ciężkim dźwiganiu. W małym badaniu z 1985 roku na pięciu doświadczonych kulturystach średni szczyt podczas ciężkiego wypychania nogami obiema nogami sięgnął 320/250 mmHg. Część tego wzrostu wynikała ze wstrzymania oddechu.',
+          'W innym małym badaniu sportowcy robili maksymalne wypychanie nogami na dwa sposoby. Przy pełnym wstrzymaniu oddechu średni szczyt wynosił około 311/284 mmHg, a przy powolnym wydechu około 198/175 mmHg.',
+          'Jeśli masz nadciśnienie, zwłaszcza źle kontrolowane, odpuść bardzo ciężkie boje i nie wstrzymuj oddechu. Rób wydech przy podnoszeniu lub wypychaniu, a wdech przy opuszczaniu. Jeśli masz nadciśnienie albo chorobę serca, porozmawiaj z lekarzem, zanim zaczniesz dźwigać ciężko.',
         ],
       },
       {
-        heading: 'Practical takeaways',
+        heading: 'Co robić',
         paragraphs: [
-          'For heavy sets of squats, deadlifts and presses, a big breath and a firm brace is normal and useful. The review found that health risks from bracing in healthy lifters are unconfirmed, though the research is limited.',
-          'For lighter sets, machines and small muscles, breathe out on the effort and in on the way down. Use the rest timer to get your breathing back to normal before the next set.',
+          'W ciężkich seriach przysiadów, martwego ciągu i wyciskań duży wdech i mocne usztywnienie to normalna i przydatna rzecz. Przegląd nie potwierdził ryzyka zdrowotnego usztywniania u zdrowych osób, choć badań jest niewiele.',
+          'W lżejszych seriach, na maszynach i przy małych mięśniach rób wydech przy wysiłku, a wdech w drodze w dół. Używaj minutnika przerwy, żeby uspokoić oddech przed kolejną serią.',
         ],
       },
     ],
@@ -135,38 +135,38 @@ export const TECHNIQUE_ARTICLES: HelpArticle[] = [
   {
     slug: 'full-range-of-motion-vs-partial-reps',
     category: 'technique',
-    title: 'Full range of motion vs partial reps',
-    summary: 'What research says about range of motion for muscle and strength, and where partial reps fit in.',
+    title: 'Pełny zakres ruchu czy niepełne powtórzenia',
+    summary: 'Co badania mówią o zakresie ruchu dla mięśni i siły oraz gdzie pasują niepełne powtórzenia.',
     isMentalHealth: false,
     sections: [
       {
-        heading: 'Full range is the safe default',
+        heading: 'Pełny zakres to bezpieczny wybór',
         paragraphs: [
-          'A 2021 meta-analysis of 16 studies found that full range training built more strength than partial range training. It also built more muscle in the legs.',
-          'A 2023 meta-analysis also favored full range for most outcomes, but the differences were trivial to small. So full range wins, just not by a huge margin.',
+          'W większości ćwiczeń pracuj w pełnym zakresie. Metaanaliza 16 badań z 2021 roku wykazała, że trening w pełnym zakresie dawał więcej siły niż trening w niepełnym zakresie. Dawał też więcej mięśni w nogach.',
+          'Metaanaliza z 2023 roku również przemawiała za pełnym zakresem w większości wyników, ale różnice były od znikomych do małych. Pełny zakres wygrywa, tylko nie jakąś wielką przewagą.',
         ],
       },
       {
-        heading: 'You get strong in the range you train',
+        heading: 'Jesteś silny w zakresie, który trenujesz',
         paragraphs: [
-          'Strength gains tend to be specific to the part of the movement you practice. If you only do quarter squats, expect your quarter squat to improve more than your deep squat.',
-          'That is one more reason to use the full range on your main lifts. It makes you strong through the whole movement, not just the easy part.',
+          'Przyrosty siły zwykle dotyczą tej części ruchu, którą ćwiczysz. Jeśli robisz tylko ćwierćprzysiady, to ćwierćprzysiad poprawi się bardziej niż głęboki przysiad.',
+          'To kolejny powód, żeby w głównych bojach pracować w pełnym zakresie. Dzięki temu jesteś silny w całym ruchu, a nie tylko w jego łatwej części.',
         ],
       },
       {
-        heading: 'What about lengthened partials?',
+        heading: 'A co z niepełnymi powtórzeniami w rozciągnięciu?',
         paragraphs: [
-          'Lengthened partials are reps done only in the stretched part of a movement, like the bottom half of a calf raise. Some small studies found they built as much or more muscle than full reps, for example in the calves and thighs.',
-          'A large 2025 trial with about 300 people across 15 sites found full reps and lengthened partials gave practically the same gains in arm and thigh size. So they are a useful option, not a shortcut.',
-          'Partials done only in the short, easy part of a movement look less useful for growth. In one knee-extension study, that group grew less than the groups that trained the stretched position.',
+          'To powtórzenia robione tylko w rozciągniętej części ruchu, na przykład w dolnej połowie wspięcia na palce. Kilka małych badań wykazało, że budowały tyle samo mięśni co pełne powtórzenia albo więcej, na przykład w łydkach i udach.',
+          'Duże badanie z 2025 roku, z udziałem około 300 osób w 15 ośrodkach, wykazało, że pełne powtórzenia i niepełne w rozciągnięciu dawały praktycznie takie same przyrosty ramion i ud. To przydatna opcja, a nie droga na skróty.',
+          'Niepełne powtórzenia tylko w krótkiej, łatwej części ruchu wyglądają na mniej przydatne dla wzrostu. W jednym badaniu z prostowaniem nóg ta grupa urosła mniej niż grupy trenujące w pozycji rozciągnięcia.',
         ],
       },
       {
-        heading: 'Practical takeaways',
+        heading: 'Co robić',
         paragraphs: [
-          'Use the full range you can control on most exercises. Go as deep as your mobility allows without losing your position.',
-          'If a joint hurts at the end of the range, a shorter range is a fair choice. One review lists injury and personal preference as good reasons to use partials.',
-          'Curious about lengthened partials? Try them on one exercise, like calf raises or leg extensions, and note it in your log so you can compare.',
+          'W większości ćwiczeń pracuj w pełnym zakresie, nad którym masz kontrolę. Schodź tak nisko, jak pozwala ci mobilność, bez utraty pozycji.',
+          'Jeśli staw boli na końcu zakresu, krótszy zakres to rozsądny wybór. Jeden z przeglądów wymienia kontuzję i osobiste preferencje jako dobre powody, by robić niepełne powtórzenia.',
+          'Chcesz spróbować niepełnych powtórzeń w rozciągnięciu? Sprawdź je w jednym ćwiczeniu, na przykład we wspięciach na palce albo prostowaniu nóg, i zanotuj to w dzienniku, żeby móc porównać.',
         ],
       },
     ],
@@ -181,36 +181,37 @@ export const TECHNIQUE_ARTICLES: HelpArticle[] = [
   {
     slug: 'free-weights-vs-machines',
     category: 'technique',
-    title: 'Free weights vs machines: which should you use?',
-    summary: 'Research finds free weights and machines build similar muscle and strength. Here is how to choose.',
+    title: 'Wolne ciężary czy maszyny: co wybrać?',
+    summary: 'Wolne ciężary i maszyny budują podobnie dużo mięśni i siły. Oto jak wybrać.',
     isMentalHealth: false,
     sections: [
       {
-        heading: 'What the research says',
+        heading: 'Co mówią badania',
         paragraphs: [
-          'A 2023 meta-analysis pooled 13 studies with over 1,000 adults who trained for at least 6 weeks. When the two were compared head to head, free weights and machines gave similar gains in strength, jump height and muscle size.',
-          'Single studies agree. In one, 46 young adults trained with either free weights or machines for 8 weeks and gained similar muscle and strength on most tests. In another, 38 trained men did barbell or machine versions of the same lifts for 8 weeks with similar results and no extra joint discomfort in either group.',
+          'Jedno i drugie działa mniej więcej tak samo. Metaanaliza z 2023 roku objęła 13 badań z udziałem ponad 1000 dorosłych, którzy trenowali co najmniej 6 tygodni. W bezpośrednim porównaniu wolne ciężary i maszyny dawały podobne przyrosty siły, wyskoku i masy mięśniowej.',
+          'Pojedyncze badania mówią to samo. W jednym 46 młodych dorosłych trenowało przez 8 tygodni na wolnych ciężarach albo na maszynach i w większości testów zyskało podobnie dużo mięśni i siły.',
+          'W innym 38 wytrenowanych mężczyzn przez 8 tygodni robiło te same boje ze sztangą albo na maszynach. Wyniki były podobne i w żadnej grupie nie było więcej dolegliwości stawów.',
         ],
       },
       {
-        heading: 'You get better at what you practice',
+        heading: 'Stajesz się lepszy w tym, co ćwiczysz',
         paragraphs: [
-          'Strength is specific to the tool. In the meta-analysis, free-weight trainees improved more on free-weight tests, and machine trainees tended to improve more on machine tests.',
-          'So if you want a bigger barbell squat, squat with a barbell. If you just want to get stronger and build muscle, either works.',
+          'Siła zależy od sprzętu. W metaanalizie osoby trenujące na wolnych ciężarach poprawiły się bardziej w testach na wolnych ciężarach. Osoby trenujące na maszynach zwykle poprawiały się bardziej w testach na maszynach.',
+          'Jeśli chcesz mocniejszy przysiad ze sztangą, rób przysiad ze sztangą. Jeśli po prostu chcesz być silniejszy i zbudować mięśnie, sprawdzi się jedno i drugie.',
         ],
       },
       {
-        heading: 'Pros and cons',
+        heading: 'Plusy i minusy',
         paragraphs: [
-          'Machines guide the path of the weight, so they are quick to learn and easy to adjust. You can push close to failure without worrying about balance.',
-          'Free weights ask for more balance and control, so they take more practice. A barbell, some plates and a bench cover a lot of exercises, which helps if you train at home.',
+          'Maszyny prowadzą tor ruchu ciężaru, więc szybko się ich nauczysz i łatwo je ustawisz. Możesz dojść blisko upadku mięśniowego bez martwienia się o równowagę.',
+          'Wolne ciężary wymagają więcej równowagi i kontroli, więc potrzebują więcej praktyki. Sztanga, kilka talerzy i ławka wystarczą do wielu ćwiczeń, co pomaga, jeśli trenujesz w domu.',
         ],
       },
       {
-        heading: 'How to choose',
+        heading: 'Jak wybrać',
         paragraphs: [
-          'Pick what you enjoy, can do with good form and can get to regularly. The meta-analysis authors concluded that the choice comes down to your own preferences and goals.',
-          'A mix works well for most people: a few free-weight basics like squats, presses and rows, plus machines for extra work. Whatever you choose, add weight or reps over time.',
+          'Wybierz to, co lubisz, co robisz z dobrą techniką i do czego masz regularny dostęp. Autorzy metaanalizy uznali, że wybór sprowadza się do twoich preferencji i celów.',
+          'Dla większości osób dobrze działa połączenie: kilka podstawowych ćwiczeń z wolnymi ciężarami, jak przysiady, wyciskania i wiosłowania, plus maszyny jako dodatkowa praca. Cokolwiek wybierzesz, z czasem dokładaj ciężaru albo powtórzeń.',
         ],
       },
     ],

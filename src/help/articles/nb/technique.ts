@@ -4,46 +4,46 @@ export const TECHNIQUE_ARTICLES: HelpArticle[] = [
   {
     slug: 'control-beats-heavy',
     category: 'technique',
-    title: 'Control beats heavy: get more from every rep',
-    summary: 'Why a lighter weight lifted slowly and cleanly builds more than a heavy one thrown around.',
+    title: 'Kontroll slår tungt: få mer ut av hver repetisjon',
+    summary: 'En lettere vekt løftet rolig og rent bygger mer enn en tung vekt du slenger rundt med.',
     isMentalHealth: false,
     sections: [
       {
-        heading: 'Fight gravity, don’t throw the weight',
+        heading: 'Jobb mot tyngdekraften, ikke kast vekta',
         paragraphs: [
-          'Your muscles grow from the work they do, not from the number on the plate. When you swing, bounce or jerk a weight, momentum and other body parts do part of the job, and the muscle you meant to train gets less of it.',
-          'Treat every rep as a fight with gravity. Lift with control, lower with control, and keep the weight on the muscle the whole way.',
+          'Muskler vokser av arbeidet de gjør, ikke av tallet på skiva. Når du svinger, spretter eller rykker i vekta, tar fart og andre kroppsdeler over en del av jobben. Muskelen du ville trene, får mindre av den.',
+          'Se på hver repetisjon som en kamp mot tyngdekraften. Løft kontrollert, senk kontrollert, og hold belastningen på muskelen hele veien.',
         ],
       },
       {
-        heading: 'Lighter weights build muscle too',
+        heading: 'Lettere vekter bygger også muskler',
         paragraphs: [
-          'A review of 21 studies found that lighter loads (60% of your max or less) built as much muscle as heavy loads, as long as the sets were taken close to failure.',
-          'Heavy weights are better for one thing: your maximal one-rep strength. If muscle and everyday strength are your goal, a weight you can move cleanly for 8–15 reps does the job, with less strain on joints and tendons.',
-          'So adding weight that forces bad form buys you risk, not extra growth.',
+          'En gjennomgang av 21 studier fant at lettere belastning (60 % av maks eller mindre) bygde like mye muskler som tung belastning, så lenge settene ble tatt nær utmattelse.',
+          'Tunge vekter er bedre på én ting: maksstyrke på én repetisjon. Vil du ha muskler og hverdagsstyrke, holder det med en vekt du klarer rent i 8 til 15 repetisjoner. Det er også snillere mot ledd og sener.',
+          'Mer vekt som ødelegger teknikken gir deg mer risiko, ikke mer vekst.',
         ],
       },
       {
-        heading: 'Slow on the way down',
+        heading: 'Ta det rolig på vei ned',
         paragraphs: [
-          'The lowering half of a rep is half of the work. Don’t let the weight drop. Take about 2–3 seconds to lower it, feel the stretch at the bottom, then lift.',
-          'Muscles are strongest while lowering, and training that phase well has been linked to bigger gains in strength and size.',
-          'Slow does not mean super slow. Studies show reps lasting from half a second up to about 8 seconds build muscle about equally, while very slow reps of 10 seconds or more seem to work less well. Controlled is the goal, not crawling.',
+          'Å senke vekta er halve jobben. Ikke la den falle. Bruk 2 til 3 sekunder på vei ned, kjenn strekken i bunnen, og løft.',
+          'Musklene er sterkest når de senker vekta. Å trene den fasen godt henger sammen med større fremgang i styrke og muskelmasse.',
+          'Rolig betyr ikke supersakte. Repetisjoner fra et halvt sekund og opp til rundt 8 sekunder bygger omtrent like mye muskler. Veldig sakte repetisjoner på 10 sekunder eller mer ser ut til å virke dårligere. Målet er kontroll, ikke snegletempo.',
         ],
       },
       {
-        heading: 'How it looks in practice',
+        heading: 'Slik ser det ut i praksis',
         paragraphs: [
-          'Lift in about 1–2 seconds, lower in about 2–3 seconds, and use the full range you can control. No bouncing out of the bottom.',
-          'Pick a weight you can do for 8–15 clean reps. The last 1–3 reps should be hard, but your form should still look like the first rep. Going all the way to failure is not needed.',
-          'When your form breaks, the set is over. Next session, try for one more clean rep before you add weight.',
+          'Løft på 1 til 2 sekunder og senk på 2 til 3 sekunder. Bruk hele bevegelsesbanen du har kontroll over. Ikke sprett opp fra bunnen.',
+          'Velg en vekt du klarer 8 til 15 rene repetisjoner med. De siste 1 til 3 skal være tunge, men teknikken skal fortsatt se ut som på første repetisjon. Du trenger ikke gå helt til utmattelse.',
+          'Når teknikken sprekker, er settet ferdig. Neste økt prøver du på én ren repetisjon til før du legger på vekt.',
         ],
       },
       {
-        heading: 'Nobody is impressed by ego lifting',
+        heading: 'Ingen blir imponert av egoløft',
         paragraphs: [
-          'Everyone who has trained for a few years has learned this, usually the hard way. They can tell a heavy, sloppy rep from a controlled one at a glance, and it is the controlled one they respect.',
-          'Leave your ego at the door. The person lifting lighter with perfect form is the one still training and still growing years from now.',
+          'Alle som har trent i noen år, har lært dette, som regel på den harde måten. De ser forskjell på en tung, slurvete repetisjon og en kontrollert en med én gang, og det er den kontrollerte de respekterer.',
+          'Legg egoet igjen i garderoben. Den som løfter lettere med perfekt teknikk, er den som fortsatt trener, og fortsatt blir sterkere, om mange år.',
         ],
       },
     ],
@@ -57,29 +57,29 @@ export const TECHNIQUE_ARTICLES: HelpArticle[] = [
   {
     slug: 'warming-up',
     category: 'technique',
-    title: 'How to warm up',
-    summary: 'A short warm-up that gets you ready to lift without wasting time.',
+    title: 'Slik varmer du opp',
+    summary: 'En kort oppvarming som gjør deg klar til å løfte uten å kaste bort tid.',
     isMentalHealth: false,
     sections: [
       {
-        heading: 'Why bother',
+        heading: 'Hvorfor varme opp',
         paragraphs: [
-          'A review of 32 studies found that warming up improved performance in most of the measures tested, with little sign that it ever hurts.',
-          'It also gives you a few minutes to check how your body feels today before the weights get heavy.',
+          'Oppvarming hjelper deg å løfte bedre. En gjennomgang av 32 studier fant at den ga bedre prestasjon på de fleste målene som ble testet, og lite tyder på at den noen gang skader.',
+          'Den gir deg også noen minutter til å kjenne etter hvordan kroppen er i dag før vektene blir tunge.',
         ],
       },
       {
-        heading: 'A simple routine',
+        heading: 'En enkel rutine',
         paragraphs: [
-          'Start with 5–10 minutes of easy cardio, like a brisk walk, a light jog or the bike, until you feel warm and breathe a little faster.',
-          'Then move through the joints you are about to use: leg swings, hip circles, arm circles, bodyweight squats or lunges.',
-          'Finish with 1–2 lighter warm-up sets of your first exercise, for example half your working weight for 8–10 reps, then a bit heavier for a few reps.',
+          'Start med 5 til 10 minutter rolig kondis, som rask gange, lett jogging eller sykkel. Hold på til du er varm og puster litt raskere.',
+          'Beveg så leddene du skal bruke: beinsving, hoftesirkler, armsirkler, knebøy eller utfall uten vekt.',
+          'Avslutt med 1 eller 2 lettere sett av første øvelse. Ta for eksempel halvparten av arbeidsvekta i 8 til 10 repetisjoner, og så litt tyngre i noen få.',
         ],
       },
       {
-        heading: 'Save long stretches for later',
+        heading: 'Spar de lange tøyningene til etterpå',
         paragraphs: [
-          'Holding long static stretches right before lifting can briefly reduce strength. Use moving stretches in your warm-up, and keep long holds for after training or a separate session.',
+          'Lange, statiske tøyninger rett før løfting kan gi deg litt mindre styrke en kort stund. Bruk dynamisk tøying i oppvarmingen. Ta de lange tøyningene etter treningen eller på en egen økt.',
         ],
       },
     ],
@@ -91,37 +91,37 @@ export const TECHNIQUE_ARTICLES: HelpArticle[] = [
   {
     slug: 'breathing-and-bracing-on-heavy-lifts',
     category: 'technique',
-    title: 'How to breathe and brace on heavy lifts',
-    summary: 'Why a held breath helps on heavy sets, how to brace, and who should breathe through the lift instead.',
+    title: 'Pust og avstivning på tunge løft',
+    summary: 'Hvorfor det hjelper å holde pusten på tunge sett, hvordan du spenner deg opp, og hvem som heller bør puste gjennom løftet.',
     isMentalHealth: false,
     sections: [
       {
-        heading: 'What bracing does',
+        heading: 'Hva avstivning gjør',
         paragraphs: [
-          'Bracing means taking a big breath and tightening your stomach muscles around it before you move the weight. Holding that breath against a closed throat is called the Valsalva maneuver.',
-          'A 2013 review found that this breath hold raises the pressure inside your abdomen. That pressure may help keep your spine and trunk stiff under a heavy load.',
+          'Avstivning betyr at du tar et stort innpust og spenner magemusklene rundt det før du flytter vekta. Å holde pusten mot lukket strupe kalles Valsalva-manøveren.',
+          'En gjennomgang fra 2013 fant at det å holde pusten øker trykket i buken. Det trykket kan hjelpe med å holde ryggen og overkroppen stiv under tung belastning.',
         ],
       },
       {
-        heading: 'When to breathe',
+        heading: 'Når du skal puste',
         paragraphs: [
-          'On a heavy set, breathe in and brace before each rep, whether it starts at the top like a squat or at the floor like a deadlift. Hold the brace through the hardest part of the rep, then breathe out at the end and reset for the next one.',
-          'The same review notes that a short breath hold is hard to avoid with loads above about 80% of your max, or when a lighter set gets close to failure. On warm-ups and small exercises like curls, just breathe steadily: out as you lift, in as you lower.',
+          'På et tungt sett puster du inn og spenner deg opp før hver repetisjon. Det gjelder både løft som starter på toppen, som knebøy, og løft som starter fra gulvet, som markløft. Hold spenningen gjennom den tyngste delen av repetisjonen. Pust ut på slutten og gjør deg klar til neste.',
+          'Den samme gjennomgangen påpeker at det er vanskelig å unngå et kort pustestopp over rundt 80 % av maks, eller når et lettere sett nærmer seg utmattelse. På oppvarming og små øvelser som bicepscurl puster du bare jevnt: ut når du løfter, inn når du senker.',
         ],
       },
       {
-        heading: 'Blood pressure and who should be careful',
+        heading: 'Blodtrykk, og hvem som bør være forsiktig',
         paragraphs: [
-          'Blood pressure climbs a lot during heavy lifting. In a small 1985 study of five experienced bodybuilders, the average peak during a heavy double-leg press reached 320/250 mmHg, and part of that rise came from the breath hold.',
-          'In another small study, athletes did a max leg press two ways. With a full breath hold the average peak was about 311/284 mmHg, and with a slow breath out it was about 198/175 mmHg.',
-          'If you have high blood pressure, especially if it is not well controlled, skip very heavy lifts and do not hold your breath. Breathe out as you lift or push and in as you lower, and talk to a doctor before lifting heavy if you have high blood pressure or a heart condition.',
+          'Blodtrykket stiger mye under tunge løft. I en liten studie fra 1985 med fem erfarne kroppsbyggere nådde snittet på toppen 320/250 mmHg under tung beinpress med begge bein. En del av økningen kom av at de holdt pusten.',
+          'I en annen liten studie tok utøvere en maks beinpress på to måter. Når de holdt pusten helt, var snittet på toppen rundt 311/284 mmHg. Med en rolig utpust var det rundt 198/175 mmHg.',
+          'Har du høyt blodtrykk, særlig hvis det ikke er godt regulert, bør du droppe veldig tunge løft og ikke holde pusten. Pust ut når du løfter eller presser, og inn når du senker. Snakk med lege før du løfter tungt hvis du har høyt blodtrykk eller en hjertesykdom.',
         ],
       },
       {
-        heading: 'Practical takeaways',
+        heading: 'Hva du bør gjøre',
         paragraphs: [
-          'For heavy sets of squats, deadlifts and presses, a big breath and a firm brace is normal and useful. The review found that health risks from bracing in healthy lifters are unconfirmed, though the research is limited.',
-          'For lighter sets, machines and small muscles, breathe out on the effort and in on the way down. Use the rest timer to get your breathing back to normal before the next set.',
+          'På tunge sett med knebøy, markløft og press er et stort innpust og god avstivning normalt og nyttig. Gjennomgangen fant ingen bekreftet helserisiko ved avstivning hos friske løftere, men forskningen er begrenset.',
+          'På lettere sett, maskiner og små muskler puster du ut når du tar i, og inn på vei ned. Bruk hviletimeren til å få pusten ned igjen før neste sett.',
         ],
       },
     ],
@@ -135,38 +135,38 @@ export const TECHNIQUE_ARTICLES: HelpArticle[] = [
   {
     slug: 'full-range-of-motion-vs-partial-reps',
     category: 'technique',
-    title: 'Full range of motion vs partial reps',
-    summary: 'What research says about range of motion for muscle and strength, and where partial reps fit in.',
+    title: 'Full bevegelsesbane eller delrepetisjoner',
+    summary: 'Hva forskningen sier om bevegelsesbane for muskler og styrke, og hvor delrepetisjoner passer inn.',
     isMentalHealth: false,
     sections: [
       {
-        heading: 'Full range is the safe default',
+        heading: 'Full bane er det trygge valget',
         paragraphs: [
-          'A 2021 meta-analysis of 16 studies found that full range training built more strength than partial range training. It also built more muscle in the legs.',
-          'A 2023 meta-analysis also favored full range for most outcomes, but the differences were trivial to small. So full range wins, just not by a huge margin.',
+          'Bruk full bevegelsesbane på de fleste øvelser. En metaanalyse fra 2021 av 16 studier fant at trening med full bane ga mer styrke enn trening med delvis bane. Den ga også mer muskler i beina.',
+          'En metaanalyse fra 2023 heller også mot full bane for de fleste målene, men forskjellene var fra ubetydelige til små. Full bane vinner, bare ikke med stor margin.',
         ],
       },
       {
-        heading: 'You get strong in the range you train',
+        heading: 'Du blir sterk i banen du trener',
         paragraphs: [
-          'Strength gains tend to be specific to the part of the movement you practice. If you only do quarter squats, expect your quarter squat to improve more than your deep squat.',
-          'That is one more reason to use the full range on your main lifts. It makes you strong through the whole movement, not just the easy part.',
+          'Styrkefremgang er gjerne knyttet til den delen av bevegelsen du øver på. Tar du bare kvartknebøy, blir kvartknebøyen bedre, mer enn den dype knebøyen.',
+          'Det er enda en grunn til å bruke full bane på hovedløftene. Da blir du sterk gjennom hele bevegelsen, ikke bare den lette delen.',
         ],
       },
       {
-        heading: 'What about lengthened partials?',
+        heading: 'Hva med delrepetisjoner i strekk?',
         paragraphs: [
-          'Lengthened partials are reps done only in the stretched part of a movement, like the bottom half of a calf raise. Some small studies found they built as much or more muscle than full reps, for example in the calves and thighs.',
-          'A large 2025 trial with about 300 people across 15 sites found full reps and lengthened partials gave practically the same gains in arm and thigh size. So they are a useful option, not a shortcut.',
-          'Partials done only in the short, easy part of a movement look less useful for growth. In one knee-extension study, that group grew less than the groups that trained the stretched position.',
+          'Delrepetisjoner i strekk er repetisjoner bare i den strakte delen av bevegelsen, som nedre halvdel av en tåhev. Noen små studier fant at de bygde like mye muskler som fulle repetisjoner eller mer, for eksempel i legger og lår.',
+          'En stor studie fra 2025 med rundt 300 personer på 15 steder fant at fulle repetisjoner og delrepetisjoner i strekk ga praktisk talt lik vekst i armer og lår. De er et nyttig alternativ, ikke en snarvei.',
+          'Delrepetisjoner bare i den korte, lette delen av bevegelsen ser mindre nyttige ut for vekst. I en studie med beinspark vokste den gruppa mindre enn gruppene som trente i strukket posisjon.',
         ],
       },
       {
-        heading: 'Practical takeaways',
+        heading: 'Hva du bør gjøre',
         paragraphs: [
-          'Use the full range you can control on most exercises. Go as deep as your mobility allows without losing your position.',
-          'If a joint hurts at the end of the range, a shorter range is a fair choice. One review lists injury and personal preference as good reasons to use partials.',
-          'Curious about lengthened partials? Try them on one exercise, like calf raises or leg extensions, and note it in your log so you can compare.',
+          'Bruk hele banen du har kontroll over på de fleste øvelser. Gå så dypt som bevegeligheten tillater uten å miste posisjonen.',
+          'Gjør et ledd vondt ytterst i banen, er en kortere bane et fornuftig valg. En gjennomgang nevner skade og personlig preferanse som gode grunner til å bruke delrepetisjoner.',
+          'Nysgjerrig på delrepetisjoner i strekk? Prøv dem på én øvelse, som tåhev eller beinspark, og noter det i loggen så du kan sammenligne.',
         ],
       },
     ],
@@ -181,36 +181,37 @@ export const TECHNIQUE_ARTICLES: HelpArticle[] = [
   {
     slug: 'free-weights-vs-machines',
     category: 'technique',
-    title: 'Free weights vs machines: which should you use?',
-    summary: 'Research finds free weights and machines build similar muscle and strength. Here is how to choose.',
+    title: 'Frivekter eller maskiner: hva bør du bruke?',
+    summary: 'Frivekter og maskiner bygger omtrent like mye muskler og styrke. Slik velger du.',
     isMentalHealth: false,
     sections: [
       {
-        heading: 'What the research says',
+        heading: 'Hva forskningen sier',
         paragraphs: [
-          'A 2023 meta-analysis pooled 13 studies with over 1,000 adults who trained for at least 6 weeks. When the two were compared head to head, free weights and machines gave similar gains in strength, jump height and muscle size.',
-          'Single studies agree. In one, 46 young adults trained with either free weights or machines for 8 weeks and gained similar muscle and strength on most tests. In another, 38 trained men did barbell or machine versions of the same lifts for 8 weeks with similar results and no extra joint discomfort in either group.',
+          'Begge virker omtrent like godt. En metaanalyse fra 2023 samlet 13 studier med over 1000 voksne som trente i minst 6 uker. Sammenlignet direkte ga frivekter og maskiner lik fremgang i styrke, spenst og muskelmasse.',
+          'Enkeltstudier sier det samme. I én trente 46 unge voksne med enten frivekter eller maskiner i 8 uker, og de fikk lik økning i muskler og styrke på de fleste testene.',
+          'I en annen tok 38 trente menn stang- eller maskinvarianter av de samme løftene i 8 uker. Resultatene var like, og ingen av gruppene fikk mer vondt i leddene.',
         ],
       },
       {
-        heading: 'You get better at what you practice',
+        heading: 'Du blir god på det du øver på',
         paragraphs: [
-          'Strength is specific to the tool. In the meta-analysis, free-weight trainees improved more on free-weight tests, and machine trainees tended to improve more on machine tests.',
-          'So if you want a bigger barbell squat, squat with a barbell. If you just want to get stronger and build muscle, either works.',
+          'Styrke er knyttet til utstyret. I metaanalysen ble de som trente med frivekter bedre på frivektstester. De som trente i maskiner, ble gjerne mer forbedret på maskintester.',
+          'Vil du ha en tyngre knebøy med stang, så ta knebøy med stang. Vil du bare bli sterkere og bygge muskler, fungerer begge.',
         ],
       },
       {
-        heading: 'Pros and cons',
+        heading: 'Fordeler og ulemper',
         paragraphs: [
-          'Machines guide the path of the weight, so they are quick to learn and easy to adjust. You can push close to failure without worrying about balance.',
-          'Free weights ask for more balance and control, so they take more practice. A barbell, some plates and a bench cover a lot of exercises, which helps if you train at home.',
+          'Maskiner styrer banen til vekta, så de er raske å lære og lette å stille inn. Du kan presse deg nær utmattelse uten å tenke på balansen.',
+          'Frivekter krever mer balanse og kontroll, så de tar mer øving. En stang, noen skiver og en benk dekker mange øvelser, og det er greit om du trener hjemme.',
         ],
       },
       {
-        heading: 'How to choose',
+        heading: 'Slik velger du',
         paragraphs: [
-          'Pick what you enjoy, can do with good form and can get to regularly. The meta-analysis authors concluded that the choice comes down to your own preferences and goals.',
-          'A mix works well for most people: a few free-weight basics like squats, presses and rows, plus machines for extra work. Whatever you choose, add weight or reps over time.',
+          'Velg det du liker, klarer med god teknikk og kommer deg til jevnlig. Forfatterne bak metaanalysen konkluderte med at valget handler om egne preferanser og mål.',
+          'En blanding fungerer godt for de fleste: noen grunnøvelser med frivekter, som knebøy, press og roing, og maskiner til ekstra arbeid. Uansett hva du velger, legg på vekt eller repetisjoner over tid.',
         ],
       },
     ],

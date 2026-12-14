@@ -5,13 +5,13 @@ export const TECHNIQUE_ARTICLES: HelpArticle[] = [
     slug: 'control-beats-heavy',
     category: 'technique',
     title: 'Control beats heavy: get more from every rep',
-    summary: 'Why a lighter weight lifted slowly and cleanly builds more than a heavy one thrown around.',
+    summary: 'A lighter weight lifted slowly and cleanly builds more than a heavy one thrown around.',
     isMentalHealth: false,
     sections: [
       {
         heading: 'Fight gravity, don’t throw the weight',
         paragraphs: [
-          'Your muscles grow from the work they do, not from the number on the plate. When you swing, bounce or jerk a weight, momentum and other body parts do part of the job, and the muscle you meant to train gets less of it.',
+          'Muscles grow from the work they do, not from the number on the plate. When you swing, bounce or jerk a weight, momentum and other body parts take over part of the job. The muscle you meant to train gets less of it.',
           'Treat every rep as a fight with gravity. Lift with control, lower with control, and keep the weight on the muscle the whole way.',
         ],
       },
@@ -19,31 +19,31 @@ export const TECHNIQUE_ARTICLES: HelpArticle[] = [
         heading: 'Lighter weights build muscle too',
         paragraphs: [
           'A review of 21 studies found that lighter loads (60% of your max or less) built as much muscle as heavy loads, as long as the sets were taken close to failure.',
-          'Heavy weights are better for one thing: your maximal one-rep strength. If muscle and everyday strength are your goal, a weight you can move cleanly for 8–15 reps does the job, with less strain on joints and tendons.',
-          'So adding weight that forces bad form buys you risk, not extra growth.',
+          'Heavy weights are better for one thing: your maximal one-rep strength. If you want muscle and everyday strength, a weight you can move cleanly for 8 to 15 reps does the job. It is also easier on joints and tendons.',
+          'Adding weight that forces bad form buys you risk, not extra growth.',
         ],
       },
       {
-        heading: 'Slow on the way down',
+        heading: 'Go slow on the way down',
         paragraphs: [
-          'The lowering half of a rep is half of the work. Don’t let the weight drop. Take about 2–3 seconds to lower it, feel the stretch at the bottom, then lift.',
-          'Muscles are strongest while lowering, and training that phase well has been linked to bigger gains in strength and size.',
-          'Slow does not mean super slow. Studies show reps lasting from half a second up to about 8 seconds build muscle about equally, while very slow reps of 10 seconds or more seem to work less well. Controlled is the goal, not crawling.',
+          'Lowering the weight is half the work. Don’t let it drop. Take about 2 to 3 seconds to lower it, feel the stretch at the bottom, then lift.',
+          'Muscles are strongest while lowering. Training that phase well has been linked to bigger gains in strength and size.',
+          'Slow does not mean super slow. Reps lasting from half a second up to about 8 seconds build muscle about equally. Very slow reps of 10 seconds or more seem to work less well. Aim for control, not crawling.',
         ],
       },
       {
         heading: 'How it looks in practice',
         paragraphs: [
-          'Lift in about 1–2 seconds, lower in about 2–3 seconds, and use the full range you can control. No bouncing out of the bottom.',
-          'Pick a weight you can do for 8–15 clean reps. The last 1–3 reps should be hard, but your form should still look like the first rep. Going all the way to failure is not needed.',
+          'Lift in about 1 to 2 seconds and lower in about 2 to 3 seconds. Use the full range you can control. No bouncing out of the bottom.',
+          'Pick a weight you can do for 8 to 15 clean reps. The last 1 to 3 reps should be hard, but your form should still look like the first rep. You don’t need to go all the way to failure.',
           'When your form breaks, the set is over. Next session, try for one more clean rep before you add weight.',
         ],
       },
       {
         heading: 'Nobody is impressed by ego lifting',
         paragraphs: [
-          'Everyone who has trained for a few years has learned this, usually the hard way. They can tell a heavy, sloppy rep from a controlled one at a glance, and it is the controlled one they respect.',
-          'Leave your ego at the door. The person lifting lighter with perfect form is the one still training and still growing years from now.',
+          'Anyone who has trained for a few years has learned this, usually the hard way. They can tell a heavy, sloppy rep from a controlled one at a glance, and the controlled one is what they respect.',
+          'Leave your ego at the door. The person lifting lighter with perfect form is the one still training, and still growing, years from now.',
         ],
       },
     ],
@@ -64,22 +64,22 @@ export const TECHNIQUE_ARTICLES: HelpArticle[] = [
       {
         heading: 'Why bother',
         paragraphs: [
-          'A review of 32 studies found that warming up improved performance in most of the measures tested, with little sign that it ever hurts.',
+          'Warming up helps you lift better. A review of 32 studies found it improved performance in most of the measures tested, with little sign that it ever hurts.',
           'It also gives you a few minutes to check how your body feels today before the weights get heavy.',
         ],
       },
       {
         heading: 'A simple routine',
         paragraphs: [
-          'Start with 5–10 minutes of easy cardio, like a brisk walk, a light jog or the bike, until you feel warm and breathe a little faster.',
-          'Then move through the joints you are about to use: leg swings, hip circles, arm circles, bodyweight squats or lunges.',
-          'Finish with 1–2 lighter warm-up sets of your first exercise, for example half your working weight for 8–10 reps, then a bit heavier for a few reps.',
+          'Start with 5 to 10 minutes of easy cardio, like a brisk walk, a light jog or the bike. Keep going until you feel warm and breathe a little faster.',
+          'Then move the joints you are about to use: leg swings, hip circles, arm circles, bodyweight squats or lunges.',
+          'Finish with 1 or 2 lighter sets of your first exercise. For example, do half your working weight for 8 to 10 reps, then a bit heavier for a few reps.',
         ],
       },
       {
         heading: 'Save long stretches for later',
         paragraphs: [
-          'Holding long static stretches right before lifting can briefly reduce strength. Use moving stretches in your warm-up, and keep long holds for after training or a separate session.',
+          'Holding long static stretches right before lifting can briefly reduce your strength. Use moving stretches in your warm-up. Keep long holds for after training or a separate session.',
         ],
       },
     ],
@@ -105,20 +105,20 @@ export const TECHNIQUE_ARTICLES: HelpArticle[] = [
       {
         heading: 'When to breathe',
         paragraphs: [
-          'On a heavy set, breathe in and brace before each rep, whether it starts at the top like a squat or at the floor like a deadlift. Hold the brace through the hardest part of the rep, then breathe out at the end and reset for the next one.',
-          'The same review notes that a short breath hold is hard to avoid with loads above about 80% of your max, or when a lighter set gets close to failure. On warm-ups and small exercises like curls, just breathe steadily: out as you lift, in as you lower.',
+          'On a heavy set, breathe in and brace before each rep. That goes for lifts that start at the top, like a squat, and at the floor, like a deadlift. Hold the brace through the hardest part of the rep. Then breathe out at the end and reset for the next one.',
+          'The same review notes that a short breath hold is hard to avoid above about 80% of your max, or when a lighter set gets close to failure. On warm-ups and small exercises like curls, just breathe steadily: out as you lift, in as you lower.',
         ],
       },
       {
         heading: 'Blood pressure and who should be careful',
         paragraphs: [
-          'Blood pressure climbs a lot during heavy lifting. In a small 1985 study of five experienced bodybuilders, the average peak during a heavy double-leg press reached 320/250 mmHg, and part of that rise came from the breath hold.',
-          'In another small study, athletes did a max leg press two ways. With a full breath hold the average peak was about 311/284 mmHg, and with a slow breath out it was about 198/175 mmHg.',
-          'If you have high blood pressure, especially if it is not well controlled, skip very heavy lifts and do not hold your breath. Breathe out as you lift or push and in as you lower, and talk to a doctor before lifting heavy if you have high blood pressure or a heart condition.',
+          'Blood pressure climbs a lot during heavy lifting. In a small 1985 study of five experienced bodybuilders, the average peak during a heavy double-leg press reached 320/250 mmHg. Part of that rise came from the breath hold.',
+          'In another small study, athletes did a max leg press two ways. With a full breath hold, the average peak was about 311/284 mmHg. With a slow breath out, it was about 198/175 mmHg.',
+          'If you have high blood pressure, especially if it is not well controlled, skip very heavy lifts and don’t hold your breath. Breathe out as you lift or push and in as you lower. Talk to a doctor before lifting heavy if you have high blood pressure or a heart condition.',
         ],
       },
       {
-        heading: 'Practical takeaways',
+        heading: 'What to do',
         paragraphs: [
           'For heavy sets of squats, deadlifts and presses, a big breath and a firm brace is normal and useful. The review found that health risks from bracing in healthy lifters are unconfirmed, though the research is limited.',
           'For lighter sets, machines and small muscles, breathe out on the effort and in on the way down. Use the rest timer to get your breathing back to normal before the next set.',
@@ -142,27 +142,27 @@ export const TECHNIQUE_ARTICLES: HelpArticle[] = [
       {
         heading: 'Full range is the safe default',
         paragraphs: [
-          'A 2021 meta-analysis of 16 studies found that full range training built more strength than partial range training. It also built more muscle in the legs.',
-          'A 2023 meta-analysis also favored full range for most outcomes, but the differences were trivial to small. So full range wins, just not by a huge margin.',
+          'Use the full range on most exercises. A 2021 meta-analysis of 16 studies found that full range training built more strength than partial range training. It also built more muscle in the legs.',
+          'A 2023 meta-analysis also favored full range for most outcomes, but the differences were trivial to small. Full range wins, just not by a huge margin.',
         ],
       },
       {
         heading: 'You get strong in the range you train',
         paragraphs: [
           'Strength gains tend to be specific to the part of the movement you practice. If you only do quarter squats, expect your quarter squat to improve more than your deep squat.',
-          'That is one more reason to use the full range on your main lifts. It makes you strong through the whole movement, not just the easy part.',
+          'That is one more reason to use the full range on your main lifts. It makes you strong through the whole movement, not only the easy part.',
         ],
       },
       {
         heading: 'What about lengthened partials?',
         paragraphs: [
-          'Lengthened partials are reps done only in the stretched part of a movement, like the bottom half of a calf raise. Some small studies found they built as much or more muscle than full reps, for example in the calves and thighs.',
-          'A large 2025 trial with about 300 people across 15 sites found full reps and lengthened partials gave practically the same gains in arm and thigh size. So they are a useful option, not a shortcut.',
+          'Lengthened partials are reps done only in the stretched part of a movement, like the bottom half of a calf raise. Some small studies found they built as much muscle as full reps or more, for example in the calves and thighs.',
+          'A large 2025 trial with about 300 people across 15 sites found that full reps and lengthened partials gave practically the same gains in arm and thigh size. They are a useful option, not a shortcut.',
           'Partials done only in the short, easy part of a movement look less useful for growth. In one knee-extension study, that group grew less than the groups that trained the stretched position.',
         ],
       },
       {
-        heading: 'Practical takeaways',
+        heading: 'What to do',
         paragraphs: [
           'Use the full range you can control on most exercises. Go as deep as your mobility allows without losing your position.',
           'If a joint hurts at the end of the range, a shorter range is a fair choice. One review lists injury and personal preference as good reasons to use partials.',
@@ -182,20 +182,21 @@ export const TECHNIQUE_ARTICLES: HelpArticle[] = [
     slug: 'free-weights-vs-machines',
     category: 'technique',
     title: 'Free weights vs machines: which should you use?',
-    summary: 'Research finds free weights and machines build similar muscle and strength. Here is how to choose.',
+    summary: 'Free weights and machines build similar muscle and strength. Here is how to choose.',
     isMentalHealth: false,
     sections: [
       {
         heading: 'What the research says',
         paragraphs: [
-          'A 2023 meta-analysis pooled 13 studies with over 1,000 adults who trained for at least 6 weeks. When the two were compared head to head, free weights and machines gave similar gains in strength, jump height and muscle size.',
-          'Single studies agree. In one, 46 young adults trained with either free weights or machines for 8 weeks and gained similar muscle and strength on most tests. In another, 38 trained men did barbell or machine versions of the same lifts for 8 weeks with similar results and no extra joint discomfort in either group.',
+          'Both work about equally well. A 2023 meta-analysis pooled 13 studies with over 1,000 adults who trained for at least 6 weeks. Compared head to head, free weights and machines gave similar gains in strength, jump height and muscle size.',
+          'Single studies agree. In one, 46 young adults trained with either free weights or machines for 8 weeks and gained similar muscle and strength on most tests.',
+          'In another, 38 trained men did barbell or machine versions of the same lifts for 8 weeks. The results were similar, with no extra joint discomfort in either group.',
         ],
       },
       {
         heading: 'You get better at what you practice',
         paragraphs: [
-          'Strength is specific to the tool. In the meta-analysis, free-weight trainees improved more on free-weight tests, and machine trainees tended to improve more on machine tests.',
+          'Strength is specific to the tool. In the meta-analysis, people who trained with free weights improved more on free-weight tests. People who trained on machines tended to improve more on machine tests.',
           'So if you want a bigger barbell squat, squat with a barbell. If you just want to get stronger and build muscle, either works.',
         ],
       },

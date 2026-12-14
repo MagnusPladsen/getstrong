@@ -4,29 +4,29 @@ export const MINDSET_ARTICLES: HelpArticle[] = [
   {
     slug: 'low-motivation',
     category: 'mindset',
-    title: 'When motivation is low',
-    summary: 'Practical ways to keep going on the days you don’t feel like it.',
+    title: 'Kiedy brakuje motywacji',
+    summary: 'Sposoby, żeby nie odpuszczać w dni, kiedy ci się nie chce.',
     isMentalHealth: true,
     sections: [
       {
-        heading: 'Motivation follows action',
+        heading: 'Motywacja przychodzi po działaniu',
         paragraphs: [
-          'Most people don’t feel motivated before they start — the feeling often shows up a few minutes in. Aim to start, not to feel ready.',
-          'Make the first step tiny: put on your training clothes, or promise yourself just one exercise. You can stop after that if you still want to.',
+          'Celuj w to, żeby zacząć, a nie w to, żeby poczuć się gotowym. Większość ludzi nie czuje motywacji przed startem. To uczucie często pojawia się po kilku minutach.',
+          'Zrób pierwszy krok malutki: włóż strój treningowy albo obiecaj sobie tylko jedno ćwiczenie. Potem możesz skończyć, jeśli nadal będziesz chcieć.',
         ],
       },
       {
-        heading: 'Make it easier to show up',
+        heading: 'Ułatw sobie przychodzenie na trening',
         paragraphs: [
-          'Train at the same times each week so it becomes routine rather than a daily decision.',
-          'Use templates so you never have to plan on the spot, and keep sessions short when life is busy. A 20-minute workout you do beats a 90-minute one you skip.',
-          'Look at your Progress page. Seeing the line go up over months is more motivating than any single day.',
+          'Trenuj o tych samych porach w każdym tygodniu. Wtedy trening staje się rutyną, a nie decyzją, którą podejmujesz codziennie.',
+          'Korzystaj z szablonów, żeby nie planować na miejscu, i skracaj treningi, kiedy masz dużo na głowie. 20-minutowy trening, który zrobisz, jest lepszy niż 90-minutowy, który odpuścisz.',
+          'Zajrzyj na stronę Postępy. Linia rosnąca przez kolejne miesiące motywuje bardziej niż jakikolwiek pojedynczy dzień.',
         ],
       },
       {
-        heading: 'When it is more than a slump',
+        heading: 'Kiedy to coś więcej niż spadek formy',
         paragraphs: [
-          'If you have lost interest in most things, feel low most days for more than two weeks, or struggle with sleep, appetite or hope, that can be depression — and it is treatable. Talk to your doctor.',
+          'Może straciłeś zainteresowanie większością rzeczy, przez ponad dwa tygodnie czujesz się przygnębiony prawie codziennie albo masz problem ze snem, apetytem lub nadzieją. To może być depresja, a depresję da się leczyć. Porozmawiaj z lekarzem.',
         ],
       },
     ],
@@ -37,22 +37,22 @@ export const MINDSET_ARTICLES: HelpArticle[] = [
   {
     slug: 'back-after-a-break',
     category: 'mindset',
-    title: 'Getting back after a break',
-    summary: 'How to return to training without getting hurt or discouraged.',
+    title: 'Powrót po przerwie',
+    summary: 'Jak wrócić do treningów bez kontuzji i bez zniechęcenia.',
     isMentalHealth: false,
     sections: [
       {
-        heading: 'Start lighter than you think',
+        heading: 'Zacznij lżej, niż ci się wydaje',
         paragraphs: [
-          'Strength comes back faster than it was first built, but your joints and tendons need time too. For your first sessions, use clearly lighter weights than before and fewer sets, and let the first week feel easy.',
-          'Expect some muscle soreness in the first week. It fades quickly as you train regularly again.',
+          'Siła wraca szybciej, niż budowała się za pierwszym razem, ale stawy i ścięgna też potrzebują czasu. Na pierwszych treningach bierz wyraźnie mniejsze ciężary niż kiedyś i rób mniej serii. Niech pierwszy tydzień będzie lekki.',
+          'W pierwszym tygodniu spodziewaj się zakwasów. Szybko mijają, kiedy znów trenujesz regularnie.',
         ],
       },
       {
-        heading: 'Build back over a few weeks',
+        heading: 'Odbudowuj formę przez kilka tygodni',
         paragraphs: [
-          'Add weight or a set each session as long as your form stays good. How quickly your old numbers come back depends on how long the break was — after a short one it can be a few weeks, after a long one expect longer.',
-          'A break is not lost progress. Coming back is the habit that matters most over a lifetime of training.',
+          'Dokładaj ciężaru albo jedną serię na każdym treningu, dopóki technika jest dobra. To, jak szybko wrócą dawne wyniki, zależy od długości przerwy. Po krótkiej może to zająć kilka tygodni. Po długiej potrwa dłużej.',
+          'Przerwa to nie stracony postęp. Powrót do treningów to nawyk, który liczy się najbardziej przez całe życie trenowania.',
         ],
       },
     ],
@@ -61,37 +61,37 @@ export const MINDSET_ARTICLES: HelpArticle[] = [
   {
     slug: 'gym-anxiety',
     category: 'mindset',
-    title: 'Nervous at the gym? You’re not alone',
-    summary: 'Gym nerves are common and understandable. A plan, the right timing and a bit of practice make it easier.',
+    title: 'Stresujesz się na siłowni? Nie jesteś sam',
+    summary: 'Stres na siłowni jest częsty. Plan, spokojna pora i trochę praktyki sprawiają, że jest łatwiej.',
     isMentalHealth: false,
     sections: [
       {
-        heading: 'A very normal feeling',
+        heading: 'Zupełnie normalne uczucie',
         paragraphs: [
-          'If walking into a gym makes your stomach turn, you’re in good company. Feeling uneasy about joining a gym is common, especially among people who have never been a member.',
-          'Researchers who study this describe gym anxiety as an understandable reaction to a busy, unfamiliar space. It isn’t a sign that something is wrong with you.',
+          'Jeśli na samą myśl o wejściu na siłownię ściska cię w żołądku, jesteś w dobrym towarzystwie. Niepokój przed zapisaniem się na siłownię jest częsty, zwłaszcza u osób, które nigdy wcześniej nie miały karnetu.',
+          'Badacze opisują lęk przed siłownią jako zrozumiałą reakcję na zatłoczone, obce miejsce. To nie znak, że coś jest z tobą nie tak.',
         ],
       },
       {
-        heading: 'Fewer eyes on you than you think',
+        heading: 'Patrzy na ciebie mniej osób, niż myślisz',
         paragraphs: [
-          'People tend to overestimate how much others notice their looks and actions. Psychologists call this the spotlight effect.',
-          'Your own nerves make every mistake feel loud. To everyone else, you are most likely just another person doing a set while they focus on their own.',
+          'Ludzie zwykle przeceniają, jak bardzo inni zwracają uwagę na ich wygląd i zachowanie. Psychologowie nazywają to efektem reflektora.',
+          'Twoje nerwy sprawiają, że każdy błąd wydaje się głośny. Dla innych jesteś najpewniej po prostu kolejną osobą, która robi serię, podczas gdy oni skupiają się na swojej.',
         ],
       },
       {
-        heading: 'Take the guesswork out',
+        heading: 'Pozbądź się zgadywania',
         paragraphs: [
-          'Much of the stress comes from not knowing what to do next. Pick a template before you leave home, so you walk in knowing your first exercise, your sets and your reps.',
-          'Make the plan concrete: which days, what time, and what you’ll do if your machine is taken. Studies show that if-then plans like this help people follow through on exercise, though the effect is modest.',
+          'Dużo stresu bierze się z tego, że nie wiesz, co robić dalej. Wybierz szablon, zanim wyjdziesz z domu. Wtedy wchodzisz na salę i znasz pierwsze ćwiczenie, liczbę serii i powtórzeń.',
+          'Zrób konkretny plan: w które dni, o której godzinie i co zrobisz, jeśli twoja maszyna będzie zajęta. Badania pokazują, że takie plany typu „jeśli, to” pomagają ludziom trzymać się ćwiczeń, choć efekt jest umiarkowany.',
         ],
       },
       {
-        heading: 'Make it easier on yourself',
+        heading: 'Ułatw to sobie',
         paragraphs: [
-          'Going at a quieter time, wearing headphones or bringing a friend are all reasonable ways to ease in. Researchers suggest these as practical options for people who feel intimidated.',
-          'Treat them as a starting point, not a hiding place. The goal is for the gym to feel more like your space each time you go.',
-          'Takeaway: plan the session, pick a calm time, start with exercises you know, and count showing up as the win.',
+          'Trening o spokojniejszej porze, słuchawki na uszach albo wyjście ze znajomym to dobre sposoby, żeby się oswoić. Badacze proponują je osobom, które czują się onieśmielone.',
+          'Traktuj je jako punkt wyjścia, a nie kryjówkę. Chodzi o to, żeby siłownia z każdą wizytą była trochę bardziej twoim miejscem.',
+          'Zaplanuj trening, wybierz spokojną porę, zacznij od ćwiczeń, które znasz, i licz samo przyjście jako sukces.',
         ],
       },
     ],
@@ -104,36 +104,36 @@ export const MINDSET_ARTICLES: HelpArticle[] = [
   {
     slug: 'building-a-training-habit',
     category: 'mindset',
-    title: 'Building a training habit that lasts',
-    summary: 'Habits form through steady repetition in the same context. Here’s how to make training automatic.',
+    title: 'Jak zbudować trwały nawyk treningowy',
+    summary: 'Nawyki powstają, gdy powtarzasz to samo w tych samych warunkach. Oto jak sprawić, żeby trening stał się automatyczny.',
     isMentalHealth: false,
     sections: [
       {
-        heading: 'Habits take longer than 21 days',
+        heading: 'Nawyk to więcej niż 21 dni',
         paragraphs: [
-          'In a well-known study, people repeated a simple daily behaviour in the same setting for 12 weeks. On average it took about 66 days for the behaviour to feel close to automatic.',
-          'The spread was huge, from 18 to 254 days. If training still feels like effort after a month, nothing is wrong. You are simply still in the middle of the process.',
+          'Licz się z mniej więcej dwoma miesiącami. W znanym badaniu ludzie przez 12 tygodni powtarzali prostą codzienną czynność w tych samych warunkach. Średnio po około 66 dniach zaczynała ona przychodzić niemal automatycznie.',
+          'Rozrzut był ogromny, od 18 do 254 dni. Jeśli po miesiącu trening nadal wymaga wysiłku, nic złego się nie dzieje. Po prostu jesteś w połowie drogi.',
         ],
       },
       {
-        heading: 'Consistency beats intensity',
+        heading: 'Regularność wygrywa z intensywnością',
         paragraphs: [
-          'A study of new gym members found that consistency, keeping the routine simple, and enjoying it all predicted a stronger exercise habit. In that group, a habit tended to form after about six weeks of training at least four times a week.',
-          'That is one study, so treat the numbers as a rough guide. The lesson is clearer than the exact figure: a workout you can repeat beats a heroic one you dread.',
+          'Badanie nowych członków siłowni sprawdzało, co sprzyja silniejszemu nawykowi ćwiczeń. Pomagały regularność, prosta rutyna i to, że trening sprawiał przyjemność. W tej grupie nawyk zwykle powstawał po około sześciu tygodniach treningów co najmniej cztery razy w tygodniu.',
+          'To jedno badanie, więc traktuj te liczby jako orientacyjne. Wniosek jest jaśniejszy niż sama liczba: trening, który dasz radę powtarzać, jest lepszy niż heroiczny, którego się boisz.',
         ],
       },
       {
-        heading: 'Link training to a cue',
+        heading: 'Powiąż trening z sygnałem',
         paragraphs: [
-          'Habits grow when the same action follows the same cue. Tie your session to something already in your day, like straight after work or after dropping the kids off.',
-          'Spell the plan out as "If it is Monday at 17:30, then I go to the gym." Research across many kinds of goals shows that if-then plans like this help people act on what they intend to do.',
+          'Nawyki rosną, kiedy to samo działanie następuje po tym samym sygnale. Powiąż trening z czymś, co już jest w twoim dniu, na przykład zaraz po pracy albo po odwiezieniu dzieci.',
+          'Zapisz plan wprost: „Jeśli jest poniedziałek, 17:30, to idę na siłownię”. Badania nad wieloma rodzajami celów pokazują, że takie plany typu „jeśli, to” pomagają ludziom robić to, co zamierzają.',
         ],
       },
       {
-        heading: 'Missing once is fine',
+        heading: 'Jedno opuszczenie to nic złego',
         paragraphs: [
-          'In the habit study, missing a single day did not seriously set people back. What matters is getting back on track at the next opportunity.',
-          'Takeaway: set a weekly goal you can hit on a busy week, attach it to a fixed time, keep sessions simple with a template, and never miss twice in a row if you can help it.',
+          'W badaniu nad nawykami opuszczenie jednego dnia nie cofało ludzi w poważny sposób. Liczy się powrót przy najbliższej okazji.',
+          'Ustal tygodniowy cel, który zrealizujesz nawet w zabieganym tygodniu, i przypisz go do stałej pory. Upraszczaj treningi szablonem. Jeśli możesz, nigdy nie opuszczaj dwa razy z rzędu.',
         ],
       },
     ],
@@ -147,37 +147,37 @@ export const MINDSET_ARTICLES: HelpArticle[] = [
   {
     slug: 'comparing-yourself-on-social-media',
     category: 'mindset',
-    title: 'Comparing yourself to others online',
-    summary: 'Fitness feeds can leave you feeling worse about your body. Your own progress is the comparison that counts.',
+    title: 'Porównywanie się z innymi w sieci',
+    summary: 'Fitnessowe treści w social mediach mogą pogorszyć to, jak czujesz się we własnym ciele. Liczy się porównanie z własnymi postępami.',
     isMentalHealth: true,
     sections: [
       {
-        heading: 'Why scrolling can sting',
+        heading: 'Dlaczego przewijanie potrafi zaboleć',
         paragraphs: [
-          'In one experiment, women who looked at fitness-inspiration images on Instagram felt worse about their bodies and their mood than women who looked at travel photos. The effect ran through comparing their appearance with the people in the pictures.',
-          'Another study found that athletic-ideal images also raised body dissatisfaction, and they did not make people exercise any harder afterwards. Content meant to motivate can quietly do the opposite.',
+          'Posty fitnessowe mogą pogorszyć ci samopoczucie, nawet jeśli mają motywować. W jednym eksperymencie kobiety oglądające na Instagramie zdjęcia typu „fitspiration” czuły się gorzej ze swoim ciałem i miały gorszy nastrój niż kobiety oglądające zdjęcia z podróży. Efekt wynikał z porównywania swojego wyglądu z osobami na zdjęciach.',
+          'Inne badanie wykazało, że zdjęcia wysportowanych, idealnych sylwetek też zwiększały niezadowolenie z ciała. Nie sprawiały przy tym, że ludzie potem ćwiczyli ciężej.',
         ],
       },
       {
-        heading: 'What you see is often edited',
+        heading: 'To, co widzisz, często jest obrobione',
         paragraphs: [
-          'In a study of teenage girls, retouched Instagram selfies lowered body image more than the original photos. The girls spotted filters, but body reshaping mostly went unnoticed.',
-          'Lighting, angles, posing, pumps and editing all shape a photo. You are comparing your everyday self with someone’s best frame.',
+          'W badaniu nastoletnich dziewcząt retuszowane selfie z Instagrama obniżały ocenę własnego ciała bardziej niż oryginalne zdjęcia. Dziewczęta zauważały filtry, ale zmiany kształtu sylwetki w większości umykały ich uwadze.',
+          'Światło, kąt, poza, pompa i obróbka zmieniają zdjęcie. Porównujesz siebie na co dzień z czyimś najlepszym kadrem.',
         ],
       },
       {
-        heading: 'How strong is the link?',
+        heading: 'Jak silny jest ten związek?',
         paragraphs: [
-          'Reviews of many studies find a small but real link between social media use and body image concerns. It looks stronger when people use social media in an appearance-focused way, such as viewing and posting photos of bodies.',
-          'Most of this research is correlational, so it can’t prove cause and effect. Still, it is reasonable to notice how certain accounts make you feel and act on it.',
+          'Przeglądy wielu badań pokazują mały, ale realny związek między korzystaniem z social mediów a obawami o wygląd ciała. Związek wydaje się silniejszy, gdy ktoś używa social mediów z naciskiem na wygląd, na przykład oglądając i publikując zdjęcia sylwetki.',
+          'Większość tych badań jest korelacyjna, więc nie dowodzi przyczyny i skutku. Mimo to dobrze jest obserwować, jak czujesz się po niektórych kontach, i coś z tym zrobić.',
         ],
       },
       {
-        heading: 'Compare with the old you',
+        heading: 'Porównuj się z dawnym sobą',
         paragraphs: [
-          'The only fair comparison is with yourself a few months ago. Your progress graphs and journal show what your body can now do, which says more than how it looks in a photo.',
-          'Mute or unfollow accounts that leave you feeling worse, and follow ones that teach or make you laugh. Notice when you scroll before training and whether it helps.',
-          'If thoughts about your body or comparing yourself are affecting your eating, sleep, mood or daily life, please talk to a doctor or a mental health professional.',
+          'Jedyne uczciwe porównanie to porównanie z sobą sprzed kilku miesięcy. Wykresy postępów i dziennik pokazują, co twoje ciało potrafi teraz. To mówi więcej niż to, jak wygląda na zdjęciu.',
+          'Wycisz albo przestań obserwować konta, po których czujesz się gorzej, a obserwuj te, które czegoś uczą albo cię bawią. Zwróć uwagę, czy przewijasz telefon przed treningiem i czy to ci pomaga.',
+          'Jeśli myśli o ciele albo porównywanie się wpływają na twoje jedzenie, sen, nastrój lub codzienne życie, porozmawiaj z lekarzem albo specjalistą od zdrowia psychicznego.',
         ],
       },
     ],
@@ -192,37 +192,38 @@ export const MINDSET_ARTICLES: HelpArticle[] = [
   {
     slug: 'setting-goals-that-keep-you-going',
     category: 'mindset',
-    title: 'Setting goals that keep you going',
-    summary: 'Goals help you train more, but the type matters. Focus on what you do, not only on the result.',
+    title: 'Cele, które pomagają nie odpuszczać',
+    summary: 'Cele pomagają trenować więcej, ale ważny jest ich rodzaj. Skup się na tym, co robisz, a nie tylko na wyniku.',
     isMentalHealth: false,
     sections: [
       {
-        heading: 'Goals do help',
+        heading: 'Cele naprawdę pomagają',
         paragraphs: [
-          'A review of 45 studies found that people who set physical activity goals became clearly more active than people who didn’t. A broader review across many health behaviours found a smaller but reliable benefit.',
-          'So a goal is worth having. The question is what kind.',
+          'Warto mieć cel. Przegląd 45 badań wykazał, że osoby, które wyznaczały sobie cele dotyczące aktywności fizycznej, stawały się wyraźnie bardziej aktywne niż te, które tego nie robiły. Szerszy przegląd wielu zachowań zdrowotnych wykazał mniejszą, ale pewną korzyść.',
+          'Pytanie brzmi: jaki cel.',
         ],
       },
       {
-        heading: 'Focus on the process',
+        heading: 'Skup się na procesie',
         paragraphs: [
-          'An outcome goal is about the result, like hitting a certain number on the scale. A process goal is about what you do, like three sessions this week or keeping your back straight on every squat.',
-          'In a review of sport studies, process goals had by far the biggest effect on performance and also boosted confidence, while outcome goals did little. That research is from sport, not gym beginners, but the idea carries over: control what you can control.',
+          'Cel wynikowy dotyczy rezultatu, na przykład konkretnej liczby na wadze. Cel procesowy dotyczy tego, co robisz, na przykład trzech treningów w tym tygodniu albo prostych pleców w każdym przysiadzie.',
+          'W przeglądzie badań sportowych cele procesowe miały zdecydowanie największy wpływ na wyniki i dodatkowo podnosiły pewność siebie. Cele wynikowe dawały niewiele.',
+          'Te badania dotyczą sportu, a nie początkujących na siłowni, ale zasada się przenosi: kontroluj to, co możesz kontrolować.',
         ],
       },
       {
-        heading: 'SMART isn’t the only way',
+        heading: 'SMART to nie jedyna droga',
         paragraphs: [
-          'SMART goals (specific, measurable, achievable, realistic, time-bound) are everywhere, but researchers point out the acronym wasn’t built on solid evidence. Very rigid targets can add pressure, especially when you are new.',
-          'In a small walking study, people with SMART goals felt more pressure. Those with open goals, like "see how far I can walk", felt they did better and were keener to do it again.',
-          'Both can work. If you’re starting out, an open goal can take the pressure off. Once training feels routine, a specific target can give you something to chase.',
+          'Cele SMART (konkretne, mierzalne, osiągalne, realistyczne, określone w czasie) są wszędzie. Badacze zwracają jednak uwagę, że ten skrót nie powstał na solidnych dowodach. Bardzo sztywne cele mogą dokładać presji, zwłaszcza gdy dopiero zaczynasz.',
+          'W małym badaniu z marszem osoby z celami SMART odczuwały większą presję. Osoby z celami otwartymi, na przykład „zobaczę, jak daleko dojdę”, czuły, że poszło im lepiej, i chętniej chciały to powtórzyć.',
+          'Obie drogi mogą działać. Jeśli zaczynasz, otwarty cel może zdjąć z ciebie presję. Kiedy trening stanie się rutyną, konkretny cel da ci coś, do czego możesz dążyć.',
         ],
       },
       {
-        heading: 'Make goals work for you',
+        heading: 'Niech cele pracują dla ciebie',
         paragraphs: [
-          'In the broader review, goals worked better when they were challenging and when people shared them with others. Telling a friend or training together can help.',
-          'Takeaway: set a weekly session goal you can hit on a normal week, add one small process goal per session, and keep a longer-term target in the background. Let your progress graphs show you the results.',
+          'W szerszym przeglądzie cele działały lepiej, gdy były ambitne i gdy ludzie dzielili się nimi z innymi. Może pomóc powiedzenie o celu znajomemu albo wspólne treningi.',
+          'Ustal tygodniowy cel liczby treningów, który zrealizujesz w zwykłym tygodniu. Dodaj jeden mały cel procesowy na każdy trening, a dłuższy cel trzymaj w tle. Wyniki niech pokażą ci wykresy postępów.',
         ],
       },
     ],

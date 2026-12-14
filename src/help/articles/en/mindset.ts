@@ -5,20 +5,20 @@ export const MINDSET_ARTICLES: HelpArticle[] = [
     slug: 'low-motivation',
     category: 'mindset',
     title: 'When motivation is low',
-    summary: 'Practical ways to keep going on the days you don’t feel like it.',
+    summary: 'Ways to keep going on the days you don’t feel like it.',
     isMentalHealth: true,
     sections: [
       {
         heading: 'Motivation follows action',
         paragraphs: [
-          'Most people don’t feel motivated before they start — the feeling often shows up a few minutes in. Aim to start, not to feel ready.',
+          'Aim to start, not to feel ready. Most people don’t feel motivated before they begin. The feeling often shows up a few minutes in.',
           'Make the first step tiny: put on your training clothes, or promise yourself just one exercise. You can stop after that if you still want to.',
         ],
       },
       {
         heading: 'Make it easier to show up',
         paragraphs: [
-          'Train at the same times each week so it becomes routine rather than a daily decision.',
+          'Train at the same times each week. Then it becomes routine instead of a choice you make every day.',
           'Use templates so you never have to plan on the spot, and keep sessions short when life is busy. A 20-minute workout you do beats a 90-minute one you skip.',
           'Look at your Progress page. Seeing the line go up over months is more motivating than any single day.',
         ],
@@ -26,7 +26,7 @@ export const MINDSET_ARTICLES: HelpArticle[] = [
       {
         heading: 'When it is more than a slump',
         paragraphs: [
-          'If you have lost interest in most things, feel low most days for more than two weeks, or struggle with sleep, appetite or hope, that can be depression — and it is treatable. Talk to your doctor.',
+          'You may have lost interest in most things, felt low most days for more than two weeks, or struggled with sleep, appetite or hope. That can be depression, and it is treatable. Talk to your doctor.',
         ],
       },
     ],
@@ -44,14 +44,14 @@ export const MINDSET_ARTICLES: HelpArticle[] = [
       {
         heading: 'Start lighter than you think',
         paragraphs: [
-          'Strength comes back faster than it was first built, but your joints and tendons need time too. For your first sessions, use clearly lighter weights than before and fewer sets, and let the first week feel easy.',
-          'Expect some muscle soreness in the first week. It fades quickly as you train regularly again.',
+          'Strength comes back faster than it was first built, but your joints and tendons need time too. In your first sessions, use clearly lighter weights than before and fewer sets. Let the first week feel easy.',
+          'Expect some muscle soreness in the first week. It fades quickly once you train regularly again.',
         ],
       },
       {
         heading: 'Build back over a few weeks',
         paragraphs: [
-          'Add weight or a set each session as long as your form stays good. How quickly your old numbers come back depends on how long the break was — after a short one it can be a few weeks, after a long one expect longer.',
+          'Add weight or a set each session as long as your form stays good. How fast your old numbers come back depends on how long the break was. After a short one it can take a few weeks. After a long one, expect longer.',
           'A break is not lost progress. Coming back is the habit that matters most over a lifetime of training.',
         ],
       },
@@ -62,14 +62,14 @@ export const MINDSET_ARTICLES: HelpArticle[] = [
     slug: 'gym-anxiety',
     category: 'mindset',
     title: 'Nervous at the gym? You’re not alone',
-    summary: 'Gym nerves are common and understandable. A plan, the right timing and a bit of practice make it easier.',
+    summary: 'Gym nerves are common. A plan, a quiet time and a bit of practice make it easier.',
     isMentalHealth: false,
     sections: [
       {
         heading: 'A very normal feeling',
         paragraphs: [
-          'If walking into a gym makes your stomach turn, you’re in good company. Feeling uneasy about joining a gym is common, especially among people who have never been a member.',
-          'Researchers who study this describe gym anxiety as an understandable reaction to a busy, unfamiliar space. It isn’t a sign that something is wrong with you.',
+          'If walking into a gym makes your stomach turn, you’re in good company. Feeling uneasy about joining a gym is common, especially if you have never been a member.',
+          'Researchers who study this describe gym anxiety as an understandable reaction to a busy, unfamiliar place. It isn’t a sign that something is wrong with you.',
         ],
       },
       {
@@ -82,16 +82,16 @@ export const MINDSET_ARTICLES: HelpArticle[] = [
       {
         heading: 'Take the guesswork out',
         paragraphs: [
-          'Much of the stress comes from not knowing what to do next. Pick a template before you leave home, so you walk in knowing your first exercise, your sets and your reps.',
+          'Much of the stress comes from not knowing what to do next. Pick a template before you leave home. Then you walk in knowing your first exercise, your sets and your reps.',
           'Make the plan concrete: which days, what time, and what you’ll do if your machine is taken. Studies show that if-then plans like this help people follow through on exercise, though the effect is modest.',
         ],
       },
       {
         heading: 'Make it easier on yourself',
         paragraphs: [
-          'Going at a quieter time, wearing headphones or bringing a friend are all reasonable ways to ease in. Researchers suggest these as practical options for people who feel intimidated.',
-          'Treat them as a starting point, not a hiding place. The goal is for the gym to feel more like your space each time you go.',
-          'Takeaway: plan the session, pick a calm time, start with exercises you know, and count showing up as the win.',
+          'Going at a quieter time, wearing headphones or bringing a friend are all fair ways to ease in. Researchers suggest these for people who feel intimidated.',
+          'Use them as a starting point, not a hiding place. The goal is for the gym to feel a bit more like your place each time you go.',
+          'Plan the session, pick a calm time, start with exercises you know, and count showing up as the win.',
         ],
       },
     ],
@@ -105,20 +105,20 @@ export const MINDSET_ARTICLES: HelpArticle[] = [
     slug: 'building-a-training-habit',
     category: 'mindset',
     title: 'Building a training habit that lasts',
-    summary: 'Habits form through steady repetition in the same context. Here’s how to make training automatic.',
+    summary: 'Habits form when you repeat the same thing in the same setting. Here’s how to make training automatic.',
     isMentalHealth: false,
     sections: [
       {
         heading: 'Habits take longer than 21 days',
         paragraphs: [
-          'In a well-known study, people repeated a simple daily behaviour in the same setting for 12 weeks. On average it took about 66 days for the behaviour to feel close to automatic.',
-          'The spread was huge, from 18 to 254 days. If training still feels like effort after a month, nothing is wrong. You are simply still in the middle of the process.',
+          'Expect it to take about two months. In a well-known study, people repeated a simple daily behaviour in the same setting for 12 weeks. On average it took about 66 days for it to feel close to automatic.',
+          'The spread was huge, from 18 to 254 days. If training still feels like effort after a month, nothing is wrong. You are still in the middle of the process.',
         ],
       },
       {
         heading: 'Consistency beats intensity',
         paragraphs: [
-          'A study of new gym members found that consistency, keeping the routine simple, and enjoying it all predicted a stronger exercise habit. In that group, a habit tended to form after about six weeks of training at least four times a week.',
+          'A study of new gym members looked at what predicted a stronger exercise habit. Consistency, a simple routine and enjoying it all helped. In that group, a habit tended to form after about six weeks of training at least four times a week.',
           'That is one study, so treat the numbers as a rough guide. The lesson is clearer than the exact figure: a workout you can repeat beats a heroic one you dread.',
         ],
       },
@@ -126,14 +126,14 @@ export const MINDSET_ARTICLES: HelpArticle[] = [
         heading: 'Link training to a cue',
         paragraphs: [
           'Habits grow when the same action follows the same cue. Tie your session to something already in your day, like straight after work or after dropping the kids off.',
-          'Spell the plan out as "If it is Monday at 17:30, then I go to the gym." Research across many kinds of goals shows that if-then plans like this help people act on what they intend to do.',
+          'Spell the plan out: "If it is Monday at 17:30, then I go to the gym." Research across many kinds of goals shows that if-then plans like this help people act on what they intend to do.',
         ],
       },
       {
         heading: 'Missing once is fine',
         paragraphs: [
-          'In the habit study, missing a single day did not seriously set people back. What matters is getting back on track at the next opportunity.',
-          'Takeaway: set a weekly goal you can hit on a busy week, attach it to a fixed time, keep sessions simple with a template, and never miss twice in a row if you can help it.',
+          'In the habit study, missing a single day did not seriously set people back. What matters is getting back on track at the next chance.',
+          'Set a weekly goal you can hit on a busy week and attach it to a fixed time. Keep sessions simple with a template. If you can help it, never miss twice in a row.',
         ],
       },
     ],
@@ -154,30 +154,30 @@ export const MINDSET_ARTICLES: HelpArticle[] = [
       {
         heading: 'Why scrolling can sting',
         paragraphs: [
-          'In one experiment, women who looked at fitness-inspiration images on Instagram felt worse about their bodies and their mood than women who looked at travel photos. The effect ran through comparing their appearance with the people in the pictures.',
-          'Another study found that athletic-ideal images also raised body dissatisfaction, and they did not make people exercise any harder afterwards. Content meant to motivate can quietly do the opposite.',
+          'Fitness posts can make you feel worse, even when they are meant to motivate. In one experiment, women who looked at fitness-inspiration images on Instagram felt worse about their bodies and their mood than women who looked at travel photos. The effect came from comparing their looks with the people in the pictures.',
+          'Another study found that athletic-ideal images also raised body dissatisfaction. They did not make people exercise any harder afterwards.',
         ],
       },
       {
         heading: 'What you see is often edited',
         paragraphs: [
           'In a study of teenage girls, retouched Instagram selfies lowered body image more than the original photos. The girls spotted filters, but body reshaping mostly went unnoticed.',
-          'Lighting, angles, posing, pumps and editing all shape a photo. You are comparing your everyday self with someone’s best frame.',
+          'Lighting, angles, posing, a pump and editing all shape a photo. You are comparing your everyday self with someone’s best frame.',
         ],
       },
       {
         heading: 'How strong is the link?',
         paragraphs: [
-          'Reviews of many studies find a small but real link between social media use and body image concerns. It looks stronger when people use social media in an appearance-focused way, such as viewing and posting photos of bodies.',
-          'Most of this research is correlational, so it can’t prove cause and effect. Still, it is reasonable to notice how certain accounts make you feel and act on it.',
+          'Reviews of many studies find a small but real link between social media use and worries about body image. The link looks stronger when people use social media in a looks-focused way, such as viewing and posting photos of bodies.',
+          'Most of this research is correlational, so it can’t prove cause and effect. Still, it makes sense to notice how certain accounts make you feel and act on it.',
         ],
       },
       {
         heading: 'Compare with the old you',
         paragraphs: [
-          'The only fair comparison is with yourself a few months ago. Your progress graphs and journal show what your body can now do, which says more than how it looks in a photo.',
-          'Mute or unfollow accounts that leave you feeling worse, and follow ones that teach or make you laugh. Notice when you scroll before training and whether it helps.',
-          'If thoughts about your body or comparing yourself are affecting your eating, sleep, mood or daily life, please talk to a doctor or a mental health professional.',
+          'The only fair comparison is with yourself a few months ago. Your progress graphs and journal show what your body can do now. That says more than how it looks in a photo.',
+          'Mute or unfollow accounts that leave you feeling worse, and follow ones that teach you something or make you laugh. Notice when you scroll before training and whether it helps.',
+          'If thoughts about your body or comparing yourself affect your eating, sleep, mood or daily life, please talk to a doctor or a mental health professional.',
         ],
       },
     ],
@@ -199,30 +199,31 @@ export const MINDSET_ARTICLES: HelpArticle[] = [
       {
         heading: 'Goals do help',
         paragraphs: [
-          'A review of 45 studies found that people who set physical activity goals became clearly more active than people who didn’t. A broader review across many health behaviours found a smaller but reliable benefit.',
-          'So a goal is worth having. The question is what kind.',
+          'A goal is worth having. A review of 45 studies found that people who set physical activity goals became clearly more active than people who didn’t. A broader review across many health behaviours found a smaller but reliable benefit.',
+          'The question is what kind of goal.',
         ],
       },
       {
         heading: 'Focus on the process',
         paragraphs: [
           'An outcome goal is about the result, like hitting a certain number on the scale. A process goal is about what you do, like three sessions this week or keeping your back straight on every squat.',
-          'In a review of sport studies, process goals had by far the biggest effect on performance and also boosted confidence, while outcome goals did little. That research is from sport, not gym beginners, but the idea carries over: control what you can control.',
+          'In a review of sport studies, process goals had by far the biggest effect on performance and also raised confidence. Outcome goals did little.',
+          'That research is from sport, not gym beginners, but the idea carries over: control what you can control.',
         ],
       },
       {
         heading: 'SMART isn’t the only way',
         paragraphs: [
-          'SMART goals (specific, measurable, achievable, realistic, time-bound) are everywhere, but researchers point out the acronym wasn’t built on solid evidence. Very rigid targets can add pressure, especially when you are new.',
-          'In a small walking study, people with SMART goals felt more pressure. Those with open goals, like "see how far I can walk", felt they did better and were keener to do it again.',
-          'Both can work. If you’re starting out, an open goal can take the pressure off. Once training feels routine, a specific target can give you something to chase.',
+          'SMART goals (specific, measurable, achievable, realistic, time-bound) are everywhere. Researchers point out that the acronym wasn’t built on solid evidence. Very rigid targets can add pressure, especially when you are new.',
+          'In a small walking study, people with SMART goals felt more pressure. People with open goals, like "see how far I can walk", felt they did better and were keener to do it again.',
+          'Both can work. If you’re starting out, an open goal can take the pressure off. Once training feels routine, a specific target gives you something to chase.',
         ],
       },
       {
         heading: 'Make goals work for you',
         paragraphs: [
           'In the broader review, goals worked better when they were challenging and when people shared them with others. Telling a friend or training together can help.',
-          'Takeaway: set a weekly session goal you can hit on a normal week, add one small process goal per session, and keep a longer-term target in the background. Let your progress graphs show you the results.',
+          'Set a weekly session goal you can hit on a normal week. Add one small process goal per session, and keep a longer-term target in the background. Let your progress graphs show you the results.',
         ],
       },
     ],
