@@ -50,6 +50,7 @@ export const home: Widen<Messages['home']> = {
     linkLabel: 'Nowość: {text}',
     hide: 'Ukryj nowości',
     items: {
+      languages: 'GetStrong działa teraz też po polsku i norwesku. Język jest taki jak w telefonie, a zmienisz go w Ustawieniach.',
       tidierTabs: 'Spokojniejszy układ: podsumowania i wykres tygodnia są teraz w Postępach, a dziennik i białko w Postępy › Ciało i jedzenie.',
       templatesTab: 'Szablony mają własną zakładkę w Treningu, obok Startu i Historii.',
       popularOnExercises: 'Popularne ćwiczenia są teraz na górze zakładki Ćwiczenia.',

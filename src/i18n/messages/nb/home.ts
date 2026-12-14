@@ -40,6 +40,7 @@ export const home: Widen<Messages['home']> = {
     linkLabel: 'Nytt: {text}',
     hide: 'Skjul nyheter',
     items: {
+      languages: 'GetStrong finnes nå på norsk og polsk. Appen følger språket på telefonen, eller du kan velge i Innstillinger.',
       tidierTabs: 'Roligere oppsett: totalene og ukegrafen ligger nå under Fremgang, og dagbok og protein under Fremgang › Kropp og mat.',
       templatesTab: 'Maler har fått egen fane under Trening, ved siden av Start og Historikk.',
       popularOnExercises: 'Populære øvelser ligger nå øverst i Øvelser-fanen.',

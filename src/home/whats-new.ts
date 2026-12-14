@@ -11,6 +11,7 @@ export interface WhatsNewItem {
  * whenever a feature ships; the Start banner rotates through the newest WHATS_NEW_COUNT, one per visit.
  */
 export const WHATS_NEW: WhatsNewItem[] = [
+  { id: 'languages', textKey: 'home.whatsNew.items.languages', to: '/settings' },
   { id: 'tidier-tabs', textKey: 'home.whatsNew.items.tidierTabs', to: '/progress' },
   { id: 'templates-tab', textKey: 'home.whatsNew.items.templatesTab', to: '/templates' },
   { id: 'popular-on-exercises', textKey: 'home.whatsNew.items.popularOnExercises', to: '/exercises' },

@@ -37,6 +37,7 @@ export const home = {
     linkLabel: 'New: {text}',
     hide: 'Hide what’s new',
     items: {
+      languages: 'GetStrong now speaks Norwegian and Polish too. It follows your phone, or pick a language in Settings.',
       tidierTabs: 'A calmer layout: your totals and weekly chart now live on Progress, and journal and protein under Progress › Body & food.',
       templatesTab: 'Templates have their own tab under Workout, next to Start and History.',
       popularOnExercises: 'Popular exercises moved to the top of the Exercises tab.',
