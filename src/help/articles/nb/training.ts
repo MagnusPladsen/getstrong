@@ -4,38 +4,44 @@ export const TRAINING_ARTICLES: HelpArticle[] = [
   {
     slug: 'your-first-8-weeks-of-lifting',
     category: 'training',
-    title: 'Your first 8 weeks: what to expect',
-    summary: 'Fast early strength, some soreness, slower visible change: what really happens when you start lifting.',
+    title: 'De første 8 ukene: hva du kan vente deg',
+    summary: 'Du blir fort sterkere, men det tar lengre tid før du ser endringen i speilet. Slik er det å begynne å løfte.',
     isMentalHealth: false,
     sections: [
       {
-        heading: 'Why you get stronger so fast',
+        heading: 'Hvorfor du blir sterkere så fort',
         paragraphs: [
-          'Early on, much of your strength gain comes from your nervous system learning to use the muscle you already have. A classic 8-week study found these nerve-related changes drove most of the first gains, with muscle growth taking over after about 3 to 5 weeks.',
-          'You are also learning the movements. As your technique gets smoother, your numbers can climb quickly from week to week.',
+          'Mye av den tidlige styrken kommer fra at nervesystemet lærer å bruke musklene du allerede har. En klassisk studie over 8 uker fant at disse nerveendringene sto for det meste av den første fremgangen. Etter rundt 3 til 5 uker tok muskelveksten over.',
+          'Du lærer også bevegelsene. Når teknikken sitter bedre, kan tallene dine stige raskt fra uke til uke.',
         ],
       },
       {
-        heading: 'Muscle growth starts, but slowly',
+        heading: 'Når musklene begynner å vokse',
         paragraphs: [
-          'Studies can measure bigger muscles after about 3 weeks of training. But early on, part of that increase is swelling from muscle damage, not new muscle.',
-          'In one 10-week study of untrained men, thigh muscle size was up about 3% at week 3 and about 10% by week 10. Change in the mirror tends to lag behind, so your log is a better guide.',
+          'Studier kan måle større muskler etter rundt 3 uker med trening. Men i starten er noe av økningen hevelse etter muskelskade, ikke ny muskel.',
+          'I en studie over 10 uker med utrente menn hadde lårmuskelen vokst rundt 3 % etter 3 uker og rundt 10 % etter 10 uker.',
+          'Speilet henger gjerne etter, så loggen din er en bedre pekepinn.',
         ],
       },
       {
-        heading: 'Soreness is normal, then it fades',
+        heading: 'Støle muskler er normalt og går over',
         paragraphs: [
-          'Soreness after new exercises is common, especially from the lowering part of a lift. It usually peaks 2 to 3 days after the workout.',
-          'It tends to ease as your body adapts. In one study, signs of muscle damage were highest after the first session and much lower by week 3.',
-          'Light movement can ease soreness for a while. Pain that is sharp, sits in a joint, or does not fade is worth getting checked.',
+          'Nye øvelser gjør deg ofte støl, særlig den delen av løftet der du senker vekten. Stølheten er som regel verst 2 til 3 dager etter økta.',
+          'Den gir seg etter hvert som kroppen venner seg til det. I en studie var tegnene på muskelskade størst etter første økt og mye lavere i uke 3.',
+          'Lett bevegelse kan dempe stølheten en stund. Få det sjekket hvis smerten er skarp, sitter i et ledd eller ikke gir seg.',
         ],
       },
       {
-        heading: 'Realistic progress and consistency',
+        heading: 'Hvor ofte du bør trene, og når du skal øke vekten',
         paragraphs: [
-          'The WHO recommends that adults train all major muscle groups on 2 or more days a week. For beginners, the American College of Sports Medicine suggests 2 to 3 days a week with weights you can lift for about 8 to 12 reps.',
-          'When you can do 1 to 2 reps more than your target, add a little weight. ACSM suggests steps of about 2 to 10%.',
-          'Progress varies a lot between people. In a study of 585 people training one arm for 12 weeks, strength gains ranged from none to more than double, so compare yourself with your own log, not with others.',
+          'WHO anbefaler at voksne trener alle de store muskelgruppene 2 eller flere dager i uka. For nybegynnere foreslår American College of Sports Medicine (ACSM) 2 til 3 dager i uka, med vekter du klarer rundt 8 til 12 repetisjoner med.',
+          'Når du klarer 1 til 2 repetisjoner mer enn målet ditt, legger du på litt vekt. ACSM foreslår økninger på rundt 2 til 10 %.',
+        ],
+      },
+      {
+        heading: 'Fremgangen varierer mye fra person til person',
+        paragraphs: [
+          'I en studie der 585 personer trente én arm i 12 uker, varierte styrkeøkningen fra ingenting til mer enn en dobling. Sammenlign deg med din egen logg, ikke med andre.',
         ],
       },
     ],
@@ -54,30 +60,30 @@ export const TRAINING_ARTICLES: HelpArticle[] = [
   {
     slug: 'weekly-plan',
     category: 'training',
-    title: 'Building your training week',
-    summary: 'How often to train and how to split it up so it fits your life.',
+    title: 'Slik setter du opp treningsuka',
+    summary: 'Hvor ofte du bør trene, og hvordan du deler opp uka så den passer med livet ditt.',
     isMentalHealth: false,
     sections: [
       {
-        heading: 'How often',
+        heading: 'Hvor ofte du bør trene',
         paragraphs: [
-          'When the total weekly work is the same, training a muscle once, twice or three times a week builds about the same amount of muscle. Pick the schedule you can keep.',
-          'Two to four sessions a week is plenty for most people. The WHO recommends strength training on at least two days a week.',
+          'To til fire økter i uka er nok for de fleste. WHO anbefaler styrketrening minst to dager i uka.',
+          'Når den totale treningsmengden per uke er lik, gir det omtrent like mye muskelvekst å trene en muskel én, to eller tre ganger i uka. Velg derfor den planen du klarer å holde.',
         ],
       },
       {
-        heading: 'Three simple setups',
+        heading: 'Tre enkle måter å dele opp uka på',
         paragraphs: [
-          'Two or three days: full-body sessions, each with a squat or leg press, a push, a pull and a hinge like a deadlift or hip thrust.',
-          'Four days: upper body and lower body, twice each.',
-          'Five or more days: push, pull and legs. The built-in Push, Pull, Leg and Core templates are a ready-made start.',
+          'To eller tre dager: helkroppsøkter. Hver økt har knebøy eller beinpress, en presseøvelse, en trekkøvelse og en hoftebøy, som markløft eller hip thrust.',
+          'Fire dager: overkropp og underkropp, to ganger hver.',
+          'Fem dager eller mer: press, trekk og bein. De innebygde malene Push, Pull, Leg og Core gir deg en ferdig start.',
         ],
       },
       {
-        heading: 'Make it stick',
+        heading: 'Få det til å vare',
         paragraphs: [
-          'Set a weekly goal you can hit even in a busy week. Hitting 3 sessions every week for a year beats 6 sessions for a month.',
-          'Put big, multi-joint exercises first in a session, while you are fresh, and smaller exercises after.',
+          'Sett et ukesmål du klarer selv i en travel uke. 3 økter hver uke i et år slår 6 økter i en måned.',
+          'Ta de store flerleddsøvelsene først, mens du er uthvilt. De mindre øvelsene kommer etterpå.',
         ],
       },
     ],
@@ -90,29 +96,29 @@ export const TRAINING_ARTICLES: HelpArticle[] = [
   {
     slug: 'sets-reps-rest',
     category: 'training',
-    title: 'Sets, reps and rest: what actually matters',
-    summary: 'How many reps, how many sets and how long to rest, without overthinking it.',
+    title: 'Sett, reps og hvile: det som betyr noe',
+    summary: 'Hvor mange reps, hvor mange sett og hvor lang hvile, uten å overtenke det.',
     isMentalHealth: false,
     sections: [
       {
-        heading: 'Reps',
+        heading: 'Hvor mange reps',
         paragraphs: [
-          'For muscle, a wide range of reps works, from heavy sets of around 6 to lighter sets of 20 or more, as long as the sets are hard. Heavy, low-rep sets matter most if your goal is the most you can lift once.',
-          'If you are new, sets of 8–12 reps are a good place to start. They are heavy enough to build strength and light enough to practise good form.',
+          'Er du ny, start med sett på 8 til 12 repetisjoner. Det er tungt nok til å bygge styrke og lett nok til å øve på god teknikk.',
+          'For muskelvekst fungerer mange repetisjonsområder, fra tunge sett på rundt 6 til lette sett på 20 eller flere, så lenge settene er harde. Tunge sett med få reps betyr mest hvis målet er mest mulig vekt på én repetisjon.',
         ],
       },
       {
-        heading: 'Sets',
+        heading: 'Hvor mange sett',
         paragraphs: [
-          'More weekly sets for a muscle generally means more growth, up to a point. A good starting point is about 10 hard sets per muscle group a week, spread over your sessions.',
-          'Hard means the last few reps are a real effort, with 1–3 reps left in the tank.',
+          'Start med rundt 10 harde sett per muskelgruppe i uka, fordelt på øktene. Flere sett per muskel i uka gir som regel mer vekst, opp til et visst punkt.',
+          'Hardt betyr at de siste repetisjonene krever ordentlig innsats, og at du har 1 til 3 reps igjen i tanken.',
         ],
       },
       {
-        heading: 'Rest',
+        heading: 'Hvor lenge du bør hvile',
         paragraphs: [
-          'In one study, resting 3 minutes between sets built more strength and muscle than resting 1 minute, because people could do more reps on the next set.',
-          'Rest about 2–3 minutes on big lifts like squats, presses and rows, and 1–2 minutes on smaller exercises. The rest timer starts on its own after each set.',
+          'Hvil rundt 2 til 3 minutter på store løft som knebøy, press og roing, og 1 til 2 minutter på mindre øvelser. Hviletimeren starter av seg selv etter hvert sett.',
+          'I en studie ga 3 minutter hvile mellom settene mer styrke og muskel enn 1 minutt. Med lengre hvile klarte folk flere repetisjoner i neste sett.',
         ],
       },
     ],
@@ -126,29 +132,29 @@ export const TRAINING_ARTICLES: HelpArticle[] = [
   {
     slug: 'progressive-overload',
     category: 'training',
-    title: 'Progressive overload: how you keep getting stronger',
-    summary: 'Your body adapts to what you ask of it, so ask for a little more over time.',
+    title: 'Progressiv overbelastning: slik fortsetter du å bli sterkere',
+    summary: 'Kroppen tilpasser seg det du ber den om. Be om litt mer over tid.',
     isMentalHealth: false,
     sections: [
       {
-        heading: 'The one rule behind progress',
+        heading: 'Den ene regelen bak fremgang',
         paragraphs: [
-          'Muscles adapt to the work you give them. Once a weight feels easy, it stops being a reason to grow. To keep improving, the challenge has to rise slowly over weeks and months.',
+          'For å fortsette å bli sterkere må treningen bli litt tyngre over uker og måneder. Musklene tilpasser seg det du gir dem. Når en vekt føles lett, er den ikke lenger en grunn til å vokse.',
         ],
       },
       {
-        heading: 'Ways to add a little more',
+        heading: 'Måter å legge på litt mer',
         paragraphs: [
-          'Do one more rep with the same weight. Add a small amount of weight once you reach the top of your rep range. Add a set. Or do the same work with cleaner, more controlled reps.',
-          'A simple method: pick a range like 8–12 reps. When you can do 12 clean reps on every set, add the smallest weight step and start again near 8.',
-          'GetStrong fills in your last weights and suggests when to go up, so you can see what to beat each time.',
+          'Ta én repetisjon til med samme vekt. Legg på litt vekt når du når toppen av repetisjonsområdet. Legg til et sett. Eller gjør det samme arbeidet med renere og mer kontrollerte repetisjoner.',
+          'En enkel metode: velg et område, for eksempel 8 til 12 reps. Når du klarer 12 rene repetisjoner i alle settene, legger du på det minste vektsteget og starter igjen nær 8.',
+          'GetStrong fyller inn vektene fra forrige gang og foreslår når du bør gå opp, så du ser hva du skal slå hver gang.',
         ],
       },
       {
-        heading: 'Slow and steady wins',
+        heading: 'Regn med langsom og ujevn fremgang',
         paragraphs: [
-          'Progress will not be a straight line. Some sessions you will match last time, and that is fine. Over months, small steps add up to big changes.',
-          'Never add weight at the cost of form. A heavier rep that breaks form is not progress.',
+          'Fremgang går ikke i en rett linje. Noen økter klarer du bare det samme som sist, og det er helt greit. Over måneder blir små steg til store endringer.',
+          'Legg aldri på vekt på bekostning av teknikken. En tyngre repetisjon med dårlig teknikk er ikke fremgang.',
         ],
       },
     ],
@@ -159,40 +165,40 @@ export const TRAINING_ARTICLES: HelpArticle[] = [
   {
     slug: 'breaking-through-plateaus',
     category: 'training',
-    title: 'Stuck on a plateau? Why progress stalls and how to restart it',
-    summary: 'Progress slows for everyone. These evidence-based changes help you start moving again.',
+    title: 'Står du stille? Hvorfor fremgangen stopper og hvordan du får den i gang igjen',
+    summary: 'Fremgangen bremser for alle. Disse endringene har støtte i studier og hjelper deg videre.',
     isMentalHealth: false,
     sections: [
       {
-        heading: 'Why progress stalls',
+        heading: 'Hvorfor fremgangen stopper opp',
         paragraphs: [
-          'When you start lifting, almost any program works. As you get more experienced, the same program stops being enough of a challenge, and you need to change something.',
-          'Stalls usually come from a few common causes: the workload stopped increasing, there is not enough total work, fatigue has built up, or recovery and eating are not keeping up.',
-          'Before you change anything, check your log. A plateau means weeks with no progress in weight or reps, not one bad day.',
+          'Når du begynner å løfte, fungerer nesten alle programmer. Med mer erfaring er ikke det samme programmet lenger utfordring nok, og du må endre noe.',
+          'Stillstand har som regel én av fire årsaker: belastningen har sluttet å øke, den totale mengden er for lav, trøttheten har hopet seg opp, eller hvile og mat henger ikke med.',
+          'Sjekk loggen før du endrer noe. Stillstand betyr flere uker uten fremgang i vekt eller reps, ikke én dårlig dag.',
         ],
       },
       {
-        heading: 'Progress the right way',
+        heading: 'Øk reps eller sett, ikke bare vekt',
         paragraphs: [
-          'You do not have to add weight every week. A study in trained lifters found that adding reps at the same weight built muscle and strength about as well as adding weight.',
-          'A common guideline is to add about 2 to 10 percent to the load once you can do one or two reps more than your target. Then work back up the rep range with the new weight.',
-          'If you have done the same three sets for months, more work may help. A meta-analysis found that more weekly sets per muscle tended to produce more muscle growth.',
+          'Du trenger ikke legge på vekt hver uke. En studie på trente løftere fant at flere repetisjoner med samme vekt bygde muskler og styrke omtrent like godt som mer vekt.',
+          'En vanlig tommelfingerregel: når du klarer 1 eller 2 reps mer enn målet, øker du belastningen med rundt 2 til 10 prosent. Så jobber du deg opp gjennom repetisjonsområdet igjen med den nye vekten.',
+          'Har du gjort de samme 3 settene i månedsvis, kan mer arbeid hjelpe. En metaanalyse fant at flere sett per muskel i uka gjerne ga mer muskelvekst.',
         ],
       },
       {
-        heading: 'Change the plan, not just the effort',
+        heading: 'Endre planen, ikke bare innsatsen',
         paragraphs: [
-          'Varying your training over time can help strength. In a meta-analysis, planned changes in load and volume gave more 1RM strength than a program that never changed, when total work was equal.',
-          'Switching between heavier and lighter days helped trained lifters more than beginners. Muscle growth did not differ between these approaches.',
-          'If you feel flat, a lighter week, often called a deload, is a common tool. Coaches broadly agree it helps manage fatigue, but it has barely been tested in studies, so treat it as sensible practice, not proven science.',
+          'Å variere treningen over tid kan gi mer styrke. I en metaanalyse ga planlagte endringer i belastning og volum mer 1RM-styrke enn et program som aldri endret seg, når den totale mengden var lik.',
+          'Veksling mellom tunge og lette dager hjalp trente løftere mer enn nybegynnere. Muskelveksten var lik med begge opplegg.',
+          'Føler du deg flat, kan du prøve en lettere uke, ofte kalt en deload. Trenere er stort sett enige om at det hjelper mot trøtthet. Det er knapt testet i studier, så se på det som fornuftig praksis, ikke bevist vitenskap.',
         ],
       },
       {
-        heading: 'Practical takeaways',
+        heading: 'Dette kan du gjøre',
         paragraphs: [
-          'Log every session so you can see a real plateau. Use progression hints to add a rep or a small amount of weight when you hit your target.',
-          'Eat enough protein. Benefits for muscle gain level off around 1.6 g per kg of body weight per day in one large review.',
-          'Change one thing at a time, like reps, sets or exercise order, and give it a few weeks before you judge it.',
+          'Logg hver økt, så du ser om du virkelig står fast. Bruk progresjonshintene til å legge på en rep eller litt vekt når du når målet.',
+          'Spis nok protein. I en stor oversiktsstudie flatet gevinsten for muskelvekst ut ved rundt 1,6 g per kg kroppsvekt per dag.',
+          'Endre én ting om gangen, for eksempel reps, sett eller rekkefølgen på øvelsene. Gi det noen uker før du vurderer resultatet.',
         ],
       },
     ],
@@ -208,38 +214,39 @@ export const TRAINING_ARTICLES: HelpArticle[] = [
   {
     slug: 'deload-weeks-and-rest-breaks',
     category: 'training',
-    title: 'Deload weeks: what they are and when you need one',
-    summary: 'What a deload is, signs you might need one, and what the limited research actually shows.',
+    title: 'Deload-uker: hva det er og når du trenger en',
+    summary: 'Hva en deload er, når du kan trenge en, og hva den lille forskningen som finnes viser.',
     isMentalHealth: false,
     sections: [
       {
-        heading: 'What a deload is',
+        heading: 'Hva en deload er',
         paragraphs: [
-          'A deload is a planned stretch of easier training. A panel of expert coaches defined it as a period of reduced training stress meant to ease physical and mental fatigue and help you train better afterward.',
-          'In a survey of 246 competitive strength and physique athletes, a typical deload lasted about a week and came roughly every 5 to 6 weeks. Most cut sets, reps and weight and stopped further from failure, but kept training on their usual days.',
+          'En deload er en planlagt periode med lettere trening. Et panel av erfarne trenere beskrev det som en periode med mindre treningsbelastning, ment for å dempe fysisk og mental trøtthet så du trener bedre etterpå.',
+          'I en spørreundersøkelse blant 246 konkurranseutøvere i styrkeløft og fitness varte en typisk deload rundt en uke og kom omtrent hver 5. til 6. uke.',
+          'De fleste kuttet sett, reps og vekt, og stoppet lenger unna utmattelse. De trente likevel på de vanlige dagene sine.',
         ],
       },
       {
-        heading: 'What the research says',
+        heading: 'Hva forskningen sier',
         paragraphs: [
-          'Honest answer: not much yet. The coaches’ consensus paper itself calls deloading widely used but under-researched.',
-          'In one 9-week study, trained lifters who took a full week off halfway gained about the same muscle as those who kept training, but gained a little less leg strength. Note that this was a week of no lifting, not a lighter week.',
-          'In an older study, men who took 3-week breaks between 6-week bench press blocks ended up with similar muscle and strength after 24 weeks as men who trained without breaks. So a short break is unlikely to cost you much.',
+          'Ikke mye ennå. Selve konsensusartikkelen fra trenerne kaller deload mye brukt, men lite forsket på.',
+          'I en studie over 9 uker fikk trente løftere som tok en hel uke fri halvveis, omtrent like mye muskel som de som trente videre. De fikk litt mindre styrke i beina. Dette var en uke helt uten løfting, ikke en lettere uke.',
+          'I en eldre studie tok menn 3 ukers pause mellom blokker på 6 uker med benkpress. Etter 24 uker hadde de omtrent like mye muskel og styrke som menn som trente uten pauser. En kort pause koster deg altså neppe mye.',
         ],
       },
       {
-        heading: 'Signs you might need one',
+        heading: 'Tegn på at du kan trenge en',
         paragraphs: [
-          'Athletes in the survey said they deload when their lifts stall, or when muscle soreness or joint aches build up. Managing energy and fatigue was their main reason.',
-          'True overtraining seems rare in lifting, according to a 2020 review. A deload is about managing normal fatigue, not fixing something serious.',
+          'Utøverne i undersøkelsen tok deload når løftene sto stille, eller når stølhet og vonde ledd hopet seg opp. Den viktigste grunnen var å styre energi og trøtthet.',
+          'En oversiktsstudie fra 2020 fant at ekte overtrening ser ut til å være sjelden i styrketrening. En deload er for å håndtere vanlig trøtthet, ikke for å fikse noe alvorlig.',
         ],
       },
       {
-        heading: 'Practical takeaways',
+        heading: 'Slik tar du en deload',
         paragraphs: [
-          'To deload, keep your usual days and exercises. Do fewer sets, use a bit less weight, and end each set with several reps left in the tank.',
-          'The deload research comes from experienced lifters. If you are new and your lifts keep going up, there is no clear reason to schedule one yet.',
-          'If you miss a week because of travel or illness, do not stress. Start back a little lighter and build up again.',
+          'Behold de vanlige dagene og øvelsene. Gjør færre sett, bruk litt mindre vekt, og avslutt hvert sett med flere reps igjen i tanken.',
+          'Forskningen på deload er gjort på erfarne løftere. Er du ny og løftene fortsetter å gå opp, er det ingen klar grunn til å planlegge en ennå.',
+          'Gikk du glipp av en uke på grunn av reise eller sykdom? Ikke stress. Start litt lettere og bygg deg opp igjen.',
         ],
       },
     ],
@@ -254,40 +261,40 @@ export const TRAINING_ARTICLES: HelpArticle[] = [
   {
     slug: 'muscle-soreness-doms',
     category: 'training',
-    title: 'Sore after training? What DOMS means and what helps',
-    summary: 'Muscle soreness is normal after new or hard training, but it is not a score for how good your workout was.',
+    title: 'Støl etter trening? Hva DOMS er og hva som hjelper',
+    summary: 'Stølhet er normalt etter ny eller hard trening. Den sier ikke noe om hvor god økta var.',
     isMentalHealth: false,
     sections: [
       {
-        heading: 'What DOMS is',
+        heading: 'Hva DOMS er',
         paragraphs: [
-          'DOMS stands for delayed onset muscle soreness. It is the stiff, tender feeling that shows up a day or so after a workout, not during it.',
-          'It usually starts one to three days after training and fades within a few days. It rarely lasts more than about five days.',
-          'It is most common when you try something new, come back after a break, or do more than you are used to. Lowering a weight slowly, lunges and walking downhill are classic triggers.',
+          'DOMS står for delayed onset muscle soreness, altså forsinket muskelstølhet. Det er den stive, ømme følelsen som kommer en dag eller så etter økta, ikke under den.',
+          'Den starter som regel 1 til 3 dager etter trening og gir seg i løpet av noen dager. Den varer sjelden mer enn rundt 5 dager.',
+          'Den er vanligst når du prøver noe nytt, kommer tilbake etter en pause eller gjør mer enn du er vant til. Typiske utløsere er å senke en vekt sakte, utfall og å gå nedoverbakke.',
         ],
       },
       {
-        heading: 'Soreness is not a measure of a good workout',
+        heading: 'Stølhet er ikke et mål på en god økt',
         paragraphs: [
-          'Being sore does not mean you grew more muscle. In one study, two groups gained the same size and strength, even though only one group got sore and showed signs of muscle damage at the start.',
-          'Another study found that the early, damage-heavy weeks of training were not what drove muscle growth. Growth tracked better with training once the damage had calmed down.',
-          'Your muscles also adapt quickly. After one hard session, the same workout causes much less soreness next time. So feeling less sore usually means you adapted, not that the session was too easy.',
+          'At du er støl, betyr ikke at du har bygd mer muskel. I en studie fikk to grupper like mye størrelse og styrke, selv om bare den ene gruppen ble støl og viste tegn på muskelskade i starten.',
+          'En annen studie fant at de første ukene, da muskelskaden var stor, ikke var det som drev muskelveksten. Veksten fulgte bedre treningen etter at skaden hadde roet seg.',
+          'Musklene venner seg også raskt til det. Etter én hard økt gir den samme økta mye mindre stølhet neste gang. Mindre stølhet betyr som regel at kroppen har tilpasset seg, ikke at økta var for lett.',
         ],
       },
       {
-        heading: 'What actually helps',
+        heading: 'Hva som hjelper',
         paragraphs: [
-          'Gentle movement is the most reliable way to ease the ache, but the relief only lasts while you are moving. Light cardio or an easy session for other muscles works well.',
-          'In a large review, massage did the most to reduce soreness. Active recovery, compression clothing, cold water and contrast baths helped a bit too.',
-          'Stretching does not seem to reduce soreness. Neither do ultrasound or electrical stimulation, based on an older review.',
+          'Rolig bevegelse er den sikreste måten å dempe vondten på, men lindringen varer bare mens du beveger deg. Lett kondisjon eller en rolig økt for andre muskler fungerer fint.',
+          'I en stor oversiktsstudie var massasje det som reduserte stølhet mest. Aktiv restitusjon, kompresjonsklær, kaldt vann og vekselbad hjalp også litt.',
+          'Ifølge en eldre oversiktsstudie ser ikke tøying ut til å redusere stølhet. Det gjør heller ikke ultralyd eller elektrisk stimulering.',
         ],
       },
       {
-        heading: 'Practical takeaways',
+        heading: 'Slik håndterer du det',
         paragraphs: [
-          'Ease into new exercises over one to two weeks instead of going all out on day one. Keep the first sessions of a new program a little lighter.',
-          'If you are very sore, train other muscle groups or go lighter for a day or two. You do not need to chase soreness to make progress.',
-          'Soreness that lasts more than a week, feels sharp and constant, or comes with a lot of swelling is not normal DOMS. Dark or bloody urine after hard training needs medical care straight away.',
+          'Gå gradvis inn i nye øvelser over 1 til 2 uker i stedet for å gi alt den første dagen. Hold de første øktene i et nytt program litt lettere.',
+          'Er du veldig støl, tren andre muskelgrupper eller gå lettere en dag eller to. Du trenger ikke jakte på stølhet for å få fremgang.',
+          'Stølhet som varer mer enn en uke, er skarp og konstant, eller kommer med mye hevelse, er ikke vanlig DOMS. Mørk eller blodig urin etter hard trening krever legehjelp med en gang.',
         ],
       },
     ],
@@ -303,38 +310,38 @@ export const TRAINING_ARTICLES: HelpArticle[] = [
   {
     slug: 'cardio-and-strength-together',
     category: 'training',
-    title: 'Cardio and strength together: does cardio kill your gains?',
-    summary: 'Doing cardio alongside lifting barely affects muscle or strength for most people. Here is how to combine them.',
+    title: 'Kondisjon og styrke sammen: spiser kondisjonen opp fremgangen din?',
+    summary: 'For de fleste påvirker kondisjonstrening ved siden av styrke knapt muskler eller styrke. Slik kombinerer du dem.',
     isMentalHealth: false,
     sections: [
       {
-        heading: 'The interference effect',
+        heading: 'Bekymringen: interferenseffekten',
         paragraphs: [
-          'The worry is simple: cardio might blunt the muscle and strength you build from lifting. Researchers call this the interference effect.',
-          'Early studies did find some interference. A 2012 meta-analysis saw smaller gains when lifters added a lot of cardio, especially running, and more cardio sessions and longer sessions were linked to smaller gains.',
+          'Noen er redde for at kondisjon demper muskelen og styrken du bygger med styrketrening. Forskere kaller dette interferenseffekten.',
+          'Tidlige studier fant noe av dette. En metaanalyse fra 2012 så mindre fremgang når løftere la til mye kondisjon, særlig løping. Flere og lengre kondisjonsøkter hang sammen med mindre fremgang.',
         ],
       },
       {
-        heading: 'What newer research says',
+        heading: 'Hva nyere forskning sier',
         paragraphs: [
-          'A 2022 meta-analysis of 43 studies found that adding cardio did not reduce gains in muscle size or maximal strength compared with lifting alone.',
-          'The one thing that did suffer was explosive strength, like jumping and fast movements. That drop was bigger when cardio and lifting were done in the same session.',
-          'The two reviews disagree on whether running is worse than cycling. The newer one found no clear difference, so the honest answer is that it is not settled.',
+          'En metaanalyse fra 2022 med 43 studier fant at kondisjon ikke ga mindre økning i muskelstørrelse eller maksimal styrke sammenlignet med bare styrketrening.',
+          'Det eneste som ble dårligere, var eksplosiv styrke, som hopp og raske bevegelser. Nedgangen var større når kondisjon og styrke ble gjort i samme økt.',
+          'De to oversiktene er uenige om løping er verre enn sykling. Den nyeste fant ingen klar forskjell, så dette er ikke avklart.',
         ],
       },
       {
-        heading: 'Why it is worth doing both',
+        heading: 'Hvorfor du bør gjøre begge deler',
         paragraphs: [
-          'The WHO recommends 150 to 300 minutes of moderate cardio, or 75 to 150 minutes of vigorous cardio, each week for adults. It also recommends muscle-strengthening activity on two or more days a week.',
-          'So for health, the question is not whether to do cardio, but how to fit it in without wrecking your lifting.',
+          'WHO anbefaler voksne 150 til 300 minutter moderat kondisjon, eller 75 til 150 minutter hard kondisjon, hver uke. De anbefaler også muskelstyrkende aktivitet 2 eller flere dager i uka.',
+          'For helsa handler det derfor om hvordan du får plass til kondisjon uten at det ødelegger løftingen.',
         ],
       },
       {
-        heading: 'How to combine them in practice',
+        heading: 'Slik kombinerer du dem',
         paragraphs: [
-          'If you can, do cardio and lifting on different days or at least a few hours apart. If they share a session, lift first, then do cardio.',
-          'Keep hard cardio away from the day before heavy leg work, so tired legs do not hold back your squats and deadlifts.',
-          'If your lifts stall after adding cardio, cut back on cardio volume before cutting your lifting. Easy cardio is less likely to get in the way than long or very hard sessions.',
+          'Hvis du kan, gjør kondisjon og styrke på forskjellige dager, eller med minst noen timers mellomrom. Er de i samme økt, løft først og ta kondisjonen etterpå.',
+          'Unngå hard kondisjon dagen før tung beintrening, så slitne bein ikke holder igjen knebøyen og markløftet ditt.',
+          'Står løftene stille etter at du la til kondisjon, kutt ned på kondisjonen før du kutter i styrketreningen. Rolig kondisjon kommer sjeldnere i veien enn lange eller veldig harde økter.',
         ],
       },
     ],
