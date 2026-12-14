@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { db } from '@/db/db'
 import type { Session } from '@/db/types'
+import { t } from '@/i18n/translate'
 import { toDateTimeLocalValue } from '@/lib/dates'
 import { updateFinishedSession } from '@/session/session-repo'
 
@@ -28,23 +29,23 @@ export function EditSessionForm({ session, onDone }: EditSessionFormProps) {
       })
       onDone()
     } catch (saveError) {
-      setError(saveError instanceof Error ? saveError.message : 'Couldn’t save the changes.')
+      setError(saveError instanceof Error ? saveError.message : t('history.edit.saveFailed'))
     }
   }
 
   return (
     <form
-      aria-label="Edit workout"
+      aria-label={t('history.edit.label')}
       onSubmit={(event) => void handleSubmit(event)}
       className="flex flex-col gap-3 rounded-xl border border-border bg-card p-4"
     >
       <label className="flex flex-col gap-1">
-        <span className="text-sm font-medium">Name</span>
+        <span className="text-sm font-medium">{t('history.edit.name')}</span>
         <input value={name} onChange={(event) => setName(event.target.value)} className={FIELD_CLASS} />
       </label>
       <div className="grid grid-cols-[minmax(0,1fr)_7rem] gap-3">
         <label className="flex min-w-0 flex-col gap-1">
-          <span className="text-sm font-medium">Started</span>
+          <span className="text-sm font-medium">{t('history.edit.started')}</span>
           <input
             type="datetime-local"
             value={start}
@@ -53,7 +54,7 @@ export function EditSessionForm({ session, onDone }: EditSessionFormProps) {
           />
         </label>
         <label className="flex flex-col gap-1">
-          <span className="text-sm font-medium">Minutes</span>
+          <span className="text-sm font-medium">{t('history.edit.minutes')}</span>
           <input
             type="number"
             inputMode="numeric"
@@ -66,10 +67,10 @@ export function EditSessionForm({ session, onDone }: EditSessionFormProps) {
       {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
       <div className="grid grid-cols-2 gap-2">
         <button type="button" onClick={onDone} className="min-h-11 rounded-xl border border-border font-medium">
-          Cancel
+          {t('history.edit.cancel')}
         </button>
         <button type="submit" className="min-h-11 rounded-xl bg-primary font-semibold text-primary-foreground">
-          Save
+          {t('history.edit.save')}
         </button>
       </div>
     </form>

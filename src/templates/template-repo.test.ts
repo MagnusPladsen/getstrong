@@ -5,7 +5,7 @@ import {
   createTemplate,
   createTemplateFromSession,
   discardUntouchedTemplate,
-  NEW_TEMPLATE_NAME,
+  newTemplateName,
   duplicateTemplate,
   listTemplates,
   updateTemplate,
@@ -168,7 +168,7 @@ test('should reject saving a missing workout as a template', async () => {
 
 describe('discardUntouchedTemplate', () => {
   it('should archive a new template that was left empty and unnamed', async () => {
-    const template = await createTemplate(db, NEW_TEMPLATE_NAME)
+    const template = await createTemplate(db, newTemplateName())
     await discardUntouchedTemplate(db, template.id)
     expect(await listTemplates(db)).toEqual([])
   })

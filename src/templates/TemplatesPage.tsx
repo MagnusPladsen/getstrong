@@ -3,7 +3,9 @@ import { Plus } from 'lucide-react'
 import { Link, useNavigate } from 'react-router'
 import { db } from '@/db/db'
 import type { Template } from '@/db/types'
-import { createTemplate, listTemplates, NEW_TEMPLATE_NAME } from './template-repo'
+import { t } from '@/i18n/translate'
+import { createTemplate, listTemplates, newTemplateName } from './template-repo'
+import { templateDisplayName } from './template-display-name'
 import { WorkoutHeader } from '@/workout/WorkoutTabs'
 import { popularTemplateIds } from '@/community/community-stats'
 import { PopularBadge } from '@/community/PopularBadge'
@@ -28,11 +30,11 @@ function TemplateList({ title, templates, emptyText, popularIds }: TemplateListP
           <li key={template.id}>
             <Link to={`/templates/${template.id}`} className="flex min-h-14 flex-col justify-center border-b border-border py-2">
               <span className="flex items-center gap-2 font-medium">
-                {template.name}
+                {templateDisplayName(template)}
                 {popularIds.has(template.id) && <PopularBadge />}
               </span>
               <span className="text-sm text-muted-foreground">
-                {template.exercises.length} {template.exercises.length === 1 ? 'exercise' : 'exercises'}
+                {t('templates.exerciseCount', { count: template.exercises.length })}
               </span>
             </Link>
           </li>
@@ -53,7 +55,7 @@ export default function TemplatesPage() {
     .sort((first, second) => (templateRanks.get(first.id) ?? Infinity) - (templateRanks.get(second.id) ?? Infinity))
 
   async function handleCreate() {
-    const template = await createTemplate(db, NEW_TEMPLATE_NAME)
+    const template = await createTemplate(db, newTemplateName())
     navigate(`/templates/${template.id}`)
   }
 
@@ -66,15 +68,15 @@ export default function TemplatesPage() {
         className="flex min-h-12 items-center justify-center gap-2 rounded-xl border border-primary font-semibold text-primary"
       >
         <Plus aria-hidden="true" className="size-4" />
-        New template
+        {t('templates.page.newTemplate')}
       </button>
       <TemplateList
-        title="Your templates"
+        title={t('templates.page.yours')}
         templates={templates?.filter((template) => !template.isDefault)}
-        emptyText="Templates you create or save from a workout show here."
+        emptyText={t('templates.page.yoursEmpty')}
         popularIds={popularIds}
       />
-      <TemplateList title={templateRanks.size > 0 ? 'Built-in, most popular first' : 'Built-in'} templates={builtIn} popularIds={popularIds} />
+      <TemplateList title={templateRanks.size > 0 ? t('templates.page.builtInPopular') : t('templates.page.builtIn')} templates={builtIn} popularIds={popularIds} />
       <ArticleTeaser slug="weekly-plan" />
     </main>
   )

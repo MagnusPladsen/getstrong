@@ -1,1 +1,55 @@
-export const history = {} as const
+export const history = {
+  minutes: '{count} min',
+  empty: {
+    title: 'No workouts yet',
+    text: 'Finished workouts show up here with their sets, volume and records.',
+  },
+  calendar: {
+    label: 'Calendar',
+    previous: 'Previous month',
+    next: 'Next month',
+    day: '{day}: {names}',
+  },
+  detail: {
+    back: 'History',
+    share: 'Share workout',
+    editDetails: 'Edit name, date and duration',
+    edit: 'Edit workout',
+    doneEditing: 'Done editing',
+    repeat: 'Repeat workout',
+    saveAsTemplate: 'Save as template',
+    delete: 'Delete workout',
+    deleteTitle: 'Delete this workout?',
+    cannotUndo: 'This can’t be undone.',
+    finishFirst: 'Finish or discard the workout in progress first.',
+    copied: 'Workout copied. Paste it anywhere.',
+    shareFailed: 'Couldn’t share or copy this workout.',
+    notFound: 'Workout not found',
+    goToWorkout: 'Go to workout',
+    backToHistory: 'Back to history',
+    stillRunning: 'This workout is still in progress.',
+  },
+  edit: {
+    label: 'Edit workout',
+    name: 'Name',
+    started: 'Started',
+    minutes: 'Minutes',
+    saveFailed: 'Couldn’t save the changes. Try again.',
+    cancel: 'Cancel',
+    save: 'Save',
+  },
+  exercise: {
+    noSets: 'No sets completed',
+    rpe: 'RPE {value}',
+  },
+  extras: {
+    menu: 'Workout options',
+    story: 'Watch workout story',
+    xp: 'XP earned',
+    xpDialog: 'XP for {name}',
+    close: 'Close',
+  },
+  summary: {
+    footer: 'Logged with GetStrong',
+  },
+} as const

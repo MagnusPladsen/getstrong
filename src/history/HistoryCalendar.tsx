@@ -3,10 +3,12 @@ import { useState } from 'react'
 import { Link } from 'react-router'
 import type { FinishedSessionSummary } from '@/session/session-repo'
 import { toDateKey } from '@/lib/dates'
+import { intlLocale, t } from '@/i18n/translate'
+import { workoutDisplayName } from '@/templates/template-display-name'
 import { buildMonthGrid, compareMonths, monthOf, shiftMonth, type MonthCursor } from './calendar'
 import { formatMonthHeading } from './format-session'
 
-const WEEKDAYS = ['M', 'T', 'W', 'T', 'F', 'S', 'S']
+const DAYS_PER_WEEK = 7
 const NAV_BUTTON = 'flex size-11 items-center justify-center rounded-full disabled:opacity-30'
 
 function groupByDay(sessions: FinishedSessionSummary[]): Map<string, FinishedSessionSummary[]> {
@@ -18,9 +20,15 @@ function groupByDay(sessions: FinishedSessionSummary[]): Map<string, FinishedSes
   return byDay
 }
 
+/** One-letter weekday names, Monday first (1 January 2024 was a Monday). */
+function weekdayInitials(): string[] {
+  const format = new Intl.DateTimeFormat(intlLocale(), { weekday: 'narrow' })
+  return Array.from({ length: DAYS_PER_WEEK }, (_, index) => format.format(new Date(2024, 0, 1 + index)))
+}
+
 function describeDay(dayKey: string, sessions: FinishedSessionSummary[]): string {
-  const day = new Date(`${dayKey}T12:00`).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })
-  return `${day}: ${sessions.map((summary) => summary.session.name).join(', ')}`
+  const day = new Date(`${dayKey}T12:00`).toLocaleDateString(intlLocale(), { weekday: 'long', day: 'numeric', month: 'long' })
+  return t('history.calendar.day', { day, names: sessions.map((summary) => workoutDisplayName(summary.session)).join(', ') })
 }
 
 interface HistoryCalendarProps {
@@ -37,11 +45,11 @@ export function HistoryCalendar({ sessions, now }: HistoryCalendarProps) {
   const heading = formatMonthHeading(new Date(cursor.year, cursor.month, 1).getTime())
 
   return (
-    <section aria-label="Calendar" className="flex flex-col gap-2 rounded-xl border border-border bg-card p-3">
+    <section aria-label={t('history.calendar.label')} className="flex flex-col gap-2 rounded-xl border border-border bg-card p-3">
       <div className="flex items-center justify-between">
         <button
           type="button"
-          aria-label="Previous month"
+          aria-label={t('history.calendar.previous')}
           disabled={compareMonths(cursor, earliest) <= 0}
           onClick={() => setCursor(shiftMonth(cursor, -1))}
           className={NAV_BUTTON}
@@ -51,7 +59,7 @@ export function HistoryCalendar({ sessions, now }: HistoryCalendarProps) {
         <h2 aria-live="polite" className="font-semibold">{heading}</h2>
         <button
           type="button"
-          aria-label="Next month"
+          aria-label={t('history.calendar.next')}
           disabled={compareMonths(cursor, latest) >= 0}
           onClick={() => setCursor(shiftMonth(cursor, 1))}
           className={NAV_BUTTON}
@@ -60,7 +68,7 @@ export function HistoryCalendar({ sessions, now }: HistoryCalendarProps) {
         </button>
       </div>
       <div className="grid grid-cols-7 gap-1 text-center text-sm tabular-nums">
-        {WEEKDAYS.map((weekday, index) => (
+        {weekdayInitials().map((weekday, index) => (
           <span key={index} aria-hidden="true" className="text-xs text-muted-foreground">{weekday}</span>
         ))}
         {buildMonthGrid(cursor).map((dayKey, index) => {

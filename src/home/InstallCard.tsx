@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { detectInstallPlatform, readPlatformSignals } from '@/pwa/install-platform'
 import { AndroidInstallSteps, IosInstallSteps } from '@/pwa/InstallSteps'
 import { useInstallPrompt } from '@/pwa/use-install-prompt'
+import { t } from '@/i18n/translate'
 import { dismissInstallTip } from './install-tip'
 
 /** Offers to install GetStrong on iPhone and Android when it runs in the browser. */
@@ -26,12 +27,12 @@ export function InstallCard({ onDismiss }: { onDismiss: () => void }) {
       <div className="flex items-start gap-3">
         <Download aria-hidden="true" className="mt-0.5 size-5 shrink-0 text-primary" />
         <div className="flex flex-1 flex-col gap-1">
-          <h2 id="install-card-title" className="font-semibold">Install GetStrong</h2>
-          <p className="text-sm text-muted-foreground">Full screen, works offline and opens from your Home Screen.</p>
+          <h2 id="install-card-title" className="font-semibold">{t('home.install.title')}</h2>
+          <p className="text-sm text-muted-foreground">{t('home.install.text')}</p>
         </div>
         <button
           type="button"
-          aria-label="Hide install tip"
+          aria-label={t('home.install.hide')}
           onClick={handleDismiss}
           className="-m-2 flex size-11 shrink-0 items-center justify-center rounded-full text-muted-foreground"
         >
@@ -46,7 +47,7 @@ export function InstallCard({ onDismiss }: { onDismiss: () => void }) {
           onClick={handleInstall}
           className="flex min-h-11 items-center justify-center rounded-xl border border-primary px-4 font-semibold text-primary"
         >
-          Install app
+          {t('home.install.button')}
         </button>
       )}
     </section>

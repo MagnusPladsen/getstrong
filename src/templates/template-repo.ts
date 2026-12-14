@@ -1,6 +1,9 @@
 import { newId, type GetStrongDb } from '@/db/db'
 import type { Template } from '@/db/types'
+import { t, intlLocale, messagesIn } from '@/i18n/translate'
+import { LOCALES } from '@/i18n/locales'
 import { loadSessionPlan } from '@/session/session-plan'
+import { templateDisplayName, workoutDisplayName } from './template-display-name'
 
 export const MIN_TEMPLATE_SETS = 1
 export const MAX_TEMPLATE_SETS = 10
@@ -17,7 +20,8 @@ export async function listTemplates(db: GetStrongDb): Promise<Template[]> {
     .filter((template) => !template.archived)
     .sort(
       (first, second) =>
-        Number(second.isDefault) - Number(first.isDefault) || first.name.localeCompare(second.name),
+        Number(second.isDefault) - Number(first.isDefault) ||
+        templateDisplayName(first).localeCompare(templateDisplayName(second), intlLocale()),
     )
 }
 
@@ -62,7 +66,7 @@ export async function duplicateTemplate(db: GetStrongDb, id: string): Promise<Te
   const copy: Template = {
     ...source,
     id: newId(),
-    name: `${source.name} (copy)`,
+    name: t('templates.copyName', { name: templateDisplayName(source) }),
     isDefault: false,
     exercises: source.exercises.map((entry) => ({ ...entry })),
     updatedAt: Date.now(),
@@ -75,13 +79,19 @@ export async function archiveTemplate(db: GetStrongDb, id: string): Promise<void
   await db.templates.update(id, { archived: true, updatedAt: Date.now() })
 }
 
-export const NEW_TEMPLATE_NAME = 'New template'
+/** The name a new, still untouched template gets, in the active language. */
+export function newTemplateName(): string {
+  return t('templates.newName')
+}
+
+/** Placeholder names in every language, so a template made on another device still counts as untouched. */
+const PLACEHOLDER_NAMES = new Set(LOCALES.map((locale) => messagesIn(locale).templates.newName))
 
 /** Archives a template that was created but never named or given exercises. */
 export async function discardUntouchedTemplate(db: GetStrongDb, id: string): Promise<void> {
   const template = await db.templates.get(id)
   if (!template || template.archived || template.isDefault) return
-  if (template.name !== NEW_TEMPLATE_NAME || template.exercises.length > 0) return
+  if (!PLACEHOLDER_NAMES.has(template.name) || template.exercises.length > 0) return
   await archiveTemplate(db, id)
 }
 
@@ -92,7 +102,7 @@ export function createTemplateFromSession(db: GetStrongDb, sessionId: string): P
       ...entry,
       sets: Math.min(Math.max(entry.sets, MIN_TEMPLATE_SETS), MAX_TEMPLATE_SETS),
     }))
-    const template = await createTemplate(db, session.name)
+    const template = await createTemplate(db, workoutDisplayName(session))
     await db.templates.update(template.id, { exercises })
     return { ...template, exercises }
   })

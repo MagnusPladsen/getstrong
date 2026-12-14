@@ -9,7 +9,9 @@ import { saveFile } from '@/lib/save-file'
 import { formatDurationMinutes, formatVolume } from '@/history/format-session'
 import { shareText } from '@/lib/share-text'
 import type { WeightUnit } from '@/lib/units'
+import { t } from '@/i18n/translate'
 import { cn } from '@/lib/utils'
+import { workoutDisplayName } from '@/templates/template-display-name'
 import { pickFunFact } from '@/motivation/fun-facts'
 import { getSessionDetail } from '@/session/session-repo'
 import { getSetting } from '@/settings/settings-repo'
@@ -50,15 +52,15 @@ interface Tile {
 function buildTiles(data: FinishData, unit: WeightUnit): Tile[] {
   const volumeChange = data.previous && percentChange(data.totals.volumeKg, data.previous.volumeKg)
   return [
-    { key: 'time', label: 'Time', value: formatDurationMinutes(data.totals.durationMs) },
+    { key: 'time', label: t('finish.stats.time'), value: formatDurationMinutes(data.totals.durationMs) },
     {
       key: 'volume',
-      label: 'Volume',
+      label: t('finish.stats.volume'),
       value: formatVolume(data.totals.volumeKg, unit),
       note: volumeChange !== undefined && volumeChange !== 0 ? `${volumeChange > 0 ? '+' : ''}${volumeChange}%` : undefined,
     },
-    { key: 'sets', label: 'Sets', value: `${data.totals.sets}` },
-    { key: 'records', label: 'Records', value: `${data.workoutXp.records.length}` },
+    { key: 'sets', label: t('finish.stats.sets'), value: `${data.totals.sets}` },
+    { key: 'records', label: t('finish.stats.records'), value: `${data.workoutXp.records.length}` },
   ]
 }
 
@@ -69,9 +71,10 @@ export default function FinishPage() {
   const [storyStart, setStoryStart] = useState<number>()
   const [shareMessage, setShareMessage] = useState<string>()
   if (loaded.status === 'loading') return null
-  if (loaded.status === 'missing') return <NotFoundMessage title="Workout not found" backTo="/history" backLabel="Back to history" />
+  if (loaded.status === 'missing') return <NotFoundMessage title={t('finish.notFound')} backTo="/history" backLabel={t('finish.backToHistory')} />
   const { data, unit } = loaded
   const slides = buildStorySlides(data)
+  const sessionName = workoutDisplayName(data.session)
   const funFact = pickFunFact(data.session.id, data.totals.volumeKg, data.totals.durationMs / 60_000)
 
   async function handleShareImage() {
@@ -81,27 +84,27 @@ export default function FinishPage() {
       const content = buildShareCardContent(data, detail, unit)
       await saveFile(await renderShareCard(content), shareCardFileName(content))
     } catch {
-      setShareMessage('Couldn’t make the image.')
+      setShareMessage(t('finish.imageFailed'))
     }
   }
 
   async function handleShare() {
     if (!detail) return
-    const outcome = await shareText(data.session.name, buildWorkoutSummary(detail, unit))
-    setShareMessage(outcome === 'copied' ? 'Workout copied. Paste it anywhere.' : outcome === 'failed' ? 'Couldn’t share this workout.' : undefined)
+    const outcome = await shareText(sessionName, buildWorkoutSummary(detail, unit))
+    setShareMessage(outcome === 'copied' ? t('finish.copied') : outcome === 'failed' ? t('finish.shareFailed') : undefined)
   }
 
   return (
     <main className="relative mx-auto flex max-w-xl flex-col gap-4 overflow-hidden p-4 lg:max-w-2xl">
       <Confetti />
       <header className="pt-4 text-center">
-        <h1 className="font-display text-4xl font-bold motion-safe:animate-[gs-pop_600ms_ease-out]">Workout done!</h1>
+        <h1 className="font-display text-4xl font-bold motion-safe:animate-[gs-pop_600ms_ease-out]">{t('finish.title')}</h1>
         <p className="mt-1 text-muted-foreground">
-          {data.session.name} · {formatDurationMinutes(data.totals.durationMs)}
+          {sessionName} · {formatDurationMinutes(data.totals.durationMs)}
         </p>
       </header>
       <XpCard workoutXp={data.workoutXp} />
-      <section aria-label="Workout stats" className="grid grid-cols-2 gap-2">
+      <section aria-label={t('finish.stats.label')} className="grid grid-cols-2 gap-2">
         {buildTiles(data, unit).map((tile) => (
           <button
             key={tile.key}
@@ -129,7 +132,7 @@ export default function FinishPage() {
           aria-hidden="true"
           className="absolute inset-[-50%] bg-[conic-gradient(var(--gs-accent),transparent_35%,var(--gs-accent)_70%,transparent)] motion-safe:animate-[gs-spin_3s_linear_infinite]"
         />
-        <span className="relative flex size-full min-h-[52px] items-center justify-center rounded-[14px] bg-card">Watch your workout story</span>
+        <span className="relative flex size-full min-h-[52px] items-center justify-center rounded-[14px] bg-card">{t('finish.watchStory')}</span>
       </button>
       <div className="grid grid-cols-2 gap-2">
         <button
@@ -138,7 +141,7 @@ export default function FinishPage() {
           className="flex min-h-12 items-center justify-center gap-2 rounded-xl border border-border bg-card font-medium"
         >
           <ImageIcon aria-hidden="true" className="size-5" />
-          Share image
+          {t('finish.shareImage')}
         </button>
         <button
           type="button"
@@ -146,11 +149,11 @@ export default function FinishPage() {
           className="flex min-h-12 items-center justify-center gap-2 rounded-xl border border-border bg-card font-medium"
         >
           <Share2 aria-hidden="true" className="size-5" />
-          Share text
+          {t('finish.shareText')}
         </button>
       </div>
       <Link to={`/history/${data.session.id}`} replace className="flex min-h-12 items-center justify-center rounded-xl bg-primary font-semibold text-primary-foreground">
-        Done
+        {t('finish.done')}
       </Link>
       {shareMessage && <p role="status" className="text-sm text-muted-foreground">{shareMessage}</p>}
       <QuoteCard seed={data.session.id} />

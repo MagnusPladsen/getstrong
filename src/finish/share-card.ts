@@ -1,6 +1,8 @@
 import { formatDurationMinutes, formatSessionDay, formatVolume } from '@/history/format-session'
+import { t } from '@/i18n/translate'
 import type { WeightUnit } from '@/lib/units'
 import type { SessionDetail } from '@/session/session-repo'
+import { workoutDisplayName } from '@/templates/template-display-name'
 import { isCompletedSet } from '@/xp/xp-engine'
 import type { FinishData } from './finish-data'
 
@@ -17,25 +19,21 @@ export interface ShareCardContent {
   moreExercises: number
 }
 
-function plural(count: number, word: string): string {
-  return `${count} ${word}${count === 1 ? '' : 's'}`
-}
-
 /** What the share image says about one finished workout. */
 export function buildShareCardContent(data: FinishData, detail: SessionDetail, unit: WeightUnit): ShareCardContent {
   const done = detail.exercises
     .map((entry) => ({ name: entry.exercise.name, sets: entry.sets.filter((set) => isCompletedSet(set) && set.kind !== 'warmup').length }))
     .filter((entry) => entry.sets > 0)
   return {
-    title: data.session.name,
+    title: workoutDisplayName(data.session),
     date: formatSessionDay(data.session.startedAt),
     stats: [
-      { label: 'Time', value: formatDurationMinutes(data.totals.durationMs) },
-      { label: 'Volume', value: formatVolume(data.totals.volumeKg, unit) },
-      { label: 'Sets', value: String(data.totals.sets) },
+      { label: t('finish.stats.time'), value: formatDurationMinutes(data.totals.durationMs) },
+      { label: t('finish.stats.volume'), value: formatVolume(data.totals.volumeKg, unit) },
+      { label: t('finish.stats.sets'), value: String(data.totals.sets) },
     ],
     records: data.workoutXp.records.map((record) => record.exercise.name),
-    exercises: done.slice(0, MAX_EXERCISES).map((entry) => `${entry.name} · ${plural(entry.sets, 'set')}`),
+    exercises: done.slice(0, MAX_EXERCISES).map((entry) => `${entry.name} · ${t('finish.muscles.sets', { count: entry.sets })}`),
     moreExercises: Math.max(0, done.length - MAX_EXERCISES),
   }
 }

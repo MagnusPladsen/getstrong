@@ -1,3 +1,4 @@
+import { intlLocale, t } from '@/i18n/translate'
 import type { ShareCardContent } from './share-card'
 
 /** Instagram and TikTok story size. */
@@ -55,7 +56,7 @@ function roundedRect(context: CanvasRenderingContext2D, x: number, y: number, wi
 function drawHeader(context: CanvasRenderingContext2D, content: ShareCardContent, colors: CardColors): number {
   context.fillStyle = colors.accent
   context.font = '700 44px "Space Grotesk", sans-serif'
-  context.fillText('WORKOUT DONE', MARGIN, 220)
+  context.fillText(t('finish.shareCard.kicker').toLocaleUpperCase(intlLocale()), MARGIN, 220)
   context.fillStyle = colors.text
   context.font = '700 112px "Space Grotesk", sans-serif'
   context.fillText(fitText(context, content.title, WIDTH - MARGIN * 2), MARGIN, 350)
@@ -73,7 +74,7 @@ function drawStats(context: CanvasRenderingContext2D, content: ShareCardContent,
     roundedRect(context, x, top, width, 220, 36, colors.surface)
     context.fillStyle = colors.muted
     context.font = '600 34px Inter, sans-serif'
-    context.fillText(stat.label.toUpperCase(), x + 36, top + 76)
+    context.fillText(stat.label.toLocaleUpperCase(intlLocale()), x + 36, top + 76)
     context.fillStyle = colors.text
     setFittingFont(context, stat.value, width - 72)
     context.fillText(fitText(context, stat.value, width - 72), x + 36, top + 168)
@@ -83,7 +84,7 @@ function drawStats(context: CanvasRenderingContext2D, content: ShareCardContent,
 
 function drawRecords(context: CanvasRenderingContext2D, content: ShareCardContent, colors: CardColors, top: number): number {
   if (content.records.length === 0) return top
-  const label = content.records.length === 1 ? 'New personal record' : `${content.records.length} new personal records`
+  const label = t('finish.shareCard.records', { count: content.records.length })
   roundedRect(context, MARGIN, top, WIDTH - MARGIN * 2, 200, 36, colors.accent)
   context.fillStyle = colors.onAccent
   context.font = '700 52px "Space Grotesk", sans-serif'
@@ -95,7 +96,7 @@ function drawRecords(context: CanvasRenderingContext2D, content: ShareCardConten
 
 function drawExercises(context: CanvasRenderingContext2D, content: ShareCardContent, colors: CardColors, top: number): void {
   context.font = '500 46px Inter, sans-serif'
-  const lines = content.moreExercises > 0 ? [...content.exercises, `+ ${content.moreExercises} more`] : content.exercises
+  const lines = content.moreExercises > 0 ? [...content.exercises, t('finish.shareCard.more', { count: content.moreExercises })] : content.exercises
   lines.forEach((line, index) => {
     const y = top + 40 + index * 92
     context.fillStyle = colors.accent
@@ -123,7 +124,7 @@ export async function renderShareCard(content: ShareCardContent): Promise<Blob> 
   canvas.width = WIDTH
   canvas.height = HEIGHT
   const context = canvas.getContext('2d')
-  if (!context) throw new Error('This browser can’t draw images.')
+  if (!context) throw new Error(t('finish.cannotDraw'))
   const colors = readThemeColors()
   context.fillStyle = colors.bg
   context.fillRect(0, 0, WIDTH, HEIGHT)
@@ -132,5 +133,5 @@ export async function renderShareCard(content: ShareCardContent): Promise<Blob> 
   top = drawRecords(context, content, colors, top)
   drawExercises(context, content, colors, top)
   drawFooter(context, colors)
-  return new Promise((resolve, reject) => canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error('Couldn’t make the image.'))), 'image/png'))
+  return new Promise((resolve, reject) => canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error(t('finish.imageFailed')))), 'image/png'))
 }

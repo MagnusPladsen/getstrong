@@ -1,6 +1,7 @@
 import { ChevronRight, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router'
+import { t } from '@/i18n/translate'
 import { pickWhatsNew, WHATS_NEW } from './whats-new'
 
 const VISIT_KEY = 'getstrong.whatsNewVisit'
@@ -38,6 +39,7 @@ export function WhatsNewBanner() {
   useEffect(() => saveItem(VISIT_KEY, String(visit + 1)), [visit])
   const item = pickWhatsNew(visit)
   if (!item || isDismissed) return null
+  const text = t(item.textKey)
 
   function handleDismiss() {
     saveItem(DISMISSED_KEY, WHATS_NEW[0]?.id ?? '')
@@ -46,14 +48,14 @@ export function WhatsNewBanner() {
 
   return (
     <div className="flex items-center rounded-xl bg-primary/10 text-sm">
-      <Link to={item.to} aria-label={`New: ${item.text}`} className="flex min-h-11 flex-1 items-center gap-2 py-1.5 pl-3">
-        <span className="shrink-0 rounded-md bg-primary px-1.5 py-0.5 text-[10px] font-bold uppercase text-primary-foreground">New</span>
-        <span className="flex-1">{item.text}</span>
+      <Link to={item.to} aria-label={t('home.whatsNew.linkLabel', { text })} className="flex min-h-11 flex-1 items-center gap-2 py-1.5 pl-3">
+        <span className="shrink-0 rounded-md bg-primary px-1.5 py-0.5 text-[10px] font-bold uppercase text-primary-foreground">{t('home.whatsNew.badge')}</span>
+        <span className="flex-1">{text}</span>
         <ChevronRight aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
       </Link>
       <button
         type="button"
-        aria-label="Hide what's new"
+        aria-label={t('home.whatsNew.hide')}
         onClick={handleDismiss}
         className="flex size-11 shrink-0 items-center justify-center rounded-full text-muted-foreground"
       >

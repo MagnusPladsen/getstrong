@@ -1,6 +1,6 @@
 import { pickWhatsNew, WHATS_NEW_COUNT, type WhatsNewItem } from './whats-new'
 
-const items: WhatsNewItem[] = Array.from({ length: WHATS_NEW_COUNT + 2 }, (_, index) => ({ id: `n${index}`, text: `Item ${index}`, to: '/' }))
+const items: WhatsNewItem[] = Array.from({ length: WHATS_NEW_COUNT + 2 }, (_, index) => ({ id: `n${index}`, textKey: 'home.whatsNew.items.sync', to: '/' }))
 
 describe('pickWhatsNew', () => {
   it('should show the newest item on the first visit', () => {

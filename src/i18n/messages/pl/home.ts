@@ -1,4 +1,82 @@
 import type { Widen } from '../../types'
 import type { Messages } from '../en'
 
-export const home: Widen<Messages['home']> = {}
+export const home: Widen<Messages['home']> = {
+  greeting: {
+    night: 'Dobry wieczór',
+    morning: 'Dzień dobry',
+    afternoon: 'Dzień dobry',
+    evening: 'Dobry wieczór',
+  },
+  start: {
+    label: 'Zacznij trening',
+    button: 'Zacznij trening',
+  },
+  week: {
+    title: 'Ten tydzień',
+    progress: {
+      one: '{done} z {count} treningu',
+      few: '{done} z {count} treningów',
+      many: '{done} z {count} treningów',
+      other: '{done} z {count} treningów',
+    },
+  },
+  lastWeek: {
+    highFives: {
+      one: '{count} piątka od znajomych',
+      few: '{count} piątki od znajomych',
+      many: '{count} piątek od znajomych',
+      other: '{count} piątki od znajomych',
+    },
+  },
+  install: {
+    title: 'Zainstaluj GetStrong',
+    text: 'Otwiera się na pełnym ekranie z ekranu początkowego i działa offline.',
+    hide: 'Ukryj wskazówkę o instalacji',
+    button: 'Zainstaluj aplikację',
+  },
+  howItWorks: {
+    title: 'Jak działa GetStrong',
+    hide: 'Ukryj przewodnik',
+    startTitle: 'Zacznij trening',
+    startText: 'Zacznij pusty trening i dodaj ćwiczenia albo wybierz szablon.',
+    tickTitle: 'Odhaczaj każdą serię',
+    tickText: 'Ciężary wpisują się z poprzedniego razu. Przerwa odlicza się sama.',
+    finishTitle: 'Skończ i wbij poziom',
+    finishText: 'Zdobywaj XP, rekordy i osiągnięcia. W Postępach zobaczysz wykresy.',
+  },
+  whatsNew: {
+    badge: 'Nowość',
+    linkLabel: 'Nowość: {text}',
+    hide: 'Ukryj nowości',
+    items: {
+      tidierTabs: 'Spokojniejszy układ: podsumowania i wykres tygodnia są teraz w Postępach, a dziennik i białko w Postępy › Ciało i jedzenie.',
+      templatesTab: 'Szablony mają własną zakładkę w Treningu, obok Startu i Historii.',
+      popularOnExercises: 'Popularne ćwiczenia są teraz na górze zakładki Ćwiczenia.',
+      barRest: 'Przerwa ma teraz własny kolor. Pasek treningu ją odlicza, a potem pulsuje, gdy czas na następną serię.',
+      workoutBar: 'Zminimalizuj trening strzałką u góry. Pasek trzyma go pod ręką, gdy przeglądasz aplikację.',
+      progressionRpe: 'Podpowiedzi ciężaru biorą teraz pod uwagę RPE. Gdy zrobisz powtórzenia przy RPE 9,5 lub 10, aplikacja każe zostać przy tym ciężarze.',
+      shareImage: 'Udostępnij trening jako obrazek. Po treningu stuknij Udostępnij obrazek i wrzuć go na story.',
+      weekBoard: 'Zobacz, jak wypada twój tydzień: znajomi według liczby treningów w tym tygodniu.',
+      blocking: 'Zablokuj kogoś z poziomu zaproszenia albo profilu. Nie zaprosi cię ponownie ani nie wyśle powiadomień. Odblokujesz go w Znajomych.',
+      friendPush: 'Włącz powiadomienia od znajomych w Ustawieniach, żeby widzieć zaproszenia i piątki na ekranie blokady.',
+      lastWeekRecap: 'Od poniedziałku do środy ekran główny pokazuje zeszły tydzień: treningi, XP i otrzymane piątki.',
+      rowHighFives: 'Przybij piątkę za ostatni trening znajomego prosto z jego wiersza na ekranie głównym.',
+      notifications: 'Nowy dzwonek na ekranie głównym: zaproszenia i piątki w jednym miejscu, z licznikiem przy każdym treningu znajomego.',
+      highFives: 'Przybij piątkę za trening albo nowy poziom znajomego na jego profilu w Znajomych.',
+      friendMilestones: 'Aktywność znajomych pokazuje teraz nowe poziomy, osiągnięcia i rekordy osobiste.',
+      articles: 'Nowe artykuły: kontrola ruchu, rozgrzewka, progresywne przeciążenie, sen, białko i więcej.',
+      shareProfile: 'Udostępnij link do profilu z góry zakładki Profil i od razu zobacz nowe zaproszenia.',
+      proteinHistory: 'Zobacz, ile białka zostało ci na dziś, i przeglądaj białko oraz dziennik tydzień po tygodniu.',
+      friends: 'Załóż publiczny profil, dodaj znajomych i zobacz, co trenują.',
+      homeTab: 'Nowy ekran główny na twój dzień, a Start i Historia razem w Treningu.',
+      pinnedLifts: 'Przypnij najważniejsze dla ciebie ćwiczenia na górze Postępów.',
+      community: 'Popularne ćwiczenia i szablony innych osób z GetStrong pojawiają się, gdy więcej osób synchronizuje dane.',
+      protein: 'Oblicz dzienne zapotrzebowanie na białko i zapisuj jedzenie oraz suplementy w dzienniku.',
+      advice: 'Wskazówki do ćwiczeń są teraz sprawdzone w zaufanych źródłach, z radami dla asekurującego.',
+      figures: 'Zobacz pozycję początkową i końcową prawie każdego ćwiczenia.',
+      customBadge: 'Twoje własne ćwiczenia są oznaczone na każdej liście.',
+      sync: 'Zaloguj się, żeby mieć kopię zapasową treningów i synchronizować je między urządzeniami.',
+    },
+  },
+}

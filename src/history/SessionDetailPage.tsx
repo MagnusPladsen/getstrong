@@ -32,6 +32,8 @@ import { cn } from '@/lib/utils'
 import { buildWorkoutSummary } from './workout-summary'
 import { shareText, type ShareOutcome } from '@/lib/share-text'
 import { NotFoundMessage } from '@/components/NotFoundMessage'
+import { t } from '@/i18n/translate'
+import { workoutDisplayName } from '@/templates/template-display-name'
 import { WorkoutHighFives } from '@/social/WorkoutHighFives'
 
 type LoadedSession =
@@ -53,21 +55,20 @@ async function loadSession(sessionId: string): Promise<LoadedSession> {
   }
 }
 
-const SHARE_MESSAGES: Record<ShareOutcome, string | undefined> = {
-  shared: undefined,
-  cancelled: undefined,
-  copied: 'Workout copied. Paste it anywhere.',
-  failed: 'Couldn’t share or copy this workout.',
+function shareMessageFor(outcome: ShareOutcome): string | undefined {
+  if (outcome === 'copied') return t('history.detail.copied')
+  if (outcome === 'failed') return t('history.detail.shareFailed')
+  return undefined
 }
 
 function NotFound({ isActive }: { isActive: boolean }) {
   return (
     <NotFoundMessage
-      title="Workout not found"
+      title={t('history.detail.notFound')}
       backTo={isActive ? '/workout' : '/history'}
-      backLabel={isActive ? 'Go to workout' : 'Back to history'}
+      backLabel={isActive ? t('history.detail.goToWorkout') : t('history.detail.backToHistory')}
     >
-      {isActive && <p className="text-muted-foreground">This workout is still in progress.</p>}
+      {isActive && <p className="text-muted-foreground">{t('history.detail.stillRunning')}</p>}
     </NotFoundMessage>
   )
 }
@@ -89,9 +90,9 @@ export default function SessionDetailPage() {
   async function handleDelete() {
     const impact = describeDeletionImpact(await loadSessionDeletionImpact(db, session.id))
     const isConfirmed = await confirmAction({
-      title: 'Delete this workout?',
-      message: [impact, 'This can’t be undone.'].filter(Boolean).join('\n\n'),
-      confirmLabel: 'Delete workout',
+      title: t('history.detail.deleteTitle'),
+      message: [impact, t('history.detail.cannotUndo')].filter(Boolean).join('\n\n'),
+      confirmLabel: t('history.detail.delete'),
     })
     if (!isConfirmed) return
     await deleteSession(db, session.id)
@@ -100,7 +101,7 @@ export default function SessionDetailPage() {
 
   async function handleRepeat() {
     if (await getActiveSession(db)) {
-      window.alert('Finish or discard the workout in progress first.')
+      window.alert(t('history.detail.finishFirst'))
       return
     }
     await startSession(db, { repeatSessionId: session.id })
@@ -108,8 +109,8 @@ export default function SessionDetailPage() {
   }
 
   async function handleShare() {
-    const outcome = await shareText(session.name, buildWorkoutSummary(detail, unit))
-    setShareMessage(SHARE_MESSAGES[outcome])
+    const outcome = await shareText(workoutDisplayName(session), buildWorkoutSummary(detail, unit))
+    setShareMessage(shareMessageFor(outcome))
   }
 
   async function handleSaveAsTemplate() {
@@ -119,13 +120,13 @@ export default function SessionDetailPage() {
 
   return (
     <main className="mx-auto flex max-w-xl flex-col gap-4 p-4 lg:max-w-2xl">
-      <BackButton fallback="/history" label="History" />
+      <BackButton fallback="/history" label={t('history.detail.back')} />
       {isEditingDetails ? (
         <EditSessionForm session={session} onDone={() => setIsEditingDetails(false)} />
       ) : (
         <header className="flex items-start gap-3">
           <div className="flex flex-1 flex-col gap-1">
-            <h1 className="text-2xl font-bold">{session.name}</h1>
+            <h1 className="text-2xl font-bold">{workoutDisplayName(session)}</h1>
             <p className="text-sm text-muted-foreground">
               {formatSessionDay(session.startedAt)} · {formatDurationMinutes((session.endedAt ?? session.startedAt) - session.startedAt)} ·{' '}
               {formatVolume(volumeKg, unit)}
@@ -133,7 +134,7 @@ export default function SessionDetailPage() {
           </div>
           <button
             type="button"
-            aria-label="Share workout"
+            aria-label={t('history.detail.share')}
             onClick={() => void handleShare()}
             className="flex size-11 shrink-0 items-center justify-center rounded-full border border-border"
           >
@@ -143,7 +144,7 @@ export default function SessionDetailPage() {
           {isEditMode && (
             <button
               type="button"
-              aria-label="Edit name, date and duration"
+              aria-label={t('history.detail.editDetails')}
               onClick={() => setIsEditingDetails(true)}
               className="flex size-11 shrink-0 items-center justify-center rounded-full border border-border"
             >
@@ -152,7 +153,7 @@ export default function SessionDetailPage() {
           )}
           <button
             type="button"
-            aria-label={isEditMode ? 'Done editing' : 'Edit workout'}
+            aria-label={isEditMode ? t('history.detail.doneEditing') : t('history.detail.edit')}
             onClick={() => setIsEditMode((current) => !current)}
             className={cn(
               'flex size-11 shrink-0 items-center justify-center rounded-full border',
@@ -207,7 +208,7 @@ export default function SessionDetailPage() {
           className="flex min-h-12 items-center justify-center gap-2 rounded-xl border border-border bg-card px-3 text-sm font-medium"
         >
           <RotateCcw aria-hidden="true" className="size-5" />
-          Repeat workout
+          {t('history.detail.repeat')}
         </button>
         <button
           type="button"
@@ -215,11 +216,11 @@ export default function SessionDetailPage() {
           className="flex min-h-12 items-center justify-center gap-2 rounded-xl border border-border bg-card px-3 text-sm font-medium"
         >
           <CopyPlus aria-hidden="true" className="size-5" />
-          Save as template
+          {t('history.detail.saveAsTemplate')}
         </button>
       </div>
       <button type="button" onClick={() => void handleDelete()} className="min-h-11 self-center text-sm text-destructive underline">
-        Delete workout
+        {t('history.detail.delete')}
       </button>
     </main>
   )

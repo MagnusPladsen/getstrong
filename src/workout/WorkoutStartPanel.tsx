@@ -8,6 +8,8 @@ import { HowItWorksCard } from '@/home/HowItWorksCard'
 import { pickStartTemplates } from '@/home/start-templates'
 import { useStartWorkout } from '@/session/use-start-workout'
 import { listTemplates } from '@/templates/template-repo'
+import { templateDisplayName } from '@/templates/template-display-name'
+import { t } from '@/i18n/translate'
 import { WorkoutHeader } from './WorkoutTabs'
 
 async function loadStartPanel() {
@@ -37,16 +39,16 @@ export default function WorkoutStartPanel() {
         onClick={() => requestStart()}
         className="min-h-14 rounded-xl bg-primary px-4 font-semibold text-primary-foreground"
       >
-        Start empty workout
+        {t('workout.start.empty')}
       </button>
-      <section aria-label="Templates" className="flex flex-col gap-2">
+      <section aria-label={t('workout.start.templatesTitle')} className="flex flex-col gap-2">
         <div className="flex items-center justify-between">
-          <h2 className="text-lg font-semibold">Templates</h2>
+          <h2 className="text-lg font-semibold">{t('workout.start.templatesTitle')}</h2>
           <Link to="/templates" className="flex min-h-11 items-center text-sm font-medium text-primary">
-            All templates ({panel.templateCount})
+            {t('workout.start.allTemplates', { count: panel.templateCount })}
           </Link>
         </div>
-        {panel.templates.length === 0 && <p className="text-muted-foreground">No templates yet</p>}
+        {panel.templates.length === 0 && <p className="text-muted-foreground">{t('workout.start.noTemplates')}</p>}
         <ul className="flex flex-col gap-2 lg:grid lg:grid-cols-2">
           {panel.templates.map((template) => (
             <li key={template.id}>
@@ -56,11 +58,11 @@ export default function WorkoutStartPanel() {
                 className="flex min-h-14 w-full items-center justify-between rounded-xl border border-border bg-card px-4 text-left"
               >
                 <span className="flex items-center gap-2 font-medium">
-                  {template.name}
+                  {templateDisplayName(template)}
                   {popularIds.has(template.id) && <PopularBadge />}
                 </span>
                 <span className="shrink-0 text-sm text-muted-foreground">
-                  {template.exercises.length} {template.exercises.length === 1 ? 'exercise' : 'exercises'}
+                  {t('templates.exerciseCount', { count: template.exercises.length })}
                 </span>
               </button>
             </li>

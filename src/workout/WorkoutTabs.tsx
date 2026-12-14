@@ -1,18 +1,19 @@
 import { NavLink } from 'react-router'
+import { t, type TranslationKey } from '@/i18n/translate'
 import { cn } from '@/lib/utils'
 
-const LINKS = [
-  { to: '/workout', label: 'Start' },
-  { to: '/templates', label: 'Templates' },
-  { to: '/history', label: 'History' },
+const LINKS: { to: string; labelKey: TranslationKey }[] = [
+  { to: '/workout', labelKey: 'workout.tabs.start' },
+  { to: '/templates', labelKey: 'workout.tabs.templates' },
+  { to: '/history', labelKey: 'workout.tabs.history' },
 ]
 
 /** Heading and Start | Templates | History switch shared by the three views of the Workout tab. */
 export function WorkoutHeader() {
   return (
     <header className="flex flex-col gap-3">
-      <h1 className="text-2xl font-bold">Workout</h1>
-      <nav aria-label="Workout views" className="grid grid-cols-3 gap-1 rounded-full bg-card p-1">
+      <h1 className="text-2xl font-bold">{t('workout.title')}</h1>
+      <nav aria-label={t('workout.tabs.label')} className="grid grid-cols-3 gap-1 rounded-full bg-card p-1">
         {LINKS.map((link) => (
           <NavLink
             key={link.to}
@@ -26,7 +27,7 @@ export function WorkoutHeader() {
               )
             }
           >
-            {link.label}
+            {t(link.labelKey)}
           </NavLink>
         ))}
       </nav>

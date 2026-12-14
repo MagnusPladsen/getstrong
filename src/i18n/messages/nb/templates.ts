@@ -1,4 +1,56 @@
 import type { Widen } from '../../types'
 import type { Messages } from '../en'
 
-export const templates: Widen<Messages['templates']> = {}
+export const templates: Widen<Messages['templates']> = {
+  exerciseCount: { one: '{count} øvelse', other: '{count} øvelser' },
+  setCount: { one: '{count} sett', other: '{count} sett' },
+  newName: 'Ny mal',
+  copyName: '{name} (kopi)',
+  builtInNames: {
+    'default-push-day-beginner': 'Pushdag (nybegynner)',
+    'default-pull-day-beginner': 'Pulldag (nybegynner)',
+    'default-leg-day-beginner': 'Beindag (nybegynner)',
+    'default-core-day-beginner': 'Kjernedag (nybegynner)',
+    'default-push-day-experienced': 'Pushdag (erfaren)',
+    'default-pull-day-experienced': 'Pulldag (erfaren)',
+    'default-leg-day-experienced': 'Beindag (erfaren)',
+    'default-core-day-experienced': 'Kjernedag (erfaren)',
+  },
+  page: {
+    newTemplate: 'Ny mal',
+    yours: 'Dine maler',
+    yoursEmpty: 'Maler du lager eller lagrer fra en økt, dukker opp her.',
+    builtIn: 'Innebygde',
+    builtInPopular: 'Innebygde, mest populære først',
+  },
+  sheet: {
+    exercises: 'Øvelser',
+    noExercises: 'Ingen øvelser ennå',
+    start: 'Start økt',
+    edit: 'Se og rediger malen',
+    cancel: 'Avbryt',
+  },
+  editor: {
+    back: 'Maler',
+    nameLabel: 'Navn på malen',
+    moveUp: 'Flytt opp',
+    moveDown: 'Flytt ned',
+    remove: 'Fjern',
+    removeTitle: 'Fjerne {name}?',
+    removeMessage: 'Den blir bare fjernet fra denne malen.',
+    fewerSets: 'Færre sett',
+    moreSets: 'Flere sett',
+    sets: 'Sett',
+    warmupFirst: 'Oppvarming først',
+    unlink: 'Koble fra neste',
+    superset: 'Supersett med neste',
+    unknownExercise: 'Ukjent øvelse',
+    addExercise: 'Legg til øvelse',
+    duplicate: 'Dupliser',
+    archive: 'Arkiver malen',
+    archiveTitle: 'Arkivere «{name}»?',
+    archiveMessage: 'Den forsvinner fra malene dine. Tidligere økter beholder den.',
+    notFound: 'Fant ikke malen',
+    backToTemplates: 'Tilbake til maler',
+  },
+}

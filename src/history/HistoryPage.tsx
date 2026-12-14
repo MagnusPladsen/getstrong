@@ -4,7 +4,9 @@ import { Link } from 'react-router'
 import { StartOrResumeLink } from '@/session/StartOrResumeLink'
 import { WorkoutHeader } from '@/workout/WorkoutTabs'
 import { db } from '@/db/db'
+import { t } from '@/i18n/translate'
 import type { WeightUnit } from '@/lib/units'
+import { workoutDisplayName } from '@/templates/template-display-name'
 import { listFinishedSessions, type FinishedSessionSummary } from '@/session/session-repo'
 import { getSetting } from '@/settings/settings-repo'
 import { HistoryCalendar } from './HistoryCalendar'
@@ -42,7 +44,7 @@ function SessionRow({ summary, unit }: { summary: FinishedSessionSummary; unit: 
         className="flex min-h-14 items-center justify-between gap-3 rounded-xl border border-border bg-card px-4 py-2"
       >
         <span className="flex flex-col">
-          <span className="font-medium">{session.name}</span>
+          <span className="font-medium">{workoutDisplayName(session)}</span>
           <span className="text-sm text-muted-foreground">{formatSessionDay(session.startedAt)}</span>
         </span>
         <span className="flex flex-col items-end text-sm tabular-nums">
@@ -64,8 +66,8 @@ export default function HistoryPage() {
       {history.sessions.length === 0 && (
         <div className="flex flex-col items-center gap-3 rounded-xl border border-dashed border-border px-4 py-10 text-center">
           <HistoryIcon aria-hidden="true" className="size-8 text-muted-foreground" />
-          <p className="font-medium">No workouts yet</p>
-          <p className="text-sm text-muted-foreground">Finished workouts show up here with their sets, volume and records.</p>
+          <p className="font-medium">{t('history.empty.title')}</p>
+          <p className="text-sm text-muted-foreground">{t('history.empty.text')}</p>
           <StartOrResumeLink />
         </div>
       )}

@@ -1,6 +1,7 @@
 import type { Muscle } from '@/db/types'
 import { BodySvg } from '@/exercises/BodyFigure'
 import { DIAGRAM_COLORS, MUSCLE_TO_DIAGRAM } from '@/exercises/muscles'
+import { t } from '@/i18n/translate'
 import type { MuscleSetCount } from '@/progress/weekly-muscle-sets'
 
 const FULL_SETS = 3
@@ -32,16 +33,18 @@ export function MuscleMap({ counts, className }: { counts: MuscleSetCount[]; cla
   )
 }
 
-const LEGEND = [
-  { label: `${FULL_SETS}+ sets`, color: DIAGRAM_COLORS.full },
-  { label: `${MEDIUM_SETS}+ sets`, color: DIAGRAM_COLORS.medium },
-  { label: 'Some', color: DIAGRAM_COLORS.light },
-]
+function buildLegend() {
+  return [
+    { label: t('finish.muscles.atLeast', { count: FULL_SETS }), color: DIAGRAM_COLORS.full },
+    { label: t('finish.muscles.atLeast', { count: MEDIUM_SETS }), color: DIAGRAM_COLORS.medium },
+    { label: t('finish.muscles.some'), color: DIAGRAM_COLORS.light },
+  ]
+}
 
 export function MuscleLegend() {
   return (
-    <ul aria-label="Shading" className="flex justify-center gap-4 text-xs text-muted-foreground">
-      {LEGEND.map((entry) => (
+    <ul aria-label={t('finish.muscles.shading')} className="flex justify-center gap-4 text-xs text-muted-foreground">
+      {buildLegend().map((entry) => (
         <li key={entry.label} className="flex items-center gap-1.5">
           <span aria-hidden="true" className="size-2.5 rounded-full" style={{ background: entry.color }} />
           {entry.label}

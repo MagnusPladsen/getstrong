@@ -1,5 +1,6 @@
 import { startOfWeek } from '@/progress/weekly-muscle-sets'
 import type { HighFive } from '@/social/high-fives'
+import { t } from '@/i18n/translate'
 
 const DAY_MS = 86_400_000
 const RECAP_DAYS = 3
@@ -23,5 +24,5 @@ export function countLastWeekHighFives(highFives: HighFive[], now: number): numb
 
 export function formatHighFiveNote(count: number): string | undefined {
   if (count === 0) return undefined
-  return `${count} high-five${count === 1 ? '' : 's'} from friends`
+  return t('home.lastWeek.highFives', { count })
 }

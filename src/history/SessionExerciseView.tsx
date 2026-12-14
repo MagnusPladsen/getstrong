@@ -1,5 +1,6 @@
 import { Link } from 'react-router'
 import type { Exercise, SessionExercise, SetEntry } from '@/db/types'
+import { t } from '@/i18n/translate'
 import type { WeightUnit } from '@/lib/units'
 import { formatPrevious } from '@/session/prefill'
 import { buildSetBadges } from '@/session/set-kind'
@@ -28,14 +29,14 @@ export function SessionExerciseView({ sessionExercise, exercise, sets, unit, sho
       </div>
       {note && <p className="text-sm text-muted-foreground">{note}</p>}
       {doneSets.length === 0 ? (
-        <p className="text-sm text-muted-foreground">No sets completed</p>
+        <p className="text-sm text-muted-foreground">{t('history.exercise.noSets')}</p>
       ) : (
         <ol className="flex flex-col gap-1">
           {doneSets.map((set, index) => (
             <li key={set.id} className="flex items-center gap-3 text-sm">
               <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-secondary text-xs font-bold tabular-nums">{badges[index]}</span>
               <span className="tabular-nums">{formatPrevious(set, exercise.setType, unit, { isShowingUnit: true })}</span>
-              {showRpe && set.rpe !== undefined && <span className="ml-auto text-xs text-muted-foreground">RPE {set.rpe}</span>}
+              {showRpe && set.rpe !== undefined && <span className="ml-auto text-xs text-muted-foreground">{t('history.exercise.rpe', { value: set.rpe })}</span>}
             </li>
           ))}
         </ol>

@@ -9,6 +9,8 @@ import { cn } from '@/lib/utils'
 import { getActiveSession } from '@/session/session-repo'
 import { useStartWorkout } from '@/session/use-start-workout'
 import { listTemplates } from '@/templates/template-repo'
+import { templateDisplayName } from '@/templates/template-display-name'
+import { t } from '@/i18n/translate'
 import { useXpProfile } from '@/xp/load-xp'
 import { FriendActivityCard } from '@/social/FriendActivityCard'
 import { HowItWorksCard } from './HowItWorksCard'
@@ -42,9 +44,9 @@ function WeekCard() {
     <Link to="/profile/streak" className="flex flex-col gap-3 rounded-2xl bg-card p-4 hover:bg-secondary">
       <span className="flex items-center justify-between gap-3">
         <span className="flex flex-col">
-          <span className="font-medium">This week</span>
+          <span className="font-medium">{t('home.week.title')}</span>
           <span className="text-sm text-muted-foreground">
-            {profile.thisWeekWorkouts} of {profile.weeklyGoal} workouts
+            {t('home.week.progress', { done: profile.thisWeekWorkouts, count: profile.weeklyGoal })}
           </span>
         </span>
         <span className="flex items-center gap-1 text-sm font-semibold">
@@ -69,9 +71,9 @@ interface StartCardProps {
 function StartCard({ activeName, quickTemplates, onStartEmpty, onOpenTemplate }: StartCardProps) {
   if (activeName !== undefined) return null
   return (
-    <section aria-label="Start a workout" className="flex flex-col gap-2">
+    <section aria-label={t('home.start.label')} className="flex flex-col gap-2">
       <button type="button" onClick={onStartEmpty} className="min-h-14 rounded-xl bg-primary px-4 font-semibold text-primary-foreground">
-        Start workout
+        {t('home.start.button')}
       </button>
       {quickTemplates.length > 0 && (
         <div className="flex gap-2">
@@ -82,7 +84,7 @@ function StartCard({ activeName, quickTemplates, onStartEmpty, onOpenTemplate }:
               onClick={() => onOpenTemplate(template.id)}
               className="min-h-11 flex-1 truncate rounded-xl border border-border bg-card px-3 text-sm font-medium"
             >
-              {template.name}
+              {templateDisplayName(template)}
             </button>
           ))}
         </div>
