@@ -4,6 +4,7 @@ import { SwitchRow } from '@/components/SwitchRow'
 import { db } from '@/db/db'
 import { getMyProfile, publicProfileUrl, saveMyProfile, type MyProfile } from '@/social/social-api'
 import { useAuth } from '@/sync/use-auth'
+import { t } from '@/i18n/translate'
 
 const buttonClass = 'flex min-h-11 items-center justify-center rounded-full border border-border px-4 font-medium disabled:opacity-50'
 const inputClass = 'min-h-11 rounded-xl border border-border bg-card px-3 text-base font-normal'
@@ -30,9 +31,9 @@ export function PublicProfileSection() {
     )
   }, [isSignedIn])
 
-  if (!isSignedIn) return <p className="text-sm text-muted-foreground">Sign in above to get a public profile and add friends.</p>
+  if (!isSignedIn) return <p className="text-sm text-muted-foreground">{t('settings.publicProfile.signInFirst')}</p>
   if (load.status === 'loading') return null
-  if (load.status === 'failed') return <p className="text-sm text-muted-foreground">Couldn’t load your profile. Check your connection.</p>
+  if (load.status === 'failed') return <p className="text-sm text-muted-foreground">{t('settings.publicProfile.loadFailed')}</p>
   const saved = load.saved
 
   async function save(next: MyProfile) {
@@ -41,9 +42,9 @@ export function PublicProfileSection() {
     try {
       await saveMyProfile(db, next)
       setLoad({ status: 'ready', saved: { ...next, username: next.username.trim().toLowerCase() } })
-      setMessage('Saved.')
+      setMessage(t('settings.publicProfile.saved'))
     } catch (error) {
-      setMessage(error instanceof Error ? error.message : 'Couldn’t save.')
+      setMessage(error instanceof Error ? error.message : t('settings.publicProfile.saveFailed'))
     } finally {
       setIsBusy(false)
     }
@@ -57,11 +58,11 @@ export function PublicProfileSection() {
   return (
     <div className="flex flex-col gap-3">
       <p className="text-sm text-muted-foreground">
-        Shows your level, streak, totals, latest achievements and last 5 workouts. Never your weights, journal, food or body data.
+        {t('settings.publicProfile.intro')}
       </p>
       <form onSubmit={handleSubmit} className="flex flex-col gap-3">
         <label className="flex flex-col gap-1 text-sm font-medium">
-          Username
+          {t('settings.publicProfile.username')}
           <input
             value={username}
             onChange={(event) => setUsername(event.target.value)}
@@ -72,16 +73,16 @@ export function PublicProfileSection() {
             className={inputClass}
           />
         </label>
-        <p id="username-help" className="-mt-2 text-xs text-muted-foreground">3–20 letters, numbers or _. Friends find you by it.</p>
+        <p id="username-help" className="-mt-2 text-xs text-muted-foreground">{t('settings.publicProfile.usernameHelp')}</p>
         <button type="submit" disabled={isBusy || username.trim() === (saved?.username ?? '')} className={buttonClass}>
-          {saved ? 'Save username' : 'Create profile'}
+          {saved ? t('settings.publicProfile.saveUsername') : t('settings.publicProfile.create')}
         </button>
       </form>
       {saved && (
         <>
           <SwitchRow
-            label="Public profile"
-            description="Anyone with your link, and your friends, can see it. Turn off to hide it from everyone."
+            label={t('settings.publicProfile.switchLabel')}
+            description={t('settings.publicProfile.switchDescription')}
             isOn={saved.isPublic}
             isDisabled={isBusy}
             onChange={(isOn) => void save({ username: saved.username, isPublic: isOn })}

@@ -2,6 +2,7 @@ import { syncBuiltInExercises } from '@/db/exercise-sync'
 import type { GetStrongDb } from '@/db/db'
 import { toDateKey } from '@/lib/dates'
 import { saveFile } from '@/lib/save-file'
+import { t } from '@/i18n/translate'
 
 export interface BackupFile {
   app: 'getstrong'
@@ -10,11 +11,6 @@ export interface BackupFile {
   tables: Record<string, unknown[]>
 }
 
-const NOT_A_BACKUP = 'This is not a GetStrong backup'
-const NEWER_VERSION = 'This backup is from a newer version of GetStrong'
-const DAMAGED_BACKUP = 'This backup is damaged and was not imported.'
-const STORAGE_FULL = 'There is not enough storage on this device to import this backup.'
-const IMPORT_FAILED = "Couldn't import the backup — please try again."
 const DAMAGED_ERROR_NAMES = new Set(['DataError', 'ConstraintError', 'BulkError'])
 const SCHEMA_VERSION = 2
 const TABLE_ADDED_IN_VERSION: Record<string, number> = { journal: 2 }
@@ -51,18 +47,18 @@ function parseBackup(db: GetStrongDb, json: string): Record<string, unknown[]> {
   try {
     parsed = JSON.parse(json)
   } catch {
-    throw new Error(NOT_A_BACKUP)
+    throw new Error(t('settings.backup.notABackup'))
   }
-  if (!isRecord(parsed) || parsed.app !== 'getstrong' || !isRecord(parsed.tables)) throw new Error(NOT_A_BACKUP)
+  if (!isRecord(parsed) || parsed.app !== 'getstrong' || !isRecord(parsed.tables)) throw new Error(t('settings.backup.notABackup'))
   const backupVersion = parsed.schemaVersion
-  if (typeof backupVersion !== 'number') throw new Error(NOT_A_BACKUP)
-  if (backupVersion > SCHEMA_VERSION) throw new Error(NEWER_VERSION)
+  if (typeof backupVersion !== 'number') throw new Error(t('settings.backup.notABackup'))
+  if (backupVersion > SCHEMA_VERSION) throw new Error(t('settings.backup.newerVersion'))
   const tables: Record<string, unknown[]> = {}
   for (const { name } of backupTables(db)) {
     const rows = parsed.tables[name]
     const isNewerThanBackup = (TABLE_ADDED_IN_VERSION[name] ?? 1) > backupVersion
     if (Array.isArray(rows)) tables[name] = rows
-    else if (!(isNewerThanBackup && rows === undefined)) throw new Error(NOT_A_BACKUP)
+    else if (!(isNewerThanBackup && rows === undefined)) throw new Error(t('settings.backup.notABackup'))
   }
   return tables
 }
@@ -79,8 +75,8 @@ function replaceAllTables(db: GetStrongDb, tables: Record<string, unknown[]>): P
 
 function describeImportFailure(error: unknown): string {
   const name = error instanceof Error || error instanceof DOMException ? error.name : ''
-  if (DAMAGED_ERROR_NAMES.has(name)) return DAMAGED_BACKUP
-  return name === 'QuotaExceededError' ? STORAGE_FULL : IMPORT_FAILED
+  if (DAMAGED_ERROR_NAMES.has(name)) return t('settings.backup.damaged')
+  return t(name === 'QuotaExceededError' ? 'settings.backup.storageFull' : 'settings.backup.failed')
 }
 
 export async function importData(db: GetStrongDb, json: string): Promise<{ sessions: number; exercises: number }> {

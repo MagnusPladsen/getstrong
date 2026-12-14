@@ -3,23 +3,24 @@ import type { Exercise, Session, SessionExercise, SetEntry } from '@/db/types'
 import { kgToDisplay, type WeightUnit } from '@/lib/units'
 import { toDateKey } from '@/lib/dates'
 import { saveFile } from '@/lib/save-file'
+import { t, type TranslationKey } from '@/i18n/translate'
 
-const HEADERS = [
-  'Date',
-  'Workout',
-  'Duration (min)',
-  'Exercise',
-  'Superset',
-  'Set',
-  'Set type',
-  'Weight',
-  'Unit',
-  'Reps',
-  'Distance (m)',
-  'Seconds',
-  'RPE',
-  'Exercise note',
-  'Workout note',
+const HEADER_KEYS: TranslationKey[] = [
+  'settings.csv.date',
+  'settings.csv.workout',
+  'settings.csv.durationMin',
+  'settings.csv.exercise',
+  'settings.csv.superset',
+  'settings.csv.set',
+  'settings.csv.setType',
+  'settings.csv.weight',
+  'settings.csv.unit',
+  'settings.csv.reps',
+  'settings.csv.distanceM',
+  'settings.csv.seconds',
+  'settings.csv.rpe',
+  'settings.csv.exerciseNote',
+  'settings.csv.workoutNote',
 ]
 
 export interface CsvSource {
@@ -47,8 +48,8 @@ function buildSetRow(set: SetEntry, session: Session, entry: SessionExercise, ex
     formatTimestamp(session.startedAt),
     session.name,
     durationMin,
-    exercise?.name ?? 'Unknown exercise',
-    entry.supersetId ? 'yes' : undefined,
+    exercise?.name ?? t('settings.csv.unknownExercise'),
+    entry.supersetId ? t('settings.csv.yes') : undefined,
     set.order + 1,
     set.kind ?? 'normal',
     set.weightKg === undefined ? undefined : kgToDisplay(set.weightKg, unit),
@@ -73,7 +74,8 @@ export function buildWorkoutCsv(source: CsvSource, unit: WeightUnit): string {
     return [{ sortKey: [session.startedAt, entry.order, set.order], cells: buildSetRow(set, session, entry, exerciseById.get(set.exerciseId), unit) }]
   })
   rows.sort((a, b) => a.sortKey[0] - b.sortKey[0] || a.sortKey[1] - b.sortKey[1] || a.sortKey[2] - b.sortKey[2])
-  return [HEADERS, ...rows.map((row) => row.cells)].map((cells) => cells.map(escapeCell).join(',')).join('\n')
+  const headers = HEADER_KEYS.map((key) => t(key))
+  return [headers, ...rows.map((row) => row.cells)].map((cells) => cells.map(escapeCell).join(',')).join('\n')
 }
 
 export async function exportWorkoutCsv(db: GetStrongDb, unit: WeightUnit): Promise<void> {

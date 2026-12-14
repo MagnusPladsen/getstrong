@@ -33,7 +33,7 @@ describe('FeedbackPage', () => {
     renderPage()
     await userEvent.type(screen.getByLabelText('What’s missing?'), 'Plate calculator for lb')
     await userEvent.click(screen.getByRole('button', { name: 'Send' }))
-    expect(await screen.findByRole('heading', { name: 'Thanks for helping!' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Thanks for the feedback' })).toBeInTheDocument()
   })
 
   it('should show why sending failed', async () => {

@@ -9,10 +9,11 @@ import { cn } from '@/lib/utils'
 import { ImportOutcome, ImportReview } from './ImportReviewDialog'
 import { resultLines } from './import-result-lines'
 import { getSetting } from './settings-repo'
+import { t, type TranslationKey } from '@/i18n/translate'
 
-const SOURCES: { value: ImportSource; label: string; hint: string }[] = [
-  { value: 'strong', label: 'Strong', hint: 'In Strong: Settings › Export data, then pick the CSV here.' },
-  { value: 'hevy', label: 'Hevy', hint: 'In Hevy: Settings › Export & import data › Export workouts.' },
+const SOURCES: { value: ImportSource; label: string; hint: TranslationKey }[] = [
+  { value: 'strong', label: 'Strong', hint: 'settings.importOtherApp.strongHint' },
+  { value: 'hevy', label: 'Hevy', hint: 'settings.importOtherApp.hevyHint' },
 ]
 
 async function parseExport(source: ImportSource, text: string): Promise<ImportedWorkout[]> {
@@ -27,7 +28,7 @@ type ImportStep =
   | { kind: 'failed'; error: string }
 
 function errorText(error: unknown): string {
-  return error instanceof Error ? error.message : 'Import failed'
+  return error instanceof Error ? error.message : t('settings.importOtherApp.failed')
 }
 
 export default function ImportOtherAppSection({ actionButtonClass }: { actionButtonClass: string }) {
@@ -42,7 +43,7 @@ export default function ImportOtherAppSection({ actionButtonClass }: { actionBut
     if (!file) return
     try {
       const workouts = await parseExport(source, await file.text())
-      if (workouts.length === 0) throw new Error('No workouts found in this file.')
+      if (workouts.length === 0) throw new Error(t('settings.importOtherApp.noWorkouts'))
       setStep({ kind: 'review', workouts, plan: await planImport(db, workouts) })
     } catch (error) {
       setStep({ kind: 'failed', error: errorText(error) })
@@ -62,7 +63,7 @@ export default function ImportOtherAppSection({ actionButtonClass }: { actionBut
   return (
     <div className="flex flex-col gap-2">
       <label className="flex min-h-11 items-center justify-between gap-3">
-        <span>Import workouts from</span>
+        <span>{t('settings.importOtherApp.source')}</span>
         <select
           value={source}
           onChange={(event) => setSource(event.target.value as ImportSource)}
@@ -75,9 +76,9 @@ export default function ImportOtherAppSection({ actionButtonClass }: { actionBut
           ))}
         </select>
       </label>
-      <p className="text-sm text-muted-foreground">{selected.hint} You review the exercises before anything is saved.</p>
+      <p className="text-sm text-muted-foreground">{t(selected.hint)} {t('settings.importOtherApp.reviewNote')}</p>
       <label className={cn(actionButtonClass, 'cursor-pointer')}>
-        Choose {selected.label} CSV
+        {t('settings.importOtherApp.choose', { app: selected.label })}
         <input type="file" accept="text/csv,.csv" onChange={(event) => void handleFile(event)} className="sr-only" />
       </label>
       {step.kind === 'review' && (

@@ -5,15 +5,16 @@ import { confirmAction } from '@/lib/confirm-action'
 import type { WeightUnit } from '@/lib/units'
 import { cn } from '@/lib/utils'
 import { useAuth } from '@/sync/use-auth'
+import { t, type TranslationKey } from '@/i18n/translate'
 import { exportData, importData, saveBackup } from './backup'
 import { exportWorkoutCsv } from './csv-export'
 import { ImportOutcome } from './ImportReviewDialog'
 import { getSetting } from './settings-repo'
 
-const SIGNED_OUT_STORAGE: Record<PersistenceStatus, string> = {
-  granted: "This browser won't clear GetStrong's data on its own.",
-  'not-granted': 'This browser may clear GetStrong’s data if the device runs low on space.',
-  unsupported: "This browser doesn't say whether it keeps GetStrong's data.",
+const SIGNED_OUT_STORAGE: Record<PersistenceStatus, TranslationKey> = {
+  granted: 'settings.storage.granted',
+  'not-granted': 'settings.storage.notGranted',
+  unsupported: 'settings.storage.unsupported',
 }
 
 function StorageNote({ isSignedIn }: { isSignedIn: boolean }) {
@@ -31,10 +32,10 @@ function StorageNote({ isSignedIn }: { isSignedIn: boolean }) {
   if (!status || isSignedIn) return null
   return (
     <div className="flex flex-col gap-2">
-      <p className="text-sm text-muted-foreground">{SIGNED_OUT_STORAGE[status]}</p>
+      <p className="text-sm text-muted-foreground">{t(SIGNED_OUT_STORAGE[status])}</p>
       {status === 'not-granted' && (
         <button type="button" onClick={() => void handleAskAgain()} className="self-start text-sm font-semibold text-primary min-h-11">
-          Ask the browser to keep it
+          {t('settings.storage.askAgain')}
         </button>
       )}
     </div>
@@ -55,16 +56,21 @@ export default function DataSection({ actionButtonClass }: { actionButtonClass: 
     if (!file) return
     const json = await file.text()
     const isConfirmed = await confirmAction({
-      title: 'Replace all data?',
-      message: isSignedIn ? 'This replaces all workouts on this device and in your account.' : 'This replaces all workouts on this device.',
-      confirmLabel: 'Import backup',
+      title: t('settings.data.replaceTitle'),
+      message: isSignedIn ? t('settings.data.replaceSignedIn') : t('settings.data.replaceSignedOut'),
+      confirmLabel: t('settings.data.importBackup'),
     })
     if (!isConfirmed) return
     try {
       const counts = await importData(db, json)
-      setOutcome({ lines: [`${counts.sessions} ${counts.sessions === 1 ? 'workout' : 'workouts'} restored`, `${counts.exercises} exercises restored`] })
+      setOutcome({
+        lines: [
+          t('settings.data.workoutsRestored', { count: counts.sessions }),
+          t('settings.data.exercisesRestored', { count: counts.exercises }),
+        ],
+      })
     } catch (error) {
-      setOutcome({ error: error instanceof Error ? error.message : 'Import failed' })
+      setOutcome({ error: error instanceof Error ? error.message : t('settings.data.importFailed') })
     }
   }
 
@@ -72,7 +78,7 @@ export default function DataSection({ actionButtonClass }: { actionButtonClass: 
     try {
       await saveBackup(await exportData(db))
     } catch {
-      setMessage({ text: "Couldn't export the backup — please try again.", isError: true })
+      setMessage({ text: t('settings.data.exportBackupFailed'), isError: true })
     }
   }
 
@@ -80,27 +86,25 @@ export default function DataSection({ actionButtonClass }: { actionButtonClass: 
     try {
       await exportWorkoutCsv(db, await getSetting<WeightUnit>(db, 'unit', 'kg'))
     } catch {
-      setMessage({ text: "Couldn't export the CSV — please try again.", isError: true })
+      setMessage({ text: t('settings.data.exportCsvFailed'), isError: true })
     }
   }
 
   return (
-    <section aria-label="Your data" className="flex flex-col gap-3">
-      <h3 className="font-semibold">Your data</h3>
+    <section aria-label={t('settings.data.title')} className="flex flex-col gap-3">
+      <h3 className="font-semibold">{t('settings.data.title')}</h3>
       <p className="text-sm text-muted-foreground">
-        {isSignedIn
-          ? 'Your workouts are backed up to your account. You can also save a copy as a file.'
-          : 'Your workouts are only on this device. Sign in above to back them up automatically, or save a backup file now and then.'}
+        {isSignedIn ? t('settings.data.signedIn') : t('settings.data.signedOut')}
       </p>
       <StorageNote isSignedIn={isSignedIn} />
       <button type="button" className={actionButtonClass} onClick={() => void handleExport()}>
-        Export backup
+        {t('settings.data.exportBackup')}
       </button>
       <button type="button" className={actionButtonClass} onClick={() => void handleCsvExport()}>
-        Export workouts as CSV
+        {t('settings.data.exportCsv')}
       </button>
       <label className={cn(actionButtonClass, 'cursor-pointer')}>
-        Import backup
+        {t('settings.data.importBackup')}
         <input type="file" accept="application/json,.json" onChange={(event) => void handleFile(event)} className="sr-only" />
       </label>
       {message && <p role={message.isError ? 'alert' : 'status'}>{message.text}</p>}

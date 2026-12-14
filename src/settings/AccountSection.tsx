@@ -3,17 +3,17 @@ import { useState, type FormEvent } from 'react'
 import { confirmAction } from '@/lib/confirm-action'
 import { deleteAccountData, sendSignInCode, signOut, useAuth, verifySignInCode } from '@/sync/use-auth'
 import { requestSync, useSyncStatus } from '@/sync/use-sync'
+import { intlLocale, t } from '@/i18n/translate'
 
 const buttonClass = 'flex min-h-11 items-center justify-center rounded-full border border-border px-4 font-medium disabled:opacity-50'
-const RELATIVE_TIME = new Intl.RelativeTimeFormat(undefined, { numeric: 'auto' })
-
 function formatSyncedAgo(syncedAt: number, now: number): string {
+  const relativeTime = new Intl.RelativeTimeFormat(intlLocale(), { numeric: 'auto' })
   const minutes = Math.round((syncedAt - now) / 60_000)
-  if (minutes > -1) return 'Synced just now'
-  if (minutes > -60) return `Synced ${RELATIVE_TIME.format(minutes, 'minute')}`
+  if (minutes > -1) return t('settings.account.syncedNow')
+  if (minutes > -60) return t('settings.account.syncedAgo', { time: relativeTime.format(minutes, 'minute') })
   const hours = Math.round(minutes / 60)
-  if (hours > -24) return `Synced ${RELATIVE_TIME.format(hours, 'hour')}`
-  return `Synced ${RELATIVE_TIME.format(Math.round(hours / 24), 'day')}`
+  if (hours > -24) return t('settings.account.syncedAgo', { time: relativeTime.format(hours, 'hour') })
+  return t('settings.account.syncedAgo', { time: relativeTime.format(Math.round(hours / 24), 'day') })
 }
 
 const PENDING_SIGN_IN_KEY = 'getstrong.pendingSignIn'
@@ -55,7 +55,7 @@ function SignInForm() {
       savePendingEmail(email.trim())
       setSentTo(email.trim())
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : "Couldn't send the code — please try again.")
+      setError(caught instanceof Error ? caught.message : t('settings.account.sendFailed'))
     } finally {
       setIsBusy(false)
     }
@@ -71,10 +71,10 @@ function SignInForm() {
   return (
     <form onSubmit={(event) => void handleSend(event)} className="flex flex-col gap-3">
       <p className="text-sm text-muted-foreground">
-        Sign in to back up your workouts and use GetStrong on more devices. Everything keeps working without an account.
+        {t('settings.account.intro')}
       </p>
       <label className="flex flex-col gap-1 text-sm font-medium">
-        Email
+        {t('settings.account.email')}
         <input
           type="email"
           required
@@ -85,7 +85,7 @@ function SignInForm() {
         />
       </label>
       <button type="submit" disabled={isBusy} className={buttonClass}>
-        Email me a sign-in code
+        {t('settings.account.sendCode')}
       </button>
       {error && <p className="text-sm text-destructive">{error}</p>}
     </form>
@@ -99,7 +99,7 @@ function CodeInput({ code, onChange }: { code: string; onChange: (code: string) 
   const [isFocused, setIsFocused] = useState(false)
   return (
     <label className="flex flex-col gap-2 text-sm font-medium">
-      6-digit code
+      {t('settings.account.codeLabel')}
       <span className="relative flex w-fit gap-2">
         {Array.from({ length: CODE_LENGTH }, (_, position) => (
           <span
@@ -143,7 +143,7 @@ function CodeForm({ email, onBack }: { email: string; onBack: () => void }) {
       await verifySignInCode(email, code.trim())
       savePendingEmail(undefined)
     } catch {
-      setError("That code didn't work. Check it, or send a new one.")
+      setError(t('settings.account.codeFailed'))
     } finally {
       setIsBusy(false)
     }
@@ -152,15 +152,15 @@ function CodeForm({ email, onBack }: { email: string; onBack: () => void }) {
   return (
     <form onSubmit={(event) => void handleVerify(event)} className="flex flex-col gap-3">
       <p role="status" className="text-sm text-muted-foreground">
-        We emailed a 6-digit code to {email}.
+        {t('settings.account.codeSent', { email })}
       </p>
       <CodeInput code={code} onChange={setCode} />
       <button type="submit" disabled={isBusy || code.length !== 6} className={buttonClass}>
-        Sign in
+        {t('settings.account.signIn')}
       </button>
       {error && <p className="text-sm text-destructive">{error}</p>}
       <button type="button" onClick={onBack} className="min-h-11 text-sm font-medium text-muted-foreground">
-        Use a different email
+        {t('settings.account.differentEmail')}
       </button>
     </form>
   )
@@ -172,9 +172,9 @@ function SignedInView({ email }: { email: string }) {
 
   async function handleSignOut() {
     const isConfirmed = await confirmAction({
-      title: 'Sign out?',
-      message: 'Your workouts stay on this device.',
-      confirmLabel: 'Sign out',
+      title: t('settings.account.signOutTitle'),
+      message: t('settings.account.signOutMessage'),
+      confirmLabel: t('settings.account.signOut'),
       isDestructive: false,
     })
     if (isConfirmed) await signOut()
@@ -182,29 +182,29 @@ function SignedInView({ email }: { email: string }) {
 
   async function handleDelete() {
     const isConfirmed = await confirmAction({
-      title: 'Delete your account data?',
-      message: 'This removes your synced workouts from the server and signs you out. Workouts on this device stay.',
-      confirmLabel: 'Delete',
+      title: t('settings.account.deleteTitle'),
+      message: t('settings.account.deleteMessage'),
+      confirmLabel: t('settings.account.deleteConfirm'),
     })
     if (isConfirmed) await deleteAccountData()
   }
 
   return (
     <div className="flex flex-col gap-3">
-      <p className="font-medium">Signed in as {email}</p>
+      <p className="font-medium">{t('settings.account.signedInAs', { email })}</p>
       <p role="status" className="text-sm text-muted-foreground">
-        {isSyncing ? 'Syncing…' : lastSyncedAt ? formatSyncedAgo(lastSyncedAt, Math.max(now, lastSyncedAt)) : 'Not synced yet'}
+        {isSyncing ? t('settings.account.syncing') : lastSyncedAt ? formatSyncedAgo(lastSyncedAt, Math.max(now, lastSyncedAt)) : t('settings.account.notSynced')}
       </p>
-      {error && <p className="text-sm text-destructive">Last sync failed: {error}</p>}
+      {error && <p className="text-sm text-destructive">{t('settings.account.syncFailed', { error })}</p>}
       <div className="flex flex-wrap gap-2">
         <button type="button" disabled={isSyncing} onClick={requestSync} className={buttonClass}>
-          Sync now
+          {t('settings.account.syncNow')}
         </button>
         <button type="button" onClick={() => void handleSignOut()} className={buttonClass}>
-          Sign out
+          {t('settings.account.signOut')}
         </button>
         <button type="button" onClick={() => void handleDelete()} className={`${buttonClass} text-destructive`}>
-          Delete account data
+          {t('settings.account.deleteData')}
         </button>
       </div>
     </div>
@@ -215,9 +215,9 @@ export default function AccountSection() {
   const auth = useAuth()
   if (auth.status === 'unavailable') return null
   return (
-    <section aria-label="Account" className="flex flex-col gap-3">
-      <h3 className="font-semibold">Account</h3>
-      {auth.status === 'loading' && <p className="text-sm text-muted-foreground">Checking sign-in…</p>}
+    <section aria-label={t('settings.account.title')} className="flex flex-col gap-3">
+      <h3 className="font-semibold">{t('settings.account.title')}</h3>
+      {auth.status === 'loading' && <p className="text-sm text-muted-foreground">{t('settings.account.checking')}</p>}
       {auth.status === 'signedOut' && <SignInForm />}
       {auth.status === 'signedIn' && <SignedInView email={auth.email} />}
     </section>
