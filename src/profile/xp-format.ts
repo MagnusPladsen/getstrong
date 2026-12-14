@@ -1,4 +1,5 @@
 import type { LucideIcon } from 'lucide-react'
+import { intlLocale, t } from '@/i18n/translate'
 import { kgToDisplay, type WeightUnit } from '@/lib/units'
 import { achievementIcon } from './achievement-icons'
 import { TIER_INFO } from '@/xp/achievements'
@@ -6,7 +7,7 @@ import type { AchievementState, XpProfile } from '@/xp/xp-engine'
 
 export function achievementLeft(state: AchievementState): string {
   const { achievement, value } = state
-  return `${achievement.formatProgress(Math.max(0, achievement.target - value))} to go`
+  return t('profile.toGo', { value: achievement.formatProgress(Math.max(0, achievement.target - value)) })
 }
 
 export interface UpNextGoal {
@@ -30,7 +31,7 @@ export function goalFromAchievement(state: AchievementState): UpNextGoal {
     ink: tier.ink,
     title: state.achievement.name,
     left: achievementLeft(state),
-    reward: `+${tier.xp.toLocaleString('en-US')}`,
+    reward: `+${tier.xp.toLocaleString(intlLocale())}`,
     fraction: state.fraction,
     to: `/profile/achievements/${state.achievement.id}`,
   }
@@ -46,11 +47,17 @@ export function closestAchievements(profile: XpProfile, limit: number): Achievem
 
 /** Big totals: tonnes when in kg, pounds otherwise. */
 export function formatLifted(volumeKg: number, unit: WeightUnit): string {
-  if (unit === 'lb') return `${Math.round(kgToDisplay(volumeKg, 'lb')).toLocaleString('en-US')} lb`
-  if (volumeKg < 1000) return `${Math.round(volumeKg).toLocaleString('en-US')} kg`
-  return `${(volumeKg / 1000).toLocaleString('en-US', { maximumFractionDigits: 1 })} t`
+  if (unit === 'lb') return `${Math.round(kgToDisplay(volumeKg, 'lb')).toLocaleString(intlLocale())} lb`
+  if (volumeKg < 1000) return `${Math.round(volumeKg).toLocaleString(intlLocale())} kg`
+  return `${(volumeKg / 1000).toLocaleString(intlLocale(), { maximumFractionDigits: 1 })} t`
 }
 
 export function formatEarnedDate(timestamp: number): string {
-  return new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }).format(timestamp)
+  return new Intl.DateTimeFormat(intlLocale(), { day: 'numeric', month: 'short', year: 'numeric' }).format(timestamp)
+}
+
+/** One-letter weekday names, Monday first, in the active language. */
+export function weekdayLetters(): string[] {
+  const letter = new Intl.DateTimeFormat(intlLocale(), { weekday: 'narrow' })
+  return Array.from({ length: 7 }, (_, index) => letter.format(new Date(2024, 0, 1 + index)))
 }

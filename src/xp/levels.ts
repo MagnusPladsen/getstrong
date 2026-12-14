@@ -1,20 +1,37 @@
+import type { Messages } from '@/i18n/messages/en'
+import { t } from '@/i18n/translate'
+
 export const MAX_LEVEL = 100
 
+export type RankKey = keyof Messages['xp']['ranks']
+
 export interface Rank {
-  name: string
+  key: RankKey
+  /** Translated when read. */
+  readonly name: string
   fromLevel: number
 }
 
+function rank(key: RankKey, fromLevel: number): Rank {
+  return {
+    key,
+    fromLevel,
+    get name(): string {
+      return t(`xp.ranks.${key}`)
+    },
+  }
+}
+
 export const RANKS: Rank[] = [
-  { name: 'Rookie', fromLevel: 1 },
-  { name: 'Iron', fromLevel: 5 },
-  { name: 'Steel', fromLevel: 10 },
-  { name: 'Titanium', fromLevel: 20 },
-  { name: 'Carbon', fromLevel: 35 },
-  { name: 'Diamond', fromLevel: 50 },
-  { name: 'Master', fromLevel: 65 },
-  { name: 'Legend', fromLevel: 80 },
-  { name: 'Mythic', fromLevel: 100 },
+  rank('rookie', 1),
+  rank('iron', 5),
+  rank('steel', 10),
+  rank('titanium', 20),
+  rank('carbon', 35),
+  rank('diamond', 50),
+  rank('master', 65),
+  rank('legend', 80),
+  rank('mythic', 100),
 ]
 
 /** XP needed to go from `level` to `level + 1`. */

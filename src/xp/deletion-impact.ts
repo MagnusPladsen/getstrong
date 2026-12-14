@@ -1,4 +1,5 @@
 import type { GetStrongDb } from '@/db/db'
+import { t } from '@/i18n/translate'
 import { loadXpInput } from './load-xp'
 import { computeXpProfile, type XpInput } from './xp-engine'
 
@@ -30,8 +31,8 @@ export async function loadSessionDeletionImpact(db: GetStrongDb, sessionId: stri
 
 export function describeDeletionImpact(impact: DeletionImpact): string | undefined {
   const parts: string[] = []
-  if (impact.xpLost > 0) parts.push(`You’ll lose ${impact.xpLost.toLocaleString('en-US')} XP.`)
-  if (impact.levelAfter < impact.levelBefore) parts.push(`You’ll drop from level ${impact.levelBefore} to ${impact.levelAfter}.`)
-  if (impact.lostAchievements.length > 0) parts.push(`Achievements lost: ${impact.lostAchievements.join(', ')}.`)
+  if (impact.xpLost > 0) parts.push(t('xp.deletion.xpLost', { xp: impact.xpLost }))
+  if (impact.levelAfter < impact.levelBefore) parts.push(t('xp.deletion.levelDrop', { before: impact.levelBefore, after: impact.levelAfter }))
+  if (impact.lostAchievements.length > 0) parts.push(t('xp.deletion.achievementsLost', { names: impact.lostAchievements.join(', ') }))
   return parts.length > 0 ? parts.join(' ') : undefined
 }

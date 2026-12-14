@@ -1,6 +1,7 @@
 import { createElement, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { BackButton } from '@/components/BackButton'
+import { t } from '@/i18n/translate'
 import { cn } from '@/lib/utils'
 import { achievementIcon, badgeValue } from './achievement-icons'
 import { TIER_INFO } from '@/xp/achievements'
@@ -88,7 +89,7 @@ export function TierChip({ state }: { state: AchievementState }) {
   const tier = TIER_INFO[state.achievement.tier]
   return (
     <span className="rounded-full px-3 py-1 text-sm font-bold" style={{ background: tier.fill, color: tier.ink }}>
-      {tier.label} · +{tier.xp.toLocaleString('en-US')} XP
+      {t('profile.tierChip', { tier: tier.label, xp: tier.xp })}
     </span>
   )
 }
@@ -120,10 +121,10 @@ export function UpNextRail({ goals, label }: { goals: UpNextGoal[]; label: strin
   )
 }
 
-export function DetailPage({ title, children, backLabel = 'Profile', backTo = '/profile' }: { title: string; children: ReactNode; backLabel?: string; backTo?: string }) {
+export function DetailPage({ title, children, backLabel, backTo = '/profile' }: { title: string; children: ReactNode; backLabel?: string; backTo?: string }) {
   return (
     <main className="mx-auto flex max-w-xl flex-col gap-4 p-4 lg:max-w-2xl">
-      <BackButton fallback={backTo} label={backLabel} />
+      <BackButton fallback={backTo} label={backLabel ?? t('profile.title')} />
       <h1 className="font-display text-2xl font-bold">{title}</h1>
       {children}
     </main>

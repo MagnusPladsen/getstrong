@@ -2,6 +2,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { Trophy } from 'lucide-react'
 import { Link } from 'react-router'
 import { db } from '@/db/db'
+import { t } from '@/i18n/translate'
 import { formatSessionDay } from '@/history/format-session'
 import type { WeightUnit } from '@/lib/units'
 import { formatPrevious } from '@/session/prefill'
@@ -21,13 +22,13 @@ export default function RecordsPage() {
     .reverse()
     .flatMap((workout) => workout.records.map((record) => ({ ...record, workout })))
   return (
-    <DetailPage title="Records" backLabel="Progress" backTo="/progress">
+    <DetailPage title={t('profile.records.title')} backLabel={t('profile.records.back')} backTo="/progress">
       <p className="text-muted-foreground">
-        {profile.stats.records} records · each one gives +{XP.record} XP
+        {t('profile.records.summary', { count: profile.stats.records, xp: XP.record })}
       </p>
       {records.length === 0 ? (
         <p className="rounded-2xl bg-card p-4 text-sm text-muted-foreground">
-          Beat your best weight, reps or time on an exercise you’ve done before to set your first record.
+          {t('profile.records.empty')}
         </p>
       ) : (
         <ul className="flex flex-col gap-2">

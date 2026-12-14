@@ -1,5 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '@/db/db'
+import type { Messages } from '@/i18n/messages/en'
+import { intlLocale, t } from '@/i18n/translate'
 import type { WeightUnit } from '@/lib/units'
 import { BarChart } from '@/progress/BarChart'
 import { getSetting } from '@/settings/settings-repo'
@@ -11,20 +13,23 @@ import { DetailPage } from './xp-parts'
 const MONTHS = 6
 const TOP_EXERCISES = 5
 
+type ThingKey = keyof Messages['profile']['lifted']['things']
+
 /** Everyday objects to put a total in perspective, heaviest first. */
-const COMPARISONS = [
-  { kg: 100_000, label: 'a blue whale' },
-  { kg: 18_000, label: 'a bus' },
-  { kg: 6_000, label: 'an elephant' },
-  { kg: 1_500, label: 'a car' },
-  { kg: 500, label: 'a grand piano' },
+const COMPARISONS: { kg: number; thing: ThingKey }[] = [
+  { kg: 100_000, thing: 'blueWhale' },
+  { kg: 18_000, thing: 'bus' },
+  { kg: 6_000, thing: 'elephant' },
+  { kg: 1_500, thing: 'car' },
+  { kg: 500, thing: 'grandPiano' },
 ]
 
 function comparisonText(volumeKg: number): string | undefined {
   const match = COMPARISONS.find((comparison) => volumeKg >= comparison.kg)
   if (!match) return undefined
   const times = volumeKg / match.kg
-  return `About the weight of ${times < 1.5 ? match.label : `${Math.round(times).toLocaleString('en-US')} × ${match.label}`}`
+  const thing = t(`profile.lifted.things.${match.thing}`)
+  return times < 1.5 ? t('profile.lifted.aboutOne', { thing }) : t('profile.lifted.aboutMany', { times: Math.round(times), thing })
 }
 
 export default function LiftedPage() {
@@ -40,26 +45,26 @@ export default function LiftedPage() {
   }, [])
   if (!data) return null
   const { unit, months, top, totalKg } = data
-  const monthFormat = new Intl.DateTimeFormat('en', { month: 'short' })
+  const monthFormat = new Intl.DateTimeFormat(intlLocale(), { month: 'short' })
   const comparison = comparisonText(totalKg)
   return (
-    <DetailPage title="Lifted" backLabel="Progress" backTo="/progress">
+    <DetailPage title={t('profile.lifted.title')} backLabel={t('profile.lifted.back')} backTo="/progress">
       <div>
         <p className="font-display text-5xl font-bold leading-none">{formatLifted(totalKg, unit)}</p>
         {comparison && <p className="mt-2 text-muted-foreground">{comparison}</p>}
       </div>
       <section className="flex flex-col gap-2 rounded-2xl bg-card p-4">
-        <h2 className="font-semibold">Per month</h2>
+        <h2 className="font-semibold">{t('profile.lifted.perMonth')}</h2>
         <BarChart
           bars={months.map((month) => ({ key: String(month.start), label: monthFormat.format(month.start), value: month.volumeKg }))}
-          label="Volume per month"
+          label={t('profile.lifted.perMonthLabel')}
           formatValue={(value) => formatLifted(value, unit)}
         />
       </section>
       <section className="flex flex-col gap-3 rounded-2xl bg-card p-4">
-        <h2 className="font-semibold">Most volume</h2>
+        <h2 className="font-semibold">{t('profile.lifted.mostVolume')}</h2>
         {top.length === 0 ? (
-          <p className="text-sm text-muted-foreground">Log weighted sets to see where your volume comes from.</p>
+          <p className="text-sm text-muted-foreground">{t('profile.lifted.emptyTop')}</p>
         ) : (
           <ul className="flex flex-col gap-2.5">
             {top.map((entry) => (

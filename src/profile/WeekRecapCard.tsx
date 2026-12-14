@@ -4,42 +4,46 @@ import { MuscleLegend, MuscleMap } from '@/finish/MuscleMap'
 import { SlideFrame } from '@/finish/StorySlides'
 import { StoryPlayer } from '@/finish/WorkoutStory'
 import { formatDurationMinutes, formatVolume } from '@/history/format-session'
+import { intlLocale, t } from '@/i18n/translate'
 import type { WeightUnit } from '@/lib/units'
 import { cn } from '@/lib/utils'
 import { formatMuscleLabel } from '@/exercises/muscles'
 import type { WeekRecap } from './week-recap'
-
-const DAY_LETTERS = ['M', 'T', 'W', 'T', 'F', 'S', 'S']
+import { weekdayLetters } from './xp-format'
 
 /** Which week the recap covers: Profile shows this one, Home looks back at the last. */
 export type RecapWeek = 'this' | 'last'
 
-const WEEK_LABEL: Record<RecapWeek, string> = { this: 'This week', last: 'Last week' }
 const TOP_MUSCLES = 5
 
-function plural(count: number, word: string): string {
-  return `${count} ${word}${count === 1 ? '' : 's'}`
+function weekLabel(week: RecapWeek): string {
+  return week === 'this' ? t('profile.recap.thisWeek') : t('profile.recap.lastWeek')
 }
 
 function weekSlideTitle(left: number, week: RecapWeek): string {
-  if (left === 0) return 'Weekly goal done'
-  return week === 'this' ? `${left} more to hit your goal` : 'Every workout counted'
+  if (left === 0) return t('profile.recap.goalDone')
+  return week === 'this' ? t('profile.recap.moreToGoal', { count: left }) : t('profile.recap.everyCounted')
+}
+
+function xpText(xp: number): string {
+  return `+${xp.toLocaleString(intlLocale())} XP`
 }
 
 function WeekSlide({ recap, week }: { recap: WeekRecap; week: RecapWeek }) {
   const left = Math.max(0, recap.weeklyGoal - recap.workouts)
+  const letters = weekdayLetters()
   return (
-    <SlideFrame kicker={WEEK_LABEL[week]} title={weekSlideTitle(left, week)}>
+    <SlideFrame kicker={weekLabel(week)} title={weekSlideTitle(left, week)}>
       <p className="text-center text-lg font-semibold">
-        {recap.workouts} of {recap.weeklyGoal} workouts
+        {t('profile.recap.ofGoal', { done: recap.workouts, count: recap.weeklyGoal })}
       </p>
-      <ol aria-label="Days trained" className="flex justify-center gap-2">
+      <ol aria-label={t('profile.recap.daysTrained')} className="flex justify-center gap-2">
         {recap.trainedDays.map((isTrained, day) => (
           <li
             key={`day-${day}`}
             className={cn('flex size-10 items-center justify-center rounded-full text-sm font-bold', isTrained ? 'bg-primary text-primary-foreground' : 'bg-card text-muted-foreground')}
           >
-            {DAY_LETTERS[day]}
+            {letters[day]}
           </li>
         ))}
       </ol>
@@ -49,13 +53,13 @@ function WeekSlide({ recap, week }: { recap: WeekRecap; week: RecapWeek }) {
 
 function TotalsSlide({ recap, unit }: { recap: WeekRecap; unit: WeightUnit }) {
   const tiles = [
-    { label: 'Time', value: formatDurationMinutes(recap.durationMs) },
-    { label: 'Volume', value: formatVolume(recap.volumeKg, unit) },
-    { label: 'Sets', value: String(recap.sets) },
-    { label: 'Records', value: String(recap.records) },
+    { label: t('profile.recap.time'), value: formatDurationMinutes(recap.durationMs) },
+    { label: t('profile.recap.volume'), value: formatVolume(recap.volumeKg, unit) },
+    { label: t('profile.recap.sets'), value: recap.sets.toLocaleString(intlLocale()) },
+    { label: t('profile.recap.records'), value: recap.records.toLocaleString(intlLocale()) },
   ]
   return (
-    <SlideFrame kicker="Totals" title="The work you put in">
+    <SlideFrame kicker={t('profile.recap.totalsKicker')} title={t('profile.recap.totalsTitle')}>
       <ul className="grid grid-cols-2 gap-2">
         {tiles.map((tile) => (
           <li key={tile.label} className="flex flex-col gap-1 rounded-2xl bg-card p-4">
@@ -70,10 +74,10 @@ function TotalsSlide({ recap, unit }: { recap: WeekRecap; unit: WeightUnit }) {
 
 function XpSlide({ recap }: { recap: WeekRecap }) {
   return (
-    <SlideFrame kicker="XP" title={`+${recap.xp.toLocaleString('en-US')} XP`}>
+    <SlideFrame kicker={t('profile.recap.xpKicker')} title={xpText(recap.xp)}>
       <p className="text-center text-muted-foreground">
-        From {plural(recap.workouts, 'workout')}
-        {recap.records > 0 ? ` and ${plural(recap.records, 'personal record')}` : ''}.
+        {t('profile.recap.fromWorkouts', { count: recap.workouts })}
+        {recap.records > 0 ? ` ${t('profile.recap.andRecords', { count: recap.records })}` : ''}.
       </p>
     </SlideFrame>
   )
@@ -81,13 +85,13 @@ function XpSlide({ recap }: { recap: WeekRecap }) {
 
 function MusclesSlide({ recap }: { recap: WeekRecap }) {
   return (
-    <SlideFrame kicker="Muscles" title="What you trained">
+    <SlideFrame kicker={t('profile.recap.musclesKicker')} title={t('profile.recap.musclesTitle')}>
       <MuscleMap counts={recap.muscles} className="flex min-h-0 flex-1 items-center justify-center gap-4" />
       <MuscleLegend />
       <ul className="flex flex-wrap justify-center gap-2">
         {recap.muscles.slice(0, TOP_MUSCLES).map((entry) => (
           <li key={entry.muscle} className="rounded-full bg-card px-3 py-1 text-sm">
-            {formatMuscleLabel(entry.muscle)} · <span className="font-bold">{entry.sets}</span> {entry.sets === 1 ? 'set' : 'sets'}
+            {formatMuscleLabel(entry.muscle)} · <span className="font-bold">{entry.sets}</span> {t('profile.recap.setWord', { count: entry.sets })}
           </li>
         ))}
       </ul>
@@ -118,13 +122,13 @@ export function WeekRecapCard({ recap, unit, week = 'this', note }: WeekRecapCar
   const [isPlaying, setIsPlaying] = useState(false)
   if (recap.workouts === 0) return null
   const slides = weekSlides(recap, unit, week)
-  const title = week === 'this' ? 'Week recap' : 'Last week’s recap'
-  const summary = [plural(recap.workouts, 'workout'), `+${recap.xp.toLocaleString('en-US')} XP`, note].filter(Boolean).join(' · ')
+  const title = week === 'this' ? t('profile.recap.title') : t('profile.recap.lastTitle')
+  const summary = [t('profile.recap.workouts', { count: recap.workouts }), xpText(recap.xp), note].filter(Boolean).join(' · ')
   return (
     <>
       <button
         type="button"
-        aria-label={`Watch ${title.toLowerCase()}: ${summary}`}
+        aria-label={week === 'this' ? t('profile.recap.watch', { summary }) : t('profile.recap.watchLast', { summary })}
         onClick={() => setIsPlaying(true)}
         className="flex items-center gap-3 rounded-2xl bg-card p-4 text-left hover:bg-secondary"
       >
@@ -139,7 +143,7 @@ export function WeekRecapCard({ recap, unit, week = 'this', note }: WeekRecapCar
       {isPlaying && (
         <StoryPlayer
           label={title}
-          caption={WEEK_LABEL[week]}
+          caption={weekLabel(week)}
           slideKeys={slides.map((slide) => slide.key)}
           renderSlide={(index) => slides[index].view}
           startIndex={0}
