@@ -76,13 +76,16 @@ function StartCard({ activeName, quickTemplates, onStartEmpty, onOpenTemplate }:
         {t('home.start.button')}
       </button>
       {quickTemplates.length > 0 && (
+        <p className="pt-2 text-sm text-muted-foreground">{t('home.start.recent')}</p>
+      )}
+      {quickTemplates.length > 0 && (
         <div className="flex gap-2">
           {quickTemplates.map((template) => (
             <button
               key={template.id}
               type="button"
               onClick={() => onOpenTemplate(template.id)}
-              className="min-h-11 flex-1 truncate rounded-xl border border-border bg-card px-3 text-sm font-medium"
+              className="min-h-12 flex-1 truncate rounded-xl border border-border bg-card px-4 text-sm font-medium"
             >
               {templateDisplayName(template)}
             </button>

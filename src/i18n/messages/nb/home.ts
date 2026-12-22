@@ -11,6 +11,7 @@ export const home: Widen<Messages['home']> = {
   start: {
     label: 'Start en økt',
     button: 'Start økt',
+    recent: 'Eller velg en mal du brukte nylig',
   },
   week: {
     title: 'Denne uka',

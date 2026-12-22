@@ -8,6 +8,7 @@ export const home = {
   start: {
     label: 'Start a workout',
     button: 'Start workout',
+    recent: 'Or pick a recent template',
   },
   week: {
     title: 'This week',

@@ -11,6 +11,7 @@ export const home: Widen<Messages['home']> = {
   start: {
     label: 'Zacznij trening',
     button: 'Zacznij trening',
+    recent: 'Albo wybierz ostatnio używany szablon',
   },
   week: {
     title: 'Ten tydzień',
