@@ -124,44 +124,44 @@ export default function SessionDetailPage() {
       {isEditingDetails ? (
         <EditSessionForm session={session} onDone={() => setIsEditingDetails(false)} />
       ) : (
-        <header className="flex items-start gap-3">
-          <div className="flex flex-1 flex-col gap-1">
-            <h1 className="text-2xl font-bold">{workoutDisplayName(session)}</h1>
-            <p className="text-sm text-muted-foreground">
-              {formatSessionDay(session.startedAt)} · {formatDurationMinutes((session.endedAt ?? session.startedAt) - session.startedAt)} ·{' '}
-              {formatVolume(volumeKg, unit)}
-            </p>
-          </div>
-          <button
-            type="button"
-            aria-label={t('history.detail.share')}
-            onClick={() => void handleShare()}
-            className="flex size-11 shrink-0 items-center justify-center rounded-full border border-border"
-          >
-            <Share2 aria-hidden="true" className="size-4" />
-          </button>
-          <PastWorkoutExtras sessionId={session.id} unit={unit} />
-          {isEditMode && (
+        <header className="flex flex-col gap-1">
+          <div className="flex items-start gap-2">
+            <h1 className="min-w-0 flex-1 pt-1 text-2xl font-bold">{workoutDisplayName(session)}</h1>
             <button
               type="button"
-              aria-label={t('history.detail.editDetails')}
-              onClick={() => setIsEditingDetails(true)}
+              aria-label={t('history.detail.share')}
+              onClick={() => void handleShare()}
               className="flex size-11 shrink-0 items-center justify-center rounded-full border border-border"
             >
-              <CalendarClock aria-hidden="true" className="size-4" />
+              <Share2 aria-hidden="true" className="size-4" />
             </button>
-          )}
-          <button
-            type="button"
-            aria-label={isEditMode ? t('history.detail.doneEditing') : t('history.detail.edit')}
-            onClick={() => setIsEditMode((current) => !current)}
-            className={cn(
-              'flex size-11 shrink-0 items-center justify-center rounded-full border',
-              isEditMode ? 'border-primary bg-primary text-primary-foreground' : 'border-border',
+            <PastWorkoutExtras sessionId={session.id} unit={unit} />
+            {isEditMode && (
+              <button
+                type="button"
+                aria-label={t('history.detail.editDetails')}
+                onClick={() => setIsEditingDetails(true)}
+                className="flex size-11 shrink-0 items-center justify-center rounded-full border border-border"
+              >
+                <CalendarClock aria-hidden="true" className="size-4" />
+              </button>
             )}
-          >
-            {isEditMode ? <Check aria-hidden="true" className="size-4" /> : <Pencil aria-hidden="true" className="size-4" />}
-          </button>
+            <button
+              type="button"
+              aria-label={isEditMode ? t('history.detail.doneEditing') : t('history.detail.edit')}
+              onClick={() => setIsEditMode((current) => !current)}
+              className={cn(
+                'flex size-11 shrink-0 items-center justify-center rounded-full border',
+                isEditMode ? 'border-primary bg-primary text-primary-foreground' : 'border-border',
+              )}
+            >
+              {isEditMode ? <Check aria-hidden="true" className="size-4" /> : <Pencil aria-hidden="true" className="size-4" />}
+            </button>
+          </div>
+          <p className="text-sm text-muted-foreground">
+            {formatSessionDay(session.startedAt)} · {formatDurationMinutes((session.endedAt ?? session.startedAt) - session.startedAt)} ·{' '}
+            {formatVolume(volumeKg, unit)}
+          </p>
         </header>
       )}
       <WorkoutHighFives startedAt={session.startedAt} />
@@ -201,7 +201,7 @@ export default function SessionDetailPage() {
         </>
       )}
       <MuscleSummarySection counts={countMuscleSets(detail.exercises.flatMap((entry) => entry.sets), new Map(detail.exercises.map((entry) => [entry.exercise.id, entry.exercise])))} />
-      <div className="grid grid-cols-2 gap-2">
+      <div className="flex flex-col gap-2">
         <button
           type="button"
           onClick={() => void handleRepeat()}

@@ -29,7 +29,7 @@ function KindPicker({ value, onChange }: { value: FeedbackKind; onChange: (kind:
           role="radio"
           aria-checked={value === kind}
           onClick={() => onChange(kind)}
-          className={cn('flex min-h-16 flex-col items-center justify-center gap-1 rounded-xl border px-2 text-sm font-medium', value === kind ? 'border-primary text-primary' : 'border-border')}
+          className={cn('flex min-h-20 flex-col items-center justify-center gap-1.5 rounded-xl border px-2 py-3 text-center text-sm leading-tight font-medium', value === kind ? 'border-primary text-primary' : 'border-border')}
         >
           <Icon aria-hidden="true" className="size-5" />
           {t(`feedback.kinds.${kind}.label`)}
@@ -72,7 +72,7 @@ export default function FeedbackPage() {
   return (
     <main className="mx-auto flex max-w-xl flex-col gap-6 p-4">
       <BackButton fallback="/settings" label={t('feedback.back')} />
-      <header className="flex flex-col gap-1">
+      <header className="flex flex-col gap-2">
         <h1 className="text-2xl font-bold">{t('feedback.title')}</h1>
         <p className="text-muted-foreground">
           {t('feedback.intro')}{' '}
@@ -85,7 +85,7 @@ export default function FeedbackPage() {
       {state.status === 'sent' ? (
         <SentMessage />
       ) : (
-        <form onSubmit={(event) => void handleSubmit(event)} className="flex flex-col gap-4">
+        <form onSubmit={(event) => void handleSubmit(event)} className="flex flex-col gap-5">
           <KindPicker value={kind} onChange={setKind} />
           <label className="flex flex-col gap-2">
             <span className="font-medium">{t(`feedback.kinds.${kind}.prompt`)}</span>

@@ -66,14 +66,16 @@ export default function LiftedPage() {
         {top.length === 0 ? (
           <p className="text-sm text-muted-foreground">{t('profile.lifted.emptyTop')}</p>
         ) : (
-          <ul className="flex flex-col gap-2.5">
+          <ul className="flex flex-col gap-4">
             {top.map((entry) => (
-              <li key={entry.exerciseId} className="flex items-center gap-3 text-sm">
-                <span className="w-32 truncate">{entry.name}</span>
-                <span aria-hidden="true" className="h-2 flex-1 overflow-hidden rounded-full bg-muted">
+              <li key={entry.exerciseId} className="flex flex-col gap-1.5 text-sm">
+                <span className="flex items-baseline justify-between gap-3">
+                  <span className="min-w-0 truncate">{entry.name}</span>
+                  <span className="shrink-0 font-bold">{formatLifted(entry.volumeKg, unit)}</span>
+                </span>
+                <span aria-hidden="true" className="h-2 overflow-hidden rounded-full bg-muted">
                   <span className="block h-full rounded-full bg-primary" style={{ width: `${Math.round((entry.volumeKg / top[0].volumeKg) * 100)}%` }} />
                 </span>
-                <span className="w-16 text-right font-bold">{formatLifted(entry.volumeKg, unit)}</span>
               </li>
             ))}
           </ul>

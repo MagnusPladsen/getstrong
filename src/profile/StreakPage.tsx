@@ -36,7 +36,7 @@ export default function StreakPage() {
       <ConsistencyGrid trainedDays={new Set(profile.countedStarts.map(localDayKey))} now={now} isStreakShown={false} />
       <section aria-label={t('profile.streak.recordsLabel')} className="grid grid-cols-3 gap-2">
         {stats.map((stat) => (
-          <div key={stat.label} className="rounded-2xl bg-card p-3">
+          <div key={stat.label} className="flex flex-col justify-between gap-1 rounded-2xl bg-card p-3">
             <p className="text-xs text-muted-foreground">{stat.label}</p>
             <p className="font-display text-xl font-bold">{stat.value}</p>
           </div>
