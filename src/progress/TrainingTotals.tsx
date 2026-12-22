@@ -70,7 +70,7 @@ export function TrainingTotals() {
     <>
       <Totals profile={profile} unit={unit} />
       <section aria-label={t('progress.totals.perWeek')} className="flex flex-col gap-1 rounded-2xl bg-card p-4">
-        <span className="flex justify-between">
+        <span className="flex flex-wrap items-baseline justify-between gap-x-3">
           <h2 className="font-semibold">{t('progress.totals.perWeek')}</h2>
           <span className="text-sm text-muted-foreground">{t('progress.totals.lastWeeks', { count: CHART_WEEKS })}</span>
         </span>

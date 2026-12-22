@@ -84,7 +84,7 @@ function StatTile({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex flex-col rounded-xl bg-card p-3">
       <span className="text-xs uppercase text-muted-foreground">{label}</span>
-      <span className="font-display text-2xl font-bold tabular-nums">{value}</span>
+      <span className="font-display text-xl font-bold tabular-nums min-[360px]:text-2xl">{value}</span>
     </div>
   )
 }
@@ -100,14 +100,14 @@ function ChartCard({ title, children }: { title: string; children: ReactNode }) 
 
 function RangePicker({ range, onChange }: { range: StatsRange; onChange: (range: StatsRange) => void }) {
   return (
-    <div role="group" aria-label={t('progress.stats.rangeLabel')} className="grid grid-cols-4 gap-1 rounded-full bg-muted p-1">
+    <div role="group" aria-label={t('progress.stats.rangeLabel')} className="flex gap-1 rounded-full bg-muted p-1">
       {STATS_RANGES.map((option) => (
         <button
           key={option}
           type="button"
           aria-pressed={option === range}
           onClick={() => onChange(option)}
-          className={cn('min-h-11 rounded-full text-sm font-medium', option === range ? 'bg-primary/15 text-primary' : 'text-muted-foreground')}
+          className={cn('min-h-11 flex-auto whitespace-nowrap rounded-full px-2 text-sm font-medium', option === range ? 'bg-primary/15 text-primary' : 'text-muted-foreground')}
         >
           {statsRangeLabel(option)}
         </button>

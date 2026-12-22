@@ -64,7 +64,7 @@ export const progress: Widen<Messages['progress']> = {
   stats: {
     empty: 'Ukończ trening, aby zobaczyć tu wykresy.',
     rangeLabel: 'Zakres czasu',
-    ranges: { '4w': '4 tygodnie', '3m': '3 miesiące', '1y': '1 rok', all: 'Wszystko' },
+    ranges: { '4w': '4 tyg.', '3m': '3 mies.', '1y': '1 rok', all: 'Wszystko' },
     workouts: 'Treningi',
     volume: 'Objętość',
     time: 'Czas',

@@ -156,13 +156,13 @@ export function SetTableHeader({ setType, unit, showRpe = false }: SetTableHeade
     <thead className="text-xs uppercase text-muted-foreground">
       <tr>
         <th scope="col" className="w-10 py-1 font-medium">{t('session.setTable.set')}</th>
-        <th scope="col" className="px-1 py-1 text-left font-medium"><abbr title={t('session.setTable.previous')} className="no-underline">{t('session.setTable.previousShort')}</abbr></th>
+        <th scope="col" className="truncate px-1 py-1 text-left font-medium"><abbr title={t('session.setTable.previous')} className="no-underline">{t('session.setTable.previousShort')}</abbr></th>
         {getSetFields(setType, unit).map((field) => (
-          <th key={field.label} scope="col" className={cn('px-1 py-1 font-medium', showRpe ? 'w-14' : 'w-16')}>{field.label}</th>
+          <th key={field.label} scope="col" className={cn('px-1 py-1 font-medium', showRpe ? 'w-14' : 'w-14 min-[360px]:w-16')}>{field.label}</th>
         ))}
         {showRpe && <th scope="col" className="w-11 px-0.5 py-1 font-medium">{t('session.setTable.rpe')}</th>}
         <th scope="col" className="w-11 py-1 font-medium"><span className="sr-only">{t('session.setTable.done')}</span></th>
-        <th scope="col" className="w-11 py-1 font-medium"><span className="sr-only">{t('session.setTable.options')}</span></th>
+        <th scope="col" className="w-9 py-1 font-medium min-[360px]:w-11"><span className="sr-only">{t('session.setTable.options')}</span></th>
       </tr>
     </thead>
   )

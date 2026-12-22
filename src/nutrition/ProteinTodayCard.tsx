@@ -32,9 +32,9 @@ export function ProteinTodayCard({ placement }: ProteinTodayCardProps) {
 
   return (
     <section aria-label={t('nutrition.today.title')} className="flex flex-col gap-3 rounded-2xl bg-card p-4">
-      <div className="flex items-center gap-3">
+      <div className="flex flex-wrap items-center gap-3">
         <Beef aria-hidden="true" className="size-5 shrink-0 text-primary" />
-        <span className="flex flex-1 flex-col">
+        <span className="flex min-w-32 flex-1 flex-col">
           <span className="font-medium">{t('nutrition.today.title')}</span>
           <span className="text-sm text-muted-foreground">
             {targetGrams === undefined

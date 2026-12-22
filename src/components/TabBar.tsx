@@ -103,7 +103,7 @@ export default function TabBar() {
           className={({ isActive: isOnPath }) => {
             const isActive = isOnPath || (tab.alsoActiveOn ?? []).some((prefix) => isUnder(pathname, prefix))
             return cn(
-              'flex min-h-11 flex-1 flex-col items-center justify-center gap-1 text-xs font-medium transition-colors duration-150',
+              'flex min-h-11 min-w-0 flex-1 flex-col items-center justify-center gap-1 text-[11px] font-medium transition-colors duration-150 min-[360px]:text-xs',
               'lg:min-h-12 lg:flex-none lg:flex-row lg:justify-start lg:gap-3 lg:rounded-xl lg:px-3 lg:text-base lg:hover:bg-muted',
               isActive ? 'text-primary lg:bg-muted' : 'text-muted-foreground lg:hover:text-foreground',
             )

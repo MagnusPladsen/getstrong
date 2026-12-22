@@ -43,11 +43,11 @@ function SessionRow({ summary, unit }: { summary: FinishedSessionSummary; unit: 
         to={`/history/${session.id}`}
         className="flex min-h-14 items-center justify-between gap-3 rounded-xl border border-border bg-card px-4 py-2"
       >
-        <span className="flex flex-col">
+        <span className="flex min-w-0 flex-col">
           <span className="font-medium">{workoutDisplayName(session)}</span>
           <span className="text-sm text-muted-foreground">{formatSessionDay(session.startedAt)}</span>
         </span>
-        <span className="flex flex-col items-end text-sm tabular-nums">
+        <span className="flex shrink-0 flex-col items-end whitespace-nowrap text-sm tabular-nums">
           <span>{formatDurationMinutes(summary.durationMs)}</span>
           <span className="text-muted-foreground">{formatVolume(summary.volumeKg, unit)}</span>
         </span>
