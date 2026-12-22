@@ -107,6 +107,7 @@ export default function DataSection({ actionButtonClass }: { actionButtonClass: 
         {t('settings.data.importBackup')}
         <input type="file" accept="application/json,.json" onChange={(event) => void handleFile(event)} className="sr-only" />
       </label>
+      <p className="text-sm text-muted-foreground">{t('settings.data.filesHint')}</p>
       {message && <p role={message.isError ? 'alert' : 'status'}>{message.text}</p>}
       {outcome && <ImportOutcome lines={outcome.lines} error={outcome.error} onClose={() => setOutcome(null)} />}
     </section>

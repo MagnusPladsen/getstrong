@@ -28,7 +28,7 @@ import { DEFAULT_REST_SETTING, getDefaultRest, REST_OPTIONS } from '@/rest-timer
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section aria-label={title} className="flex flex-col gap-3">
+    <section aria-label={title} className="flex flex-col gap-4">
       <h3 className="font-semibold">{title}</h3>
       {children}
     </section>

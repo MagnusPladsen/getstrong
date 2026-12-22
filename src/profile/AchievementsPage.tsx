@@ -70,12 +70,12 @@ export default function AchievementsPage() {
       {shown.length === 0 ? (
         <p className="rounded-2xl bg-card p-4 text-sm text-muted-foreground">{t('profile.achievements.empty')}</p>
       ) : (
-        <ul className="grid grid-cols-3 gap-x-2 gap-y-4 text-center">
+        <ul className="grid grid-cols-3 gap-x-2 gap-y-6 text-center">
           {shown.map((state) => (
             <li key={state.achievement.id}>
               <Link to={`/profile/achievements/${state.achievement.id}`} className="flex flex-col items-center gap-1 rounded-xl p-1 hover:bg-card">
                 <AchievementBadge state={state} />
-                <span className="line-clamp-2 min-h-[2lh] text-xs font-medium leading-tight">{state.achievement.name}</span>
+                <span className="line-clamp-2 text-xs font-medium leading-tight">{state.achievement.name}</span>
                 <span className="text-[11px] text-muted-foreground">{statusText(state)}</span>
               </Link>
             </li>

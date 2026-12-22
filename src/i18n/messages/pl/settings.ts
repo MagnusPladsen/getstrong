@@ -126,6 +126,7 @@ export const settings: Widen<Messages['settings']> = {
     title: 'Twoje dane',
     signedIn: 'Kopia treningów jest na twoim koncie. Możesz też zapisać kopię w pliku.',
     signedOut: 'Treningi są tylko na tym urządzeniu. Zaloguj się wyżej, żeby kopia robiła się sama, albo co jakiś czas zapisz plik kopii.',
+    filesHint: 'Kopia zawiera wszystko i można ją zaimportować z powrotem. Plik CSV otworzysz w arkuszu kalkulacyjnym.',
     exportBackup: 'Eksportuj kopię',
     exportCsv: 'Eksportuj treningi do CSV',
     importBackup: 'Importuj kopię',

@@ -126,6 +126,7 @@ export const settings: Widen<Messages['settings']> = {
     title: 'Dataene dine',
     signedIn: 'Øktene dine er sikkerhetskopiert til kontoen. Du kan også lagre en kopi som fil.',
     signedOut: 'Øktene dine finnes bare på denne enheten. Logg inn over for automatisk backup, eller lagre en backupfil nå og da.',
+    filesHint: 'En backup inneholder alt og kan importeres igjen. CSV-filen er for å åpne øktene i et regneark.',
     exportBackup: 'Eksporter backup',
     exportCsv: 'Eksporter økter som CSV',
     importBackup: 'Importer backup',

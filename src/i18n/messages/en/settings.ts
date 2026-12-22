@@ -123,6 +123,7 @@ export const settings = {
     title: 'Your data',
     signedIn: 'Your workouts are backed up to your account. You can also save a copy as a file.',
     signedOut: 'Your workouts are only on this device. Sign in above to back them up automatically, or save a backup file now and then.',
+    filesHint: 'A backup holds everything and can be imported again. The CSV is for opening your workouts in a spreadsheet.',
     exportBackup: 'Export backup',
     exportCsv: 'Export workouts as CSV',
     importBackup: 'Import backup',

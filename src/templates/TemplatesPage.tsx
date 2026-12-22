@@ -1,5 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { Plus } from 'lucide-react'
+import { ChevronRight, Plus } from 'lucide-react'
 import { Link, useNavigate } from 'react-router'
 import { db } from '@/db/db'
 import type { Template } from '@/db/types'
@@ -28,14 +28,17 @@ function TemplateList({ title, templates, emptyText, popularIds }: TemplateListP
       <ul className="flex flex-col">
         {templates.map((template) => (
           <li key={template.id}>
-            <Link to={`/templates/${template.id}`} className="flex min-h-14 flex-col justify-center border-b border-border py-2">
-              <span className="flex items-center gap-2 font-medium">
-                {templateDisplayName(template)}
-                {popularIds.has(template.id) && <PopularBadge />}
+            <Link to={`/templates/${template.id}`} className="flex min-h-16 items-center justify-between gap-3 border-b border-border py-3">
+              <span className="flex min-w-0 flex-col">
+                <span className="flex items-center gap-2 font-medium">
+                  {templateDisplayName(template)}
+                  {popularIds.has(template.id) && <PopularBadge />}
+                </span>
+                <span className="text-sm text-muted-foreground">
+                  {t('templates.exerciseCount', { count: template.exercises.length })}
+                </span>
               </span>
-              <span className="text-sm text-muted-foreground">
-                {t('templates.exerciseCount', { count: template.exercises.length })}
-              </span>
+              <ChevronRight aria-hidden="true" className="size-5 shrink-0 text-muted-foreground" />
             </Link>
           </li>
         ))}
