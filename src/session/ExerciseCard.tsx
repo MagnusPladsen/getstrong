@@ -170,7 +170,10 @@ export default function ExerciseCard({
               className="underline-offset-4 hover:underline"
             >
               {exercise.name}
-              <Info aria-hidden="true" className="ml-1.5 inline size-4 align-[-2px] opacity-70" />
+              <span className="whitespace-nowrap">
+                {'\u2060'}
+                <Info aria-hidden="true" className="ml-1.5 inline size-4 align-[-2px] opacity-70" />
+              </span>
             </Link>
           </h2>
           {rest && (
