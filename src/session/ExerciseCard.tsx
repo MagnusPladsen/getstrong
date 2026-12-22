@@ -150,6 +150,9 @@ export default function ExerciseCard({
     if (toggled.done) onSetCompleted?.(toggled)
   }
 
+  const lastSpace = exercise.name.lastIndexOf(' ')
+  const nameStart = exercise.name.slice(0, lastSpace + 1)
+  const nameEnd = exercise.name.slice(lastSpace + 1)
   return (
     <section
       aria-labelledby={headingId}
@@ -169,9 +172,9 @@ export default function ExerciseCard({
               to={`/exercises/${exercise.id}`}
               className="underline-offset-4 hover:underline"
             >
-              {exercise.name}
+              {nameStart}
               <span className="whitespace-nowrap">
-                {'\u2060'}
+                {nameEnd}
                 <Info aria-hidden="true" className="ml-1.5 inline size-4 align-[-2px] opacity-70" />
               </span>
             </Link>
