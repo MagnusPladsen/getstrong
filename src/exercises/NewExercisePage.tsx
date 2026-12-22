@@ -14,7 +14,7 @@ export default function NewExercisePage() {
   }
 
   return (
-    <main className="mx-auto flex max-w-xl flex-col gap-4 p-4">
+    <main className="mx-auto flex max-w-xl flex-col gap-5 p-4">
       <BackButton fallback="/exercises" label={t('exercises.title')} />
       <h1 className="text-2xl font-bold">{t('exercises.form.newTitle')}</h1>
       <ExerciseForm submitLabel={t('exercises.form.create')} onSubmit={handleSubmit} />

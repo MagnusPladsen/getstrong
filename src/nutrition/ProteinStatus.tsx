@@ -48,7 +48,7 @@ export function ProteinStatus({ date, hasLogFoodLink = false }: ProteinStatusPro
         </div>
       )}
       {targetGrams === undefined && !hasLogFoodLink && (
-        <Link to="/protein" className="flex min-h-11 items-center justify-center rounded-xl border border-primary px-3 text-sm font-semibold text-primary">
+        <Link to="/protein" className="flex min-h-11 items-center justify-center rounded-xl border border-primary px-4 py-2 text-center text-sm font-semibold text-primary">
           {t('nutrition.status.setBodyweight')}
         </Link>
       )}

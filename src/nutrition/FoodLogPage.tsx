@@ -104,7 +104,7 @@ export default function FoodLogPage() {
   const { date = '' } = useParams()
   if (!isDateKey(date)) return <NotFoundMessage title={t('journal.entry.notFound')} backTo="/journal" backLabel={t('journal.entry.backToJournal')} />
   return (
-    <main className="mx-auto flex max-w-xl flex-col gap-4 p-4">
+    <main className="mx-auto flex max-w-xl flex-col gap-5 p-4">
       <BackButton fallback="/journal" label={t('journal.page.title')} />
       <h1 className="text-2xl font-bold">{t('nutrition.foodLog.title')}</h1>
       <p className="-mt-2 text-muted-foreground">{formatJournalDay(date)}</p>

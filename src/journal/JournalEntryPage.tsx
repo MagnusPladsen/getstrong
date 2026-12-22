@@ -199,7 +199,7 @@ export default function JournalEntryPage() {
   if (data === undefined) return null
 
   return (
-    <main className="mx-auto flex max-w-xl flex-col gap-4 p-4">
+    <main className="mx-auto flex max-w-xl flex-col gap-5 p-4">
       <BackButton fallback="/journal" label={t('journal.page.title')} />
       <h1 className="text-2xl font-bold">{formatJournalDay(date)}</h1>
       <JournalForm key={date} date={date} entry={data.entry} unit={data.unit} />

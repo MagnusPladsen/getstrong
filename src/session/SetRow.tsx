@@ -156,7 +156,7 @@ export function SetTableHeader({ setType, unit, showRpe = false }: SetTableHeade
     <thead className="text-xs uppercase text-muted-foreground">
       <tr>
         <th scope="col" className="w-10 py-1 font-medium">{t('session.setTable.set')}</th>
-        <th scope="col" className="truncate px-1 py-1 text-left font-medium">{showRpe ? t('session.setTable.previousShort') : t('session.setTable.previous')}</th>
+        <th scope="col" className="px-1 py-1 text-left font-medium"><abbr title={t('session.setTable.previous')} className="no-underline">{t('session.setTable.previousShort')}</abbr></th>
         {getSetFields(setType, unit).map((field) => (
           <th key={field.label} scope="col" className={cn('px-1 py-1 font-medium', showRpe ? 'w-14' : 'w-16')}>{field.label}</th>
         ))}

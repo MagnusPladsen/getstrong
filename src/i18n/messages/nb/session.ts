@@ -128,8 +128,6 @@ export const session: Widen<Messages['session']> = {
     label: 'Tidtaker for {name}',
     warmup: 'Oppvarming',
     set: 'Sett {number}',
-    stopwatch: 'stoppeklokke',
-    countdown: 'nedtelling {time}',
     startWarmup: 'Start oppvarming',
     startSet: 'Start sett {number}',
     cancel: 'Avbryt tidtaker',

@@ -19,7 +19,7 @@ export default function HelpPage() {
         </span>
         <ChevronRight aria-hidden="true" className="size-5 shrink-0 text-muted-foreground" />
       </Link>
-      <ul aria-label={t('help.page.support')} className="flex flex-col">
+      <ul aria-label={t('help.page.support')} className="flex flex-col rounded-xl bg-card px-4 [&>li:last-child>a]:border-b-0">
         {articlesInCategory('support').map((article) => (
           <li key={article.slug}>
             <ArticleLink article={article} />

@@ -119,7 +119,7 @@ export default function SessionDetailPage() {
   }
 
   return (
-    <main className="mx-auto flex max-w-xl flex-col gap-4 p-4 lg:max-w-2xl">
+    <main className="mx-auto flex max-w-xl flex-col gap-6 p-4 lg:max-w-2xl">
       <BackButton fallback="/history" label={t('history.detail.back')} />
       {isEditingDetails ? (
         <EditSessionForm session={session} onDone={() => setIsEditingDetails(false)} />

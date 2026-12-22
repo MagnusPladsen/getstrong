@@ -125,8 +125,6 @@ export const session = {
     label: '{name} set timer',
     warmup: 'Warm-up',
     set: 'Set {number}',
-    stopwatch: 'stopwatch',
-    countdown: '{time} countdown',
     startWarmup: 'Start warm-up',
     startSet: 'Start set {number}',
     cancel: 'Cancel timer',

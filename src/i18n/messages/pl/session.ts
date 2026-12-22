@@ -135,8 +135,6 @@ export const session: Widen<Messages['session']> = {
     label: 'Minutnik serii: {name}',
     warmup: 'Rozgrzewka',
     set: 'Seria {number}',
-    stopwatch: 'stoper',
-    countdown: 'odliczanie {time}',
     startWarmup: 'Start rozgrzewki',
     startSet: 'Start serii {number}',
     cancel: 'Anuluj minutnik',

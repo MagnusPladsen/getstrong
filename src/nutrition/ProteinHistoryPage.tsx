@@ -58,7 +58,7 @@ export default function ProteinHistoryPage() {
   const scaleGrams = Math.max(data.targetGrams ?? 0, ...week.days.map((day) => day.grams), 1)
 
   return (
-    <main className="mx-auto flex max-w-xl flex-col gap-4 p-4">
+    <main className="mx-auto flex max-w-xl flex-col gap-6 p-4">
       <BackButton fallback="/journal" label={t('journal.page.title')} />
       <h1 className="text-2xl font-bold">{t('nutrition.history.title')}</h1>
       <WeekSelector

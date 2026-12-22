@@ -1,3 +1,4 @@
+import { Users } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router'
 import { BackButton } from '@/components/BackButton'
@@ -8,7 +9,7 @@ import { friendsByLatestActivity, sendFriendRequest, type Friend } from './socia
 import { useFriends } from './use-friends'
 import { WeekBoard } from './WeekBoard'
 import { t } from '@/i18n/translate'
-import { TextWithSlot } from './TextWithSlot'
+import { SignInPrompt } from './SignInPrompt'
 
 const inputClass = 'min-h-11 flex-1 rounded-xl border border-border bg-card px-3 text-base'
 
@@ -55,15 +56,7 @@ export default function FriendsPage() {
     <main className="mx-auto flex max-w-xl flex-col gap-6 p-4 lg:max-w-2xl">
       <BackButton fallback="/" label={t('social.common.back')} />
       <h1 className="text-2xl font-bold">{t('social.friends.title')}</h1>
-      {state.status === 'signedOut' && (
-        <p className="text-muted-foreground">
-          <TextWithSlot
-            text={t('social.friends.signedOut')}
-            name="link"
-            slot={<Link to="/settings" className="font-medium text-primary">{t('social.common.signIn')}</Link>}
-          />
-        </p>
-      )}
+      {state.status === 'signedOut' && <SignInPrompt icon={Users} text={t('social.friends.signedOut')} />}
       {state.status === 'failed' && <p className="text-muted-foreground">{t('social.friends.loadFailed')}</p>}
       {state.status === 'ready' && <FriendsContent friends={state.friends} onChanged={reload} />}
     </main>

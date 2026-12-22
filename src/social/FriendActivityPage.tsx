@@ -37,7 +37,7 @@ export default function FriendActivityPage() {
   )
 
   return (
-    <main className="mx-auto flex max-w-xl flex-col gap-4 p-4 lg:max-w-2xl">
+    <main className="mx-auto flex max-w-xl flex-col gap-6 p-4 lg:max-w-2xl">
       <BackButton fallback="/friends" label={t('social.friends.title')} />
       <header className="flex items-center justify-between gap-3">
         <h1 className="text-2xl font-bold">@{friend.username}</h1>

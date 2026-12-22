@@ -123,7 +123,7 @@ export function UpNextRail({ goals, label }: { goals: UpNextGoal[]; label: strin
 
 export function DetailPage({ title, children, backLabel, backTo = '/profile' }: { title: string; children: ReactNode; backLabel?: string; backTo?: string }) {
   return (
-    <main className="mx-auto flex max-w-xl flex-col gap-4 p-4 lg:max-w-2xl">
+    <main className="mx-auto flex max-w-xl flex-col gap-6 p-4 lg:max-w-2xl">
       <BackButton fallback={backTo} label={backLabel ?? t('profile.title')} />
       <h1 className="font-display text-2xl font-bold">{title}</h1>
       {children}

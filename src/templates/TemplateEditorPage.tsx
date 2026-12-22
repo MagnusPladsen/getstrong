@@ -159,7 +159,7 @@ function TemplateEditor({ template }: EditorProps) {
   }
 
   return (
-    <main className="mx-auto flex max-w-xl flex-col gap-3 p-4">
+    <main className="mx-auto flex max-w-xl flex-col gap-5 p-4">
       <BackButton fallback="/templates" label={t('templates.editor.back')} />
       <input aria-label={t('templates.editor.nameLabel')} value={name} onChange={(event) => setName(event.target.value)} onBlur={saveName} className="min-h-11 rounded-lg border border-border bg-card px-3 text-xl font-bold" />
       <ul className="flex flex-col">

@@ -167,10 +167,10 @@ export default function ExerciseCard({
           <h2 id={headingId} className="text-lg font-bold text-primary">
             <Link
               to={`/exercises/${exercise.id}`}
-              className="inline-flex items-center gap-1.5 underline-offset-4 hover:underline"
+              className="underline-offset-4 hover:underline"
             >
               {exercise.name}
-              <Info aria-hidden="true" className="size-4 shrink-0 opacity-70" />
+              <Info aria-hidden="true" className="ml-1.5 inline size-4 align-[-2px] opacity-70" />
             </Link>
           </h2>
           {rest && (

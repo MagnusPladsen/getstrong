@@ -76,7 +76,7 @@ export default function JournalPage() {
   const actionClass = 'flex min-h-14 flex-1 items-center justify-center gap-2 rounded-xl px-4 font-semibold'
 
   return (
-    <main className="mx-auto flex max-w-xl flex-col gap-4 p-4">
+    <main className="mx-auto flex max-w-xl flex-col gap-6 p-4">
       <BackButton fallback="/progress?tab=body" label={t('progress.page.title')} />
       <h1 className="text-2xl font-bold">{t('journal.page.title')}</h1>
       <div className="flex gap-2">

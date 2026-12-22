@@ -1,6 +1,5 @@
-import { Hand } from 'lucide-react'
+import { Bell, Hand } from 'lucide-react'
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router'
 import { BackButton } from '@/components/BackButton'
 import { formatSessionDay } from '@/history/format-session'
 import { useAuth } from '@/sync/use-auth'
@@ -10,7 +9,7 @@ import { RequestRow } from './RequestRow'
 import { useFriends } from './use-friends'
 import { useHighFives } from './use-high-fives'
 import { t } from '@/i18n/translate'
-import { TextWithSlot } from './TextWithSlot'
+import { SignInPrompt } from './SignInPrompt'
 
 function HighFiveList({ seenBefore }: { seenBefore: number }) {
   const state = useHighFives()
@@ -63,7 +62,7 @@ export default function NotificationsPage() {
   }, [userId])
 
   return (
-    <main className="mx-auto flex max-w-xl flex-col gap-4 p-4">
+    <main className="mx-auto flex max-w-xl flex-col gap-6 p-4">
       <BackButton fallback="/" label={t('social.notifications.home')} />
       <h1 className="text-2xl font-bold">{t('social.notifications.title')}</h1>
       {isSignedIn ? (
@@ -72,13 +71,7 @@ export default function NotificationsPage() {
           <HighFiveList seenBefore={seenBefore} />
         </>
       ) : (
-        <p className="text-muted-foreground">
-          <TextWithSlot
-            text={t('social.notifications.signedOut')}
-            name="link"
-            slot={<Link to="/settings" className="text-primary underline">{t('social.common.signIn')}</Link>}
-          />
-        </p>
+        <SignInPrompt icon={Bell} text={t('social.notifications.signedOut')} />
       )}
     </main>
   )

@@ -69,12 +69,12 @@ export function SetTimer({ exerciseName, sets, onComplete }: SetTimerProps) {
     <div
       role="group"
       aria-label={t('session.setTimer.label', { name: exerciseName })}
-      className="flex min-h-12 items-center gap-3 rounded-lg border border-border bg-background px-3"
+      className="flex min-h-14 items-center gap-3 rounded-lg border border-border bg-background px-3 py-2"
     >
       <Timer aria-hidden="true" className="size-5 shrink-0 text-primary" />
       <span className="flex flex-1 flex-col">
         <span className="text-xs text-muted-foreground">
-          {setLabel} · {targetSec === undefined ? t('session.setTimer.stopwatch') : t('session.setTimer.countdown', { time: formatDuration(targetSec) })}
+          {setLabel}
         </span>
         <span aria-live="off" className="font-display text-xl font-bold tabular-nums">{formatDuration(shownSec)}</span>
       </span>

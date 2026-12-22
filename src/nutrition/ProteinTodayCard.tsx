@@ -52,13 +52,7 @@ export function ProteinTodayCard({ placement }: ProteinTodayCardProps) {
           </Link>
         )}
       </div>
-      {targetGrams === undefined ? (
-        placement === 'journal' && (
-          <Link to="/protein" className="flex min-h-11 items-center text-sm font-semibold text-primary">
-            {t('nutrition.today.calculateTarget')}
-          </Link>
-        )
-      ) : (
+      {targetGrams !== undefined && (
         <div
           role="progressbar"
           aria-label={t('nutrition.today.progressLabel')}
@@ -70,9 +64,16 @@ export function ProteinTodayCard({ placement }: ProteinTodayCardProps) {
           <div className="h-full rounded-full bg-primary transition-[width] duration-300" style={{ width: `${percent}%` }} />
         </div>
       )}
-      <Link to="/protein/history" className="flex min-h-11 items-center text-sm font-semibold text-primary">
-        {t('nutrition.today.weeklyHistory')}
-      </Link>
+      <div className="-mb-2 flex flex-col border-t border-border pt-1">
+        {targetGrams === undefined && placement === 'journal' && (
+          <Link to="/protein" className="flex min-h-11 items-center text-sm font-semibold text-primary">
+            {t('nutrition.today.calculateTarget')}
+          </Link>
+        )}
+        <Link to="/protein/history" className="flex min-h-11 items-center text-sm font-semibold text-primary">
+          {t('nutrition.today.weeklyHistory')}
+        </Link>
+      </div>
     </section>
   )
 }

@@ -74,7 +74,7 @@ export default function ExerciseDetailPage() {
   const hasHowTo = hasFigure || advice !== undefined || exercise.instructions.length > 0
 
   return (
-    <main className="mx-auto flex max-w-xl flex-col gap-4 p-4 lg:grid lg:max-w-5xl lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-start lg:gap-x-10">
+    <main className="mx-auto flex max-w-xl flex-col gap-6 p-4 lg:grid lg:max-w-5xl lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-start lg:gap-x-10">
       <div className="lg:col-span-2">
         <BackButton fallback="/exercises" label={t('exercises.title')} />
       </div>
