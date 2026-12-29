@@ -1,6 +1,9 @@
 export const common = {
   back: 'Back',
   cancel: 'Cancel',
+  delete: 'Delete',
+  undo: 'Undo',
+  refreshing: 'Refreshing',
   reload: 'Reload',
   pageError: {
     title: 'This page didn’t load',

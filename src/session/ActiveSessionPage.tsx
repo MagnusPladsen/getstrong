@@ -2,13 +2,14 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { useVerticalSwipe } from '@/lib/use-vertical-swipe'
 import { requestSync } from '@/sync/use-sync'
 import { confirmAction } from '@/lib/confirm-action'
-import { ChevronDown, Plus } from 'lucide-react'
+import { ChevronDown, Dumbbell, Flag, Plus } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router'
 import { db } from '@/db/db'
 import type { Exercise, SetEntry } from '@/db/types'
 import { intlLocale, t } from '@/i18n/translate'
 import { kgToDisplay, type WeightUnit } from '@/lib/units'
+import { cn } from '@/lib/utils'
 import { getDefaultRest, getExerciseRests, REST_OFF } from '@/rest-timer/rest-options'
 import { useRestTimerControls } from '@/rest-timer/rest-timer-context'
 import { getSetting } from '@/settings/settings-repo'
@@ -31,11 +32,13 @@ import {
   finishSession,
   getActiveSession,
   getSessionDetail,
+  isWorkingSet,
   replaceExerciseInSession,
   type SessionDetail,
 } from './session-repo'
 import { workoutDisplayName } from '@/templates/template-display-name'
 import SessionCommentField from './SessionCommentField'
+import { ReorderExercisesSheet } from './ReorderExercisesSheet'
 
 interface ActiveWorkout {
   detail: SessionDetail
@@ -76,20 +79,32 @@ async function loadActiveWorkout(): Promise<ActiveWorkout | null> {
   }
 }
 
-function formatSessionDate(timestamp: number): string {
-  return new Date(timestamp).toLocaleDateString(intlLocale(), { weekday: 'long', day: 'numeric', month: 'long' })
+interface SetProgress {
+  done: number
+  total: number
 }
 
-function WorkoutSummary({ startedAt, volumeKg, unit }: { startedAt: number; volumeKg: number; unit: WeightUnit }) {
+/** Working sets ticked off so far, the same count the minimized workout bar shows. */
+function countSetProgress(detail: SessionDetail): SetProgress {
+  const sets = detail.exercises.flatMap((entry) => entry.sets).filter(isWorkingSet)
+  return { done: sets.filter((set) => set.done).length, total: sets.length }
+}
+
+/** One quiet line under the workout name: the sets come first on this page, the totals only need a glance. */
+function WorkoutStats({ volumeKg, unit, progress }: { volumeKg: number; unit: WeightUnit; progress: SetProgress }) {
   const volume = Math.round(kgToDisplay(volumeKg, unit)).toLocaleString(intlLocale())
   return (
-    <section aria-label={t('session.page.summary')} className="flex items-end justify-between rounded-xl border border-border bg-card p-4">
-      <ElapsedTimer startedAt={startedAt} />
-      <div className="flex flex-col items-end">
-        <span className="text-xs uppercase text-muted-foreground">{t('session.page.volume')}</span>
-        <span className="font-display text-xl font-bold tabular-nums">{`${volume} ${unit}`}</span>
+    <dl aria-label={t('session.page.summary')} className="flex flex-wrap items-baseline gap-x-2 text-sm text-muted-foreground">
+      <div className="flex items-baseline gap-1.5">
+        <dt>{t('session.page.sets')}</dt>
+        <dd className="font-semibold tabular-nums text-foreground">{t('session.page.setsDone', { done: progress.done, count: progress.total })}</dd>
       </div>
-    </section>
+      <span aria-hidden="true">·</span>
+      <div className="flex items-baseline gap-1.5">
+        <dt>{t('session.page.volume')}</dt>
+        <dd className="font-semibold tabular-nums text-foreground">{`${volume} ${unit}`}</dd>
+      </div>
+    </dl>
   )
 }
 
@@ -126,6 +141,7 @@ function ActiveWorkoutView({ workout, onSetCompleted }: ActiveWorkoutViewProps) 
   const navigate = useNavigate()
   const location = useLocation()
   const [isPickerOpen, setIsPickerOpen] = useState(false)
+  const [isReordering, setIsReordering] = useState(false)
   const [replacing, setReplacing] = useState<{ sessionExerciseId: string; exercise: Exercise }>()
   const restTimer = useRestTimerControls()
   const { detail, unit } = workout
@@ -191,33 +207,54 @@ function ActiveWorkoutView({ workout, onSetCompleted }: ActiveWorkoutViewProps) 
     setReplacing(undefined)
   }
 
+  const progress = countSetProgress(detail)
+  const progressPercent = progress.total === 0 ? 0 : Math.round((progress.done / progress.total) * 100)
+
   return (
-    <main className="mx-auto flex max-w-xl flex-col gap-4 p-4 lg:max-w-2xl">
-      <div {...minimizeSwipe} className="relative flex items-center justify-between gap-3">
-        <button
-          type="button"
-          onClick={handleMinimize}
-          aria-label={t('session.page.minimize')}
-          title={t('session.page.minimize')}
-          className="-ml-2 flex size-11 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors duration-150 hover:bg-secondary hover:text-foreground"
+    <main className="mx-auto flex max-w-xl flex-col gap-4 px-4 pb-4 lg:max-w-2xl">
+      <div className="sticky top-0 z-30 -mx-4 -mt-[env(safe-area-inset-top)] bg-background/95 px-4 pt-[env(safe-area-inset-top)] backdrop-blur-sm lg:-mt-6 lg:pt-6">
+        <div {...minimizeSwipe} className="relative flex items-center justify-between gap-3 py-2">
+          <button
+            type="button"
+            onClick={handleMinimize}
+            aria-label={t('session.page.minimize')}
+            title={t('session.page.minimize')}
+            className="-ml-2 flex size-11 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors duration-150 hover:bg-secondary hover:text-foreground"
+          >
+            <ChevronDown aria-hidden="true" className="size-6" />
+          </button>
+          <ElapsedTimer startedAt={session.startedAt} className="absolute left-1/2 -translate-x-1/2 font-display text-2xl font-bold tabular-nums" />
+          <button
+            type="button"
+            onClick={() => void handleFinish()}
+            className="flex min-h-11 items-center rounded-full bg-primary px-5 font-bold text-primary-foreground"
+          >
+            {t('session.page.finish')}
+          </button>
+        </div>
+        <div
+          role="progressbar"
+          aria-label={t('session.page.progress')}
+          aria-valuemin={0}
+          aria-valuemax={progress.total}
+          aria-valuenow={progress.done}
+          className="h-1 overflow-hidden rounded-full bg-secondary"
         >
-          <ChevronDown aria-hidden="true" className="size-6" />
-        </button>
-        <span aria-hidden="true" className="absolute left-1/2 top-1/2 h-1 w-10 -translate-x-1/2 -translate-y-1/2 rounded-full bg-border lg:hidden" />
-        <button
-          type="button"
-          onClick={() => void handleFinish()}
-          className="flex min-h-11 items-center rounded-full bg-primary px-5 font-bold text-primary-foreground"
-        >
-          {t('session.page.finish')}
-        </button>
+          <div className="h-full rounded-full bg-primary transition-[width] duration-300 ease-out" style={{ width: `${progressPercent}%` }} />
+        </div>
       </div>
-      <header className="-mt-2 flex flex-col">
+      <header className="flex flex-col gap-0.5">
         <h1 className="text-2xl font-bold">{workoutDisplayName(session)}</h1>
-        <p className="text-sm text-muted-foreground">{formatSessionDate(session.startedAt)}</p>
+        <WorkoutStats volumeKg={calculateVolumeKg(detail.exercises)} unit={unit} progress={progress} />
       </header>
       {workout.hasWaterReminders && <WaterReminder sessionId={session.id} startedAt={session.startedAt} />}
-      <WorkoutSummary startedAt={session.startedAt} volumeKg={calculateVolumeKg(detail.exercises)} unit={unit} />
+      {detail.exercises.length === 0 && (
+        <div className="flex flex-col items-center gap-2 rounded-2xl border border-dashed border-border px-4 py-8 text-center">
+          <Dumbbell aria-hidden="true" className="size-8 text-muted-foreground" />
+          <p className="font-semibold">{t('session.page.emptyTitle')}</p>
+          <p className="text-sm text-muted-foreground">{t('session.page.emptyText')}</p>
+        </div>
+      )}
       {detail.exercises.map((entry) => (
         <ExerciseCard
           key={entry.sessionExercise.id}
@@ -234,21 +271,36 @@ function ActiveWorkoutView({ workout, onSetCompleted }: ActiveWorkoutViewProps) 
           onSetCompleted={handleSetCompleted}
           rest={{ customSec: workout.exerciseRests.get(entry.exercise.id), defaultSec: workout.defaultRestSec }}
           onReplace={() => void handleReplace(entry.sessionExercise.id, entry.exercise, entry.sets)}
+          onReorder={detail.exercises.length > 1 ? () => setIsReordering(true) : undefined}
         />
       ))}
       <button
         type="button"
         onClick={() => setIsPickerOpen(true)}
-        className="flex min-h-12 items-center justify-center gap-2 rounded-xl border border-dashed border-primary font-medium text-primary"
+        className={cn(
+          'flex min-h-14 items-center justify-center gap-2 rounded-2xl font-semibold',
+          detail.exercises.length === 0 ? 'bg-primary text-primary-foreground' : 'border border-dashed border-primary text-primary',
+        )}
       >
-        <Plus aria-hidden="true" className="size-4" />
+        <Plus aria-hidden="true" className="size-5" />
         {t('session.page.addExercise')}
       </button>
       <SessionCommentField session={session} />
-      <button type="button" onClick={() => void handleDiscard()} className="min-h-11 self-center text-sm text-muted-foreground underline">
+      {detail.exercises.length > 0 && (
+        <button
+          type="button"
+          onClick={() => void handleFinish()}
+          className="flex min-h-14 items-center justify-center gap-2 rounded-2xl bg-primary font-bold text-primary-foreground"
+        >
+          <Flag aria-hidden="true" className="size-5" />
+          {t('session.page.finishWorkout')}
+        </button>
+      )}
+      <button type="button" onClick={() => void handleDiscard()} className="min-h-11 self-center px-3 text-sm text-muted-foreground underline underline-offset-4">
         {t('session.page.discard')}
       </button>
       {isPickerOpen && <ExercisePicker onPick={handlePick} onClose={() => setIsPickerOpen(false)} />}
+      {isReordering && <ReorderExercisesSheet sessionId={session.id} entries={detail.exercises} onClose={() => setIsReordering(false)} />}
       {replacing && (
         <ExercisePicker
           title={t('session.picker.replaceTitle', { name: replacing.exercise.name })}

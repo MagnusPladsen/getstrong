@@ -4,10 +4,14 @@ import {
   archiveTemplate,
   createTemplate,
   createTemplateFromSession,
+  isSameTemplatePlan,
+  updateTemplateFromSession,
   discardUntouchedTemplate,
   newTemplateName,
   duplicateTemplate,
+  listArchivedTemplates,
   listTemplates,
+  unarchiveTemplate,
   updateTemplate,
 } from './template-repo'
 
@@ -82,6 +86,22 @@ test('archiveTemplate hides the template from the list but keeps the row', async
   await archiveTemplate(db, template.id)
   expect(await listTemplates(db)).toEqual([])
   expect((await db.templates.get(template.id))?.archived).toBe(true)
+})
+
+test('unarchiveTemplate puts the template back in the list', async () => {
+  const template = await createTemplate(db, 'Upper A')
+  await archiveTemplate(db, template.id)
+  await unarchiveTemplate(db, template.id)
+  expect((await listTemplates(db)).map((listed) => listed.id)).toEqual([template.id])
+})
+
+test('listArchivedTemplates shows what can be restored, without new templates that were left empty', async () => {
+  const kept = await createTemplate(db, 'Upper A')
+  const leftEmpty = await createTemplate(db, newTemplateName())
+  await createTemplate(db, 'Still active')
+  await archiveTemplate(db, kept.id)
+  await discardUntouchedTemplate(db, leftEmpty.id)
+  expect((await listArchivedTemplates(db)).map((listed) => listed.id)).toEqual([kept.id])
 })
 
 test('listTemplates puts defaults first, then sorts by name', async () => {
@@ -164,6 +184,116 @@ test('should keep supersets with fresh ids and dissolve lone ones when saving a 
 
 test('should reject saving a missing workout as a template', async () => {
   await expect(createTemplateFromSession(db, 'missing')).rejects.toThrow('Workout not found')
+})
+
+test('should save a workout as a template under the name given', async () => {
+  await seedFinishedSession([{ exerciseId: 'bench', kinds: ['normal', 'normal'] }])
+  const template = await createTemplateFromSession(db, 'session', '  Heavy push  ')
+  expect(await db.templates.get(template.id)).toMatchObject({ name: 'Heavy push', exercises: [{ exerciseId: 'bench', sets: 2 }] })
+  await expect(createTemplateFromSession(db, 'session', '  ')).rejects.toThrow('Name is required')
+})
+
+describe('updateTemplateFromSession', () => {
+  async function seedTemplate(exercises: { exerciseId: string; sets: number; durationSec?: number }[]) {
+    const template = await createTemplate(db, 'Push Day')
+    await updateTemplate(db, template.id, { exercises })
+    return template.id
+  }
+
+  it('should make the template match the workout and keep its name', async () => {
+    const templateId = await seedTemplate([{ exerciseId: 'bench', sets: 3 }])
+    await seedFinishedSession([
+      { exerciseId: 'bench', kinds: ['warmup', 'normal', 'normal', 'normal'] },
+      { exerciseId: 'fly', kinds: ['normal', 'normal'] },
+    ])
+    await updateTemplateFromSession(db, templateId, 'session')
+    expect(await db.templates.get(templateId)).toMatchObject({
+      name: 'Push Day',
+      exercises: [
+        { exerciseId: 'bench', sets: 4, warmupSets: 1 },
+        { exerciseId: 'fly', sets: 2 },
+      ],
+    })
+  })
+
+  it('should hand back the old exercises so the update can be undone', async () => {
+    const before = [
+      { exerciseId: 'bench', sets: 3 },
+      { exerciseId: 'dip', sets: 2 },
+    ]
+    const templateId = await seedTemplate(before)
+    await seedFinishedSession([{ exerciseId: 'fly', kinds: ['normal'] }])
+    const previous = await updateTemplateFromSession(db, templateId, 'session')
+    expect(previous).toEqual(before)
+    await updateTemplate(db, templateId, { exercises: previous })
+    expect((await db.templates.get(templateId))?.exercises).toEqual(before)
+  })
+
+  it('should keep the planned duration of exercises the template already had', async () => {
+    const templateId = await seedTemplate([{ exerciseId: 'plank', sets: 3, durationSec: 45 }])
+    await seedFinishedSession([
+      { exerciseId: 'plank', kinds: ['normal', 'normal'] },
+      { exerciseId: 'bench', kinds: ['normal'] },
+    ])
+    await updateTemplateFromSession(db, templateId, 'session')
+    expect((await db.templates.get(templateId))?.exercises).toEqual([
+      { exerciseId: 'plank', sets: 2, durationSec: 45 },
+      { exerciseId: 'bench', sets: 1 },
+    ])
+  })
+
+  it('should leave out the warm-up that was added when the workout started', async () => {
+    const templateId = await seedTemplate([{ exerciseId: 'bench', sets: 2 }])
+    await seedFinishedSession([
+      { exerciseId: 'treadmill', kinds: ['warmup'] },
+      { exerciseId: 'bench', kinds: ['normal', 'normal', 'normal'] },
+    ])
+    await updateTemplateFromSession(db, templateId, 'session')
+    expect((await db.templates.get(templateId))?.exercises).toEqual([{ exerciseId: 'bench', sets: 3 }])
+  })
+
+  it('should cap set counts at the template limit', async () => {
+    const templateId = await seedTemplate([{ exerciseId: 'bench', sets: 2 }])
+    await seedFinishedSession([{ exerciseId: 'bench', kinds: Array.from({ length: 12 }, () => 'normal' as const) }])
+    await updateTemplateFromSession(db, templateId, 'session')
+    expect((await db.templates.get(templateId))?.exercises).toEqual([{ exerciseId: 'bench', sets: 10 }])
+  })
+
+  it('should reject an archived or missing template and leave it alone', async () => {
+    const templateId = await seedTemplate([{ exerciseId: 'bench', sets: 2 }])
+    await archiveTemplate(db, templateId)
+    await seedFinishedSession([{ exerciseId: 'fly', kinds: ['normal'] }])
+    await expect(updateTemplateFromSession(db, templateId, 'session')).rejects.toThrow('Template not found')
+    await expect(updateTemplateFromSession(db, 'nope', 'session')).rejects.toThrow('Template not found')
+    expect((await db.templates.get(templateId))?.exercises).toEqual([{ exerciseId: 'bench', sets: 2 }])
+  })
+})
+
+describe('isSameTemplatePlan', () => {
+  const plan = [
+    { exerciseId: 'curl', sets: 3, supersetId: 'a' },
+    { exerciseId: 'pushdown', sets: 3, supersetId: 'a' },
+    { exerciseId: 'raise', sets: 2, warmupSets: 1 },
+  ]
+
+  it('should match plans that only differ in superset ids and planned durations', () => {
+    const other = [
+      { exerciseId: 'curl', sets: 3, supersetId: 'z' },
+      { exerciseId: 'pushdown', sets: 3, supersetId: 'z' },
+      { exerciseId: 'raise', sets: 2, warmupSets: 1, durationSec: 30 },
+    ]
+    expect(isSameTemplatePlan(plan, other)).toBe(true)
+  })
+
+  it.each([
+    ['an exercise is missing', plan.slice(0, 2)],
+    ['the order changed', [plan[1], plan[0], plan[2]]],
+    ['a set count changed', [plan[0], plan[1], { ...plan[2], sets: 3 }]],
+    ['the warm-up sets changed', [plan[0], plan[1], { exerciseId: 'raise', sets: 2 }]],
+    ['a superset was unlinked', [{ exerciseId: 'curl', sets: 3 }, { exerciseId: 'pushdown', sets: 3 }, plan[2]]],
+  ])('should not match when %s', (_reason, other) => {
+    expect(isSameTemplatePlan(plan, other)).toBe(false)
+  })
 })
 
 describe('discardUntouchedTemplate', () => {

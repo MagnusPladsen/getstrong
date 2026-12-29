@@ -1,6 +1,7 @@
-import { Check } from 'lucide-react'
-import type { KeyboardEvent } from 'react'
-import { OverflowMenu } from '@/components/OverflowMenu'
+import { ArrowDown, ArrowUp, Check, Trash2 } from 'lucide-react'
+import { useState, type CSSProperties, type KeyboardEvent } from 'react'
+import { ActionSheet } from '@/components/ActionSheet'
+import { SwipeToDelete } from '@/gestures/SwipeToDelete'
 import { SET_KINDS, type SetEntry, type SetKind, type SetType, type SetValues } from '@/db/types'
 import { t } from '@/i18n/translate'
 import { formatDuration, parseDuration, parseNumberInput, parseWholeNumberInput } from '@/lib/parse-number'
@@ -51,7 +52,7 @@ function weightField(label: string, unit: WeightUnit): FieldDefinition {
 function repsField(): FieldDefinition {
   return {
     label: t('session.setTable.reps'),
-  inputMode: 'numeric',
+    inputMode: 'numeric',
     format: (set) => formatOptional(set.reps),
     parse: parseInto('reps', parseWholeNumberInput),
     clear: { reps: undefined },
@@ -107,17 +108,24 @@ interface SetFieldInputProps {
   field: FieldDefinition
   set: SetEntry
   setNumber: number
+  isLast: boolean
   describedBy?: string
   onSave: (patch: SetPatch) => void
 }
 
-function blurOnEnter(event: KeyboardEvent<HTMLInputElement>) {
-  if (event.key === 'Enter') event.currentTarget.blur()
+/** Enter moves to the next field in the row, and closes the keyboard after the last one. */
+function advanceOnEnter(event: KeyboardEvent<HTMLInputElement>) {
+  if (event.key !== 'Enter') return
+  const fields = [...(event.currentTarget.closest('[role="row"]')?.querySelectorAll<HTMLInputElement>('input[data-set-field]') ?? [])]
+  const next = fields[fields.indexOf(event.currentTarget) + 1]
+  if (next) next.focus()
+  else event.currentTarget.blur()
 }
 
-function SetFieldInput({ field, set, setNumber, describedBy, onSave }: SetFieldInputProps) {
+function SetFieldInput({ field, set, setNumber, isLast, describedBy, onSave }: SetFieldInputProps) {
   const storedText = field.format(set)
   const [draft, setDraft] = useDraft(storedText)
+  const isSuggested = set.isPrefilled === true && !set.done && draft === storedText
 
   function handleBlur() {
     const trimmedDraft = draft.trim()
@@ -131,17 +139,37 @@ function SetFieldInput({ field, set, setNumber, describedBy, onSave }: SetFieldI
   return (
     <input
       type="text"
+      data-set-field
       inputMode={field.inputMode}
+      enterKeyHint={isLast ? 'done' : 'next'}
+      autoComplete="off"
       aria-label={t('session.setRow.field', { number: setNumber, field: field.label })}
       aria-describedby={describedBy}
       value={draft}
       onChange={(event) => setDraft(event.target.value)}
       onBlur={handleBlur}
-      onKeyDown={blurOnEnter}
-      className="h-11 w-full min-w-0 rounded-md border border-border bg-background text-center tabular-nums"
+      onKeyDown={advanceOnEnter}
+      className={cn(
+        'h-11 w-full min-w-0 rounded-lg border text-center text-base font-semibold tabular-nums outline-none transition-colors duration-150 focus:border-primary focus:bg-background focus:text-foreground',
+        set.done ? 'border-transparent bg-transparent' : 'border-border bg-background',
+        isSuggested && 'font-medium text-muted-foreground',
+      )}
     />
   )
 }
+
+/**
+ * Column widths shared by the header and every row, so they line up without a real table.
+ * With the RPE column the smallest sizes are tighter, so five controls still fit a 320px phone.
+ */
+function setGridStyle(fieldCount: number, showRpe: boolean): CSSProperties {
+  const columns = showRpe
+    ? ['2.25rem', 'minmax(2rem, 1fr)', `repeat(${fieldCount}, minmax(2.75rem, 4.5rem))`, '2.5rem', '2.75rem']
+    : ['2.5rem', 'minmax(3.25rem, 1fr)', `repeat(${fieldCount}, minmax(3rem, 4.5rem))`, '2.75rem']
+  return { gridTemplateColumns: columns.join(' ') }
+}
+
+const GRID_CLASS = 'grid items-center gap-x-1 px-3 min-[360px]:gap-x-1.5'
 
 interface SetTableHeaderProps {
   setType: SetType
@@ -152,58 +180,55 @@ interface SetTableHeaderProps {
 const RPE_OPTIONS = [6, 6.5, 7, 7.5, 8, 8.5, 9, 9.5, 10]
 
 export function SetTableHeader({ setType, unit, showRpe = false }: SetTableHeaderProps) {
+  const fields = getSetFields(setType, unit)
   return (
-    <thead className="text-xs uppercase text-muted-foreground">
-      <tr>
-        <th scope="col" className="w-10 py-1 font-medium">{t('session.setTable.set')}</th>
-        <th scope="col" className="truncate px-1 py-1 text-left font-medium"><abbr title={t('session.setTable.previous')} className="no-underline">{t('session.setTable.previousShort')}</abbr></th>
-        {getSetFields(setType, unit).map((field) => (
-          <th key={field.label} scope="col" className={cn('px-1 py-1 font-medium', showRpe ? 'w-14' : 'w-14 min-[360px]:w-16')}>{field.label}</th>
+    <div role="rowgroup">
+      <div role="row" style={setGridStyle(fields.length, showRpe)} className={cn(GRID_CLASS, 'pb-1 text-center text-xs font-medium uppercase text-muted-foreground')}>
+        <span role="columnheader">{t('session.setTable.set')}</span>
+        <span role="columnheader" className="truncate text-left">
+          <abbr title={t('session.setTable.previous')} className="no-underline">{t('session.setTable.previousShort')}</abbr>
+        </span>
+        {fields.map((field) => (
+          <span key={field.label} role="columnheader">{field.label}</span>
         ))}
-        {showRpe && <th scope="col" className="w-11 px-0.5 py-1 font-medium">{t('session.setTable.rpe')}</th>}
-        <th scope="col" className="w-11 py-1 font-medium"><span className="sr-only">{t('session.setTable.done')}</span></th>
-        <th scope="col" className="w-9 py-1 font-medium min-[360px]:w-11"><span className="sr-only">{t('session.setTable.options')}</span></th>
-      </tr>
-    </thead>
+        {showRpe && <span role="columnheader">{t('session.setTable.rpe')}</span>}
+        <span role="columnheader"><span className="sr-only">{t('session.setTable.done')}</span></span>
+      </div>
+    </div>
   )
 }
 
-interface SetKindSelectProps {
+interface SetBadgeButtonProps {
   set: SetEntry
   setNumber: number
   badge: string
   describedBy?: string
-  onChange: (kind: SetKind) => void
+  onOpen: () => void
 }
 
-function SetKindSelect({ set, setNumber, badge, describedBy, onChange }: SetKindSelectProps) {
+/** The set number. Tap it for the set's type, order and removal. */
+function SetBadgeButton({ set, setNumber, badge, describedBy, onOpen }: SetBadgeButtonProps) {
   const kind = getSetKind(set)
   return (
-    <label className="relative flex h-11 items-center justify-center">
+    <button
+      type="button"
+      aria-label={t('session.setRow.options', { number: setNumber })}
+      aria-describedby={describedBy}
+      aria-haspopup="dialog"
+      onClick={onOpen}
+      className="flex h-11 w-full items-center justify-center"
+    >
       <span
         aria-hidden="true"
         className={cn(
-          'flex size-8 items-center justify-center rounded-md font-medium tabular-nums',
-          kind === 'warmup' && 'bg-muted text-muted-foreground',
+          'flex size-8 items-center justify-center rounded-lg bg-muted font-display font-bold tabular-nums',
+          kind === 'warmup' && 'text-muted-foreground',
           (kind === 'drop' || kind === 'failure') && 'text-primary',
         )}
       >
         {badge}
       </span>
-      <select
-        aria-label={t('session.setRow.type', { number: setNumber })}
-        aria-describedby={describedBy}
-        value={kind}
-        onChange={(event) => onChange(event.target.value as SetKind)}
-        className="absolute inset-0 cursor-pointer opacity-0"
-      >
-        {SET_KINDS.map((option) => (
-          <option key={option} value={option}>
-            {setKindLabel(option)}
-          </option>
-        ))}
-      </select>
-    </label>
+    </button>
   )
 }
 
@@ -221,7 +246,10 @@ function RpeSelect({ set, setNumber, describedBy, onChange }: RpeSelectProps) {
       aria-describedby={describedBy}
       value={set.rpe ?? ''}
       onChange={(event) => onChange(event.target.value === '' ? undefined : Number(event.target.value))}
-      className="h-11 w-full min-w-0 appearance-none rounded-md border border-border bg-background text-center tabular-nums"
+      className={cn(
+        'h-11 w-full min-w-0 appearance-none rounded-lg border text-center text-base tabular-nums',
+        set.done ? 'border-transparent bg-transparent' : 'border-border bg-background',
+      )}
     >
       <option value="">–</option>
       {RPE_OPTIONS.map((option) => (
@@ -250,6 +278,7 @@ interface SetRowProps {
   describedBy?: string
 }
 
+/** One set: its number, last time's numbers, the fields to fill in and the tick. Swipe it left to remove it. */
 export default function SetRow({
   set,
   badge,
@@ -265,48 +294,69 @@ export default function SetRow({
   onRpeChange,
   describedBy,
 }: SetRowProps) {
+  const [isSheetOpen, setIsSheetOpen] = useState(false)
   const setNumber = set.order + 1
+  const fields = getSetFields(setType, unit)
+  const kind = getSetKind(set)
   return (
-    <tr className={cn('transition-colors', set.done && 'bg-[var(--gs-done-tint)]')}>
-      <td className="py-1">
-        <SetKindSelect set={set} setNumber={setNumber} badge={badge} describedBy={describedBy} onChange={onKindChange} />
-      </td>
-      <td className="truncate px-1 py-1 text-sm text-muted-foreground">{formatPrevious(previous, setType, unit)}</td>
-      {getSetFields(setType, unit).map((field) => (
-        <td key={field.label} className="px-1 py-1">
-          <SetFieldInput field={field} set={set} setNumber={setNumber} describedBy={describedBy} onSave={onSave} />
-        </td>
-      ))}
-      {showRpe && (
-        <td className="px-0.5 py-1">
-          <RpeSelect set={set} setNumber={setNumber} describedBy={describedBy} onChange={(rpe) => onRpeChange?.(rpe)} />
-        </td>
-      )}
-      <td className="py-1">
-        <button
-          type="button"
-          aria-label={t(set.done ? 'session.setRow.markNotDone' : 'session.setRow.markDone', { number: setNumber })}
-          aria-pressed={set.done}
-          aria-describedby={describedBy}
-          onClick={onToggleDone}
-          className={cn(
-            'flex size-11 items-center justify-center rounded-lg border border-border',
-            set.done && 'border-primary bg-primary text-primary-foreground',
-          )}
+    <>
+      <SwipeToDelete role="row" label={t('session.setRow.swipeRemove')} onDelete={onRemove}>
+        <div
+          role="presentation"
+          style={setGridStyle(fields.length, showRpe)}
+          className={cn(GRID_CLASS, 'py-1 transition-colors duration-200', set.done && 'bg-[var(--gs-done-tint)]')}
         >
-          <Check aria-hidden="true" className="size-5" />
-        </button>
-      </td>
-      <td className="py-1">
-        <OverflowMenu
-          label={t('session.setRow.options', { number: setNumber })}
-          items={[
-            { label: t('session.setRow.moveUp'), onSelect: () => onMove('up') },
-            { label: t('session.setRow.moveDown'), onSelect: () => onMove('down') },
-            { label: t('session.setRow.remove'), onSelect: onRemove },
+          <div role="cell">
+            <SetBadgeButton set={set} setNumber={setNumber} badge={badge} describedBy={describedBy} onOpen={() => setIsSheetOpen(true)} />
+          </div>
+          <div role="cell" className="truncate text-sm tabular-nums text-muted-foreground">{formatPrevious(previous, setType, unit)}</div>
+          {fields.map((field, index) => (
+            <div key={field.label} role="cell">
+              <SetFieldInput field={field} set={set} setNumber={setNumber} isLast={index === fields.length - 1} describedBy={describedBy} onSave={onSave} />
+            </div>
+          ))}
+          {showRpe && (
+            <div role="cell">
+              <RpeSelect set={set} setNumber={setNumber} describedBy={describedBy} onChange={(rpe) => onRpeChange?.(rpe)} />
+            </div>
+          )}
+          <div role="cell">
+            <button
+              type="button"
+              aria-label={t(set.done ? 'session.setRow.markNotDone' : 'session.setRow.markDone', { number: setNumber })}
+              aria-pressed={set.done}
+              aria-describedby={describedBy}
+              onClick={onToggleDone}
+              className={cn(
+                'flex size-11 items-center justify-center rounded-xl border-2 transition-colors duration-150',
+                set.done
+                  ? 'border-primary bg-primary text-primary-foreground motion-safe:animate-[gs-check-pop_260ms_ease-out]'
+                  : 'border-border text-muted-foreground',
+              )}
+            >
+              <Check aria-hidden="true" strokeWidth={3} className="size-5" />
+            </button>
+          </div>
+        </div>
+      </SwipeToDelete>
+      {isSheetOpen && (
+        <ActionSheet
+          title={kind === 'warmup' ? setKindLabel(kind) : t('session.setRow.sheetTitle', { number: badge })}
+          onClose={() => setIsSheetOpen(false)}
+          groups={[
+            SET_KINDS.map((option) => ({
+              label: setKindLabel(option),
+              isSelected: option === kind,
+              onSelect: () => onKindChange(option),
+            })),
+            [
+              { label: t('session.setRow.moveUp'), icon: <ArrowUp />, onSelect: () => onMove('up') },
+              { label: t('session.setRow.moveDown'), icon: <ArrowDown />, onSelect: () => onMove('down') },
+              { label: t('session.setRow.remove'), icon: <Trash2 />, isDestructive: true, onSelect: onRemove },
+            ],
           ]}
         />
-      </td>
-    </tr>
+      )}
+    </>
   )
 }

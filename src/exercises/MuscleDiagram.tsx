@@ -29,6 +29,34 @@ function LegendItem({ color, label }: { color: string; label: string }) {
   )
 }
 
+function MuscleChips({ title, muscles }: { title: string; muscles: Muscle[] }) {
+  if (muscles.length === 0) return null
+  return (
+    <section aria-label={title} className="flex flex-col gap-2">
+      <h3 className="text-sm text-muted-foreground">{title}</h3>
+      <ul className="flex flex-wrap gap-2">
+        {muscles.map((muscle) => (
+          <li key={muscle} className="rounded-full border border-border bg-card px-3 py-1 text-sm">
+            {formatMuscleLabel(muscle)}
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
+/** The body diagram followed by the primary and secondary muscles written out. */
+export function ExerciseMuscles({ primary, secondary }: MuscleDiagramProps) {
+  return (
+    <>
+      <MuscleDiagram primary={primary} secondary={secondary} />
+      <MuscleChips title={t('exercises.detail.primaryMuscles')} muscles={primary} />
+      <MuscleChips title={t('exercises.detail.secondaryMuscles')} muscles={secondary} />
+    </>
+  )
+}
+
+/** Front and back body drawings with the worked muscles filled in. */
 export function MuscleDiagram({ primary, secondary }: MuscleDiagramProps) {
   const colorBySlug = buildColorBySlug(primary, secondary)
   return (

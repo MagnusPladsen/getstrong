@@ -1,6 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { hasInAppHistory } from '@/lib/in-app-history'
 import { confirmAction } from '@/lib/confirm-action'
+import { showToast } from '@/lib/toast'
 import { ChevronDown } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
@@ -111,6 +112,7 @@ function JournalForm({ date, entry, unit }: JournalFormProps) {
       measurementsCm: parseMeasurements(measurements, lengthUnit),
       notes,
     })
+    showToast(t('journal.entry.saved'))
     if (hasInAppHistory()) navigate(-1)
     else navigate('/journal', { replace: true })
   }
@@ -123,6 +125,7 @@ function JournalForm({ date, entry, unit }: JournalFormProps) {
     })
     if (!isConfirmed) return
     await deleteJournalEntry(db, date)
+    showToast(t('journal.page.entryDeleted'))
     navigate('/journal', { replace: true })
   }
 

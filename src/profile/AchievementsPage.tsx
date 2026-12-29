@@ -53,7 +53,7 @@ export default function AchievementsPage() {
             type="button"
             aria-pressed={filter === option}
             onClick={() => setFilter(option)}
-            className={cn('min-h-9 rounded-full px-3 text-sm font-semibold', filter === option ? 'bg-foreground text-background' : 'bg-card')}
+            className={cn('min-h-11 rounded-full px-4 text-sm font-semibold', filter === option ? 'bg-foreground text-background' : 'bg-card')}
           >
             {t(`profile.achievements.filters.${option}`)}
           </button>

@@ -18,8 +18,30 @@ function lookup(catalog: unknown, key: string): Leaf | undefined {
   return typeof node === 'string' || (typeof node === 'object' && node !== null && 'other' in node) ? (node as Leaf) : undefined
 }
 
+/** Intl objects are slow to build and `t` runs hundreds of times per screen, so each language gets one of each. */
+const pluralRules = new Map<Locale, Intl.PluralRules>()
+const numberFormats = new Map<Locale, Intl.NumberFormat>()
+
+function pluralRulesFor(locale: Locale): Intl.PluralRules {
+  let rules = pluralRules.get(locale)
+  if (!rules) {
+    rules = new Intl.PluralRules(INTL_LOCALE[locale])
+    pluralRules.set(locale, rules)
+  }
+  return rules
+}
+
+function numberFormatFor(locale: Locale): Intl.NumberFormat {
+  let format = numberFormats.get(locale)
+  if (!format) {
+    format = new Intl.NumberFormat(INTL_LOCALE[locale])
+    numberFormats.set(locale, format)
+  }
+  return format
+}
+
 function pickPlural(forms: PluralForms, count: number, locale: Locale): string {
-  const category = new Intl.PluralRules(INTL_LOCALE[locale]).select(count) as keyof PluralForms
+  const category = pluralRulesFor(locale).select(count) as keyof PluralForms
   return forms[category] ?? forms.other
 }
 
@@ -28,7 +50,7 @@ function interpolate(text: string, params: MessageParams | undefined, locale: Lo
   return text.replace(/\{(\w+)\}/g, (match, name: string) => {
     const value = params[name]
     if (value === undefined) return match
-    return typeof value === 'number' ? new Intl.NumberFormat(INTL_LOCALE[locale]).format(value) : value
+    return typeof value === 'number' ? numberFormatFor(locale).format(value) : value
   })
 }
 

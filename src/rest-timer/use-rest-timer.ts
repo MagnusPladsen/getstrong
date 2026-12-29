@@ -37,7 +37,7 @@ async function finishRest(endsAt: number) {
 
 function startDefaultRest(durationSec?: number) {
   return db.transaction('rw', db.sessions, db.settings, async () => {
-    const hasActiveWorkout = (await db.sessions.filter((session) => session.endedAt === undefined).count()) > 0
+    const hasActiveWorkout = (await db.sessions.toArray()).some((session) => session.endedAt === undefined)
     if (!hasActiveWorkout) return
     const seconds = durationSec ?? (await getDefaultRest(db))
     await setSetting(db, ACTIVE_REST_KEY, startRest(seconds, Date.now()))

@@ -20,8 +20,7 @@ const squat: Exercise = {
 const press: Exercise = { ...squat, id: 'press', name: 'Push Press', group: 'shoulders', primaryMuscles: ['shoulders'] }
 
 beforeEach(async () => {
-  await db.exercises.clear()
-  await db.templates.clear()
+  await Promise.all([db.exercises.clear(), db.templates.clear(), db.sessions.clear(), db.sessionExercises.clear(), db.sets.clear()])
   await db.exercises.bulkAdd([squat, press])
   await db.templates.add({
     id: 'upper',
@@ -46,7 +45,7 @@ test('should show the muscles a template trains', async () => {
   expect(await screen.findByRole('region', { name: 'Muscles worked' })).toHaveTextContent('Shoulders · 3 sets')
 })
 
-test('adds an exercise through the picker, changes sets and reorders', async () => {
+test('adds an exercise through the picker, changes sets and reorders with the keyboard', async () => {
   const user = userEvent.setup()
   renderEditor()
   expect(await screen.findByText('Push Press')).toBeInTheDocument()
@@ -55,19 +54,107 @@ test('adds an exercise through the picker, changes sets and reorders', async () 
   const picker = screen.getByRole('dialog')
   await user.click(await within(picker).findByRole('button', { name: /^Back Squat/ }))
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  expect(await screen.findByText('Added Back Squat')).toBeInTheDocument()
 
-  await screen.findByText('Back Squat')
   await user.click(screen.getAllByRole('button', { name: 'More sets' })[1])
   expect(await screen.findByText('5 sets')).toBeInTheDocument()
-  await user.click(screen.getAllByRole('checkbox', { name: 'Warm-up first' })[1])
-  await user.click(screen.getAllByRole('button', { name: 'Move up' })[1])
+  await user.click(screen.getAllByRole('switch', { name: 'Warm-up first' })[1])
+  screen.getByRole('button', { name: 'Move Back Squat' }).focus()
+  await user.keyboard('{ArrowUp}')
 
+  expect(await screen.findByText('Back Squat moved to position 1 of 2')).toBeInTheDocument()
+  expect(screen.getByRole('button', { name: 'Move Back Squat' })).toHaveFocus()
   await waitFor(async () =>
     expect((await db.templates.get('upper'))?.exercises).toEqual([
       { exerciseId: 'squat', sets: 5, warmupSets: 0 },
       { exerciseId: 'press', sets: 3 },
     ]),
   )
+})
+
+test('should remove an exercise without asking and put it back with Undo', async () => {
+  const user = userEvent.setup()
+  await db.templates.update('upper', {
+    exercises: [
+      { exerciseId: 'press', sets: 3, supersetId: 'pair' },
+      { exerciseId: 'squat', sets: 4, supersetId: 'pair' },
+    ],
+  })
+  renderEditor()
+
+  await user.click(await screen.findByRole('button', { name: 'Remove Push Press' }))
+  expect(screen.queryByText('Push Press')).not.toBeInTheDocument()
+  expect(screen.getByText('Removed Push Press')).toBeInTheDocument()
+  await waitFor(async () => expect((await db.templates.get('upper'))?.exercises).toEqual([{ exerciseId: 'squat', sets: 4 }]))
+
+  await user.click(screen.getByRole('button', { name: 'Undo' }))
+  expect(screen.getByText('Push Press')).toBeInTheDocument()
+  await waitFor(async () =>
+    expect((await db.templates.get('upper'))?.exercises).toEqual([
+      { exerciseId: 'press', sets: 3, supersetId: 'pair' },
+      { exerciseId: 'squat', sets: 4, supersetId: 'pair' },
+    ]),
+  )
+})
+
+test('should say that changes save by themselves and confirm a new name', async () => {
+  const user = userEvent.setup()
+  renderEditor()
+
+  const nameField = await screen.findByRole('textbox', { name: 'Template name' })
+  expect(screen.getByText('Changes save as you go.')).toBeInTheDocument()
+  await user.clear(nameField)
+  await user.type(nameField, 'Upper A{Enter}')
+
+  expect(await screen.findByText('Name saved')).toBeInTheDocument()
+  expect((await db.templates.get('upper'))?.name).toBe('Upper A')
+})
+
+test('should duplicate from the options menu and say what the copy is called', async () => {
+  const user = userEvent.setup()
+  renderEditor()
+
+  await user.click(await screen.findByRole('button', { name: 'Template options' }))
+  await user.click(within(screen.getByRole('dialog', { name: 'Upper' })).getByRole('button', { name: 'Duplicate' }))
+
+  expect(await screen.findByText('Copied as Upper (copy)')).toBeInTheDocument()
+  await waitFor(() => expect(screen.getByRole('textbox', { name: 'Template name' })).toHaveValue('Upper (copy)'))
+  expect((await db.templates.toArray()).map((template) => template.name).sort()).toEqual(['Upper', 'Upper (copy)'])
+})
+
+test('should archive from the options menu, go back to the list and offer Undo', async () => {
+  const user = userEvent.setup()
+  renderEditor()
+
+  await user.click(await screen.findByRole('button', { name: 'Template options' }))
+  await user.click(within(screen.getByRole('dialog', { name: 'Upper' })).getByRole('button', { name: 'Archive template' }))
+
+  expect(await screen.findByText('Archived Upper')).toBeInTheDocument()
+  expect(await screen.findByRole('button', { name: 'New template' })).toBeInTheDocument()
+  expect((await db.templates.get('upper'))?.archived).toBe(true)
+
+  await user.click(screen.getByRole('button', { name: 'Undo' }))
+  expect(await screen.findByRole('link', { name: /Upper/ })).toHaveAttribute('href', '/templates/upper')
+  expect((await db.templates.get('upper'))?.archived).toBe(false)
+})
+
+test('should start a workout from the template', async () => {
+  const user = userEvent.setup()
+  renderEditor()
+
+  await user.click(await screen.findByRole('button', { name: 'Start workout' }))
+  await user.click(await screen.findByRole('button', { name: 'Skip warm-up' }))
+
+  expect(await screen.findByRole('button', { name: 'Finish' })).toBeInTheDocument()
+  expect((await db.sessions.toArray()).map((session) => session.templateId)).toEqual(['upper'])
+})
+
+test('should not offer to start while another workout is running', async () => {
+  await db.sessions.add({ id: 'running', name: 'Legs', startedAt: 1, comment: '' })
+  renderEditor()
+
+  await waitFor(() => expect(screen.getByRole('button', { name: 'Start workout' })).toBeDisabled())
+  expect(screen.getByText('Finish your current workout to start this one.')).toBeInTheDocument()
 })
 
 test('shows a not-found state for a missing template', async () => {

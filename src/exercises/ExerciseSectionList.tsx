@@ -2,6 +2,7 @@ import { Star } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { db } from '@/db/db'
 import type { Exercise } from '@/db/types'
+import { SwipeToDelete } from '@/gestures/SwipeToDelete'
 import { cn } from '@/lib/utils'
 import { EXERCISE_SORTS, type ExerciseSort } from './exercise-ordering'
 import { setExerciseSort, toggleFavorite } from './favorites-repo'
@@ -12,6 +13,8 @@ interface ExerciseSectionListProps {
   arranged: ArrangedExercises
   renderExercise: (exercise: Exercise) => ReactNode
   listClassName?: string
+  /** When set, your own exercises can be swiped left to archive them. The word is shown in the red area. */
+  swipeToArchive?: { label: string; onArchive: (exercise: Exercise) => void | Promise<void> }
 }
 
 function FavoriteButton({ exercise, isFavorite }: { exercise: Exercise; isFavorite: boolean }) {
@@ -47,18 +50,32 @@ export function ExerciseSortSelect({ sort, hasPopularSort }: { sort: ExerciseSor
   )
 }
 
-export function ExerciseSectionList({ arranged, renderExercise, listClassName }: ExerciseSectionListProps) {
+export function ExerciseSectionList({ arranged, renderExercise, listClassName, swipeToArchive }: ExerciseSectionListProps) {
   if (arranged.sections.length === 0) return <p className="py-8 text-center">{t('exercises.list.empty')}</p>
   return arranged.sections.map((section) => (
     <section key={section.key} aria-label={section.title || t('exercises.title')} className="flex flex-col">
       {section.title && <h2 className="pt-2 text-sm font-semibold text-muted-foreground">{section.title}</h2>}
       <ul className={cn('flex flex-col', listClassName)}>
-        {section.exercises.map((exercise) => (
-          <li key={exercise.id} className="flex items-center gap-1 border-b border-border">
-            <div className="min-w-0 flex-1">{renderExercise(exercise)}</div>
-            <FavoriteButton exercise={exercise} isFavorite={arranged.favoriteIds.has(exercise.id)} />
-          </li>
-        ))}
+        {section.exercises.map((exercise) => {
+          const row = (
+            <>
+              <div className="min-w-0 flex-1">{renderExercise(exercise)}</div>
+              <FavoriteButton exercise={exercise} isFavorite={arranged.favoriteIds.has(exercise.id)} />
+            </>
+          )
+          if (!swipeToArchive || !exercise.isCustom) {
+            return (
+              <li key={exercise.id} className="flex items-center gap-1 border-b border-border">
+                {row}
+              </li>
+            )
+          }
+          return (
+            <SwipeToDelete key={exercise.id} as="li" onDelete={() => swipeToArchive.onArchive(exercise)} label={swipeToArchive.label} className="border-b border-border">
+              <div className="flex items-center gap-1 bg-background">{row}</div>
+            </SwipeToDelete>
+          )
+        })}
       </ul>
     </section>
   ))

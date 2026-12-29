@@ -4,6 +4,9 @@ import type { Messages } from '../en'
 export const common: Widen<Messages['common']> = {
   back: 'Wstecz',
   cancel: 'Anuluj',
+  delete: 'Usuń',
+  undo: 'Cofnij',
+  refreshing: 'Odświeżanie',
   reload: 'Odśwież',
   pageError: {
     title: 'Ta strona się nie wczytała',

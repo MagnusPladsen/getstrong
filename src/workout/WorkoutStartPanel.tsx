@@ -5,27 +5,37 @@ import { popularTemplateIds } from '@/community/community-stats'
 import { PopularBadge } from '@/community/PopularBadge'
 import { useCommunityStats } from '@/community/use-community-stats'
 import { HowItWorksCard } from '@/home/HowItWorksCard'
+import { listRecentWorkouts } from '@/home/recent-workouts'
 import { pickStartTemplates } from '@/home/start-templates'
+import { useRepeatWorkout } from '@/home/use-repeat-workout'
 import { useStartWorkout } from '@/session/use-start-workout'
 import { listTemplates } from '@/templates/template-repo'
 import { templateDisplayName } from '@/templates/template-display-name'
 import { t } from '@/i18n/translate'
+import { RecentWorkouts } from './RecentWorkouts'
 import { WorkoutHeader } from './WorkoutTabs'
 
+const RECENT_WORKOUT_COUNT = 3
+
 async function loadStartPanel() {
-  const templates = await listTemplates(db)
-  const sessions = await db.sessions.toArray()
+  const [templates, sessions, recentWorkouts] = await Promise.all([
+    listTemplates(db),
+    db.sessions.toArray(),
+    listRecentWorkouts(db, RECENT_WORKOUT_COUNT),
+  ])
   return {
+    recentWorkouts,
     templates: pickStartTemplates(templates, sessions),
     templateCount: templates.length,
     hasWorkouts: sessions.some((session) => session.endedAt !== undefined),
   }
 }
 
-/** The Workout tab when nothing is running: start empty or from a template. */
+/** The Workout tab when nothing is running: start empty, repeat a recent workout, or start from a template. */
 export default function WorkoutStartPanel() {
   const panel = useLiveQuery(loadStartPanel, [])
   const { requestStart, openTemplate, dialog } = useStartWorkout()
+  const repeatWorkout = useRepeatWorkout()
   const community = useCommunityStats()
   if (panel === undefined) return null
   const popularIds = popularTemplateIds(community ?? null)
@@ -33,7 +43,6 @@ export default function WorkoutStartPanel() {
   return (
     <main className="mx-auto flex max-w-xl flex-col gap-6 p-4 lg:max-w-3xl">
       <WorkoutHeader />
-      {!panel.hasWorkouts && <HowItWorksCard />}
       <button
         type="button"
         onClick={() => requestStart()}
@@ -41,6 +50,8 @@ export default function WorkoutStartPanel() {
       >
         {t('workout.start.empty')}
       </button>
+      {!panel.hasWorkouts && <HowItWorksCard />}
+      <RecentWorkouts workouts={panel.recentWorkouts} onRepeat={repeatWorkout} />
       <section aria-label={t('workout.start.templatesTitle')} className="flex flex-col gap-2">
         <div className="flex items-center justify-between">
           <h2 className="text-lg font-semibold">{t('workout.start.templatesTitle')}</h2>

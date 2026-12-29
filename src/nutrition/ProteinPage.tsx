@@ -8,6 +8,7 @@ import { db } from '@/db/db'
 import { BackButton } from '@/components/BackButton'
 import { listJournalEntries } from '@/journal/journal-repo'
 import { parseNumberInput } from '@/lib/parse-number'
+import { showToast } from '@/lib/toast'
 import { displayToKg, kgToDisplay, type WeightUnit } from '@/lib/units'
 import { cn } from '@/lib/utils'
 import { t } from '@/i18n/translate'
@@ -49,6 +50,7 @@ function ProteinForm({ target, weighInKg, unit }: ProteinFormProps) {
   async function handleSave() {
     if (weightKg === undefined) return
     await setSetting(db, 'proteinTarget', { goal, bodyweightKg: weightKg } satisfies ProteinTarget)
+    showToast(t('nutrition.calculator.saved'))
     if (hasInAppHistory()) navigate(-1)
     else navigate('/journal', { replace: true })
   }

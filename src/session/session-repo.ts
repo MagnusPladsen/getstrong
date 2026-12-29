@@ -164,8 +164,9 @@ async function addTemplateExercises(
   await db.sets.bulkAdd(sets)
 }
 
-export function getActiveSession(db: GetStrongDb): Promise<Session | undefined> {
-  return db.sessions.filter((session) => session.endedAt === undefined).first()
+/** The open workout, if any. Reads the table in one go: a Dexie `.filter()` walks it row by row, which is many times slower. */
+export async function getActiveSession(db: GetStrongDb): Promise<Session | undefined> {
+  return (await db.sessions.toArray()).find((session) => session.endedAt === undefined)
 }
 
 const WARMUP_PLAN: SetPlan = { sets: 1, warmupSets: 1, durationSec: JOG_WARMUP_SECONDS }
@@ -272,6 +273,18 @@ export function moveExercise(db: GetStrongDb, sessionExerciseId: string, directi
     await swapWithNeighbour(siblings, (row) => row.id === sessionExerciseId, direction, (changed) =>
       db.sessionExercises.bulkPut(changed),
     )
+  })
+}
+
+/** Moves the exercise at `fromIndex` to `toIndex` in a workout, as after a drag. */
+export function reorderExercise(db: GetStrongDb, sessionId: string, fromIndex: number, toIndex: number): Promise<void> {
+  return db.transaction('rw', db.sessionExercises, async () => {
+    const ordered = await listSessionExercises(db, sessionId)
+    if (fromIndex === toIndex || !ordered[fromIndex] || !ordered[toIndex]) return
+    const [moved] = ordered.splice(fromIndex, 1)
+    ordered.splice(toIndex, 0, moved)
+    const changed = ordered.flatMap((row, order) => (row.order === order ? [] : [{ ...row, order }]))
+    await db.sessionExercises.bulkPut(changed)
   })
 }
 
@@ -549,9 +562,10 @@ function groupBySessionId<Row extends { sessionId: string }>(rows: Row[]): Map<s
 export function listFinishedSessions(db: GetStrongDb): Promise<FinishedSessionSummary[]> {
   return db.transaction('r', [db.sessions, db.sessionExercises, db.sets, db.exercises], async () => {
     const finished = (await db.sessions.toArray()).filter((session) => session.endedAt !== undefined)
-    const sessionIds = finished.map((session) => session.id)
-    const sessionExercisesById = groupBySessionId(await db.sessionExercises.where('sessionId').anyOf(sessionIds).toArray())
-    const setsById = groupBySessionId(await db.sets.where('sessionId').anyOf(sessionIds).toArray())
+    const finishedIds = new Set(finished.map((session) => session.id))
+    const isFinished = (row: { sessionId: string }) => finishedIds.has(row.sessionId)
+    const sessionExercisesById = groupBySessionId((await db.sessionExercises.toArray()).filter(isFinished))
+    const setsById = groupBySessionId((await db.sets.toArray()).filter(isFinished))
     const exercises = new Map((await db.exercises.toArray()).map((exercise) => [exercise.id, exercise]))
     return finished
       .sort((first, second) => second.startedAt - first.startedAt)

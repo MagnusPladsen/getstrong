@@ -1,10 +1,9 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { confirmAction } from '@/lib/confirm-action'
-import { describeDeletionImpact, loadSessionDeletionImpact } from '@/xp/deletion-impact'
-import { CalendarClock, Check, CopyPlus, Pencil, RotateCcw, Share2 } from 'lucide-react'
+import { CalendarClock, Check, CopyCheck, CopyPlus, Pencil, RotateCcw } from 'lucide-react'
 import { useState } from 'react'
-import { useNavigate, useParams } from 'react-router'
+import { Link, useNavigate, useParams } from 'react-router'
 import { db } from '@/db/db'
+import type { Template } from '@/db/types'
 import type { WeightUnit } from '@/lib/units'
 import { loadSessionRecords, type ExerciseRecords } from '@/progress/personal-records'
 import { PersonalRecordsSection } from '@/progress/PersonalRecordsSection'
@@ -12,7 +11,6 @@ import SessionCommentField from '@/session/SessionCommentField'
 import ExerciseCard from '@/session/ExerciseCard'
 import {
   calculateVolumeKg,
-  deleteSession,
   getActiveSession,
   getSessionDetail,
   startSession,
@@ -20,9 +18,11 @@ import {
 } from '@/session/session-repo'
 import { buildSupersetLabels } from '@/session/superset'
 import { getSetting } from '@/settings/settings-repo'
-import { createTemplateFromSession } from '@/templates/template-repo'
+import { SaveAsTemplateSheet } from '@/templates/SaveAsTemplateSheet'
+import { loadSessionTemplateDraft } from '@/templates/template-from-session'
 import { formatDurationMinutes, formatSessionDay, formatVolume } from './format-session'
 import { BackButton } from '@/components/BackButton'
+import { confirmDeleteWorkout } from './delete-workout'
 import { EditSessionForm } from './EditSessionForm'
 import { SessionExerciseView } from './SessionExerciseView'
 import { PastWorkoutExtras } from './PastWorkoutExtras'
@@ -30,7 +30,8 @@ import { MuscleSummarySection } from '@/finish/MuscleSummarySection'
 import { countMuscleSets } from '@/progress/weekly-muscle-sets'
 import { cn } from '@/lib/utils'
 import { buildWorkoutSummary } from './workout-summary'
-import { shareText, type ShareOutcome } from '@/lib/share-text'
+import { shareText } from '@/lib/share-text'
+import { showToast } from '@/lib/toast'
 import { NotFoundMessage } from '@/components/NotFoundMessage'
 import { t } from '@/i18n/translate'
 import { workoutDisplayName } from '@/templates/template-display-name'
@@ -39,7 +40,15 @@ import { WorkoutHighFives } from '@/social/WorkoutHighFives'
 type LoadedSession =
   | { status: 'missing' }
   | { status: 'active' }
-  | { status: 'finished'; detail: SessionDetail; unit: WeightUnit; showRpe: boolean; records: ExerciseRecords[] }
+  | {
+      status: 'finished'
+      detail: SessionDetail
+      unit: WeightUnit
+      showRpe: boolean
+      records: ExerciseRecords[]
+      /** The template that already plans exactly this workout, if you have one. */
+      savedAs?: Template
+    }
 
 async function loadSession(sessionId: string): Promise<LoadedSession> {
   const session = await db.sessions.get(sessionId)
@@ -52,14 +61,12 @@ async function loadSession(sessionId: string): Promise<LoadedSession> {
     unit: await getSetting<WeightUnit>(db, 'unit', 'kg'),
     showRpe: await getSetting<boolean>(db, 'showRpe', false),
     records: await loadSessionRecords(db, session, detail.exercises.map((entry) => entry.exercise)),
+    savedAs: (await loadSessionTemplateDraft(db, sessionId))?.savedAs,
   }
 }
 
-function shareMessageFor(outcome: ShareOutcome): string | undefined {
-  if (outcome === 'copied') return t('history.detail.copied')
-  if (outcome === 'failed') return t('history.detail.shareFailed')
-  return undefined
-}
+const ACTION_CLASS =
+  'flex min-h-12 min-w-0 items-center justify-center gap-2 rounded-xl border border-border bg-card px-2 text-left text-sm leading-tight font-semibold active:bg-secondary'
 
 function NotFound({ isActive }: { isActive: boolean }) {
   return (
@@ -79,29 +86,25 @@ export default function SessionDetailPage() {
   const loaded = useLiveQuery(() => loadSession(sessionId), [sessionId])
   const [isEditingDetails, setIsEditingDetails] = useState(false)
   const [isEditMode, setIsEditMode] = useState(false)
-  const [shareMessage, setShareMessage] = useState<string | undefined>()
+  const [isSavingTemplate, setIsSavingTemplate] = useState(false)
   if (loaded === undefined) return null
   if (loaded.status !== 'finished') return <NotFound isActive={loaded.status === 'active'} />
-  const { detail, unit, showRpe, records } = loaded
+  const { detail, unit, showRpe, records, savedAs } = loaded
   const { session } = detail
   const volumeKg = calculateVolumeKg(detail.exercises)
   const supersetLabels = buildSupersetLabels(detail.exercises.map((entry) => entry.sessionExercise))
+  const hasSets = detail.exercises.some((entry) => entry.sets.length > 0)
 
   async function handleDelete() {
-    const impact = describeDeletionImpact(await loadSessionDeletionImpact(db, session.id))
-    const isConfirmed = await confirmAction({
-      title: t('history.detail.deleteTitle'),
-      message: [impact, t('history.detail.cannotUndo')].filter(Boolean).join('\n\n'),
-      confirmLabel: t('history.detail.delete'),
-    })
-    if (!isConfirmed) return
-    await deleteSession(db, session.id)
-    navigate('/history')
+    if (await confirmDeleteWorkout(session.id)) navigate('/history')
   }
 
   async function handleRepeat() {
     if (await getActiveSession(db)) {
-      window.alert(t('history.detail.finishFirst'))
+      showToast({
+        message: t('history.detail.finishFirst'),
+        action: { label: t('history.detail.openWorkout'), onSelect: () => void navigate('/workout') },
+      })
       return
     }
     await startSession(db, { repeatSessionId: session.id })
@@ -110,62 +113,73 @@ export default function SessionDetailPage() {
 
   async function handleShare() {
     const outcome = await shareText(workoutDisplayName(session), buildWorkoutSummary(detail, unit))
-    setShareMessage(shareMessageFor(outcome))
-  }
-
-  async function handleSaveAsTemplate() {
-    const template = await createTemplateFromSession(db, session.id)
-    navigate(`/templates/${template.id}`)
+    if (outcome === 'copied') showToast(t('history.detail.copied'))
+    if (outcome === 'failed') showToast(t('history.detail.shareFailed'))
   }
 
   return (
     <main className="mx-auto flex max-w-xl flex-col gap-6 p-4 lg:max-w-2xl">
       <BackButton fallback="/history" label={t('history.detail.back')} />
-      {isEditingDetails ? (
-        <EditSessionForm session={session} onDone={() => setIsEditingDetails(false)} />
-      ) : (
-        <header className="flex flex-col gap-1">
-          <div className="flex items-start gap-2">
-            <h1 className="min-w-0 flex-1 pt-1 text-2xl font-bold">{workoutDisplayName(session)}</h1>
-            <button
-              type="button"
-              aria-label={t('history.detail.share')}
-              onClick={() => void handleShare()}
-              className="flex size-11 shrink-0 items-center justify-center rounded-full border border-border"
-            >
-              <Share2 aria-hidden="true" className="size-4" />
-            </button>
-            <PastWorkoutExtras sessionId={session.id} unit={unit} />
-            {isEditMode && (
-              <button
-                type="button"
-                aria-label={t('history.detail.editDetails')}
-                onClick={() => setIsEditingDetails(true)}
-                className="flex size-11 shrink-0 items-center justify-center rounded-full border border-border"
-              >
-                <CalendarClock aria-hidden="true" className="size-4" />
-              </button>
-            )}
+      <div className="flex flex-col gap-4">
+        {isEditingDetails ? (
+          <EditSessionForm session={session} onDone={() => setIsEditingDetails(false)} />
+        ) : (
+          <header className="flex items-start gap-2">
+            <div className="flex min-w-0 flex-1 flex-col gap-1">
+              <h1 className="pt-1 text-2xl font-bold [overflow-wrap:anywhere]">{workoutDisplayName(session)}</h1>
+              <p className="text-sm text-muted-foreground">
+                {formatSessionDay(session.startedAt)} · {formatDurationMinutes((session.endedAt ?? session.startedAt) - session.startedAt)} ·{' '}
+                {formatVolume(volumeKg, unit)}
+              </p>
+            </div>
             <button
               type="button"
               aria-label={isEditMode ? t('history.detail.doneEditing') : t('history.detail.edit')}
               onClick={() => setIsEditMode((current) => !current)}
               className={cn(
-                'flex size-11 shrink-0 items-center justify-center rounded-full border',
-                isEditMode ? 'border-primary bg-primary text-primary-foreground' : 'border-border',
+                'flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border px-4 text-sm font-semibold',
+                isEditMode ? 'border-primary bg-primary text-primary-foreground' : 'border-border active:bg-secondary',
               )}
             >
               {isEditMode ? <Check aria-hidden="true" className="size-4" /> : <Pencil aria-hidden="true" className="size-4" />}
+              {isEditMode ? t('history.detail.doneShort') : t('history.detail.editShort')}
             </button>
+            <PastWorkoutExtras
+              sessionId={session.id}
+              unit={unit}
+              onShare={() => void handleShare()}
+              onEditDetails={() => setIsEditingDetails(true)}
+              onDelete={() => void handleDelete()}
+            />
+          </header>
+        )}
+        {isEditMode && !isEditingDetails && (
+          <button type="button" onClick={() => setIsEditingDetails(true)} className={ACTION_CLASS}>
+            <CalendarClock aria-hidden="true" className="size-5 shrink-0" />
+            {t('history.detail.editDetails')}
+          </button>
+        )}
+        {!isEditMode && !isEditingDetails && (
+          <div className="grid grid-cols-2 gap-2">
+            <button type="button" onClick={() => void handleRepeat()} className={ACTION_CLASS}>
+              <RotateCcw aria-hidden="true" className="size-5 shrink-0" />
+              {t('history.detail.repeat')}
+            </button>
+            {savedAs ? (
+              <Link to={`/templates/${savedAs.id}`} className={ACTION_CLASS}>
+                <CopyCheck aria-hidden="true" className="size-5 shrink-0 text-primary" />
+                {t('history.detail.viewTemplate')}
+              </Link>
+            ) : (
+              <button type="button" disabled={!hasSets} onClick={() => setIsSavingTemplate(true)} className={cn(ACTION_CLASS, 'disabled:opacity-40')}>
+                <CopyPlus aria-hidden="true" className="size-5 shrink-0" />
+                {t('history.detail.saveAsTemplate')}
+              </button>
+            )}
           </div>
-          <p className="text-sm text-muted-foreground">
-            {formatSessionDay(session.startedAt)} · {formatDurationMinutes((session.endedAt ?? session.startedAt) - session.startedAt)} ·{' '}
-            {formatVolume(volumeKg, unit)}
-          </p>
-        </header>
-      )}
+        )}
+      </div>
       <WorkoutHighFives startedAt={session.startedAt} />
-      {shareMessage && <p role="status" className="text-sm text-muted-foreground">{shareMessage}</p>}
       <PersonalRecordsSection entries={records} unit={unit} />
       {isEditMode ? (
         <>
@@ -201,27 +215,12 @@ export default function SessionDetailPage() {
         </>
       )}
       <MuscleSummarySection counts={countMuscleSets(detail.exercises.flatMap((entry) => entry.sets), new Map(detail.exercises.map((entry) => [entry.exercise.id, entry.exercise])))} />
-      <div className="flex flex-col gap-2">
-        <button
-          type="button"
-          onClick={() => void handleRepeat()}
-          className="flex min-h-12 items-center justify-center gap-2 rounded-xl border border-border bg-card px-3 text-sm font-medium"
-        >
-          <RotateCcw aria-hidden="true" className="size-5" />
-          {t('history.detail.repeat')}
-        </button>
-        <button
-          type="button"
-          onClick={() => void handleSaveAsTemplate()}
-          className="flex min-h-12 items-center justify-center gap-2 rounded-xl border border-border bg-card px-3 text-sm font-medium"
-        >
-          <CopyPlus aria-hidden="true" className="size-5" />
-          {t('history.detail.saveAsTemplate')}
-        </button>
-      </div>
       <button type="button" onClick={() => void handleDelete()} className="min-h-11 self-center text-sm text-destructive underline">
         {t('history.detail.delete')}
       </button>
+      {isSavingTemplate && (
+        <SaveAsTemplateSheet sessionId={session.id} onClose={() => setIsSavingTemplate(false)} />
+      )}
     </main>
   )
 }

@@ -1,7 +1,8 @@
 import { ExerciseSummary } from '@/exercises/ExerciseSummary'
-import { X } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { Info, X } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
 import type { Exercise, MuscleGroup } from '@/db/types'
+import { ExerciseInfoSheet } from '@/exercises/ExerciseInfoSheet'
 import { ExerciseSectionList, ExerciseSortSelect } from '@/exercises/ExerciseSectionList'
 import GroupChips from '@/exercises/GroupChips'
 import { t } from '@/i18n/translate'
@@ -15,15 +16,38 @@ interface ExercisePickerProps {
   initialGroup?: MuscleGroup
 }
 
+function AboutButton({ exercise, onOpen }: { exercise: Exercise; onOpen: () => void }) {
+  return (
+    <button
+      type="button"
+      aria-label={t('exercises.info.about', { name: exercise.name })}
+      aria-haspopup="dialog"
+      onClick={onOpen}
+      className="flex size-11 shrink-0 items-center justify-center rounded-full text-muted-foreground active:bg-secondary"
+    >
+      <span className="flex size-9 items-center justify-center rounded-full border border-border bg-card">
+        <Info aria-hidden="true" className="size-5" />
+      </span>
+    </button>
+  )
+}
+
+/** Full-screen list for adding or swapping an exercise. A row picks it; the info button shows what it is first. */
 export default function ExercisePicker({ onPick, onClose, title = t('session.picker.addTitle'), initialGroup }: ExercisePickerProps) {
   const [query, setQuery] = useState('')
   const [hasMouse] = useState(() => window.matchMedia?.('(pointer: fine)').matches ?? false)
   const groupFilter = useGroupFilter(initialGroup)
   const arranged = useArrangedExercises(query, { group: groupFilter.group, muscle: groupFilter.muscle })
 
+  const [infoExercise, setInfoExercise] = useState<Exercise | undefined>()
+  const isInfoOpenRef = useRef(false)
+  useEffect(() => {
+    isInfoOpenRef.current = infoExercise !== undefined
+  }, [infoExercise])
+
   useEffect(() => {
     function handleKeyDown(event: KeyboardEvent) {
-      if (event.key === 'Escape') onClose()
+      if (event.key === 'Escape' && !isInfoOpenRef.current) onClose()
     }
     window.addEventListener('keydown', handleKeyDown)
     return () => window.removeEventListener('keydown', handleKeyDown)
@@ -63,17 +87,21 @@ export default function ExercisePicker({ onPick, onClose, title = t('session.pic
           <ExerciseSectionList
             arranged={arranged}
             renderExercise={(exercise) => (
-              <button
-                type="button"
-                onClick={() => onPick(exercise)}
-                className="flex min-h-16 w-full items-center gap-3 py-2 text-left"
-              >
-                <ExerciseSummary exercise={exercise} />
-              </button>
+              <div className="flex items-center gap-1">
+                <button
+                  type="button"
+                  onClick={() => onPick(exercise)}
+                  className="flex min-h-16 min-w-0 flex-1 items-center gap-3 py-2 text-left"
+                >
+                  <ExerciseSummary exercise={exercise} />
+                </button>
+                <AboutButton exercise={exercise} onOpen={() => setInfoExercise(exercise)} />
+              </div>
             )}
           />
         )}
       </div>
+      {infoExercise && <ExerciseInfoSheet exercise={infoExercise} initialTab="howTo" onClose={() => setInfoExercise(undefined)} />}
     </div>
   )
 }

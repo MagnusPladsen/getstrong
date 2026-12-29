@@ -8,6 +8,7 @@ export const journal = {
     empty: 'Log how you feel, sleep and eat, and see how it lines up with your training.',
     history: 'History',
     nothingThisWeek: 'Nothing logged this week.',
+    entryDeleted: 'Journal entry deleted',
   },
   summary: {
     mood: 'Mood {value}/5',
@@ -33,6 +34,7 @@ export const journal = {
     notes: 'Notes',
     notesPlaceholder: 'How did today feel?',
     save: 'Save',
+    saved: 'Journal entry saved',
     delete: 'Delete entry',
     deleteTitle: 'Delete this journal entry?',
     deleteMessage: 'This can’t be undone.',

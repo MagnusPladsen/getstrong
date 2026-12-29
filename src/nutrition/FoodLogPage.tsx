@@ -8,6 +8,7 @@ import { NotFoundMessage } from '@/components/NotFoundMessage'
 import { formatJournalDay } from '@/journal/format-journal'
 import { addFoodLog, isDateKey } from '@/journal/journal-repo'
 import { parseNumberInput } from '@/lib/parse-number'
+import { showToast } from '@/lib/toast'
 import { cn } from '@/lib/utils'
 import { t } from '@/i18n/translate'
 import { FOOD_KIND_INFO, foodKindLabel } from './food-kinds'
@@ -41,6 +42,7 @@ function FoodLogForm({ date }: { date: string }) {
       proteinG: info.hasProtein ? parseNumberInput(protein) : undefined,
       amountG: info.defaultAmountG !== undefined ? parseNumberInput(amount) : undefined,
     })
+    showToast(t('nutrition.foodLog.added', { name: name.trim() || foodKindLabel(kind) }))
     if (hasInAppHistory()) void navigate(-1)
     else void navigate('/journal')
   }

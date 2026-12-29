@@ -1,9 +1,10 @@
 import userEvent from '@testing-library/user-event'
-import { render, screen } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { db } from '@/db/db'
 import type { Exercise } from '@/db/types'
 import { addExerciseToSession, finishSession, getSessionDetail, startSession, toggleSetDone, updateSet } from '@/session/session-repo'
+import { touchDrag } from '@/test/touch-gestures'
 import ProgressPage from './ProgressPage'
 
 const bench: Exercise = {
@@ -85,4 +86,17 @@ test('should offer to open the running workout instead of starting one', async (
   await startSession(db, {})
   renderProgress()
   expect(await screen.findByRole('link', { name: 'Open your workout' })).toHaveAttribute('href', '/workout')
+})
+
+test('should move between tabs with a sideways swipe', async () => {
+  renderProgress()
+  const panel = await screen.findByRole('tabpanel')
+
+  touchDrag(panel, { x: 300, y: 300 }, { x: 120, y: 304 })
+  await waitFor(() => expect(screen.getByRole('tab', { name: 'Exercises' })).toHaveAttribute('aria-selected', 'true'))
+  touchDrag(panel, { x: 120, y: 300 }, { x: 300, y: 304 })
+  await waitFor(() => expect(screen.getByRole('tab', { name: 'Overview' })).toHaveAttribute('aria-selected', 'true'))
+  touchDrag(panel, { x: 120, y: 300 }, { x: 300, y: 304 })
+  await new Promise((resolve) => setTimeout(resolve, 200))
+  expect(screen.getByRole('tab', { name: 'Overview' })).toHaveAttribute('aria-selected', 'true')
 })

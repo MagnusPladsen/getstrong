@@ -1,6 +1,9 @@
 import { createDb, newId, type GetStrongDb } from '@/db/db'
 import {
   addFoodLog,
+  deleteJournalEntry,
+  restoreFoodLog,
+  restoreJournalEntry,
   getJournalEntry,
   removeFoodLog,
   isDateKey,
@@ -91,5 +94,45 @@ describe('food logs', () => {
     const [food] = (await getJournalEntry(db, '2026-12-09'))?.foods ?? []
     await removeFoodLog(db, '2026-12-09', food.id)
     expect(await getJournalEntry(db, '2026-12-09')).toMatchObject({ notes: 'Leg day' })
+  })
+})
+
+describe('undoing a delete', () => {
+  it('should put a removed food log back between the others by time', async () => {
+    await addFoodLog(db, '2026-12-09', { kind: 'food', name: 'Eggs', proteinG: 18 }, 100)
+    await addFoodLog(db, '2026-12-09', { kind: 'food', name: 'Chicken', proteinG: 40 }, 200)
+    await addFoodLog(db, '2026-12-09', { kind: 'protein_shake', proteinG: 25 }, 300)
+    const chicken = (await getJournalEntry(db, '2026-12-09'))?.foods?.[1]
+    if (!chicken) throw new Error('food log missing')
+
+    await removeFoodLog(db, '2026-12-09', chicken.id)
+    await restoreFoodLog(db, '2026-12-09', chicken)
+    expect((await getJournalEntry(db, '2026-12-09'))?.foods?.map((food) => food.name)).toEqual(['Eggs', 'Chicken', undefined])
+  })
+
+  it('should bring the day back when its only food log is restored', async () => {
+    await addFoodLog(db, '2026-12-09', { kind: 'creatine', amountG: 5 })
+    const [food] = (await getJournalEntry(db, '2026-12-09'))?.foods ?? []
+    await removeFoodLog(db, '2026-12-09', food.id)
+    await restoreFoodLog(db, '2026-12-09', food)
+    expect((await getJournalEntry(db, '2026-12-09'))?.foods).toEqual([food])
+  })
+
+  it('should not add a food log twice when Undo runs twice', async () => {
+    await addFoodLog(db, '2026-12-09', { kind: 'creatine', amountG: 5 })
+    const [food] = (await getJournalEntry(db, '2026-12-09'))?.foods ?? []
+    await restoreFoodLog(db, '2026-12-09', food)
+    expect((await getJournalEntry(db, '2026-12-09'))?.foods).toHaveLength(1)
+  })
+
+  it('should put a deleted day back exactly as it was', async () => {
+    await saveJournalEntry(db, { date: '2026-12-09', notes: 'Leg day', mood: 4 }, 500)
+    await addFoodLog(db, '2026-12-09', { kind: 'pre_workout' }, 600)
+    const entry = await getJournalEntry(db, '2026-12-09')
+    if (!entry) throw new Error('entry missing')
+
+    await deleteJournalEntry(db, '2026-12-09')
+    await restoreJournalEntry(db, entry)
+    expect(await getJournalEntry(db, '2026-12-09')).toEqual(entry)
   })
 })

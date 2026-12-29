@@ -6,6 +6,8 @@ export const app = {
     exercises: 'Exercises',
     progress: 'Progress',
     profile: 'Profile',
+    resume: 'Resume',
+    resumeWorkout: 'Resume workout',
   },
   notFound: {
     title: 'Page not found',

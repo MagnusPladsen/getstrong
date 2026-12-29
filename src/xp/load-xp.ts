@@ -46,7 +46,19 @@ export async function loadXpProfile(db: GetStrongDb, now: number = Date.now()): 
   return computeXpProfile(await loadXpInput(db, now))
 }
 
-/** Live XP profile; undefined while loading. */
+/** The profile from the last finished load, shown while a screen that just opened runs its own. */
+let lastLoadedProfile: XpProfile | undefined
+
+async function loadAndRememberProfile(): Promise<XpProfile> {
+  lastLoadedProfile = await loadXpProfile(defaultDb)
+  return lastLoadedProfile
+}
+
+/**
+ * Live XP profile; undefined only until the first load of this app launch has finished.
+ * Working it out reads every workout, so a screen that opens later starts from the last result
+ * instead of a blank page, and swaps in the fresh one a moment after.
+ */
 export function useXpProfile(): XpProfile | undefined {
-  return useLiveQuery(() => loadXpProfile(defaultDb), [])
+  return useLiveQuery(loadAndRememberProfile, []) ?? lastLoadedProfile
 }

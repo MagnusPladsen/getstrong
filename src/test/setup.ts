@@ -13,3 +13,23 @@ if (!('text' in Blob.prototype)) {
     },
   })
 }
+
+if (typeof globalThis.PointerEvent === 'undefined' && typeof MouseEvent !== 'undefined') {
+  /** jsdom has no PointerEvent, so swipe and drag handlers would see events without a pointer id or type. */
+  class PointerEventPolyfill extends MouseEvent {
+    readonly pointerId: number
+    readonly pointerType: string
+    readonly isPrimary: boolean
+
+    constructor(type: string, init: PointerEventInit = {}) {
+      super(type, init)
+      this.pointerId = init.pointerId ?? 0
+      this.pointerType = init.pointerType ?? ''
+      this.isPrimary = init.isPrimary ?? false
+    }
+  }
+  globalThis.PointerEvent = PointerEventPolyfill as unknown as typeof PointerEvent
+}
+
+/** jsdom has no layout, so its window.scrollTo only logs "Not implemented". The app scrolls on every page change. */
+if (typeof window !== 'undefined') window.scrollTo = () => undefined

@@ -10,5 +10,7 @@ export const theme = {
     gold: 'Gold',
     teal: 'Teal',
     sageLight: 'Sage light',
+    cutePink: 'Cute pink',
+    barbie: 'Barbie pink',
   },
 } as const

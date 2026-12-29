@@ -2,8 +2,21 @@ import { DEFAULT_THEME, THEMES, isThemeName } from './themes'
 import { readStoredTheme } from './use-theme'
 import { applyTheme } from './apply-theme'
 
-test('has the ten themes with Volt as default', () => {
-  expect(Object.keys(THEMES)).toHaveLength(10)
+test('has the twelve themes with Volt as default', () => {
+  expect(Object.keys(THEMES)).toEqual([
+    'volt',
+    'forest',
+    'emerald-slate',
+    'ember',
+    'electric',
+    'crimson',
+    'violet',
+    'gold',
+    'teal',
+    'sage-light',
+    'cute-pink',
+    'barbie',
+  ])
   expect(DEFAULT_THEME).toBe('volt')
   expect(THEMES.volt.colors).toEqual({
     bg: '#0A0A0A',
@@ -18,6 +31,15 @@ test('has the ten themes with Volt as default', () => {
     onRest: '#062A30',
   })
   expect(THEMES['sage-light'].isLight).toBe(true)
+})
+
+test('should have a light Cute pink theme and a dark Barbie pink theme', () => {
+  expect(THEMES['cute-pink'].isLight).toBe(true)
+  expect(THEMES['cute-pink'].label).toBe('Cute pink')
+  expect(THEMES.barbie.isLight).toBe(false)
+  expect(THEMES.barbie.label).toBe('Barbie pink')
+  expect(isThemeName('cute-pink')).toBe(true)
+  expect(isThemeName('barbie')).toBe(true)
 })
 
 test('applyTheme writes CSS variables', () => {

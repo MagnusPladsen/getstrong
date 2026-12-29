@@ -44,6 +44,11 @@ export function deleteJournalEntry(db: GetStrongDb, date: string): Promise<void>
   return db.journal.delete(date)
 }
 
+/** Puts back a day that was just deleted, exactly as it was. */
+export async function restoreJournalEntry(db: GetStrongDb, entry: JournalEntry): Promise<void> {
+  await db.journal.put(entry)
+}
+
 export async function listJournalEntries(db: GetStrongDb): Promise<JournalEntry[]> {
   return (await db.journal.orderBy('date').reverse().toArray())
 }
@@ -66,5 +71,15 @@ export async function removeFoodLog(db: GetStrongDb, date: string, foodId: strin
     if (next.foods?.length === 0) delete next.foods
     if (isEmptyDraft(next)) await db.journal.delete(date)
     else await db.journal.put({ ...next, updatedAt: now })
+  })
+}
+
+/** Puts back a food log that was just removed, in the place it had by time. */
+export async function restoreFoodLog(db: GetStrongDb, date: string, food: FoodLog, now: number = Date.now()): Promise<void> {
+  await db.transaction('rw', db.journal, async () => {
+    const entry = (await db.journal.get(date)) ?? { date, notes: '', updatedAt: now }
+    const others = (entry.foods ?? []).filter((item) => item.id !== food.id)
+    const foods = [...others, food].sort((first, second) => first.loggedAt - second.loggedAt)
+    await db.journal.put({ ...entry, foods, updatedAt: now })
   })
 }

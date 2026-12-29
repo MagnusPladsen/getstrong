@@ -101,13 +101,13 @@ function ThemePicker() {
             aria-pressed={theme === name}
             onClick={() => setTheme(name)}
             className={cn(
-              'flex min-h-11 items-center gap-3 rounded-xl border px-3',
-              theme === name ? 'border-primary' : 'border-border',
+              'flex min-h-11 min-w-0 items-center gap-2.5 rounded-xl border px-3 py-1.5 text-left leading-tight',
+              theme === name ? 'border-primary bg-primary/10' : 'border-border',
             )}
           >
             <span
               aria-hidden="true"
-              className="size-6 rounded-full border border-border"
+              className="size-6 shrink-0 rounded-full border border-border"
               style={{ background: `linear-gradient(135deg, ${colors.bg} 50%, ${colors.accent} 50%)` }}
             />
             {label}

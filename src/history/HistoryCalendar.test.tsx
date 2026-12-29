@@ -2,6 +2,7 @@ import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
 import type { FinishedSessionSummary } from '@/session/session-repo'
+import { touchDrag } from '@/test/touch-gestures'
 import { HistoryCalendar } from './HistoryCalendar'
 
 function summary(id: string, name: string, startedAt: number): FinishedSessionSummary {
@@ -33,4 +34,14 @@ test('should page back to the first trained month and no further', async () => {
   expect(within(calendar).getByRole('heading', { name: 'November 2026' })).toBeInTheDocument()
   expect(within(calendar).getByRole('link', { name: /Leg Day/ })).toBeInTheDocument()
   expect(within(calendar).getByRole('button', { name: 'Previous month' })).toBeDisabled()
+})
+
+test('should page months with a sideways swipe on the days', async () => {
+  const calendar = renderCalendar([summary('legs', 'Leg Day', new Date(2026, 10, 20, 18).getTime())])
+  const days = within(calendar).getByText('8').parentElement as HTMLElement
+
+  touchDrag(days, { x: 120, y: 200 }, { x: 300, y: 204 })
+  expect(await within(calendar).findByRole('heading', { name: 'November 2026' })).toBeInTheDocument()
+  touchDrag(days, { x: 300, y: 200 }, { x: 120, y: 204 })
+  expect(await within(calendar).findByRole('heading', { name: 'December 2026' })).toBeInTheDocument()
 })

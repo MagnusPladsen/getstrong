@@ -61,7 +61,8 @@ async function loadStats(range: StatsRange) {
   const from = rangeStart(range, now, earliest)
   const inRange = sessions.filter((summary) => summary.session.startedAt >= from)
   const sessionIds = new Set(inRange.map((summary) => summary.session.id))
-  const sets = await db.sets.filter((set) => sessionIds.has(set.sessionId)).toArray()
+  // One read of the whole table, filtered in memory: a Dexie filter() walks it row by row, far slower on a long history.
+  const sets = (await db.sets.toArray()).filter((set) => sessionIds.has(set.sessionId))
   const exercises = await db.exercises.bulkGet([...new Set(sets.map((set) => set.exerciseId))])
   return {
     now,

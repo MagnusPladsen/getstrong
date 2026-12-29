@@ -1,4 +1,4 @@
-import { createStaleChunkHandler } from './stale-chunk-reload'
+import { createStaleChunkHandler, loadInBackground } from './stale-chunk-reload'
 
 function fakeStorage(): Pick<Storage, 'getItem' | 'setItem'> {
   const values = new Map<string, string>()
@@ -30,5 +30,19 @@ describe('createStaleChunkHandler', () => {
     createStaleChunkHandler(storage, reload, () => 1_000)(preloadErrorEvent())
     createStaleChunkHandler(storage, reload, () => 70_000)(preloadErrorEvent())
     expect(reload).toHaveBeenCalledTimes(2)
+  })
+
+  it('should swallow the failure without reloading while paused for a background load', () => {
+    const reload = vi.fn()
+    const event = preloadErrorEvent()
+    createStaleChunkHandler(fakeStorage(), reload, () => 1_000, () => true)(event)
+    expect(reload).not.toHaveBeenCalled()
+    expect(event.defaultPrevented).toBe(true)
+  })
+})
+
+describe('loadInBackground', () => {
+  it('should resolve quietly when the load fails', async () => {
+    await expect(loadInBackground(() => Promise.reject(new Error('chunk is gone')))).resolves.toBeUndefined()
   })
 })

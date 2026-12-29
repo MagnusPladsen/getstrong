@@ -1,5 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useId, useState, type ReactNode } from 'react'
+import { BottomSheet } from '@/components/BottomSheet'
 import { db } from '@/db/db'
 import type { Exercise } from '@/db/types'
 import {
@@ -18,22 +19,29 @@ const MATCH_LABELS: Record<'sure' | 'likely' | 'none', TranslationKey> = {
 }
 const NEEDS_CHECK_FIRST = { none: 0, likely: 1, sure: 2 } as const
 
-function DialogFrame({ title, children, footer }: { title: string; children: ReactNode; footer: ReactNode }) {
+interface DialogFrameProps {
+  title: string
+  children: ReactNode
+  footer: ReactNode
+  /** Called when the sheet is pulled down or tapped outside. Leave it out when closing must be a clear choice. */
+  onDismiss?: () => void
+}
+
+/** A bottom sheet with a scrolling middle and buttons that stay in view. */
+function DialogFrame({ title, children, footer, onDismiss }: DialogFrameProps) {
   return (
-    <div className="fixed inset-0 z-[60] flex items-end justify-center bg-black/60 p-4 lg:items-center">
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="import-dialog-title"
-        className="flex max-h-[85dvh] w-full max-w-lg flex-col rounded-2xl border border-border bg-background pb-[env(safe-area-inset-bottom)]"
-      >
-        <h2 id="import-dialog-title" className="px-4 pt-4 text-xl font-bold">
-          {title}
-        </h2>
-        <div className="flex flex-col gap-4 overflow-y-auto p-4">{children}</div>
-        <div className="flex gap-2 border-t border-border p-4">{footer}</div>
-      </div>
-    </div>
+    <BottomSheet
+      labelledBy="import-dialog-title"
+      onClose={onDismiss ?? (() => undefined)}
+      isDismissable={onDismiss !== undefined}
+      className="max-h-[88dvh] max-w-lg gap-0 overflow-hidden px-0 pb-[env(safe-area-inset-bottom)] lg:pb-0"
+    >
+      <h2 id="import-dialog-title" className="px-4 text-xl font-bold">
+        {title}
+      </h2>
+      <div className="flex min-h-0 flex-col gap-4 overflow-y-auto overscroll-contain p-4">{children}</div>
+      <div className="flex shrink-0 gap-2 border-t border-border p-4">{footer}</div>
+    </BottomSheet>
   )
 }
 
@@ -191,6 +199,7 @@ export function ImportOutcome({ lines, error, onClose }: { lines?: string[]; err
   return (
     <DialogFrame
       title={error ? t('settings.importReview.failedTitle') : t('settings.importReview.doneTitle')}
+      onDismiss={onClose}
       footer={
         <button type="button" onClick={onClose} className="min-h-11 flex-1 rounded-full bg-primary font-semibold text-primary-foreground">
           {t('settings.importReview.close')}

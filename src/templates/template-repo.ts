@@ -3,6 +3,7 @@ import type { Template } from '@/db/types'
 import { t, intlLocale, messagesIn } from '@/i18n/translate'
 import { LOCALES } from '@/i18n/locales'
 import { loadSessionPlan } from '@/session/session-plan'
+import { dropLoneSupersets } from '@/session/superset'
 import { templateDisplayName, workoutDisplayName } from './template-display-name'
 
 export const MIN_TEMPLATE_SETS = 1
@@ -79,6 +80,19 @@ export async function archiveTemplate(db: GetStrongDb, id: string): Promise<void
   await db.templates.update(id, { archived: true, updatedAt: Date.now() })
 }
 
+/** Brings an archived template back into the list, e.g. for Undo. */
+export async function unarchiveTemplate(db: GetStrongDb, id: string): Promise<void> {
+  await db.templates.update(id, { archived: false, updatedAt: Date.now() })
+}
+
+/** Archived templates you can restore, newest first. New templates that were left empty and unnamed are skipped. */
+export async function listArchivedTemplates(db: GetStrongDb): Promise<Template[]> {
+  const templates = await db.templates.toArray()
+  return templates
+    .filter((template) => template.archived && !isUntouched(template))
+    .sort((first, second) => second.updatedAt - first.updatedAt)
+}
+
 /** The name a new, still untouched template gets, in the active language. */
 export function newTemplateName(): string {
   return t('templates.newName')
@@ -87,23 +101,84 @@ export function newTemplateName(): string {
 /** Placeholder names in every language, so a template made on another device still counts as untouched. */
 const PLACEHOLDER_NAMES = new Set(LOCALES.map((locale) => messagesIn(locale).templates.newName))
 
+/** True for a template of your own that still has its placeholder name and no exercises. */
+function isUntouched(template: Template): boolean {
+  return !template.isDefault && PLACEHOLDER_NAMES.has(template.name) && template.exercises.length === 0
+}
+
 /** Archives a template that was created but never named or given exercises. */
 export async function discardUntouchedTemplate(db: GetStrongDb, id: string): Promise<void> {
   const template = await db.templates.get(id)
-  if (!template || template.archived || template.isDefault) return
-  if (!PLACEHOLDER_NAMES.has(template.name) || template.exercises.length > 0) return
+  if (!template || template.archived || !isUntouched(template)) return
   await archiveTemplate(db, id)
 }
 
-export function createTemplateFromSession(db: GetStrongDb, sessionId: string): Promise<Template> {
+/** Keeps every set count inside what a template allows. */
+function withTemplateSetLimits(entries: Template['exercises']): Template['exercises'] {
+  return entries.map((entry) => ({ ...entry, sets: Math.min(Math.max(entry.sets, MIN_TEMPLATE_SETS), MAX_TEMPLATE_SETS) }))
+}
+
+/** Saves a workout as a new template, named after the workout unless `name` is given. */
+export function createTemplateFromSession(db: GetStrongDb, sessionId: string, name?: string): Promise<Template> {
   return db.transaction('rw', [db.sessions, db.sessionExercises, db.sets, db.templates], async () => {
     const { session, entries } = await loadSessionPlan(db, sessionId)
-    const exercises = entries.map((entry) => ({
-      ...entry,
-      sets: Math.min(Math.max(entry.sets, MIN_TEMPLATE_SETS), MAX_TEMPLATE_SETS),
-    }))
-    const template = await createTemplate(db, workoutDisplayName(session))
+    const exercises = withTemplateSetLimits(entries)
+    const template = await createTemplate(db, name ?? workoutDisplayName(session))
     await db.templates.update(template.id, { exercises })
     return { ...template, exercises }
+  })
+}
+
+/** True for the warm-up the app puts first in a workout when you pick one at the start: it is not part of the template. */
+function isAddedWarmup(first: Template['exercises'][number] | undefined, template: Pick<Template, 'exercises'>): boolean {
+  if (!first || first.sets !== (first.warmupSets ?? 0)) return false
+  return template.exercises[0]?.exerciseId !== first.exerciseId
+}
+
+/**
+ * A workout's entries as `template` would store them: without the warm-up added at the start,
+ * with set counts inside the limits, and with the planned duration each exercise already had.
+ */
+export function sessionEntriesForTemplate(entries: Template['exercises'], template: Pick<Template, 'exercises'>): Template['exercises'] {
+  const kept = isAddedWarmup(entries[0], template) ? entries.slice(1) : entries
+  const durations = new Map(template.exercises.map((entry) => [entry.exerciseId, entry.durationSec]))
+  return dropLoneSupersets(withTemplateSetLimits(kept)).map((entry) => {
+    const durationSec = entry.durationSec ?? durations.get(entry.exerciseId)
+    return durationSec === undefined ? entry : { ...entry, durationSec }
+  })
+}
+
+/** Each entry's superset as the position of the first exercise in it, so two plans compare without their ids. */
+function supersetShape(entries: Template['exercises']): (number | undefined)[] {
+  return entries.map((entry) => (entry.supersetId ? entries.findIndex((other) => other.supersetId === entry.supersetId) : undefined))
+}
+
+/** True when two exercise lists plan the same workout: same exercises in the same order, set counts and supersets. */
+export function isSameTemplatePlan(first: Template['exercises'], second: Template['exercises']): boolean {
+  if (first.length !== second.length) return false
+  const firstShape = supersetShape(first)
+  const secondShape = supersetShape(second)
+  return first.every((entry, index) => {
+    const other = second[index]
+    return (
+      entry.exerciseId === other.exerciseId &&
+      entry.sets === other.sets &&
+      (entry.warmupSets ?? 0) === (other.warmupSets ?? 0) &&
+      firstShape[index] === secondShape[index]
+    )
+  })
+}
+
+/**
+ * Makes a template match a workout: same exercises, order, set counts and supersets.
+ * Resolves with the template's old exercise list, so `updateTemplate` can put it back.
+ */
+export function updateTemplateFromSession(db: GetStrongDb, templateId: string, sessionId: string): Promise<Template['exercises']> {
+  return db.transaction('rw', [db.sessions, db.sessionExercises, db.sets, db.templates], async () => {
+    const template = await db.templates.get(templateId)
+    if (!template || template.archived) throw new Error('Template not found')
+    const { entries } = await loadSessionPlan(db, sessionId)
+    await db.templates.update(templateId, { exercises: sessionEntriesForTemplate(entries, template), updatedAt: Date.now() })
+    return template.exercises
   })
 }

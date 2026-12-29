@@ -6,8 +6,9 @@ import { useAuth } from '@/sync/use-auth'
 import { describeReceivedHighFive } from './high-fives'
 import { getNotificationsSeenAt, markNotificationsSeen } from './notifications'
 import { RequestRow } from './RequestRow'
-import { useFriends } from './use-friends'
-import { useHighFives } from './use-high-fives'
+import { PullToRefresh } from '@/gestures/PullToRefresh'
+import { useFriends, type FriendsState } from './use-friends'
+import { refreshHighFives, useHighFives } from './use-high-fives'
 import { t } from '@/i18n/translate'
 import { SignInPrompt } from './SignInPrompt'
 
@@ -34,8 +35,7 @@ function HighFiveList({ seenBefore }: { seenBefore: number }) {
   )
 }
 
-function RequestList() {
-  const { state, reload } = useFriends()
+function RequestList({ state, onChanged }: { state: FriendsState; onChanged: () => void }) {
   if (state.status !== 'ready') return null
   const incoming = state.friends.filter((friend) => friend.status === 'pending' && friend.isIncoming)
   if (incoming.length === 0) return null
@@ -44,15 +44,16 @@ function RequestList() {
     <section aria-label={t('social.notifications.requestsTitle')} className="flex flex-col gap-2">
       <h2 className="text-lg font-semibold">{t('social.notifications.requestsTitle')}</h2>
       <ul className="flex flex-col gap-2">
-        {incoming.map((friend) => <RequestRow key={friend.id} friend={friend} onChanged={reload} />)}
+        {incoming.map((friend) => <RequestRow key={friend.id} friend={friend} onChanged={onChanged} />)}
       </ul>
     </section>
   )
 }
 
-/** Friend requests to answer and high-fives from the last 30 days; opening it marks high-fives as seen. */
+/** Friend requests to answer and high-fives from the last 30 days; opening it marks high-fives as seen. Pull down to reload. */
 export default function NotificationsPage() {
   const auth = useAuth()
+  const { state, reload } = useFriends()
   const userId = auth.status === 'signedIn' ? auth.userId : undefined
   const isSignedIn = userId !== undefined
   const [seenBefore] = useState(() => (userId ? getNotificationsSeenAt(userId) : 0))
@@ -67,7 +68,8 @@ export default function NotificationsPage() {
       <h1 className="text-2xl font-bold">{t('social.notifications.title')}</h1>
       {isSignedIn ? (
         <>
-          <RequestList />
+          <PullToRefresh onRefresh={() => Promise.all([reload(), refreshHighFives()])} />
+          <RequestList state={state} onChanged={() => void reload()} />
           <HighFiveList seenBefore={seenBefore} />
         </>
       ) : (

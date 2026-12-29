@@ -1,8 +1,10 @@
-import { render, screen, within } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
 import App from '@/App'
 import { db } from '@/db/db'
+import type { Exercise } from '@/db/types'
+import { addExerciseToSession, finishSession, startSession, toggleSetDone, updateSet } from '@/session/session-repo'
 
 beforeEach(async () => {
   await Promise.all([
@@ -92,4 +94,81 @@ test('should leave resuming a running workout to the workout bar', async () => {
   expect(await screen.findByRole('link', { name: /Open workout: Push Day/ })).toBeInTheDocument()
   expect(screen.queryByRole('button', { name: 'Start workout' })).not.toBeInTheDocument()
   expect(screen.queryByText('Workout in progress')).not.toBeInTheDocument()
+})
+
+const DAY_MS = 86_400_000
+const bench: Exercise = {
+  id: 'bench', name: 'Bench Press', group: 'chest', equipment: 'barbell', primaryMuscles: [], secondaryMuscles: [], instructions: [],
+  setType: 'weight_reps', isCustom: false, archived: false,
+}
+
+/** A finished 45-minute workout with one 60 kg x 10 bench set, started the given number of days ago. */
+async function seedFinishedWorkout(name: string, daysAgo: number): Promise<string> {
+  await db.exercises.put(bench)
+  const startedAt = Date.now() - daysAgo * DAY_MS
+  const session = await startSession(db, { now: startedAt })
+  await db.sessions.update(session.id, { name })
+  const sessionExercise = await addExerciseToSession(db, session.id, bench.id, { sets: 1, warmupSets: 0 })
+  const [set] = await db.sets.where('sessionExerciseId').equals(sessionExercise.id).toArray()
+  await updateSet(db, set.id, { weightKg: 60, reps: 10 })
+  await toggleSetDone(db, set.id)
+  await finishSession(db, session.id, startedAt + 45 * 60_000)
+  return session.id
+}
+
+test('should show the latest finished workout with links to it and to History', async () => {
+  await seedFinishedWorkout('Old Legs', 9)
+  const latestId = await seedFinishedWorkout('Push Day', 1)
+  renderHome()
+  const card = await screen.findByRole('region', { name: 'Last workout' })
+  expect(within(card).getByRole('link', { name: /Push Day/ })).toHaveAttribute('href', `/history/${latestId}`)
+  expect(within(card).getByText('Yesterday · 45 min · 600 kg')).toBeInTheDocument()
+  expect(within(card).getByText('Bench Press')).toBeInTheDocument()
+  expect(within(card).getByRole('link', { name: 'History' })).toHaveAttribute('href', '/history')
+  expect(within(card).queryByText(/Old Legs/)).not.toBeInTheDocument()
+})
+
+test('should start the same workout again when Repeat workout is tapped', async () => {
+  await seedFinishedWorkout('Push Day', 2)
+  renderHome()
+  await userEvent.click(await screen.findByRole('button', { name: 'Repeat workout' }))
+  expect(await screen.findByRole('button', { name: 'Finish' })).toBeInTheDocument()
+  await waitFor(async () => {
+    const open = (await db.sessions.toArray()).filter((session) => session.endedAt === undefined)
+    expect(open.map((session) => session.name)).toEqual(['Push Day'])
+    expect(await db.sessionExercises.where('sessionId').equals(open[0].id).count()).toBe(1)
+  })
+})
+
+test('should not show a last workout before any workout is finished', async () => {
+  renderHome()
+  await screen.findByRole('button', { name: 'Start workout' })
+  expect(screen.queryByRole('region', { name: 'Last workout' })).not.toBeInTheDocument()
+})
+
+test('should keep the last workout but hide Repeat while another workout is running', async () => {
+  await seedFinishedWorkout('Push Day', 1)
+  await db.sessions.add({ id: 'running', name: 'Pull Day', startedAt: Date.now(), comment: '' })
+  render(
+    <MemoryRouter initialEntries={['/profile', '/']} initialIndex={1}>
+      <App />
+    </MemoryRouter>,
+  )
+  const card = await screen.findByRole('region', { name: 'Last workout' })
+  expect(within(card).getByRole('link', { name: /Push Day/ })).toBeInTheDocument()
+  expect(screen.queryByRole('button', { name: 'Repeat workout' })).not.toBeInTheDocument()
+})
+
+test('should offer template shortcuts with their exercise count, without the one the last workout used', async () => {
+  await db.templates.bulkAdd([
+    { id: 'push', name: 'Push Day', isDefault: false, archived: false, exercises: [{ exerciseId: 'bench', sets: 3 }], updatedAt: 1 },
+    { id: 'pull', name: 'Pull Day', isDefault: false, archived: false, exercises: [], updatedAt: 1 },
+  ])
+  const lastId = await seedFinishedWorkout('Pull Day', 1)
+  await db.sessions.update(lastId, { templateId: 'pull' })
+  renderHome()
+  const start = await screen.findByRole('region', { name: 'Start a workout' })
+  expect(within(start).getByRole('button', { name: /Push Day.*1 exercise/ })).toBeInTheDocument()
+  expect(within(start).queryByRole('button', { name: /Pull Day/ })).not.toBeInTheDocument()
+  expect(within(start).getByRole('link', { name: 'All templates' })).toHaveAttribute('href', '/templates')
 })

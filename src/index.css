@@ -25,6 +25,8 @@
     --color-input: var(--input);
     --color-border: var(--border);
     --color-destructive: var(--destructive);
+    /* text-destructive reads the lighter (or, on light themes, darker) red, so red words reach 4.5:1 on every surface. Fills keep --destructive. */
+    --text-color-destructive: var(--gs-danger-text);
     --color-accent-foreground: var(--accent-foreground);
     --color-accent: var(--accent);
     --color-muted-foreground: var(--muted-foreground);
@@ -59,6 +61,8 @@
 
 :root {
     --gs-tab-bar-height: 72px;
+    /* How far the raised centre button of the tab bar sticks out above the bar; pages keep this much extra room at the bottom. */
+    --gs-tab-bar-overhang: 16px;
     --gs-sidebar-width: 0px;
     --gs-floating-gap: 0px;
     --gs-bg: #0A0A0A;
@@ -71,6 +75,7 @@
     --gs-on-accent: #1A2E05;
     --gs-rest: #22D3EE;
     --gs-on-rest: #062A30;
+    --gs-danger-text: #FF7073;
     --gs-done-tint: color-mix(in srgb, var(--gs-accent) 14%, transparent);
     color-scheme: dark;
     --background: var(--gs-bg);
@@ -121,10 +126,79 @@
   h1, h2, h3, h4, h5, h6 {
     @apply font-heading;
     }
+
+  /*
+   * App feel on touch screens. A tap answers at once (no double-tap-zoom wait, no grey tap box),
+   * the page does not rubber-band or pull-to-refresh as a whole, and iOS does not resize text.
+   */
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+    overscroll-behavior-y: none;
+    background-color: var(--gs-bg);
+    }
+  body {
+    overscroll-behavior-y: none;
+    }
+
+  /* Controls are chrome, not text: no selection handles or long-press link sheet on them. Text and inputs stay selectable. */
+  :where(a, button, summary, nav, label, [role='button'], [role='tab'], [role='switch'], [role='checkbox'], [role='radio'], [role='menuitem'], [role='option']) {
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
+    }
+  :where(img, svg) {
+    -webkit-touch-callout: none;
+    -webkit-user-drag: none;
+    }
+  /* A field inside a label must still take a caret and a selection (older Safari lets the label's rule leak in). */
+  input, textarea, select, [contenteditable] {
+    -webkit-user-select: text;
+    user-select: text;
+    }
+
+  /*
+   * One pressed state for everything tappable: dims the moment a finger lands, eases back on release.
+   * Only the innermost pressed control dims. Opt out with data-press="none".
+   */
+  :where(a[href], button:not(:disabled), summary, [role='button'], [role='tab'], [role='switch'], [role='checkbox'], [role='radio'], [role='menuitem'], [role='option']):not([data-press='none']) {
+    transition: opacity 120ms ease-out;
+    }
+  :where(a[href], button:not(:disabled), summary, [role='button'], [role='tab'], [role='switch'], [role='checkbox'], [role='radio'], [role='menuitem'], [role='option']):not([data-press='none']):active:not(:has(:active)) {
+    opacity: 0.6;
+    transition-duration: 0s;
+    }
+  @media (prefers-reduced-motion: reduce) {
+    :where(a[href], button, summary, [role='button'], [role='tab'], [role='switch'], [role='checkbox'], [role='radio'], [role='menuitem'], [role='option']) {
+      transition-duration: 0s;
+      }
+    }
+
+  /* iOS zooms the whole page when a focused field has text under 16px. Fields inherit their size, so lift small ones. */
+  @media (pointer: coarse) {
+    input, select, textarea {
+      font-size: max(1rem, 1em);
+      }
+    }
+}
+
+/* Outside the layers on purpose, so it also wins over a text-sm or text-xs utility on the field itself. */
+@media (pointer: coarse) {
+    :is(input, select, textarea):is(.text-xs, .text-sm) {
+        font-size: 1rem;
+    }
+}
+/* A running workout fills the phone screen: the tab bar is hidden, so nothing keeps room for it. */
+:root[data-workout-full-screen] {
+    --gs-tab-bar-height: 0px;
+    --gs-tab-bar-overhang: 0px;
 }
 @media (min-width: 1024px) {
     :root {
         --gs-tab-bar-height: 0px;
+        --gs-tab-bar-overhang: 0px;
         --gs-sidebar-width: 240px;
         --gs-floating-gap: 24px;
     }

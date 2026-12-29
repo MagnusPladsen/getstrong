@@ -4,6 +4,7 @@ import { Link } from 'react-router'
 import { db } from '@/db/db'
 import type { Exercise } from '@/db/types'
 import type { WeightUnit } from '@/lib/units'
+import { cn } from '@/lib/utils'
 import { formatSessionDay } from '@/history/format-session'
 import { listExerciseSessions } from '@/progress/progress-data'
 import { formatPrevious } from '@/session/prefill'
@@ -13,7 +14,14 @@ import { t } from '@/i18n/translate'
 const INITIAL_SESSIONS = 5
 const WEIGHTED_SET_TYPES = new Set(['weight_reps', 'bodyweight_reps', 'weight_distance'])
 
-export function ExerciseHistorySection({ exercise }: { exercise: Exercise }) {
+interface ExerciseHistorySectionProps {
+  exercise: Exercise
+  /** Scroll margin for pages that jump here under a sticky bar. */
+  scrollClassName?: string
+}
+
+/** Past workouts that included this exercise, newest first. */
+export function ExerciseHistorySection({ exercise, scrollClassName = 'scroll-mt-4' }: ExerciseHistorySectionProps) {
   const [isShowingAll, setIsShowingAll] = useState(false)
   const data = useLiveQuery(
     async () => ({
@@ -27,7 +35,7 @@ export function ExerciseHistorySection({ exercise }: { exercise: Exercise }) {
   const hiddenCount = data.sessions.length - visible.length
 
   return (
-    <section id="exercise-history" aria-labelledby="exercise-history-heading" className="flex scroll-mt-4 flex-col gap-3">
+    <section id="exercise-history" aria-labelledby="exercise-history-heading" className={cn('flex flex-col gap-3', scrollClassName)}>
       <div className="flex items-baseline justify-between">
         <h2 id="exercise-history-heading" className="text-lg font-semibold">{t('exercises.detail.history')}</h2>
         {data.sessions.length > 0 && WEIGHTED_SET_TYPES.has(exercise.setType) && <p className="text-sm text-muted-foreground">{t('exercises.history.weightsIn', { unit: data.unit })}</p>}

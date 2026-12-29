@@ -1,6 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { ChartColumn, ChevronRight, Pin, PinOff } from 'lucide-react'
 import { Link, useSearchParams } from 'react-router'
+import { useSwipePaging } from '@/gestures/use-swipe-paging'
 import { cn } from '@/lib/utils'
 import { t } from '@/i18n/translate'
 import { confirmAction } from '@/lib/confirm-action'
@@ -58,7 +59,7 @@ function ProgressTabs({ selected, onSelect }: { selected: ProgressTab; onSelect:
           aria-selected={tab === selected}
           aria-controls="progress-panel"
           onClick={() => onSelect(tab)}
-          className={cn('min-h-11 rounded-full text-sm font-semibold', tab === selected ? 'bg-secondary text-foreground' : 'text-muted-foreground')}
+          className={cn('min-h-11 rounded-full text-sm font-semibold transition-colors', tab === selected ? 'bg-secondary text-foreground' : 'text-muted-foreground')}
         >
           {t(`progress.page.tabs.${tab}`)}
         </button>
@@ -149,17 +150,32 @@ function TabPanel({ tab, entries }: { tab: ProgressTab; entries: ProgressEntry[]
   )
 }
 
+/** Training charts, the exercises you have logged, and body and food. Swipe sideways to move between the three tabs. */
 export default function ProgressPage() {
   const entries = useLiveQuery(loadProgressList, [])
   const [searchParams, setSearchParams] = useSearchParams()
   const tab = readTab(searchParams.get('tab'))
+  const tabIndex = TABS.indexOf(tab)
+  const showTab = (next: ProgressTab) => setSearchParams(next === 'overview' ? {} : { tab: next }, { replace: true })
+  const paging = useSwipePaging({
+    onPrevious: () => showTab(TABS[tabIndex - 1]),
+    onNext: () => showTab(TABS[tabIndex + 1]),
+    canGoPrevious: tabIndex > 0,
+    canGoNext: tabIndex < TABS.length - 1,
+  })
   if (entries === undefined) return null
 
+  function handleSelect(next: ProgressTab) {
+    if (next === tab) return
+    showTab(next)
+    paging.slideIn(TABS.indexOf(next) > tabIndex ? 'next' : 'previous')
+  }
+
   return (
-    <main className="mx-auto flex max-w-xl flex-col gap-6 p-4">
+    <main className="mx-auto flex max-w-xl flex-col gap-6 overflow-x-clip p-4">
       <h1 className="text-2xl font-bold">{t('progress.page.title')}</h1>
-      <ProgressTabs selected={tab} onSelect={(next) => setSearchParams(next === 'overview' ? {} : { tab: next }, { replace: true })} />
-      <div id="progress-panel" role="tabpanel" aria-labelledby={`progress-tab-${tab}`} className="flex flex-col gap-4">
+      <ProgressTabs selected={tab} onSelect={handleSelect} />
+      <div ref={paging.ref} id="progress-panel" role="tabpanel" aria-labelledby={`progress-tab-${tab}`} className="flex min-h-[60dvh] flex-col gap-4">
         <TabPanel tab={tab} entries={entries} />
       </div>
     </main>

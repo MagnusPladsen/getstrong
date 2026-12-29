@@ -1,4 +1,4 @@
-import { lazy, Suspense } from 'react'
+import { Suspense, useEffect } from 'react'
 import { Route, Routes, useLocation } from 'react-router'
 import { PageErrorBoundary } from '@/components/PageErrorBoundary'
 import TabBar from '@/components/TabBar'
@@ -11,48 +11,58 @@ import RestTimerProvider from '@/rest-timer/RestTimerProvider'
 import HomePage from '@/home/HomePage'
 import { NotFoundMessage } from '@/components/NotFoundMessage'
 import { t } from '@/i18n/translate'
+import { lazyPage } from '@/lib/lazy-page'
+import { useScrollRestoration } from '@/lib/scroll-restoration'
 
-const ExerciseDetailPage = lazy(() => import('@/exercises/ExerciseDetailPage'))
-const ExerciseListPage = lazy(() => import('@/exercises/ExerciseListPage'))
-const HistoryPage = lazy(() => import('@/history/HistoryPage'))
-const SessionDetailPage = lazy(() => import('@/history/SessionDetailPage'))
-const ProfilePage = lazy(() => import('@/profile/ProfilePage'))
-const ActiveSessionPage = lazy(() => import('@/session/ActiveSessionPage'))
-
-const EditExercisePage = lazy(() => import('@/exercises/EditExercisePage'))
-const NewExercisePage = lazy(() => import('@/exercises/NewExercisePage'))
-const HelpArticlePage = lazy(() => import('@/help/HelpArticlePage'))
-const HelpPage = lazy(() => import('@/help/HelpPage'))
-const ArticlesPage = lazy(() => import('@/help/ArticlesPage'))
-const NotificationsPage = lazy(() => import('@/social/NotificationsPage'))
-const FeedbackPage = lazy(() => import('@/feedback/FeedbackPage'))
-const JournalEntryPage = lazy(() => import('@/journal/JournalEntryPage'))
-const JournalPage = lazy(() => import('@/journal/JournalPage'))
-const FoodLogPage = lazy(() => import('@/nutrition/FoodLogPage'))
-const ProteinPage = lazy(() => import('@/nutrition/ProteinPage'))
-const ProteinHistoryPage = lazy(() => import('@/nutrition/ProteinHistoryPage'))
-const ProgressPage = lazy(() => import('@/progress/ProgressPage'))
-const AchievementPage = lazy(() => import('@/profile/AchievementPage'))
-const AchievementsPage = lazy(() => import('@/profile/AchievementsPage'))
-const LevelPage = lazy(() => import('@/profile/LevelPage'))
-const LiftedPage = lazy(() => import('@/profile/LiftedPage'))
-const RecordsPage = lazy(() => import('@/profile/RecordsPage'))
-const StreakPage = lazy(() => import('@/profile/StreakPage'))
-const FinishPage = lazy(() => import('@/finish/FinishPage'))
-const SettingsPage = lazy(() => import('@/settings/SettingsPage'))
-const TemplateEditorPage = lazy(() => import('@/templates/TemplateEditorPage'))
-const TemplatesPage = lazy(() => import('@/templates/TemplatesPage'))
-const PublicProfilePage = lazy(() => import('@/social/PublicProfilePage'))
-const FriendsPage = lazy(() => import('@/social/FriendsPage'))
-const FriendActivityPage = lazy(() => import('@/social/FriendActivityPage'))
+// Declared in the order they are fetched ahead of time: the tabs first, then the pages they lead to.
+const ActiveSessionPage = lazyPage(() => import('@/session/ActiveSessionPage'))
+const ExerciseListPage = lazyPage(() => import('@/exercises/ExerciseListPage'))
+const ProgressPage = lazyPage(() => import('@/progress/ProgressPage'))
+const ProfilePage = lazyPage(() => import('@/profile/ProfilePage'))
+const HistoryPage = lazyPage(() => import('@/history/HistoryPage'))
+const TemplatesPage = lazyPage(() => import('@/templates/TemplatesPage'))
+const SessionDetailPage = lazyPage(() => import('@/history/SessionDetailPage'))
+const ExerciseDetailPage = lazyPage(() => import('@/exercises/ExerciseDetailPage'))
+const FinishPage = lazyPage(() => import('@/finish/FinishPage'))
+const TemplateEditorPage = lazyPage(() => import('@/templates/TemplateEditorPage'))
+const SettingsPage = lazyPage(() => import('@/settings/SettingsPage'))
+const EditExercisePage = lazyPage(() => import('@/exercises/EditExercisePage'))
+const NewExercisePage = lazyPage(() => import('@/exercises/NewExercisePage'))
+const HelpArticlePage = lazyPage(() => import('@/help/HelpArticlePage'))
+const HelpPage = lazyPage(() => import('@/help/HelpPage'))
+const ArticlesPage = lazyPage(() => import('@/help/ArticlesPage'))
+const NotificationsPage = lazyPage(() => import('@/social/NotificationsPage'))
+const FeedbackPage = lazyPage(() => import('@/feedback/FeedbackPage'))
+const JournalEntryPage = lazyPage(() => import('@/journal/JournalEntryPage'))
+const JournalPage = lazyPage(() => import('@/journal/JournalPage'))
+const FoodLogPage = lazyPage(() => import('@/nutrition/FoodLogPage'))
+const ProteinPage = lazyPage(() => import('@/nutrition/ProteinPage'))
+const ProteinHistoryPage = lazyPage(() => import('@/nutrition/ProteinHistoryPage'))
+const AchievementPage = lazyPage(() => import('@/profile/AchievementPage'))
+const AchievementsPage = lazyPage(() => import('@/profile/AchievementsPage'))
+const LevelPage = lazyPage(() => import('@/profile/LevelPage'))
+const LiftedPage = lazyPage(() => import('@/profile/LiftedPage'))
+const RecordsPage = lazyPage(() => import('@/profile/RecordsPage'))
+const StreakPage = lazyPage(() => import('@/profile/StreakPage'))
+const PublicProfilePage = lazyPage(() => import('@/social/PublicProfilePage'))
+const FriendsPage = lazyPage(() => import('@/social/FriendsPage'))
+const FriendActivityPage = lazyPage(() => import('@/social/FriendActivityPage'))
 
 export default function App() {
   useSync()
+  useScrollRestoration()
   const location = useLocation()
   const workoutStatus = useWorkoutStatus()
+  /** A running workout fills the phone screen: no tab bar under it, the arrow at the top minimises it instead. */
+  const isWorkoutFullScreen = location.pathname === '/workout' && !!workoutStatus
+  // On the root element, because the rest banner and sheets sit outside this component's wrapper and read the same sizes.
+  useEffect(() => {
+    document.documentElement.toggleAttribute('data-workout-full-screen', isWorkoutFullScreen)
+    return () => document.documentElement.removeAttribute('data-workout-full-screen')
+  }, [isWorkoutFullScreen])
   return (
     <RestTimerProvider isBannerShown={!isWorkoutBarShown(location.pathname, workoutStatus)}>
-      <div className="min-h-dvh bg-background pt-[env(safe-area-inset-top)] lg:pl-[var(--gs-sidebar-width)] lg:pt-6 pb-[calc(var(--gs-tab-bar-height)+var(--gs-rest-banner-height,0px)+var(--gs-workout-bar-height,0px)+env(safe-area-inset-bottom))] text-foreground">
+      <div className="min-h-dvh bg-background pt-[env(safe-area-inset-top)] lg:pl-[var(--gs-sidebar-width)] lg:pt-6 pb-[calc(var(--gs-tab-bar-height)+var(--gs-tab-bar-overhang)+var(--gs-rest-banner-height,0px)+var(--gs-workout-bar-height,0px)+env(safe-area-inset-bottom))] text-foreground">
         <PageErrorBoundary resetKey={location.pathname}>
           <Suspense fallback={null}>
             <Routes>
@@ -96,7 +106,7 @@ export default function App() {
         <ConfirmHost />
         <ToastHost />
         <ActiveWorkoutBar />
-        <TabBar />
+        <TabBar isHiddenOnPhone={isWorkoutFullScreen} />
       </div>
     </RestTimerProvider>
   )

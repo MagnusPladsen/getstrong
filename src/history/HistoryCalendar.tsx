@@ -1,6 +1,7 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
+import { useSwipePaging, type PageDirection } from '@/gestures/use-swipe-paging'
 import type { FinishedSessionSummary } from '@/session/session-repo'
 import { toDateKey } from '@/lib/dates'
 import { intlLocale, t } from '@/i18n/translate'
@@ -9,7 +10,7 @@ import { buildMonthGrid, compareMonths, monthOf, shiftMonth, type MonthCursor } 
 import { formatMonthHeading } from './format-session'
 
 const DAYS_PER_WEEK = 7
-const NAV_BUTTON = 'flex size-11 items-center justify-center rounded-full disabled:opacity-30'
+const NAV_BUTTON = 'flex size-11 items-center justify-center rounded-full active:bg-secondary disabled:opacity-30'
 
 function groupByDay(sessions: FinishedSessionSummary[]): Map<string, FinishedSessionSummary[]> {
   const byDay = new Map<string, FinishedSessionSummary[]>()
@@ -36,6 +37,7 @@ interface HistoryCalendarProps {
   now: number
 }
 
+/** A month of training days. Step through months with the arrows or by swiping the grid sideways. */
 export function HistoryCalendar({ sessions, now }: HistoryCalendarProps) {
   const latest = monthOf(now)
   const earliest = monthOf(Math.min(...sessions.map((summary) => summary.session.startedAt), now))
@@ -43,15 +45,28 @@ export function HistoryCalendar({ sessions, now }: HistoryCalendarProps) {
   const byDay = groupByDay(sessions)
   const todayKey = toDateKey(new Date(now))
   const heading = formatMonthHeading(new Date(cursor.year, cursor.month, 1).getTime())
+  const canGoPrevious = compareMonths(cursor, earliest) > 0
+  const canGoNext = compareMonths(cursor, latest) < 0
+  const paging = useSwipePaging({
+    onPrevious: () => setCursor((current) => shiftMonth(current, -1)),
+    onNext: () => setCursor((current) => shiftMonth(current, 1)),
+    canGoPrevious,
+    canGoNext,
+  })
+
+  function step(direction: PageDirection) {
+    setCursor(shiftMonth(cursor, direction === 'next' ? 1 : -1))
+    paging.slideIn(direction)
+  }
 
   return (
-    <section aria-label={t('history.calendar.label')} className="flex flex-col gap-2 rounded-xl border border-border bg-card p-3">
+    <section aria-label={t('history.calendar.label')} className="flex flex-col gap-2 overflow-hidden rounded-xl border border-border bg-card p-3">
       <div className="flex items-center justify-between">
         <button
           type="button"
           aria-label={t('history.calendar.previous')}
-          disabled={compareMonths(cursor, earliest) <= 0}
-          onClick={() => setCursor(shiftMonth(cursor, -1))}
+          disabled={!canGoPrevious}
+          onClick={() => step('previous')}
           className={NAV_BUTTON}
         >
           <ChevronLeft aria-hidden="true" className="size-5" />
@@ -60,14 +75,14 @@ export function HistoryCalendar({ sessions, now }: HistoryCalendarProps) {
         <button
           type="button"
           aria-label={t('history.calendar.next')}
-          disabled={compareMonths(cursor, latest) >= 0}
-          onClick={() => setCursor(shiftMonth(cursor, 1))}
+          disabled={!canGoNext}
+          onClick={() => step('next')}
           className={NAV_BUTTON}
         >
           <ChevronRight aria-hidden="true" className="size-5" />
         </button>
       </div>
-      <div className="grid grid-cols-7 gap-1 text-center text-sm tabular-nums">
+      <div ref={paging.ref} className="grid grid-cols-7 gap-1 text-center text-sm tabular-nums">
         {weekdayInitials().map((weekday, index) => (
           <span key={index} aria-hidden="true" className="text-xs text-muted-foreground">{weekday}</span>
         ))}

@@ -11,7 +11,14 @@ export const home: Widen<Messages['home']> = {
   start: {
     label: 'Start en økt',
     button: 'Start økt',
-    recent: 'Eller velg en mal du brukte nylig',
+    fromTemplate: 'Eller velg en mal',
+    allTemplates: 'Alle maler',
+  },
+  lastWorkout: {
+    title: 'Forrige økt',
+    history: 'Historikk',
+    repeat: 'Gjenta økta',
+    moreExercises: '+{count} til',
   },
   week: {
     title: 'Denne uka',
@@ -41,6 +48,11 @@ export const home: Widen<Messages['home']> = {
     linkLabel: 'Nytt: {text}',
     hide: 'Skjul nyheter',
     items: {
+      swipeGestures: 'Dra et sett mot venstre for å fjerne det, og angre hvis du bommet. Trykk på et tall og skriv for å erstatte det.',
+      centreButton: 'Den store knappen midt i fanelinjen starter en økt eller tar deg tilbake til den. Forrige økt ligger øverst på Hjem.',
+      saveAsTemplate: 'Likte du økten? Lagre den som mal når du er ferdig, eller fra økten i Historikk.',
+      exerciseInfo: 'Knappene Teknikk og Muskler finnes på alle øvelser, også midt i en økt.',
+      pinkThemes: 'To nye fargetemaer: Søt rosa og Barbie-rosa. Velg i Innstillinger.',
       languages: 'GetStrong finnes nå på norsk og polsk. Appen følger språket på telefonen, eller du kan velge i Innstillinger.',
       tidierTabs: 'Roligere oppsett: totalene og ukegrafen ligger nå under Fremgang, og dagbok og protein under Fremgang › Kropp og mat.',
       templatesTab: 'Maler har fått egen fane under Trening, ved siden av Start og Historikk.',

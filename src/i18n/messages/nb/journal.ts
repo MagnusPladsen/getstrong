@@ -11,6 +11,7 @@ export const journal: Widen<Messages['journal']> = {
     empty: 'Før opp hvordan du føler deg, sover og spiser, og se hvordan det henger sammen med treningen.',
     history: 'Historikk',
     nothingThisWeek: 'Ingenting logget denne uka.',
+    entryDeleted: 'Dagboknotatet er slettet',
   },
   summary: {
     mood: 'Humør {value}/5',
@@ -36,6 +37,7 @@ export const journal: Widen<Messages['journal']> = {
     notes: 'Notater',
     notesPlaceholder: 'Hvordan kjentes dagen?',
     save: 'Lagre',
+    saved: 'Dagboknotatet er lagret',
     delete: 'Slett notatet',
     deleteTitle: 'Slette dette dagboknotatet?',
     deleteMessage: 'Dette kan ikke angres.',

@@ -1,6 +1,7 @@
 import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { answerConfirm } from '@/test/confirm-dialog'
+import { swipeRowLeft } from '@/test/touch-gestures'
 import { MemoryRouter } from 'react-router'
 import App from '@/App'
 import { db } from '@/db/db'
@@ -121,7 +122,7 @@ test('should replay the workout story from a past workout', async () => {
   const id = await seedFinished('Push Day', Date.now())
   renderAt(`/history/${id}`)
   await user.click(await screen.findByRole('button', { name: 'Workout options' }))
-  await user.click(screen.getByRole('menuitem', { name: 'Watch workout story' }))
+  await user.click(screen.getByRole('button', { name: 'Watch workout story' }))
   expect(await screen.findByRole('dialog', { name: /story/i })).toBeInTheDocument()
 })
 
@@ -130,7 +131,7 @@ test('should explain the XP a past workout earned', async () => {
   const id = await seedFinished('Push Day', Date.now())
   renderAt(`/history/${id}`)
   await user.click(await screen.findByRole('button', { name: 'Workout options' }))
-  await user.click(screen.getByRole('menuitem', { name: 'XP earned' }))
+  await user.click(screen.getByRole('button', { name: 'XP earned' }))
   expect(await screen.findByRole('dialog', { name: 'XP for Push Day' })).toHaveTextContent('Complete at least 3 sets')
 })
 
@@ -143,14 +144,97 @@ test('should leave edit mode when Done is pressed', async () => {
   expect(screen.getByRole('button', { name: 'Edit workout' })).toBeInTheDocument()
 })
 
-test('detail page saves the workout as a template and opens it in the editor', async () => {
+test('detail page saves the workout as a template from a sheet and confirms it with a toast', async () => {
+  const user = userEvent.setup()
   const id = await seedFinished('Push Day', Date.now())
   renderAt(`/history/${id}`)
 
-  await userEvent.click(await screen.findByRole('button', { name: 'Save as template' }))
-  expect(await screen.findByRole('textbox', { name: 'Template name' })).toHaveValue('Push Day')
+  await user.click(await screen.findByRole('button', { name: 'Save as template' }))
+  const sheet = await screen.findByRole('dialog', { name: 'Save as template' })
+  expect(within(sheet).getByRole('textbox', { name: 'Template name' })).toHaveValue('Push Day')
+  expect(sheet).toHaveTextContent('1 exercise · 1 set')
+  expect(sheet).toHaveTextContent('Bench Press')
+  expect(await db.templates.count()).toBe(0)
+
+  await user.click(within(sheet).getByRole('button', { name: 'Save template' }))
+  expect(await screen.findByText('Saved to your templates')).toBeInTheDocument()
+  expect(screen.queryByRole('dialog', { name: 'Save as template' })).not.toBeInTheDocument()
+  expect(screen.getByRole('heading', { level: 1, name: 'Push Day' })).toBeInTheDocument()
   const [template] = await db.templates.toArray()
-  expect(template.exercises).toEqual([{ exerciseId: 'bench', sets: 1 }])
+  expect(template).toMatchObject({ name: 'Push Day', isDefault: false, exercises: [{ exerciseId: 'bench', sets: 1 }] })
+  expect(await screen.findByRole('link', { name: 'View template' })).toHaveAttribute('href', `/templates/${template.id}`)
+  expect(screen.queryByRole('button', { name: 'Save as template' })).not.toBeInTheDocument()
+
+  await user.click(screen.getByRole('button', { name: 'View' }))
+  expect(await screen.findByRole('textbox', { name: 'Template name' })).toHaveValue('Push Day')
+})
+
+test('detail page saves the template under the name you type', async () => {
+  const user = userEvent.setup()
+  const id = await seedFinished('Push Day', Date.now())
+  renderAt(`/history/${id}`)
+
+  await user.click(await screen.findByRole('button', { name: 'Save as template' }))
+  const name = await screen.findByRole('textbox', { name: 'Template name' })
+  await user.clear(name)
+  expect(screen.getByRole('button', { name: 'Save template' })).toBeDisabled()
+  await user.type(name, 'Heavy push{Enter}')
+  expect(await screen.findByText('Saved to your templates')).toBeInTheDocument()
+  expect((await db.templates.toArray()).map((template) => template.name)).toEqual(['Heavy push'])
+})
+
+test('detail page suggests a new name when a template already has the workout name', async () => {
+  const user = userEvent.setup()
+  const id = await seedFinished('Push Day', Date.now())
+  await db.templates.add({ id: 'mine', name: 'Push Day', isDefault: false, archived: false, exercises: [], updatedAt: 1 })
+  renderAt(`/history/${id}`)
+
+  await user.click(await screen.findByRole('button', { name: 'Save as template' }))
+  const name = await screen.findByRole('textbox', { name: 'Template name' })
+  expect(name).toHaveValue('Push Day 2')
+  expect(screen.queryByText('You already have a template with this name.')).not.toBeInTheDocument()
+  await user.clear(name)
+  await user.type(name, 'push day')
+  expect(screen.getByText('You already have a template with this name.')).toBeInTheDocument()
+  expect(screen.getByRole('button', { name: 'Save template' })).toBeEnabled()
+})
+
+test('detail page keeps the workout unsaved when the sheet is cancelled', async () => {
+  const user = userEvent.setup()
+  const id = await seedFinished('Push Day', Date.now())
+  renderAt(`/history/${id}`)
+
+  await user.click(await screen.findByRole('button', { name: 'Save as template' }))
+  await user.click(within(await screen.findByRole('dialog', { name: 'Save as template' })).getByRole('button', { name: 'Cancel' }))
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  expect(screen.getByRole('button', { name: 'Save as template' })).toBeInTheDocument()
+  expect(await db.templates.count()).toBe(0)
+})
+
+test('detail page puts Repeat and Save as template right under the title', async () => {
+  const id = await seedFinished('Push Day', Date.now())
+  renderAt(`/history/${id}`)
+  const repeat = await screen.findByRole('button', { name: 'Repeat workout' })
+  const firstExercise = screen.getByRole('region', { name: 'Bench Press' })
+  expect(repeat.compareDocumentPosition(firstExercise) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+})
+
+test('detail page offers share, date editing and delete in the options sheet', async () => {
+  const user = userEvent.setup()
+  const id = await seedFinished('Push Day', Date.now())
+  renderAt(`/history/${id}`)
+
+  await user.click(await screen.findByRole('button', { name: 'Workout options' }))
+  const sheet = screen.getByRole('dialog', { name: 'Workout options' })
+  expect(within(sheet).getByRole('button', { name: 'Share workout' })).toBeInTheDocument()
+  await user.click(within(sheet).getByRole('button', { name: 'Edit name, date and duration' }))
+  expect(screen.getByRole('form', { name: 'Edit workout' })).toBeInTheDocument()
+  await user.click(screen.getByRole('button', { name: 'Cancel' }))
+
+  await user.click(screen.getByRole('button', { name: 'Workout options' }))
+  await user.click(within(screen.getByRole('dialog', { name: 'Workout options' })).getByRole('button', { name: 'Delete workout' }))
+  expect(await answerConfirm(user, 'confirm')).toBe('Delete this workout?')
+  expect(await screen.findByText('No workouts yet')).toBeInTheDocument()
 })
 
 test('detail page repeats the workout and opens it on the Workout tab', async () => {
@@ -166,12 +250,13 @@ test('detail page repeats the workout and opens it on the Workout tab', async ()
 test('detail page refuses to repeat while another workout is active', async () => {
   const id = await seedFinished('Push Day', Date.now() - 60 * MINUTE_MS)
   await startSession(db, {})
-  vi.spyOn(window, 'alert').mockImplementation(() => {})
   renderAt(`/history/${id}`)
 
   await userEvent.click(await screen.findByRole('button', { name: 'Repeat workout' }))
-  expect(window.alert).toHaveBeenCalledWith('Finish or discard the workout in progress first.')
+  expect(await screen.findByText('Finish or discard the workout in progress first.')).toBeInTheDocument()
   expect(await db.sessions.count()).toBe(2)
+  await userEvent.click(screen.getByRole('button', { name: 'Open workout' }))
+  expect(await screen.findByRole('button', { name: 'Finish' })).toBeInTheDocument()
 })
 
 test('should show not found for an unknown id and link an active workout to the start tab', async () => {
@@ -215,7 +300,43 @@ test('should copy the workout summary when the browser has no share sheet', asyn
   const writeText = vi.spyOn(navigator.clipboard, 'writeText').mockResolvedValue()
   const sessionId = await seedFinished('Push', Date.now() - 60 * MINUTE_MS)
   renderAt(`/history/${sessionId}`)
-  await user.click(await screen.findByRole('button', { name: 'Share workout' }))
+  await user.click(await screen.findByRole('button', { name: 'Workout options' }))
+  await user.click(screen.getByRole('button', { name: 'Share workout' }))
   expect(await screen.findByText('Workout copied. Paste it anywhere.')).toBeInTheDocument()
   expect(writeText.mock.calls[0][0]).toContain('Bench Press\n1. 100 × 5')
+})
+
+test('should ask before deleting a swiped workout and keep it when cancelled', async () => {
+  const user = userEvent.setup()
+  await seedFinished('Push Day', new Date(2026, 11, 7, 10).getTime())
+  renderAt('/history')
+  const december = await screen.findByRole('region', { name: 'December 2026' })
+
+  swipeRowLeft(within(december).getByRole('link', { name: /Push Day/ }), 260)
+  expect(await answerConfirm(user, 'cancel')).toBe('Delete this workout?')
+  expect(await db.sessions.count()).toBe(1)
+  expect(within(december).getByRole('link', { name: /Push Day/ })).toBeInTheDocument()
+})
+
+test('should delete a swiped workout after confirmation and say so', async () => {
+  const user = userEvent.setup()
+  await seedFinished('Push Day', new Date(2026, 11, 7, 10).getTime())
+  renderAt('/history')
+
+  const december = await screen.findByRole('region', { name: 'December 2026' })
+  swipeRowLeft(within(december).getByRole('link', { name: /Push Day/ }), 260)
+  await answerConfirm(user, 'confirm')
+  expect(await screen.findByText('Workout deleted')).toBeInTheDocument()
+  expect(await screen.findByText('No workouts yet')).toBeInTheDocument()
+  expect(await db.sessions.count()).toBe(0)
+})
+
+test('should leave the workout alone after a short swipe', async () => {
+  await seedFinished('Push Day', new Date(2026, 11, 7, 10).getTime())
+  renderAt('/history')
+  const december = await screen.findByRole('region', { name: 'December 2026' })
+  swipeRowLeft(within(december).getByRole('link', { name: /Push Day/ }), 40)
+  await new Promise((resolve) => setTimeout(resolve, 50))
+  expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
+  expect(await db.sessions.count()).toBe(1)
 })

@@ -16,6 +16,7 @@ export const nutrition: Widen<Messages['nutrition']> = {
     empty: 'Nic jeszcze nie zapisano.',
     label: 'Jedzenie i suplementy',
     remove: 'Usuń: {name}',
+    removed: 'Usunięto: {name}',
   },
   foodLog: {
     title: 'Dodaj jedzenie',
@@ -27,6 +28,7 @@ export const nutrition: Widen<Messages['nutrition']> = {
     amount: 'Ilość (g)',
     amountHint: 'Zwykła dawka to 3 do 5 g dziennie.',
     add: 'Dodaj',
+    added: 'Dodano: {name}',
   },
   goals: {
     health: { label: 'Zdrowie na co dzień', description: 'Minimum dla dorosłych, którzy nie trenują' },
@@ -45,6 +47,7 @@ export const nutrition: Widen<Messages['nutrition']> = {
     eatAbout: 'Jedz około',
     perDay: 'białka dziennie, czyli {perMeal} g w każdym z {meals} posiłków',
     save: 'Zapisz jako dzienny cel',
+    saved: 'Dzienny cel białka zapisany',
     sources:
       'Na podstawie stanowiska International Society of Sports Nutrition (1,4 do 2,0 g/kg dla osób trenujących) i przeglądu 49 badań z 2018 roku, według którego przyrost mięśni przestaje rosnąć przy około 1,6 g/kg. Pomaga rozłożenie białka na cały dzień. Jeśli chorujesz na nerki, najpierw zapytaj lekarza.',
   },

@@ -8,7 +8,14 @@ export const home = {
   start: {
     label: 'Start a workout',
     button: 'Start workout',
-    recent: 'Or pick a recent template',
+    fromTemplate: 'Or pick a template',
+    allTemplates: 'All templates',
+  },
+  lastWorkout: {
+    title: 'Last workout',
+    history: 'History',
+    repeat: 'Repeat workout',
+    moreExercises: '+{count} more',
   },
   week: {
     title: 'This week',
@@ -38,6 +45,11 @@ export const home = {
     linkLabel: 'New: {text}',
     hide: 'Hide what’s new',
     items: {
+      swipeGestures: 'Swipe a set left to remove it, with Undo if you slip. Tap a number and type to replace it.',
+      centreButton: 'The big button in the middle of the tab bar starts a workout or takes you back to it. Your last workout is at the top of Home.',
+      saveAsTemplate: 'Liked a workout? Save it as a template when you finish, or from the workout in History.',
+      exerciseInfo: 'How to and Muscles buttons on every exercise, also in the middle of a workout.',
+      pinkThemes: 'Two new colour themes: Cute pink and Barbie pink. Pick one in Settings.',
       languages: 'GetStrong now speaks Norwegian and Polish too. It follows your phone, or pick a language in Settings.',
       tidierTabs: 'A calmer layout: your totals and weekly chart now live on Progress, and journal and protein under Progress › Body & food.',
       templatesTab: 'Templates have their own tab under Workout, next to Start and History.',

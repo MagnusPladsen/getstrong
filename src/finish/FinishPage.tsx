@@ -8,6 +8,7 @@ import { buildWorkoutSummary } from '@/history/workout-summary'
 import { saveFile } from '@/lib/save-file'
 import { formatDurationMinutes, formatVolume } from '@/history/format-session'
 import { shareText } from '@/lib/share-text'
+import { showToast } from '@/lib/toast'
 import type { WeightUnit } from '@/lib/units'
 import { t } from '@/i18n/translate'
 import { cn } from '@/lib/utils'
@@ -18,6 +19,7 @@ import { getSetting } from '@/settings/settings-repo'
 import { Confetti } from './Confetti'
 import { QuoteCard } from '@/motivation/QuoteCard'
 import { renderShareCard } from './draw-share-card'
+import { SaveTemplateCard } from './SaveTemplateCard'
 import { loadFinishData, type FinishData } from './finish-data'
 import { buildShareCardContent, shareCardFileName } from './share-card'
 import { buildStorySlides, percentChange, slideIndexForTile, type FinishTile } from './story-slides'
@@ -69,7 +71,6 @@ export default function FinishPage() {
   const loaded = useFinishData(sessionId)
   const detail = useLiveQuery(() => getSessionDetail(db, sessionId).catch(() => undefined), [sessionId])
   const [storyStart, setStoryStart] = useState<number>()
-  const [shareMessage, setShareMessage] = useState<string>()
   if (loaded.status === 'loading') return null
   if (loaded.status === 'missing') return <NotFoundMessage title={t('finish.notFound')} backTo="/history" backLabel={t('finish.backToHistory')} />
   const { data, unit } = loaded
@@ -79,19 +80,19 @@ export default function FinishPage() {
 
   async function handleShareImage() {
     if (!detail) return
-    setShareMessage(undefined)
     try {
       const content = buildShareCardContent(data, detail, unit)
       await saveFile(await renderShareCard(content), shareCardFileName(content))
     } catch {
-      setShareMessage(t('finish.imageFailed'))
+      showToast(t('finish.imageFailed'))
     }
   }
 
   async function handleShare() {
     if (!detail) return
     const outcome = await shareText(sessionName, buildWorkoutSummary(detail, unit))
-    setShareMessage(outcome === 'copied' ? t('finish.copied') : outcome === 'failed' ? t('finish.shareFailed') : undefined)
+    if (outcome === 'copied') showToast(t('finish.copied'))
+    if (outcome === 'failed') showToast(t('finish.shareFailed'))
   }
 
   return (
@@ -152,10 +153,10 @@ export default function FinishPage() {
           {t('finish.shareText')}
         </button>
       </div>
+      <SaveTemplateCard sessionId={data.session.id} />
       <Link to={`/history/${data.session.id}`} replace className="flex min-h-12 items-center justify-center rounded-xl bg-primary font-semibold text-primary-foreground">
         {t('finish.done')}
       </Link>
-      {shareMessage && <p role="status" className="text-sm text-muted-foreground">{shareMessage}</p>}
       <QuoteCard seed={data.session.id} />
       {storyStart !== undefined && (
         <WorkoutStory data={data} unit={unit} slides={slides} startIndex={storyStart} onClose={() => setStoryStart(undefined)} />

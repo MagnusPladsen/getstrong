@@ -22,8 +22,8 @@ export function ToastHost() {
 
   return (
     <div
-      role="status"
       aria-live="polite"
+      aria-atomic="true"
       className="pointer-events-none fixed inset-x-0 z-[65] flex justify-center px-4 lg:left-[var(--gs-sidebar-width)]"
       style={{
         bottom:

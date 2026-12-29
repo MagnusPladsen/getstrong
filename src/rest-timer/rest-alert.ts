@@ -18,6 +18,8 @@ function resumeContext(context: AudioContext) {
 export function unlockRestAudio(): void {
   try {
     const context = getAudioContext()
+    // Runs on every tap: once sound is unlocked there is nothing left to do, so the tap is not held up.
+    if (context.state === 'running') return
     resumeContext(context)
     const source = context.createBufferSource()
     source.buffer = context.createBuffer(1, 1, context.sampleRate)

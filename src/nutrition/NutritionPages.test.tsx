@@ -1,9 +1,10 @@
-import { render, screen, waitFor } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
 import App from '@/App'
 import { db } from '@/db/db'
 import { toDateKey } from '@/lib/dates'
+import { swipeRowLeft, touchDrag } from '@/test/touch-gestures'
 
 beforeEach(async () => {
   await db.journal.clear()
@@ -112,4 +113,60 @@ test('should list journal entries one week at a time', async () => {
   expect(screen.getAllByRole('link').some((link) => link.getAttribute('href') === '/journal/2026-01-05')).toBe(false)
   await user.click(screen.getByRole('button', { name: 'Previous week' }))
   expect(screen.getByText('Nothing logged this week.')).toBeInTheDocument()
+})
+
+test('should remove a food log and put it back with Undo', async () => {
+  const user = userEvent.setup()
+  const today = toDateKey(new Date())
+  await db.journal.put({ date: today, notes: '', updatedAt: 0, foods: [food('a', 40), { ...food('b', 25), name: 'Yoghurt', loggedAt: 2 }] })
+  renderAt('/journal')
+
+  await user.click(await screen.findByRole('button', { name: 'Remove Yoghurt' }))
+  expect(await screen.findByText('Yoghurt removed')).toBeInTheDocument()
+  await waitFor(async () => expect((await db.journal.get(today))?.foods).toHaveLength(1))
+  await user.click(screen.getByRole('button', { name: 'Undo' }))
+  await waitFor(async () => expect((await db.journal.get(today))?.foods?.map((item) => item.id)).toEqual(['a', 'b']))
+})
+
+test('should remove a food log when its row is swiped to the left', async () => {
+  const today = toDateKey(new Date())
+  await db.journal.put({ date: today, notes: 'Keep me', updatedAt: 0, foods: [{ ...food('a', 40), name: 'Yoghurt' }] })
+  renderAt('/journal')
+
+  swipeRowLeft(await screen.findByText('Yoghurt'), 260)
+  await waitFor(async () => expect((await db.journal.get(today))?.foods).toBeUndefined())
+  expect(await screen.findByRole('button', { name: 'Undo' })).toBeInTheDocument()
+})
+
+test('should delete a swiped journal entry and bring it back with Undo', async () => {
+  const user = userEvent.setup()
+  const today = toDateKey(new Date())
+  await db.journal.put({ date: today, notes: 'Felt strong', mood: 4, updatedAt: 5 })
+  renderAt('/journal')
+  const history = await screen.findByRole('region', { name: 'History' })
+
+  swipeRowLeft(await within(history).findByRole('link', { name: /Mood 4/ }), 260)
+  expect(await screen.findByText('Journal entry deleted')).toBeInTheDocument()
+  expect(await db.journal.count()).toBe(0)
+  await user.click(screen.getByRole('button', { name: 'Undo' }))
+  await waitFor(async () => expect(await db.journal.get(today)).toEqual({ date: today, notes: 'Felt strong', mood: 4, updatedAt: 5 }))
+})
+
+test('should step back a week in protein history with a swipe to the right', async () => {
+  await db.journal.put({ date: '2026-01-05', notes: '', updatedAt: 0, foods: [food('a', 40)] })
+  renderAt('/protein/history')
+  const days = await screen.findByRole('list', { name: 'Protein per day' })
+
+  touchDrag(days, { x: 120, y: 300 }, { x: 300, y: 304 })
+  expect(await screen.findByText('Last week')).toBeInTheDocument()
+})
+
+test('should open a day’s journal entry from the protein history', async () => {
+  const user = userEvent.setup()
+  renderAt('/protein/history')
+  const days = await screen.findByRole('list', { name: 'Protein per day' })
+  const links = within(days).getAllByRole('link')
+  expect(links[0]).toHaveAttribute('href', expect.stringMatching(/^\/journal\/\d{4}-\d{2}-\d{2}$/))
+  await user.click(links[0])
+  expect(await screen.findByRole('button', { name: 'Save' })).toBeInTheDocument()
 })

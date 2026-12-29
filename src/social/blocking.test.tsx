@@ -4,7 +4,8 @@ import { ConfirmHost } from '@/components/ConfirmHost'
 import { answerConfirm } from '@/test/confirm-dialog'
 import { BlockedList } from './BlockedList'
 import { RequestRow } from './RequestRow'
-import type { Friend } from './social-api'
+import { swipeRowLeft } from '@/test/touch-gestures'
+import { removeFriendship, type Friend } from './social-api'
 
 const api = vi.hoisted(() => ({
   block: vi.fn(async () => undefined),
@@ -47,4 +48,12 @@ test('should list blocked people and unblock them', async () => {
   await user.click(await screen.findByRole('button', { name: 'Unblock @spammer' }))
   expect(api.unblock).toHaveBeenCalledWith('spammer')
   await vi.waitFor(() => expect(screen.queryByRole('region', { name: 'Blocked' })).not.toBeInTheDocument())
+})
+
+test('should decline a request when its row is swiped to the left', async () => {
+  const onChanged = vi.fn()
+  render(<ul><RequestRow friend={request} onChanged={onChanged} /></ul>)
+  swipeRowLeft(screen.getByText('@spammer'), 260)
+  await vi.waitFor(() => expect(onChanged).toHaveBeenCalled())
+  expect(removeFriendship).toHaveBeenCalledWith('r1')
 })

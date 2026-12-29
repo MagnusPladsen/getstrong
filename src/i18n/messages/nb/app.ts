@@ -9,6 +9,8 @@ export const app: Widen<Messages['app']> = {
     exercises: 'Øvelser',
     progress: 'Fremgang',
     profile: 'Profil',
+    resume: 'Fortsett',
+    resumeWorkout: 'Fortsett økta',
   },
   notFound: {
     title: 'Fant ikke siden',

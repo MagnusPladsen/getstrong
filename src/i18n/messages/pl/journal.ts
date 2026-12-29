@@ -11,6 +11,7 @@ export const journal: Widen<Messages['journal']> = {
     empty: 'Zapisuj samopoczucie, sen i jedzenie, a zobaczysz, jak łączą się z treningiem.',
     history: 'Historia',
     nothingThisWeek: 'W tym tygodniu nic nie zapisano.',
+    entryDeleted: 'Wpis usunięty',
   },
   summary: {
     mood: 'Nastrój {value}/5',
@@ -36,6 +37,7 @@ export const journal: Widen<Messages['journal']> = {
     notes: 'Notatki',
     notesPlaceholder: 'Jak minął dzień?',
     save: 'Zapisz',
+    saved: 'Wpis zapisany',
     delete: 'Usuń wpis',
     deleteTitle: 'Usunąć ten wpis?',
     deleteMessage: 'Tego nie da się cofnąć.',

@@ -2,9 +2,10 @@ import { rankForLevel } from '@/xp/levels'
 import { Check, Flame, UserPlus } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { formatTrainingTime, formatWeekStreak } from '@/lib/format-totals'
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { BackButton } from '@/components/BackButton'
+import { PullToRefresh } from '@/gestures/PullToRefresh'
 import { NotFoundMessage } from '@/components/NotFoundMessage'
 import { AchievementBadge } from '@/profile/xp-parts'
 import { useAuth } from '@/sync/use-auth'
@@ -70,7 +71,7 @@ function AddFriendButton({ username }: { username: string }) {
     try {
       const status = await sendFriendRequest(username)
       setMessage(status === 'accepted' ? t('social.publicProfile.nowFriends') : t('social.common.friendRequestSent'))
-      reload()
+      void reload()
     } catch (error) {
       setMessage(error instanceof Error ? error.message : t('social.common.sendFailed'))
     }
@@ -87,17 +88,23 @@ function AddFriendButton({ username }: { username: string }) {
   )
 }
 
-/** Someone's shareable profile: level, streak, totals, achievements and recent workouts. */
+/** Someone's shareable profile: level, streak, totals, achievements and recent workouts. Pull down to reload. */
 export default function PublicProfilePage() {
   const { username = '' } = useParams()
   const [load, setLoad] = useState<LoadState>({ status: 'loading' })
 
+  const reload = useCallback(
+    () =>
+      getPublicProfile(username).then(
+        (profile) => setLoad(profile ? { status: 'ready', profile } : { status: 'missing' }),
+        () => setLoad((current) => (current.status === 'ready' ? current : { status: 'failed' })),
+      ),
+    [username],
+  )
+
   useEffect(() => {
-    getPublicProfile(username).then(
-      (profile) => setLoad(profile ? { status: 'ready', profile } : { status: 'missing' }),
-      () => setLoad({ status: 'failed' }),
-    )
-  }, [username])
+    void reload()
+  }, [reload])
 
   if (load.status === 'loading') return null
   if (load.status !== 'ready') {
@@ -114,6 +121,7 @@ export default function PublicProfilePage() {
 
   return (
     <main className="mx-auto flex max-w-xl flex-col gap-6 p-4 lg:max-w-2xl">
+      <PullToRefresh onRefresh={reload} />
       <BackButton fallback="/friends" label={t('social.common.back')} />
       <header className="flex items-center justify-between gap-3">
         <span className="flex flex-col">

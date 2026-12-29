@@ -4,11 +4,14 @@ import { Link } from 'react-router'
 import { StartOrResumeLink } from '@/session/StartOrResumeLink'
 import { WorkoutHeader } from '@/workout/WorkoutTabs'
 import { db } from '@/db/db'
+import { SwipeToDelete } from '@/gestures/SwipeToDelete'
 import { t } from '@/i18n/translate'
+import { showToast } from '@/lib/toast'
 import type { WeightUnit } from '@/lib/units'
 import { workoutDisplayName } from '@/templates/template-display-name'
 import { listFinishedSessions, type FinishedSessionSummary } from '@/session/session-repo'
 import { getSetting } from '@/settings/settings-repo'
+import { confirmDeleteWorkout } from './delete-workout'
 import { HistoryCalendar } from './HistoryCalendar'
 import { formatDurationMinutes, formatMonthHeading, formatSessionDay, formatVolume } from './format-session'
 
@@ -35,14 +38,19 @@ function groupByMonth(sessions: FinishedSessionSummary[]): [string, FinishedSess
   return [...groups]
 }
 
+/** One finished workout. Swipe it left to delete it; the workout's own page has a Delete button too. */
 function SessionRow({ summary, unit }: { summary: FinishedSessionSummary; unit: WeightUnit }) {
   const { session } = summary
+
+  async function handleSwipeDelete(): Promise<boolean> {
+    const isDeleted = await confirmDeleteWorkout(session.id)
+    if (isDeleted) showToast(t('history.list.deleted'))
+    return isDeleted
+  }
+
   return (
-    <li>
-      <Link
-        to={`/history/${session.id}`}
-        className="flex min-h-14 items-center justify-between gap-3 rounded-xl border border-border bg-card px-4 py-2"
-      >
+    <SwipeToDelete as="li" onDelete={handleSwipeDelete} label={t('common.delete')} className="rounded-xl border border-border bg-card">
+      <Link to={`/history/${session.id}`} className="flex min-h-14 items-center justify-between gap-3 bg-card px-4 py-2 active:bg-secondary">
         <span className="flex min-w-0 flex-col">
           <span className="font-medium">{workoutDisplayName(session)}</span>
           <span className="text-sm text-muted-foreground">{formatSessionDay(session.startedAt)}</span>
@@ -52,7 +60,7 @@ function SessionRow({ summary, unit }: { summary: FinishedSessionSummary; unit: 
           <span className="text-muted-foreground">{formatVolume(summary.volumeKg, unit)}</span>
         </span>
       </Link>
-    </li>
+    </SwipeToDelete>
   )
 }
 
@@ -74,7 +82,7 @@ export default function HistoryPage() {
       {history.sessions.length > 0 && <HistoryCalendar sessions={history.sessions} now={history.now} />}
       {groupByMonth(history.sessions).map(([heading, sessions]) => (
         <section key={heading} aria-label={heading} className="flex flex-col gap-2">
-          <h2 className="text-lg font-semibold">{heading}</h2>
+          <h2 className="sticky top-[env(safe-area-inset-top)] z-10 -mx-4 bg-background/95 px-4 py-2 text-lg font-semibold backdrop-blur-sm">{heading}</h2>
           <ul className="flex flex-col gap-2">
             {sessions.map((summary) => (
               <SessionRow key={summary.session.id} summary={summary} unit={history.unit} />

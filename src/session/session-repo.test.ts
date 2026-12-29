@@ -17,6 +17,7 @@ import {
   moveSet,
   removeExerciseFromSession,
   removeSet,
+  reorderExercise,
   replaceExerciseInSession,
   restoreSet,
   setSetRpe,
@@ -232,6 +233,22 @@ test('removeExerciseFromSession deletes its sets and renumbers the rest', async 
   expect(after.exercises.map((entry) => entry.exercise.id)).toEqual([exercises[0].id, exercises[2].id])
   expect(after.exercises.map((entry) => entry.sessionExercise.order)).toEqual([0, 1])
   expect(await db.sets.where('sessionExerciseId').equals(removed.id).count()).toBe(0)
+})
+
+test('reorderExercise moves an exercise to a new position and keeps the others in order', async () => {
+  const exercises = [makeExercise('A'), makeExercise('B'), makeExercise('C'), makeExercise('D')]
+  const template = await seedTemplate(exercises)
+  const session = await startSession(db, { templateId: template.id })
+  const namesInOrder = async () => (await getSessionDetail(db, session.id)).exercises.map((entry) => entry.exercise.name)
+
+  await reorderExercise(db, session.id, 3, 0)
+  expect(await namesInOrder()).toEqual(['D', 'A', 'B', 'C'])
+  await reorderExercise(db, session.id, 0, 2)
+  expect(await namesInOrder()).toEqual(['A', 'B', 'D', 'C'])
+  await reorderExercise(db, session.id, 1, 9)
+  expect(await namesInOrder()).toEqual(['A', 'B', 'D', 'C'])
+  const orders = (await getSessionDetail(db, session.id)).exercises.map((entry) => entry.sessionExercise.order)
+  expect(orders).toEqual([0, 1, 2, 3])
 })
 
 test('moveExercise swaps with the neighbour and is a no-op at the edges', async () => {

@@ -105,11 +105,7 @@ export interface ExerciseSession {
 }
 
 export async function listExerciseSessions(db: GetStrongDb, exerciseId: string): Promise<ExerciseSession[]> {
-  const doneSets = await db.sets
-    .where('exerciseId')
-    .equals(exerciseId)
-    .filter((set) => set.done && set.kind !== 'warmup')
-    .toArray()
+  const doneSets = (await db.sets.where('exerciseId').equals(exerciseId).toArray()).filter((set) => set.done && set.kind !== 'warmup')
   const setsBySession = groupBy(doneSets, (set) => set.sessionId)
   const sessions = await db.sessions.bulkGet([...setsBySession.keys()])
   return sessions
@@ -135,9 +131,10 @@ export interface TrainedExercise {
 }
 
 export async function listTrainedExercises(db: GetStrongDb): Promise<TrainedExercise[]> {
-  const finished = await db.sessions.filter((session) => session.endedAt !== undefined).toArray()
+  // Read each table in one request and filter in memory: a Dexie filter() walks the table row by row, far slower on a long history.
+  const finished = (await db.sessions.toArray()).filter((session) => session.endedAt !== undefined)
   const dateBySession = new Map(finished.map((session) => [session.id, session.startedAt]))
-  const doneSets = await db.sets.filter((set) => set.done && dateBySession.has(set.sessionId)).toArray()
+  const doneSets = (await db.sets.toArray()).filter((set) => set.done && dateBySession.has(set.sessionId))
   const byExercise = groupBy(doneSets, (set) => set.exerciseId)
   return [...byExercise.entries()]
     .map(([exerciseId, sets]) => {

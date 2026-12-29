@@ -13,6 +13,7 @@ export const nutrition = {
     empty: 'Nothing logged yet.',
     label: 'Food and supplements',
     remove: 'Remove {name}',
+    removed: '{name} removed',
   },
   foodLog: {
     title: 'Log food',
@@ -24,6 +25,7 @@ export const nutrition = {
     amount: 'Amount (g)',
     amountHint: '3 to 5 g a day is the usual dose.',
     add: 'Add',
+    added: '{name} logged',
   },
   goals: {
     health: { label: 'Stay healthy', description: 'The minimum for adults who don’t train' },
@@ -42,6 +44,7 @@ export const nutrition = {
     eatAbout: 'Eat about',
     perDay: 'protein a day, or {perMeal} g in each of {meals} meals',
     save: 'Save as my daily target',
+    saved: 'Daily protein target saved',
     sources:
       'Based on the International Society of Sports Nutrition (1.4 to 2.0 g/kg for people who train) and a 2018 review of 49 studies, which found muscle gains level off around 1.6 g/kg. Spreading protein over the day helps. If you have kidney disease, ask your doctor first.',
   },

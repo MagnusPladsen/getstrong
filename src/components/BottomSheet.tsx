@@ -1,4 +1,6 @@
 import { useEffect, useRef, type ReactNode } from 'react'
+import { createPortal } from 'react-dom'
+import { dismissToast } from '@/lib/toast'
 import { cn } from '@/lib/utils'
 
 const DRAG_START_PX = 6
@@ -18,12 +20,16 @@ function lockPageScroll(): () => void {
   }
 }
 
-/** True when the touch began inside something scrolled away from its top, where a pull down should scroll instead. */
-function startsInScrolledContent(target: EventTarget | null, panel: HTMLElement): boolean {
+/**
+ * True when a pull down that starts here belongs to the content: something scrolled away from its top,
+ * a slider, or a drag handle (anything with `touch-action: none`).
+ */
+function belongsToContent(target: EventTarget | null, panel: HTMLElement): boolean {
   let node = target instanceof HTMLElement ? target : null
   while (node && node !== panel) {
     if (node.scrollHeight > node.clientHeight && node.scrollTop > 0) return true
     if (node instanceof HTMLInputElement && node.type === 'range') return true
+    if (getComputedStyle(node).touchAction === 'none') return true
     node = node.parentElement
   }
   return panel.scrollTop > 0
@@ -64,7 +70,7 @@ function useDragToDismiss({ panelRef, backdropRef, onDismiss, isEnabled }: DragT
     function handleTouchStart(event: TouchEvent) {
       const touch = event.touches[0]
       if (!touch || event.touches.length > 1 || !panel) return
-      start = { x: touch.clientX, y: touch.clientY, time: event.timeStamp, canDrag: !startsInScrolledContent(event.target, panel) }
+      start = { x: touch.clientX, y: touch.clientY, time: event.timeStamp, canDrag: !belongsToContent(event.target, panel) }
       isDragging = false
     }
 
@@ -129,7 +135,8 @@ interface BottomSheetProps {
 
 /**
  * A panel that slides up from the bottom edge on phones and sits centred on wide screens.
- * Pull it down, tap outside it or press Escape to close.
+ * Pull it down, tap outside it or press Escape to close. It renders into `document.body`, so it is
+ * never trapped inside a transformed or clipped parent.
  */
 export function BottomSheet({
   onClose,
@@ -152,6 +159,9 @@ export function BottomSheet({
 
   useEffect(() => lockPageScroll(), [])
 
+  // A toast still showing would sit on top of the sheet's lower buttons.
+  useEffect(() => dismissToast(), [])
+
   useEffect(() => {
     const previouslyFocused = document.activeElement
     const panel = panelRef.current
@@ -172,7 +182,7 @@ export function BottomSheet({
     return () => window.removeEventListener('keydown', handleKeyDown)
   }, [isDismissable])
 
-  return (
+  return createPortal(
     <div
       ref={backdropRef}
       className="fixed inset-0 z-[60] flex items-end justify-center bg-black/60 motion-safe:animate-[gs-fade-in_180ms_ease-out] lg:items-center lg:p-4"
@@ -197,6 +207,7 @@ export function BottomSheet({
         {title && <h2 className="text-xl font-bold">{title}</h2>}
         {children}
       </div>
-    </div>
+    </div>,
+    document.body,
   )
 }

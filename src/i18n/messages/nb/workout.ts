@@ -11,6 +11,9 @@ export const workout: Widen<Messages['workout']> = {
   },
   start: {
     empty: 'Start tom økt',
+    recentTitle: 'Siste økter',
+    repeat: 'Gjenta',
+    repeatNamed: 'Gjenta {name}',
     templatesTitle: 'Maler',
     allTemplates: 'Alle maler ({count})',
     noTemplates: 'Ingen maler ennå. Lag en under Maler.',

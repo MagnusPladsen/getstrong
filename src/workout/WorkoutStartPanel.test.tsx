@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
 import App from '@/App'
 import { db } from '@/db/db'
-import { startSession } from '@/session/session-repo'
+import { finishSession, startSession, toggleSetDone } from '@/session/session-repo'
 
 beforeEach(async () => {
   await Promise.all([
@@ -56,7 +56,7 @@ test('should show the running workout on the start tab', async () => {
   await startSession(db, {})
   renderHome()
   expect(await screen.findByRole('button', { name: 'Finish' })).toBeInTheDocument()
-  expect(screen.getByRole('link', { name: 'Workout' })).toHaveAttribute('aria-current', 'page')
+  expect(screen.getByRole('link', { name: 'Resume workout' })).toHaveAttribute('aria-current', 'page')
 })
 
 test('should ask whether to start or view when a template is tapped', async () => {
@@ -112,4 +112,53 @@ test('should mark popular templates from community stats', async () => {
   )
 
   expect(await screen.findByText('Popular')).toBeInTheDocument()
+})
+
+const DAY_MS = 86_400_000
+
+/** A finished workout from the seeded template, started the given number of days ago. */
+async function seedFinishedWorkout(daysAgo: number, name?: string): Promise<string> {
+  const startedAt = Date.now() - daysAgo * DAY_MS
+  const session = await startSession(db, { templateId: 'push', now: startedAt })
+  if (name) await db.sessions.update(session.id, { name, templateId: undefined })
+  const sets = await db.sets.where('sessionId').equals(session.id).toArray()
+  for (const set of sets) await toggleSetDone(db, set.id)
+  await finishSession(db, session.id, startedAt + 30 * 60_000)
+  return session.id
+}
+
+test('should list the three latest workouts, newest first, each linking to its details', async () => {
+  await seedTemplate()
+  await seedFinishedWorkout(20, 'Oldest')
+  await seedFinishedWorkout(9, 'Third')
+  await seedFinishedWorkout(3, 'Second')
+  const latestId = await seedFinishedWorkout(1, 'Latest')
+  renderHome()
+  const recent = await screen.findByRole('region', { name: 'Recent workouts' })
+  const rows = within(recent).getAllByRole('listitem')
+  expect(rows.map((row) => within(row).getByRole('link').textContent)).toEqual([
+    expect.stringMatching(/^LatestYesterday · 1 exercise$/),
+    expect.stringMatching(/^Second3 days ago · 1 exercise$/),
+    expect.stringMatching(/^Third/),
+  ])
+  expect(within(rows[0]).getByRole('link')).toHaveAttribute('href', `/history/${latestId}`)
+  expect(within(recent).getByRole('link', { name: 'History' })).toHaveAttribute('href', '/history')
+})
+
+test('should start a copy of a recent workout when Repeat is tapped', async () => {
+  await seedTemplate()
+  await seedFinishedWorkout(1, 'Morning Run')
+  renderHome()
+  await userEvent.click(await screen.findByRole('button', { name: 'Repeat Morning Run' }))
+  expect(await screen.findByRole('button', { name: 'Finish' })).toBeInTheDocument()
+  const open = (await db.sessions.toArray()).filter((session) => session.endedAt === undefined)
+  expect(open.map((session) => session.name)).toEqual(['Morning Run'])
+  expect(await db.sessionExercises.where('sessionId').equals(open[0].id).count()).toBe(1)
+})
+
+test('should not show recent workouts before any workout is finished', async () => {
+  await seedTemplate()
+  renderHome()
+  await screen.findByRole('button', { name: 'Start empty workout' })
+  expect(screen.queryByRole('region', { name: 'Recent workouts' })).not.toBeInTheDocument()
 })

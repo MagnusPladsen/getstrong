@@ -8,6 +8,9 @@ export const workout = {
   },
   start: {
     empty: 'Start empty workout',
+    recentTitle: 'Recent workouts',
+    repeat: 'Repeat',
+    repeatNamed: 'Repeat {name}',
     templatesTitle: 'Templates',
     allTemplates: 'All templates ({count})',
     noTemplates: 'No templates yet. Make one on the Templates tab.',

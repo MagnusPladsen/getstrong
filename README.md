@@ -7,18 +7,20 @@ A free, offline-first workout tracker that installs like an app. No account, no 
 ## Features
 
 - **Exercise library:** about 150 common exercises with how-to steps and a muscle diagram. Search and filter by muscle group or equipment, and add your own exercises.
-- **Templates:** workout days with no limit on how many you make. A few defaults are included.
+- **Templates:** workout days with no limit on how many you make. A few defaults are included. Save any finished workout as a template.
 - **Live workout:**
   - an elapsed timer;
   - sets prefilled from your last session;
   - weight × reps, bodyweight, time or distance sets;
   - per-exercise notes and sticky notes;
-  - a rest timer with sound and vibration.
+  - a rest timer with sound and vibration;
+  - How to and Muscles buttons on every exercise.
+- **Touch gestures:** swipe left to delete with Undo, drag to reorder, pull sheets down to close, swipe between weeks, months and tabs.
 - **History and progress:** edit past workouts, and see per-exercise charts for top weight, estimated 1RM and volume.
 - **Journal:** log mood, energy, sleep, bodyweight and notes each day.
 - **Protein and food:** work out your daily protein target from bodyweight and goal, and log food, shakes, pre-workout, mass gainer and creatine against it.
 - **Help:** why training matters, low motivation, getting back after a break, body image. The mental-health pages have helplines.
-- **Themes:** 10 colour themes, and kg/lb units.
+- **Themes:** 12 colour themes, and kg/lb units.
 - **Backup:** JSON export and import.
 - **Lock-screen rest alerts:** an optional Web Push alert when your rest ends. It sends only an anonymous push address and the end time.
 

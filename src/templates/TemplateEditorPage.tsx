@@ -1,126 +1,176 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { confirmAction } from '@/lib/confirm-action'
-import { ArrowDown, ArrowUp, Link2, Minus, Plus, Trash2, Unlink } from 'lucide-react'
+import { Archive, Copy, MoreHorizontal, Pencil, Play, Plus } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router'
+import { ActionSheet } from '@/components/ActionSheet'
+import { BackButton } from '@/components/BackButton'
+import { NotFoundMessage } from '@/components/NotFoundMessage'
 import { db, newId } from '@/db/db'
-import type { Exercise, Muscle, Template } from '@/db/types'
+import type { Exercise, Template } from '@/db/types'
 import { MuscleSummarySection } from '@/finish/MuscleSummarySection'
+import { SortableList } from '@/gestures/SortableList'
+import { t } from '@/i18n/translate'
+import { showToast } from '@/lib/toast'
+import { cn } from '@/lib/utils'
 import { countPlannedMuscleSets } from '@/progress/weekly-muscle-sets'
 import ExercisePicker from '@/session/ExercisePicker'
 import { defaultSetPlan } from '@/session/prefill'
-import { dropLoneSupersets, labelSupersets, leaveEntrySuperset, linkEntryWithNext } from '@/session/superset'
-import {
-  archiveTemplate,
-  changeTemplateExercises,
-  discardUntouchedTemplate,
-  duplicateTemplate,
-  MAX_TEMPLATE_SETS,
-  MIN_TEMPLATE_SETS,
-  updateTemplate,
-} from './template-repo'
-import { BackButton } from '@/components/BackButton'
-import { ExerciseThumb } from '@/exercises/ExerciseThumb'
-import { cn } from '@/lib/utils'
-import { NotFoundMessage } from '@/components/NotFoundMessage'
-import { t } from '@/i18n/translate'
+import { labelSupersets, leaveEntrySuperset, linkEntryWithNext } from '@/session/superset'
+import { useStartWorkout } from '@/session/use-start-workout'
+import { useWorkoutStatus } from '@/session/use-workout-status'
 import { templateDisplayName } from './template-display-name'
+import { TemplateEntryCard } from './TemplateEntryCard'
+import { archiveWithUndo } from './archive-with-undo'
+import { discardUntouchedTemplate, duplicateTemplate, newTemplateName, updateTemplate } from './template-repo'
+import { useTemplateRows, type TemplateEntry, type TemplateRow, type TemplateRows } from './use-template-rows'
 
-type TemplateEntry = Template['exercises'][number]
+/** Lets a swiped card finish sliding out before it leaves the list. */
+const SWIPE_AWAY_MS = 200
 
-const ICON_BUTTON = 'flex size-11 shrink-0 items-center justify-center rounded-full border border-border disabled:opacity-40'
-
-function moveEntry(entries: TemplateEntry[], index: number, offset: number): TemplateEntry[] {
-  const target = index + offset
-  if (target < 0 || target >= entries.length) return entries
-  const reordered = [...entries]
-  ;[reordered[index], reordered[target]] = [reordered[target], reordered[index]]
-  return reordered
+interface KnownExercises {
+  byId: Map<string, Exercise>
+  /** False until the first lookup is back, so rows don't flash "Unknown exercise" while loading. */
+  isLoaded: boolean
+  /** Keeps an exercise known whatever the lookup holds: one just picked, or one that Undo may bring back. */
+  remember: (exercise: Exercise) => void
 }
 
-interface EntryRowProps {
-  entry: TemplateEntry
-  name: string
-  muscles?: Muscle[]
-  index: number
-  count: number
-  supersetLabel?: string
-  isLinkedToNext: boolean
-  onChange: (entries: (current: TemplateEntry[]) => TemplateEntry[]) => void
+/** The exercises a template uses, by id. */
+function useKnownExercises(entries: TemplateEntry[]): KnownExercises {
+  const ids = [...new Set(entries.map((entry) => entry.exerciseId))].sort().join(',')
+  const loaded = useLiveQuery(() => db.exercises.bulkGet(ids ? ids.split(',') : []), [ids])
+  const [remembered, setRemembered] = useState<Exercise[]>([])
+  const found = (loaded ?? []).flatMap((exercise) => (exercise ? [exercise] : []))
+  return {
+    byId: new Map([...remembered, ...found].map((exercise) => [exercise.id, exercise])),
+    isLoaded: loaded !== undefined,
+    remember: (exercise) => setRemembered((current) => [...current.filter((other) => other.id !== exercise.id), exercise]),
+  }
 }
 
-function confirmRemove(name: string): Promise<boolean> {
-  return confirmAction({
-    title: t('templates.editor.removeTitle', { name }),
-    message: t('templates.editor.removeMessage'),
-    confirmLabel: t('templates.editor.remove'),
-  })
+interface NameFieldProps {
+  template: Template
 }
 
-function EntryRow({ entry, name, muscles, index, count, supersetLabel, isLinkedToNext, onChange }: EntryRowProps) {
-  const setSets = (sets: number) =>
-    onChange((entries) => entries.map((item, at) => (at === index ? { ...item, sets } : item)))
-  const setWarmup = (warmupSets: number) =>
-    onChange((entries) => entries.map((item, at) => (at === index ? { ...item, warmupSets } : item)))
+function NameField({ template }: NameFieldProps) {
+  const shownName = templateDisplayName(template)
+  const [name, setName] = useState(shownName)
+  // A template that still has its placeholder name asks for a real one first: typing replaces the placeholder.
+  const isNew = !template.isDefault && template.name === newTemplateName() && template.exercises.length === 0
+
+  async function saveName() {
+    const trimmed = name.trim()
+    if (trimmed === shownName) return
+    if (!trimmed) return setName(shownName)
+    await updateTemplate(db, template.id, { name: trimmed })
+    showToast(t('templates.editor.nameSaved'))
+  }
+
   return (
-    <li className={cn('flex flex-col gap-2 border-b border-border py-3', supersetLabel && 'border-l-4 border-l-primary pl-3')}>
-      {supersetLabel && <p className="text-xs font-bold uppercase tracking-wide text-primary">{supersetLabel}</p>}
-      <div className="flex items-center gap-1">
-        <ExerciseThumb exerciseId={entry.exerciseId} name={name} muscles={muscles} className="mr-2" />
-        <span className="flex-1 font-medium">{name}</span>
-        <button type="button" aria-label={t('templates.editor.moveUp')} disabled={index === 0} onClick={() => onChange((entries) => moveEntry(entries, index, -1))} className={ICON_BUTTON}>
-          <ArrowUp aria-hidden="true" />
-        </button>
-        <button type="button" aria-label={t('templates.editor.moveDown')} disabled={index === count - 1} onClick={() => onChange((entries) => moveEntry(entries, index, 1))} className={ICON_BUTTON}>
-          <ArrowDown aria-hidden="true" />
-        </button>
-        <button type="button" aria-label={t('templates.editor.remove')} onClick={() => void confirmRemove(name).then((isConfirmed) => isConfirmed && onChange((entries) => entries.filter((_, at) => at !== index)))} className={ICON_BUTTON}>
-          <Trash2 aria-hidden="true" />
-        </button>
-      </div>
-      <div className="flex items-center gap-2">
-        <button type="button" aria-label={t('templates.editor.fewerSets')} disabled={entry.sets <= MIN_TEMPLATE_SETS} onClick={() => setSets(entry.sets - 1)} className={ICON_BUTTON}>
-          <Minus aria-hidden="true" />
-        </button>
-        <span aria-label={t('templates.editor.sets')} className="min-w-14 text-center tabular-nums">{t('templates.setCount', { count: entry.sets })}</span>
-        <button type="button" aria-label={t('templates.editor.moreSets')} disabled={entry.sets >= MAX_TEMPLATE_SETS} onClick={() => setSets(entry.sets + 1)} className={ICON_BUTTON}>
-          <Plus aria-hidden="true" />
-        </button>
-        <label className="ml-auto flex min-h-11 items-center gap-2 text-sm">
+    <div className="flex flex-col gap-1.5">
+      <label className="flex flex-col gap-1.5">
+        <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{t('templates.editor.nameLabel')}</span>
+        <span className="relative flex">
           <input
-            type="checkbox"
-            checked={(entry.warmupSets ?? 0) > 0}
-            onChange={(event) => setWarmup(event.target.checked ? 1 : 0)}
-            className="size-5 accent-[var(--gs-accent)]"
+            value={name}
+            autoFocus={isNew}
+            onFocus={(event) => isNew && event.currentTarget.select()}
+            enterKeyHint="done"
+            onChange={(event) => setName(event.target.value)}
+            onBlur={() => void saveName()}
+            onKeyDown={(event) => event.key === 'Enter' && event.currentTarget.blur()}
+            className="min-h-12 w-full min-w-0 rounded-xl border border-border bg-card pl-3 pr-11 text-xl font-bold"
           />
-          {t('templates.editor.warmupFirst')}
-        </label>
-      </div>
-      {index < count - 1 && (
-        <button
-          type="button"
-          aria-pressed={isLinkedToNext}
-          onClick={() =>
-            onChange((entries) => (isLinkedToNext ? leaveEntrySuperset(entries, index + 1) : linkEntryWithNext(entries, index, newId)))
-          }
-          className="flex min-h-11 items-center gap-2 self-start text-sm font-medium text-primary"
-        >
-          {isLinkedToNext ? <Unlink aria-hidden="true" className="size-4" /> : <Link2 aria-hidden="true" className="size-4" />}
-          {isLinkedToNext ? t('templates.editor.unlink') : t('templates.editor.superset')}
-        </button>
-      )}
-    </li>
+          <Pencil aria-hidden="true" className="pointer-events-none absolute right-4 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+        </span>
+      </label>
+      <p className="text-sm text-muted-foreground">{t('templates.editor.autosave')}</p>
+    </div>
   )
 }
 
-function useExercisesById(entries: TemplateEntry[] | undefined): Map<string, Exercise> {
-  const ids = entries?.map((entry) => entry.exerciseId).join(',')
-  const exercises = useLiveQuery(
-    () => db.exercises.bulkGet(ids ? ids.split(',') : []),
-    [ids],
-    [] as (Exercise | undefined)[],
+interface StartSectionProps {
+  templateId: string
+}
+
+function StartSection({ templateId }: StartSectionProps) {
+  const navigate = useNavigate()
+  const { requestStart, dialog } = useStartWorkout(() => void navigate('/workout'))
+  const isWorkoutRunning = !!useWorkoutStatus()
+  return (
+    <div className="flex flex-col gap-1.5">
+      <button
+        type="button"
+        disabled={isWorkoutRunning}
+        onClick={() => requestStart(templateId)}
+        className="flex min-h-14 items-center justify-center gap-2 rounded-xl bg-primary px-4 font-bold text-primary-foreground disabled:opacity-40"
+      >
+        <Play aria-hidden="true" className="size-5" />
+        {t('templates.sheet.start')}
+      </button>
+      {isWorkoutRunning && <p className="text-center text-sm text-muted-foreground">{t('templates.editor.startBlocked')}</p>}
+      {dialog}
+    </div>
   )
-  return new Map(exercises.flatMap((exercise) => (exercise ? [[exercise.id, exercise] as const] : [])))
+}
+
+interface EntryListProps {
+  list: TemplateRows
+  exercises: KnownExercises
+}
+
+function EntryList({ list, exercises }: EntryListProps) {
+  const { rows } = list
+  const supersetLabels = labelSupersets(rows.map((row) => row.entry))
+  const nameOf = (row: TemplateRow) =>
+    exercises.byId.get(row.entry.exerciseId)?.name ?? (exercises.isLoaded ? t('templates.editor.unknownExercise') : '')
+  const patchEntry = (index: number, patch: Partial<TemplateEntry>) =>
+    list.updateEntries((entries) => entries.map((entry, at) => (at === index ? { ...entry, ...patch } : entry)))
+
+  function removeRow(row: TemplateRow) {
+    const removed = list.remove(row.key)
+    if (!removed) return
+    const exercise = exercises.byId.get(row.entry.exerciseId)
+    if (exercise) exercises.remember(exercise)
+    showToast({
+      message: t('templates.editor.removed', { name: nameOf(row) }),
+      action: { label: t('common.undo'), onSelect: () => list.restore(removed) },
+    })
+  }
+
+  return (
+    <SortableList
+      items={rows}
+      getKey={(row) => row.key}
+      getLabel={(row) => t('templates.editor.reorder', { name: nameOf(row) })}
+      announceMove={(row, position, total) => t('templates.editor.moved', { name: nameOf(row), position, total })}
+      onReorder={list.move}
+      ariaLabel={t('templates.sheet.exercises')}
+      className="gap-2"
+      itemClassName="rounded-2xl"
+      renderItem={(row, handle, index) => {
+        const next = rows[index + 1]
+        const isLinkedToNext = next ? row.entry.supersetId !== undefined && row.entry.supersetId === next.entry.supersetId : undefined
+        return (
+          <TemplateEntryCard
+            entry={row.entry}
+            name={nameOf(row)}
+            muscles={exercises.byId.get(row.entry.exerciseId)?.primaryMuscles}
+            handle={handle}
+            supersetLabel={supersetLabels[index]}
+            isLinkedToNext={isLinkedToNext}
+            onSetsChange={(sets) => patchEntry(index, { sets })}
+            onWarmupChange={(isOn) => patchEntry(index, { warmupSets: isOn ? 1 : 0 })}
+            onToggleSuperset={() =>
+              list.updateEntries((entries) => (isLinkedToNext ? leaveEntrySuperset(entries, index + 1) : linkEntryWithNext(entries, index, newId)))
+            }
+            onRemove={() => removeRow(row)}
+            onSwipedAway={() => void setTimeout(() => removeRow(row), SWIPE_AWAY_MS)}
+          />
+        )
+      }}
+    />
+  )
 }
 
 interface EditorProps {
@@ -130,58 +180,77 @@ interface EditorProps {
 function TemplateEditor({ template }: EditorProps) {
   const navigate = useNavigate()
   const shownName = templateDisplayName(template)
-  const [name, setName] = useState(shownName)
   const [isPickerOpen, setIsPickerOpen] = useState(false)
-  const exercisesById = useExercisesById(template.exercises)
-  const supersetLabels = labelSupersets(template.exercises)
+  const [isMenuOpen, setIsMenuOpen] = useState(false)
+  const list = useTemplateRows(template)
+  const entries = list.rows.map((row) => row.entry)
+  const exercises = useKnownExercises(entries)
+  const hasExercises = entries.length > 0
 
-  const saveName = () => {
-    if (name.trim() === shownName) return
-    if (name.trim()) updateTemplate(db, template.id, { name })
-    else setName(shownName)
-  }
-  const saveEntries = (change: (entries: TemplateEntry[]) => TemplateEntry[]) =>
-    void changeTemplateExercises(db, template.id, (exercises) => dropLoneSupersets(change(exercises)))
-  const addExercise = (exercise: Exercise) => {
-    saveEntries((entries) => [...entries, { exerciseId: exercise.id, ...defaultSetPlan(exercise.setType) }])
+  function addExercise(exercise: Exercise) {
+    exercises.remember(exercise)
+    list.append({ exerciseId: exercise.id, ...defaultSetPlan(exercise.setType) })
     setIsPickerOpen(false)
+    showToast(t('templates.editor.added', { name: exercise.name }))
   }
-  const duplicate = async () => navigate(`/templates/${(await duplicateTemplate(db, template.id)).id}`)
-  const archive = async () => {
-    const isConfirmed = await confirmAction({
-      title: t('templates.editor.archiveTitle', { name: shownName }),
-      message: t('templates.editor.archiveMessage'),
-      confirmLabel: t('templates.editor.archive'),
-    })
-    if (!isConfirmed) return
-    await archiveTemplate(db, template.id)
-    navigate('/templates')
+
+  async function duplicate() {
+    const copy = await duplicateTemplate(db, template.id)
+    await navigate(`/templates/${copy.id}`)
+    showToast(t('templates.editor.copiedAs', { name: copy.name }))
+  }
+
+  async function archive() {
+    await navigate('/templates', { replace: true })
+    await archiveWithUndo(template)
   }
 
   return (
     <main className="mx-auto flex max-w-xl flex-col gap-5 p-4">
-      <BackButton fallback="/templates" label={t('templates.editor.back')} />
-      <input aria-label={t('templates.editor.nameLabel')} value={name} onChange={(event) => setName(event.target.value)} onBlur={saveName} className="min-h-11 rounded-lg border border-border bg-card px-3 text-xl font-bold" />
-      <ul className="flex flex-col">
-        {template.exercises.map((entry, index) => (
-          <EntryRow
-            key={`${entry.exerciseId}-${index}`}
-            entry={entry}
-            name={exercisesById.get(entry.exerciseId)?.name ?? t('templates.editor.unknownExercise')}
-            muscles={exercisesById.get(entry.exerciseId)?.primaryMuscles}
-            index={index}
-            count={template.exercises.length}
-            supersetLabel={supersetLabels[index]}
-            isLinkedToNext={entry.supersetId !== undefined && entry.supersetId === template.exercises[index + 1]?.supersetId}
-            onChange={saveEntries}
-          />
-        ))}
-      </ul>
-      <button type="button" onClick={() => setIsPickerOpen(true)} className="min-h-11 rounded-lg bg-primary px-4 font-medium text-primary-foreground">{t('templates.editor.addExercise')}</button>
-      <MuscleSummarySection counts={countPlannedMuscleSets(template.exercises, exercisesById)} />
-      <button type="button" onClick={duplicate} className="min-h-11 rounded-lg border border-border px-4">{t('templates.editor.duplicate')}</button>
-      <button type="button" onClick={archive} className="min-h-11 rounded-lg border border-border px-4">{t('templates.editor.archive')}</button>
+      <div className="flex items-center justify-between">
+        <BackButton fallback="/templates" label={t('templates.editor.back')} />
+        <button
+          type="button"
+          aria-label={t('templates.editor.options')}
+          aria-haspopup="dialog"
+          onClick={() => setIsMenuOpen(true)}
+          className="-mr-2 flex size-11 items-center justify-center rounded-full text-muted-foreground active:bg-secondary"
+        >
+          <MoreHorizontal aria-hidden="true" className="size-6" />
+        </button>
+      </div>
+      <NameField template={template} />
+      {hasExercises && <StartSection templateId={template.id} />}
+      <section aria-label={t('templates.sheet.exercises')} className="flex flex-col gap-2">
+        <div className="flex flex-col gap-0.5">
+          <h2 className="text-lg font-semibold">{hasExercises ? t('templates.exerciseCount', { count: entries.length }) : t('templates.sheet.exercises')}</h2>
+          <p className="text-sm text-muted-foreground">{hasExercises ? t('templates.editor.gestureHint') : t('templates.editor.empty')}</p>
+        </div>
+        <EntryList list={list} exercises={exercises} />
+        <button
+          type="button"
+          onClick={() => setIsPickerOpen(true)}
+          className={cn(
+            'flex min-h-12 items-center justify-center gap-2 rounded-xl font-semibold',
+            hasExercises ? 'border border-dashed border-primary text-primary' : 'bg-primary text-primary-foreground',
+          )}
+        >
+          <Plus aria-hidden="true" className="size-5" />
+          {t('templates.editor.addExercise')}
+        </button>
+      </section>
+      <MuscleSummarySection counts={countPlannedMuscleSets(entries, exercises.byId)} />
       {isPickerOpen && <ExercisePicker onPick={addExercise} onClose={() => setIsPickerOpen(false)} />}
+      {isMenuOpen && (
+        <ActionSheet
+          title={shownName}
+          onClose={() => setIsMenuOpen(false)}
+          groups={[
+            [{ label: t('templates.editor.duplicate'), icon: <Copy />, onSelect: () => void duplicate() }],
+            [{ label: t('templates.editor.archive'), icon: <Archive />, isDestructive: true, onSelect: () => void archive() }],
+          ]}
+        />
+      )}
     </main>
   )
 }

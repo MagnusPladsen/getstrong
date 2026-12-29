@@ -40,7 +40,8 @@ export function countPlannedMuscleSets(entries: { exerciseId: string; sets: numb
 
 export async function loadWeeklyMuscleSets(db: GetStrongDb, now: number = Date.now()): Promise<MuscleSetCount[]> {
   const weekStart = startOfWeek(now)
-  const sets = await db.sets.filter((set) => set.done && (set.completedAt ?? 0) >= weekStart).toArray()
+  // One read of the whole table, filtered in memory: a Dexie filter() walks it row by row, far slower on a long history.
+  const sets = (await db.sets.toArray()).filter((set) => set.done && (set.completedAt ?? 0) >= weekStart)
   const exercises = await db.exercises.bulkGet([...new Set(sets.map((set) => set.exerciseId))])
   const exerciseById = new Map(exercises.flatMap((exercise) => (exercise ? [[exercise.id, exercise] as const] : [])))
   return countMuscleSets(sets, exerciseById)

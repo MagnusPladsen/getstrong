@@ -11,6 +11,11 @@ export interface WhatsNewItem {
  * whenever a feature ships; the Start banner rotates through the newest WHATS_NEW_COUNT, one per visit.
  */
 export const WHATS_NEW: WhatsNewItem[] = [
+  { id: 'swipe-gestures', textKey: 'home.whatsNew.items.swipeGestures', to: '/workout' },
+  { id: 'centre-button', textKey: 'home.whatsNew.items.centreButton', to: '/workout' },
+  { id: 'save-as-template', textKey: 'home.whatsNew.items.saveAsTemplate', to: '/history' },
+  { id: 'exercise-info', textKey: 'home.whatsNew.items.exerciseInfo', to: '/exercises' },
+  { id: 'pink-themes', textKey: 'home.whatsNew.items.pinkThemes', to: '/settings' },
   { id: 'languages', textKey: 'home.whatsNew.items.languages', to: '/settings' },
   { id: 'tidier-tabs', textKey: 'home.whatsNew.items.tidierTabs', to: '/progress' },
   { id: 'templates-tab', textKey: 'home.whatsNew.items.templatesTab', to: '/templates' },

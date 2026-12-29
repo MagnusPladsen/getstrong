@@ -1,7 +1,6 @@
-import { Disc3, Info, Pin, Plus } from 'lucide-react'
+import { Disc3, Pin, Plus } from 'lucide-react'
 import { confirmAction } from '@/lib/confirm-action'
-import { Link } from 'react-router'
-import { useEffect, useId, useState } from 'react'
+import { useId, useState } from 'react'
 import { OverflowMenu } from '@/components/OverflowMenu'
 import { db } from '@/db/db'
 import type { Exercise, SessionExercise, SetEntry, SetType } from '@/db/types'
@@ -11,6 +10,8 @@ import { ExerciseRestSelect } from '@/rest-timer/ExerciseRestSelect'
 import PlateSheet from '@/plates/PlateSheet'
 import { useDraft } from '@/lib/use-draft'
 import { cn } from '@/lib/utils'
+import { haptic } from '@/lib/haptics'
+import { showToast } from '@/lib/toast'
 import { unlockRestAudio } from '@/rest-timer/rest-alert'
 import { setExerciseNote } from './notes-repo'
 import type { Suggestion } from './progression'
@@ -32,9 +33,12 @@ import {
 import { buildSetBadges } from './set-kind'
 import SetRow, { SetTableHeader } from './SetRow'
 import { SetTimer } from './SetTimer'
+import { ExerciseInfoButtons } from '@/exercises/ExerciseInfoButtons'
 import { ExerciseThumb } from '@/exercises/ExerciseThumb'
 
 const TIMED_SET_TYPES = new Set<SetType>(['time', 'distance_time'])
+/** The look of the small labelled buttons under the exercise name. */
+const CHIP_CLASS = 'flex h-10 items-center gap-1.5 rounded-full bg-muted px-3 text-sm font-medium'
 
 interface ExerciseCardProps {
   sessionExercise: SessionExercise
@@ -49,6 +53,8 @@ interface ExerciseCardProps {
   canLinkNext?: boolean
   onSetCompleted?: (set: SetEntry) => void
   onReplace?: () => void
+  /** Opens the drag-to-reorder list. Without it the menu offers Move up and Move down. */
+  onReorder?: () => void
   rest?: { customSec?: number; defaultSec: number }
 }
 
@@ -87,16 +93,15 @@ function ExerciseNoteField({ sessionExercise, exerciseName }: ExerciseNoteFieldP
   )
 }
 
-const UNDO_WINDOW_MS = 6000
-
-function useUndoableRemoval() {
-  const [removedSet, setRemovedSet] = useState<SetEntry | undefined>()
-  useEffect(() => {
-    if (!removedSet) return
-    const timeout = setTimeout(() => setRemovedSet(undefined), UNDO_WINDOW_MS)
-    return () => clearTimeout(timeout)
-  }, [removedSet])
-  return [removedSet, setRemovedSet] as const
+/** Removes a set and offers to put it back for a few seconds. */
+async function removeSetWithUndo(setId: string) {
+  const removed = await removeSet(db, setId)
+  if (!removed) return
+  haptic('light')
+  showToast({
+    message: t('session.exerciseCard.setRemoved'),
+    action: { label: t('session.exerciseCard.undo'), onSelect: () => void restoreSet(db, removed) },
+  })
 }
 
 function findPlateWeightKg(sets: SetEntry[]): number {
@@ -127,11 +132,11 @@ export default function ExerciseCard({
   canLinkNext = false,
   onSetCompleted,
   onReplace,
+  onReorder,
   rest,
 }: ExerciseCardProps) {
   const [isEditingNote, setIsEditingNote] = useState(false)
   const [isPlateSheetOpen, setIsPlateSheetOpen] = useState(false)
-  const [removedSet, setRemovedSet] = useUndoableRemoval()
   const captionId = useId()
   const hasPlates = exercise.equipment === 'barbell' && exercise.setType === 'weight_reps'
   const headingId = `exercise-${sessionExercise.id}`
@@ -144,79 +149,73 @@ export default function ExerciseCard({
     if (toggled.done) onSetCompleted?.(toggled)
   }
 
-  async function handleToggleDone(setId: string) {
+  async function handleToggleDone(set: SetEntry) {
     unlockRestAudio()
-    const toggled = await toggleSetDone(db, setId)
+    haptic(set.done ? 'light' : 'success')
+    const toggled = await toggleSetDone(db, set.id)
     if (toggled.done) onSetCompleted?.(toggled)
   }
 
-  const lastSpace = exercise.name.lastIndexOf(' ')
-  const nameStart = exercise.name.slice(0, lastSpace + 1)
-  const nameEnd = exercise.name.slice(lastSpace + 1)
   return (
     <section
       aria-labelledby={headingId}
       className={cn(
-        'flex flex-col gap-3 rounded-xl border border-border bg-card p-3',
+        'flex flex-col gap-3 rounded-2xl border border-border bg-card p-3',
         supersetLabel && 'border-l-4 border-l-primary',
       )}
     >
-      <header className="flex items-start gap-3">
+      <header className="flex items-center gap-3">
         <ExerciseThumb exerciseId={exercise.id} name={exercise.name} muscles={exercise.primaryMuscles} className="size-12" />
-        <div className="flex min-w-0 flex-1 flex-col gap-2">
+        <div className="flex min-w-0 flex-1 flex-col">
           {supersetLabel && (
             <p className="text-xs font-bold uppercase tracking-wide text-primary">{supersetLabel}</p>
           )}
-          <h2 id={headingId} className="text-lg font-bold text-primary">
-            <Link
-              to={`/exercises/${exercise.id}`}
-              className="underline-offset-4 hover:underline"
-            >
-              {nameStart}
-              <span className="whitespace-nowrap">
-                {nameEnd}
-                <Info aria-hidden="true" className="ml-1.5 inline size-4 align-[-2px] opacity-70" />
-              </span>
-            </Link>
-          </h2>
-          {rest && (
-            <ExerciseRestSelect
-              exerciseId={exercise.id}
-              exerciseName={exercise.name}
-              customSec={rest.customSec}
-              defaultSec={rest.defaultSec}
-            />
-          )}
+          <h2 id={headingId} className="text-lg font-bold leading-tight">{exercise.name}</h2>
         </div>
-        <div className="flex items-center">
-          {hasPlates && (
-            <button
-              type="button"
-              aria-label={t('session.exerciseCard.plates', { name: exercise.name })}
-              onClick={() => setIsPlateSheetOpen(true)}
-              className="flex size-11 items-center justify-center rounded-full text-muted-foreground"
-            >
-              <Disc3 aria-hidden="true" className="size-5" />
-            </button>
-          )}
-          <OverflowMenu
-            label={t('session.exerciseMenu.label', { name: exercise.name })}
-            items={[
-              { label: t('session.exerciseMenu.moveUp'), onSelect: () => void moveExercise(db, sessionExercise.id, 'up') },
-              { label: t('session.exerciseMenu.moveDown'), onSelect: () => void moveExercise(db, sessionExercise.id, 'down') },
-              { label: t('session.exerciseMenu.editNote'), onSelect: () => setIsEditingNote(true) },
-              ...(canLinkNext
-                ? [{ label: t('session.exerciseMenu.supersetWithNext'), onSelect: () => void linkSupersetWithNext(db, sessionExercise.id) }]
-                : []),
-              ...(supersetLabel
-                ? [{ label: t('session.exerciseMenu.leaveSuperset'), onSelect: () => void leaveSuperset(db, sessionExercise.id) }]
-                : []),
-              ...(onReplace ? [{ label: t('session.exerciseMenu.replace'), onSelect: onReplace }] : []),
-              { label: t('session.exerciseMenu.remove'), onSelect: () => void confirmRemoveExercise(exercise, sessionExercise.id) },
-            ]}
-          />
-        </div>
+        <OverflowMenu
+          label={t('session.exerciseMenu.label', { name: exercise.name })}
+          title={exercise.name}
+          items={[
+            { label: t('session.exerciseMenu.editNote'), onSelect: () => setIsEditingNote(true) },
+            ...(onReorder
+              ? [{ label: t('session.exerciseMenu.reorder'), onSelect: onReorder }]
+              : [
+                  { label: t('session.exerciseMenu.moveUp'), onSelect: () => void moveExercise(db, sessionExercise.id, 'up') },
+                  { label: t('session.exerciseMenu.moveDown'), onSelect: () => void moveExercise(db, sessionExercise.id, 'down') },
+                ]),
+            ...(canLinkNext
+              ? [{ label: t('session.exerciseMenu.supersetWithNext'), onSelect: () => void linkSupersetWithNext(db, sessionExercise.id) }]
+              : []),
+            ...(supersetLabel
+              ? [{ label: t('session.exerciseMenu.leaveSuperset'), onSelect: () => void leaveSuperset(db, sessionExercise.id) }]
+              : []),
+            ...(onReplace ? [{ label: t('session.exerciseMenu.replace'), onSelect: onReplace }] : []),
+            { label: t('session.exerciseMenu.remove'), isDestructive: true, onSelect: () => void confirmRemoveExercise(exercise, sessionExercise.id) },
+          ]}
+        />
       </header>
+      <div className="flex flex-wrap items-center gap-2">
+        {rest && (
+          <ExerciseRestSelect
+            exerciseId={exercise.id}
+            exerciseName={exercise.name}
+            customSec={rest.customSec}
+            defaultSec={rest.defaultSec}
+          />
+        )}
+        <ExerciseInfoButtons exercise={exercise} size="sm" className="contents" />
+        {hasPlates && (
+          <button
+            type="button"
+            aria-label={t('session.exerciseCard.plates', { name: exercise.name })}
+            onClick={() => setIsPlateSheetOpen(true)}
+            className={CHIP_CLASS}
+          >
+            <Disc3 aria-hidden="true" className="size-4" />
+            {t('session.exerciseCard.platesShort')}
+          </button>
+        )}
+      </div>
       {isPlateSheetOpen && (
         <PlateSheet
           initialWeight={kgToDisplay(findPlateWeightKg(sets), unit)}
@@ -229,10 +228,10 @@ export default function ExerciseCard({
         <ProgressionHint suggestion={suggestion} exercise={exercise} sessionExerciseId={sessionExercise.id} unit={unit} />
       )}
       {isNoteVisible && <ExerciseNoteField sessionExercise={sessionExercise} exerciseName={exercise.name} />}
-      <table className="w-full table-fixed border-collapse">
-        <caption id={captionId} className="sr-only">{t('session.exerciseCard.setsCaption', { name: exercise.name })}</caption>
+      <div role="table" aria-labelledby={captionId} className="-mx-3 flex flex-col">
+        <div id={captionId} className="sr-only">{t('session.exerciseCard.setsCaption', { name: exercise.name })}</div>
         <SetTableHeader setType={exercise.setType} unit={unit} showRpe={showRpe} />
-        <tbody>
+        <div role="rowgroup" className="flex flex-col">
           {sets.map((set, index) => (
             <SetRow
               key={set.id}
@@ -242,39 +241,24 @@ export default function ExerciseCard({
               unit={unit}
               previous={previousSets[index]}
               onSave={(patch) => void updateSet(db, set.id, patch)}
-              onToggleDone={() => void handleToggleDone(set.id)}
+              onToggleDone={() => void handleToggleDone(set)}
               onMove={(direction) => void moveSet(db, set.id, direction)}
-              onRemove={() => void removeSet(db, set.id).then(setRemovedSet)}
+              onRemove={() => void removeSetWithUndo(set.id)}
               onKindChange={(kind) => void setSetKind(db, set.id, kind)}
               showRpe={showRpe}
               onRpeChange={(rpe) => void setSetRpe(db, set.id, rpe)}
               describedBy={captionId}
             />
           ))}
-        </tbody>
-      </table>
-      {removedSet && (
-        <div role="status" className="flex min-h-11 items-center justify-between rounded-lg bg-muted px-3 text-sm">
-          {t('session.exerciseCard.setRemoved', { number: removedSet.order + 1 })}
-          <button
-            type="button"
-            onClick={() => {
-              void restoreSet(db, removedSet)
-              setRemovedSet(undefined)
-            }}
-            className="min-h-11 px-2 font-semibold text-primary"
-          >
-            {t('session.exerciseCard.undo')}
-          </button>
         </div>
-      )}
+      </div>
       {TIMED_SET_TYPES.has(exercise.setType) && onSetCompleted && (
         <SetTimer exerciseName={exercise.name} sets={sets} onComplete={(setId, durationSec) => void handleTimedSet(setId, durationSec)} />
       )}
       <button
         type="button"
         onClick={() => void addSet(db, sessionExercise.id)}
-        className="flex min-h-11 items-center justify-center gap-2 rounded-lg bg-muted font-medium"
+        className="flex min-h-11 items-center justify-center gap-2 rounded-xl bg-muted font-semibold"
       >
         <Plus aria-hidden="true" className="size-4" />
         {t('session.exerciseCard.addSet')}

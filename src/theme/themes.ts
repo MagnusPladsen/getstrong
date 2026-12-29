@@ -11,6 +11,8 @@ export type ThemeName =
   | 'gold'
   | 'teal'
   | 'sage-light'
+  | 'cute-pink'
+  | 'barbie'
 
 export interface ThemeColors {
   bg: string
@@ -105,6 +107,20 @@ export const THEMES: Record<ThemeName, Theme> = {
     },
     isLight: true,
     colors: { bg: '#F6F7F3', surface: '#FFFFFF', surface2: '#EEF0EA', border: '#DADDD4', text: '#1A1C18', muted: '#5F6559', accent: '#15803D', onAccent: '#FFFFFF', rest: '#1D4ED8', onRest: '#FFFFFF' },
+  },
+  'cute-pink': {
+    get label() {
+      return t('theme.names.cutePink')
+    },
+    isLight: true,
+    colors: { bg: '#FFF4F7', surface: '#FFFFFF', surface2: '#FEEAF0', border: '#F6CDDB', text: '#3B1A2A', muted: '#7A5565', accent: '#BD2861', onAccent: '#FFFFFF', rest: '#6D4AD6', onRest: '#FFFFFF' },
+  },
+  barbie: {
+    get label() {
+      return t('theme.names.barbie')
+    },
+    isLight: false,
+    colors: { bg: '#2B0820', surface: '#3E0E30', surface2: '#521543', border: '#75265E', text: '#FFF0F7', muted: '#EBADCF', accent: '#FF62B1', onAccent: '#3D0022', rest: '#5EEAD4', onRest: '#04302B' },
   },
 }
 

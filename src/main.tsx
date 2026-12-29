@@ -14,12 +14,14 @@ import { getLocale } from './i18n/locale-store'
 import { LocaleBoundary } from './i18n/LocaleBoundary'
 import { seedIfEmpty } from './db/seed'
 import { captureInstallPrompt } from './pwa/install-prompt-store'
+import { rememberLaunchPaint } from './pwa/launch-paint'
 import { registerServiceWorker } from './pwa/register-sw'
 import { reloadOnStaleChunk } from './pwa/stale-chunk-reload'
 import { watchRestPush } from './rest-timer/rest-push'
 import { requestPersistentStorage } from './db/storage-persist'
 import './index.css'
 import { reportUnhandledRejections } from './lib/report-unhandled'
+import { preloadPages } from './lib/lazy-page'
 import { installReplaceOnFocus } from './lib/replace-on-focus'
 import { applyTheme } from './theme/apply-theme'
 import { readStoredTheme } from './theme/use-theme'
@@ -31,9 +33,12 @@ captureInstallPrompt()
 registerServiceWorker()
 watchRestPush()
 applyTheme(readStoredTheme())
-requestPersistentStorage()
-  .catch(() => undefined)
-  .then(() => seedIfEmpty(db))
+rememberLaunchPaint()
+// iOS only shows a pressed (:active) state on touch when the page listens for touches.
+document.addEventListener('touchstart', () => undefined, { passive: true })
+// Asking to keep the data can wait on a browser prompt, so it never holds up the first-run exercise list.
+requestPersistentStorage().catch(() => undefined)
+seedIfEmpty(db)
   .then(() => syncBuiltInExercises(db))
   .then(() => applyExerciseLanguage(db, getLocale()))
   .catch((error: unknown) => console.error('Seeding failed', error))
@@ -47,3 +52,5 @@ createRoot(document.getElementById('root')!).render(
     </BrowserRouter>
   </StrictMode>,
 )
+
+void preloadPages()

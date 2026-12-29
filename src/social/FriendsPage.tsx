@@ -1,52 +1,17 @@
 import { Users } from 'lucide-react'
-import { useState, type FormEvent } from 'react'
+import { useState } from 'react'
 import { Link } from 'react-router'
 import { BackButton } from '@/components/BackButton'
+import { PullToRefresh } from '@/gestures/PullToRefresh'
 import { BlockedList } from './BlockedList'
 import { FriendActivityLink } from './FriendActivityLink'
-import { RequestRow, SMALL_BUTTON_CLASS } from './RequestRow'
-import { friendsByLatestActivity, sendFriendRequest, type Friend } from './social-api'
+import { FriendSearch } from './FriendSearch'
+import { RequestRow } from './RequestRow'
+import { friendsByLatestActivity, type Friend } from './social-api'
 import { useFriends } from './use-friends'
 import { WeekBoard } from './WeekBoard'
 import { t } from '@/i18n/translate'
 import { SignInPrompt } from './SignInPrompt'
-
-const inputClass = 'min-h-11 flex-1 rounded-xl border border-border bg-card px-3 text-base'
-
-function AddFriendForm({ onAdded }: { onAdded: () => void }) {
-  const [username, setUsername] = useState('')
-  const [message, setMessage] = useState<string>()
-
-  async function handleSubmit(event: FormEvent) {
-    event.preventDefault()
-    try {
-      const status = await sendFriendRequest(username)
-      setMessage(status === 'accepted' ? t('social.friends.nowFriends', { username: username.trim().toLowerCase() }) : t('social.common.friendRequestSent'))
-      setUsername('')
-      onAdded()
-    } catch (error) {
-      setMessage(error instanceof Error ? error.message : t('social.common.sendFailed'))
-    }
-  }
-
-  return (
-    <form onSubmit={(event) => void handleSubmit(event)} className="flex flex-col gap-2">
-      <label htmlFor="friend-username" className="text-sm font-medium">{t('social.friends.addLabel')}</label>
-      <span className="flex gap-2">
-        <input
-          id="friend-username"
-          value={username}
-          onChange={(event) => setUsername(event.target.value)}
-          autoCapitalize="none"
-          maxLength={20}
-          className={inputClass}
-        />
-        <button type="submit" disabled={username.trim() === ''} className={`${SMALL_BUTTON_CLASS} disabled:opacity-50`}>{t('social.friends.add')}</button>
-      </span>
-      {message && <p role="status" className="text-sm text-muted-foreground">{message}</p>}
-    </form>
-  )
-}
 
 /** Friend activity, requests and adding friends. */
 export default function FriendsPage() {
@@ -58,6 +23,7 @@ export default function FriendsPage() {
       <h1 className="text-2xl font-bold">{t('social.friends.title')}</h1>
       {state.status === 'signedOut' && <SignInPrompt icon={Users} text={t('social.friends.signedOut')} />}
       {state.status === 'failed' && <p className="text-muted-foreground">{t('social.friends.loadFailed')}</p>}
+      {state.status !== 'signedOut' && <PullToRefresh onRefresh={reload} />}
       {state.status === 'ready' && <FriendsContent friends={state.friends} onChanged={reload} />}
     </main>
   )
@@ -76,6 +42,7 @@ function FriendsContent({ friends, onChanged }: { friends: Friend[]; onChanged: 
 
   return (
     <>
+      <FriendSearch friends={friends} onChanged={onChanged} />
       {requests.length > 0 && (
         <section aria-label={t('social.friends.requestsTitle')} className="flex flex-col gap-2">
           <h2 className="text-lg font-semibold">{t('social.friends.requestsTitle')}</h2>
@@ -85,7 +52,6 @@ function FriendsContent({ friends, onChanged }: { friends: Friend[]; onChanged: 
         </section>
       )}
       <WeekBoard friends={friends} />
-      <AddFriendForm onAdded={onChanged} />
       <section aria-label={t('social.friends.activityLabel')} className="flex flex-col gap-2">
         <h2 className="text-lg font-semibold">{t('social.friends.activityTitle')}</h2>
         {ordered.length === 0 && (

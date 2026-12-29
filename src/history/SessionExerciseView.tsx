@@ -1,3 +1,4 @@
+import { ChevronRight } from 'lucide-react'
 import { Link } from 'react-router'
 import type { Exercise, SessionExercise, SetEntry } from '@/db/types'
 import { t } from '@/i18n/translate'
@@ -21,9 +22,10 @@ export function SessionExerciseView({ sessionExercise, exercise, sets, unit, sho
   const note = sessionExercise.note?.trim()
   return (
     <section aria-label={exercise.name} className="flex flex-col gap-2 rounded-2xl bg-card p-4">
-      <div className="flex items-baseline justify-between gap-2">
-        <Link to={`/exercises/${exercise.id}`} className="font-semibold hover:underline">
-          {exercise.name}
+      <div className="flex items-center justify-between gap-2">
+        <Link to={`/exercises/${exercise.id}`} className="-my-2 flex min-h-11 min-w-0 items-center gap-1 font-semibold">
+          <span className="min-w-0">{exercise.name}</span>
+          <ChevronRight aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
         </Link>
         {supersetLabel && <span className="shrink-0 text-xs font-medium text-muted-foreground">{supersetLabel}</span>}
       </div>

@@ -358,10 +358,57 @@ test('should swap the exercise when another is picked from Replace exercise', as
   expect(screen.queryByRole('region', { name: 'Bench Press' })).not.toBeInTheDocument()
 })
 
-test('should link the exercise name to its how-to and muscles page', async () => {
+test('should offer labelled how-to and muscles buttons on the exercise card', async () => {
   await startWithBench()
   renderWorkout()
-  expect(await screen.findByRole('link', { name: 'Bench Press' })).toHaveAttribute('href', `/exercises/${bench.id}`)
+  const card = await screen.findByRole('region', { name: 'Bench Press' })
+  expect(within(card).getByRole('button', { name: /How to/ })).toBeInTheDocument()
+  expect(within(card).getByRole('button', { name: /Muscles/ })).toBeInTheDocument()
+})
+
+test('should remove a set and bring it back with Undo', async () => {
+  const user = userEvent.setup()
+  const { sessionExercise } = await startWithBench()
+  await addSet(db, sessionExercise.id)
+  renderWorkout()
+  await user.click(await screen.findByRole('button', { name: 'Set 2 options' }))
+  await user.click(screen.getByRole('button', { name: 'Remove set' }))
+  expect(await screen.findByText('Set removed')).toBeInTheDocument()
+  await waitFor(() => expect(screen.queryByRole('textbox', { name: 'Set 2 kg' })).not.toBeInTheDocument())
+  await user.click(screen.getByRole('button', { name: 'Undo' }))
+  expect(await screen.findByRole('textbox', { name: 'Set 2 kg' })).toBeInTheDocument()
+})
+
+test('should show how many sets are done and offer Finish at the bottom too', async () => {
+  const user = userEvent.setup()
+  await startWithBench()
+  renderWorkout()
+  expect(await screen.findByRole('progressbar', { name: 'Sets done' })).toHaveAttribute('aria-valuenow', '0')
+  expect(screen.getByRole('button', { name: 'Finish workout' })).toBeInTheDocument()
+  await user.type(screen.getByRole('textbox', { name: 'Set 1 kg' }), '60')
+  await user.type(screen.getByRole('textbox', { name: 'Set 1 Reps' }), '8')
+  await user.click(screen.getByRole('button', { name: 'Mark set 1 done' }))
+  await waitFor(() => expect(screen.getByRole('progressbar', { name: 'Sets done' })).toHaveAttribute('aria-valuenow', '1'))
+})
+
+test('should reorder exercises from the drag list in the exercise menu', async () => {
+  const user = userEvent.setup()
+  const squat: Exercise = { ...bench, id: 'squat', name: 'Back Squat', group: 'legs', primaryMuscles: ['quadriceps'], secondaryMuscles: [] }
+  await db.exercises.add(squat)
+  const { session } = await startWithBench()
+  await addExerciseToSession(db, session.id, squat.id, { sets: 1, warmupSets: 0 })
+  renderWorkout()
+  await user.click(await screen.findByRole('button', { name: 'Bench Press options' }))
+  await user.click(screen.getByRole('menuitem', { name: 'Reorder exercises' }))
+  const sheet = await screen.findByRole('dialog', { name: 'Reorder exercises' })
+  within(sheet).getByRole('button', { name: 'Move Bench Press' }).focus()
+  await user.keyboard('{ArrowDown}')
+  await user.click(within(sheet).getByRole('button', { name: 'Done' }))
+  await waitFor(() => expect(screen.getAllByRole('region').map((card) => card.getAttribute('aria-labelledby'))).toHaveLength(2))
+  await waitFor(async () => {
+    const rows = (await db.sessionExercises.where('sessionId').equals(session.id).sortBy('order')).map((row) => row.exerciseId)
+    expect(rows).toEqual(['squat', 'bench'])
+  })
 })
 
 test('should remind to drink after 15 minutes and hide the reminder when Done is tapped', async () => {

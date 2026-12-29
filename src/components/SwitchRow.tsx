@@ -32,7 +32,8 @@ export function SwitchRow({ label, description, isOn, isDisabled = false, onChan
         disabled={isDisabled}
         onClick={() => onChange(!isOn)}
         className={cn(
-          'relative inline-flex h-8 w-14 shrink-0 items-center rounded-full border-2 border-transparent transition-colors duration-150',
+          // The pseudo-element stretches the touch area to 48px tall without changing how the switch looks.
+          "relative inline-flex h-8 w-14 shrink-0 items-center rounded-full border-2 border-transparent transition-colors duration-150 before:absolute before:-inset-x-1 before:-inset-y-2 before:content-['']",
           'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-50',
           isOn ? 'bg-primary' : 'bg-muted-foreground/40',
         )}

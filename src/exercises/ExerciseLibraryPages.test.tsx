@@ -4,6 +4,7 @@ import { MemoryRouter, useNavigate } from 'react-router'
 import App from '@/App'
 import { db } from '@/db/db'
 import type { Exercise } from '@/db/types'
+import { swipeRowLeft } from '@/test/touch-gestures'
 
 const pushPress: Exercise = {
   id: 'push-press',
@@ -58,11 +59,43 @@ test('list filters by search text and shows an empty state', async () => {
   await waitFor(() => expect(screen.queryByRole('link', { name: /Push Press/ })).not.toBeInTheDocument())
 })
 
-test('detail omits "How to" when there are no instructions and hides Edit for seeded exercises', async () => {
+test('detail omits "How to do it" when there are no instructions and hides Edit for seeded exercises', async () => {
   renderAt('/exercises/push-press')
   expect(await screen.findByRole('heading', { name: 'Push Press' })).toBeInTheDocument()
-  expect(screen.queryByText('How to')).not.toBeInTheDocument()
+  expect(screen.queryByText('How to do it')).not.toBeInTheDocument()
   expect(screen.queryByRole('link', { name: 'Edit' })).not.toBeInTheDocument()
+})
+
+test('should offer a labelled jump button for every main section of the detail page', async () => {
+  renderAt('/exercises/curl')
+  const jumpBar = await screen.findByRole('navigation', { name: 'Jump to' })
+  const labels = within(jumpBar).getAllByRole('button').map((button) => button.textContent)
+  expect(labels).toEqual(['How to do it', 'Muscles', 'Progress', 'Your history'])
+})
+
+test('should put how to do it before the muscles, the sticky note and the history', async () => {
+  renderAt('/exercises/curl')
+  const headings = (await screen.findAllByRole('heading', { level: 2 })).map((heading) => heading.textContent)
+  await screen.findByRole('textbox', { name: 'Sticky note' })
+  expect(headings.slice(0, 2)).toEqual(['How to do it', 'Muscles'])
+  const howTo = screen.getByRole('region', { name: 'How to do it' })
+  const muscles = screen.getByRole('region', { name: 'Muscles' })
+  const note = screen.getByRole('textbox', { name: 'Sticky note' })
+  expect(howTo.compareDocumentPosition(muscles) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  expect(muscles.compareDocumentPosition(note) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+})
+
+test('should scroll to the section and mark its button when a jump button is pressed', async () => {
+  const user = userEvent.setup()
+  const scrollIntoView = vi.fn()
+  Element.prototype.scrollIntoView = scrollIntoView
+  renderAt('/exercises/curl')
+  const jumpBar = await screen.findByRole('navigation', { name: 'Jump to' })
+  expect(within(jumpBar).getByRole('button', { name: 'How to do it' })).toHaveAttribute('aria-current', 'true')
+  await user.click(within(jumpBar).getByRole('button', { name: 'Your history' }))
+  expect(scrollIntoView.mock.contexts[0]).toBe(document.getElementById('exercise-history'))
+  expect(within(jumpBar).getByRole('button', { name: 'Your history' })).toHaveAttribute('aria-current', 'true')
+  expect(within(jumpBar).getByRole('button', { name: 'How to do it' })).not.toHaveAttribute('aria-current')
 })
 
 test('should mark only custom exercises as Custom in the list', async () => {
@@ -76,12 +109,10 @@ test('should mark a custom exercise as Custom on its detail page', async () => {
   expect(await screen.findByText('Custom')).toBeInTheDocument()
 })
 
-test('should reveal the start and end figure when View figure is pressed', async () => {
+test('should show the start and end figure straight away, without a button to reveal it', async () => {
   await db.exercises.add({ ...pushPress, id: 'Barbell_Squat', name: 'Barbell Squat' })
-  const user = userEvent.setup()
   renderAt('/exercises/Barbell_Squat')
-  await user.click(await screen.findByRole('button', { name: 'View figure' }))
-  expect(screen.getByRole('img', { name: 'Barbell Squat: start and end position' })).toHaveAttribute('src', '/exercise-figures/Barbell_Squat.svg')
+  expect(await screen.findByRole('img', { name: 'Barbell Squat: start and end position' })).toHaveAttribute('src', '/exercise-figures/Barbell_Squat.svg')
 })
 
 test('should recommend a spotter for the barbell bench press', async () => {
@@ -106,7 +137,7 @@ test('should not show recommendations when an exercise has none', async () => {
 test('should not offer a figure for a custom exercise', async () => {
   renderAt('/exercises/curl')
   await screen.findByText('Curl the handle up.')
-  expect(screen.queryByRole('button', { name: 'View figure' })).not.toBeInTheDocument()
+  expect(screen.queryByRole('img', { name: /start and end position/ })).not.toBeInTheDocument()
 })
 
 test('detail shows instructions and Edit for custom exercises', async () => {
@@ -182,7 +213,7 @@ test('should list past workouts newest first and reveal older ones on request', 
   )
   renderAt('/exercises/push-press')
 
-  const history = await screen.findByRole('region', { name: 'History' })
+  const history = await screen.findByRole('region', { name: 'Your history' })
   const links = within(history).getAllByRole('link')
   expect(links).toHaveLength(5)
   expect(links[0]).toHaveTextContent('Workout 6')
@@ -202,10 +233,10 @@ test('should show rep maxes estimated from the best logged set', async () => {
   expect(within(section).getByText('10 reps').nextSibling).toHaveTextContent('90')
 })
 
-test('should show a History jump link and an empty history when the exercise was never logged', async () => {
+test('should show a history jump button and an empty history when the exercise was never logged', async () => {
   await Promise.all([db.sessions.clear(), db.sessionExercises.clear(), db.sets.clear()])
   renderAt('/exercises/push-press')
-  expect(await screen.findByRole('button', { name: 'History' })).toBeInTheDocument()
+  expect(await screen.findByRole('button', { name: 'Your history' })).toBeInTheDocument()
   expect(await screen.findByText('No workouts with this exercise yet.')).toBeInTheDocument()
 })
 
@@ -217,4 +248,24 @@ test('should narrow Arms to a muscle when a subgroup chip is picked', async () =
   await user.click(await screen.findByRole('button', { name: 'Triceps' }))
   expect(await screen.findByRole('link', { name: /Triceps Pushdown/ })).toBeInTheDocument()
   await waitFor(() => expect(screen.queryByRole('link', { name: /Cable Curl/ })).not.toBeInTheDocument())
+})
+
+test('should archive a swiped custom exercise and bring it back with Undo', async () => {
+  const user = userEvent.setup()
+  renderAt('/exercises')
+
+  swipeRowLeft(await screen.findByRole('link', { name: /Cable Curl/ }), 260)
+  expect(await screen.findByText('Cable Curl archived')).toBeInTheDocument()
+  await waitFor(() => expect(screen.queryByRole('link', { name: /Cable Curl/ })).not.toBeInTheDocument())
+  expect((await db.exercises.get('curl'))?.archived).toBe(true)
+  await user.click(screen.getByRole('button', { name: 'Undo' }))
+  expect(await screen.findByRole('link', { name: /Cable Curl/ })).toBeInTheDocument()
+})
+
+test('should not archive a built-in exercise on a swipe', async () => {
+  renderAt('/exercises')
+  swipeRowLeft(await screen.findByRole('link', { name: /Push Press/ }), 260)
+  await new Promise((resolve) => setTimeout(resolve, 50))
+  expect((await db.exercises.get('push-press'))?.archived).toBe(false)
+  expect(screen.getByRole('link', { name: /Push Press/ })).toBeInTheDocument()
 })

@@ -1,6 +1,7 @@
 import type { Locale } from '@/i18n/locales'
 import type { GetStrongDb } from '@/db/db'
 import { getSupabase } from '@/sync/supabase-client'
+import { isSearchable, normalizeSearchQuery, parseFoundProfiles, type FoundProfile } from './friend-search'
 import { parseHighFiveCounts, parseHighFiveRows, type HighFive, type HighFiveTarget } from './high-fives'
 import { buildProfileSnapshot, parseProfileSnapshot, type ProfileSnapshot } from './profile-snapshot'
 import { t } from '@/i18n/translate'
@@ -25,6 +26,29 @@ export interface Friend {
   isIncoming: boolean
   snapshot?: ProfileSnapshot
 }
+
+/** A failed server call, keeping the server's error code so callers can tell the cases apart. */
+export class SocialError extends Error {
+  readonly code: string | undefined
+
+  constructor(message: string, code?: string) {
+    super(message)
+    this.name = 'SocialError'
+    this.code = code
+  }
+}
+
+/** Server error codes the app reacts to. */
+export const SOCIAL_ERROR_CODES = {
+  /** No profile has that username. */
+  notFound: 'P0002',
+  /** The request makes no sense as asked, e.g. the caller has no username yet. */
+  invalid: '22023',
+  /** A cap was reached: too many searches or open requests. */
+  limitReached: '54000',
+  /** PostgREST: the server has no such function (its migration is not applied yet). */
+  missingFunction: 'PGRST202',
+} as const
 
 async function requireClient() {
   const client = await getSupabase()
@@ -83,8 +107,49 @@ export async function getPublicProfile(username: string): Promise<PublicProfile 
 
 export async function sendFriendRequest(username: string): Promise<'pending' | 'accepted'> {
   const { data, error } = await (await requireClient()).rpc('send_friend_request', { p_username: username.trim() })
-  if (error) throw new Error(error.message)
+  if (error) throw new SocialError(error.message, error.code)
   return data === 'accepted' ? 'accepted' : 'pending'
+}
+
+export type ProfileSearchOutcome =
+  | { status: 'found'; people: FoundProfile[] }
+  /** The server can't search yet; add friends by exact username instead. */
+  | { status: 'unsupported' }
+  /** The caller has to pick a username before searching. */
+  | { status: 'needsUsername' }
+  /** Too many searches in a short time. */
+  | { status: 'rateLimited' }
+
+let isProfileSearchMissing = false
+
+/** Whether the server has shown it can't search by a close spelling. Remembered until the app reloads. */
+export function isProfileSearchUnsupported(): boolean {
+  return isProfileSearchMissing
+}
+
+/** Forgets that search was missing, so each test starts fresh. */
+export function resetProfileSearchSupport(): void {
+  isProfileSearchMissing = false
+}
+
+/**
+ * Finds people with a public profile whose username is close to the query. Never throws for the
+ * expected cases (server without search, no username yet, too many searches); throws when the call fails.
+ */
+export async function searchProfiles(text: string, signal?: AbortSignal): Promise<ProfileSearchOutcome> {
+  const query = normalizeSearchQuery(text)
+  if (isProfileSearchMissing) return { status: 'unsupported' }
+  if (!isSearchable(query)) return { status: 'found', people: [] }
+  const call = (await requireClient()).rpc('search_profiles', { p_query: query })
+  const { data, error, status } = await (signal ? call.abortSignal(signal) : call)
+  if (!error) return { status: 'found', people: parseFoundProfiles(data) }
+  if (error.code === SOCIAL_ERROR_CODES.missingFunction || status === 404) {
+    isProfileSearchMissing = true
+    return { status: 'unsupported' }
+  }
+  if (error.code === SOCIAL_ERROR_CODES.invalid) return { status: 'needsUsername' }
+  if (error.code === SOCIAL_ERROR_CODES.limitReached) return { status: 'rateLimited' }
+  throw new SocialError(error.message, error.code)
 }
 
 export async function acceptFriendRequest(id: string): Promise<void> {

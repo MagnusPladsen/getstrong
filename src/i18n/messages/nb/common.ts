@@ -4,6 +4,9 @@ import type { Messages } from '../en'
 export const common: Widen<Messages['common']> = {
   back: 'Tilbake',
   cancel: 'Avbryt',
+  delete: 'Slett',
+  undo: 'Angre',
+  refreshing: 'Oppdaterer',
   reload: 'Last inn på nytt',
   pageError: {
     title: 'Siden ble ikke lastet inn',

@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import type { SetEntry, SetType } from '@/db/types'
 import SetRow from './SetRow'
@@ -14,8 +14,8 @@ const baseSet: SetEntry = {
 
 function renderRow(setType: SetType, set: Partial<SetEntry> = {}, handlers: Partial<Parameters<typeof SetRow>[0]> = {}) {
   return render(
-    <table>
-      <tbody>
+    <div role="table">
+      <div role="rowgroup">
         <SetRow
           set={{ ...baseSet, ...set }}
           setType={setType}
@@ -28,8 +28,8 @@ function renderRow(setType: SetType, set: Partial<SetEntry> = {}, handlers: Part
           onKindChange={() => {}}
           {...handlers}
         />
-      </tbody>
-    </table>,
+      </div>
+    </div>,
   )
 }
 
@@ -56,8 +56,8 @@ test('inputs use a numeric keyboard', () => {
 
 test('shows stored values converted to the display unit and the previous set', () => {
   render(
-    <table>
-      <tbody>
+    <div role="table">
+      <div role="rowgroup">
         <SetRow
           set={{ ...baseSet, weightKg: 100, reps: 5 }}
           setType="weight_reps"
@@ -70,8 +70,8 @@ test('shows stored values converted to the display unit and the previous set', (
           badge="1"
           onKindChange={() => {}}
         />
-      </tbody>
-    </table>,
+      </div>
+    </div>,
   )
   expect(screen.getByRole('textbox', { name: 'Set 1 lb' })).toHaveValue('220.46')
   expect(screen.getByText('220.46 × 3')).toBeInTheDocument()
@@ -118,7 +118,7 @@ test('distance is entered in km and stored in metres', async () => {
   expect(onSave).toHaveBeenLastCalledWith({ distanceM: 5200 })
 })
 
-test('done button reflects state and the set menu offers move and remove', async () => {
+test('done button reflects state and the set sheet offers move and remove', async () => {
   const user = userEvent.setup()
   const onToggleDone = vi.fn()
   const onMove = vi.fn()
@@ -130,12 +130,12 @@ test('done button reflects state and the set menu offers move and remove', async
   expect(onToggleDone).toHaveBeenCalled()
 
   await user.click(screen.getByRole('button', { name: 'Set 1 options' }))
-  await user.click(screen.getByRole('menuitem', { name: 'Move down' }))
+  await user.click(within(screen.getByRole('dialog', { name: 'Set 1' })).getByRole('button', { name: 'Move down' }))
   expect(onMove).toHaveBeenCalledWith('down')
-  expect(screen.queryByRole('menu')).not.toBeInTheDocument()
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
 
   await user.click(screen.getByRole('button', { name: 'Set 1 options' }))
-  await user.click(screen.getByRole('menuitem', { name: 'Remove set' }))
+  await user.click(screen.getByRole('button', { name: 'Remove set' }))
   expect(onRemove).toHaveBeenCalled()
 })
 
@@ -154,8 +154,8 @@ test('lb entry that is not edited does not save', async () => {
   const user = userEvent.setup()
   const onSave = vi.fn()
   render(
-    <table>
-      <tbody>
+    <div role="table">
+      <div role="rowgroup">
         <SetRow
           set={{ ...baseSet, weightKg: 100 }}
           setType="weight_reps"
@@ -167,8 +167,8 @@ test('lb entry that is not edited does not save', async () => {
           badge="1"
           onKindChange={() => {}}
         />
-      </tbody>
-    </table>,
+      </div>
+    </div>,
   )
   await user.click(screen.getByRole('textbox', { name: 'Set 1 lb' }))
   await user.tab()
@@ -191,10 +191,43 @@ test('trailing separators are accepted and fractional reps are rejected', async 
   expect(reps).toHaveValue('5')
 })
 
-test('should change the set type from the set number dropdown', async () => {
+test('should change the set type from the sheet behind the set number', async () => {
   const user = userEvent.setup()
   const onKindChange = vi.fn()
   renderRow('weight_reps', {}, { onKindChange })
-  await user.selectOptions(screen.getByRole('combobox', { name: 'Set 1 type' }), 'Warm-up')
+  await user.click(screen.getByRole('button', { name: 'Set 1 options' }))
+  expect(screen.getByRole('button', { name: 'Normal' })).toHaveAttribute('aria-pressed', 'true')
+  await user.click(screen.getByRole('button', { name: 'Warm-up' }))
   expect(onKindChange).toHaveBeenCalledWith('warmup')
+})
+
+test('should move from the weight to the reps field when Enter is pressed', async () => {
+  const user = userEvent.setup()
+  renderRow('weight_reps', { weightKg: 80, reps: 5 })
+  await user.click(screen.getByRole('textbox', { name: 'Set 1 kg' }))
+  await user.keyboard('{Enter}')
+  expect(screen.getByRole('textbox', { name: 'Set 1 Reps' })).toHaveFocus()
+  await user.keyboard('{Enter}')
+  expect(screen.getByRole('textbox', { name: 'Set 1 Reps' })).not.toHaveFocus()
+})
+
+function swipeLeft(element: Element, distancePx: number) {
+  fireEvent.pointerDown(element, { pointerId: 1, pointerType: 'touch', isPrimary: true, clientX: 300, clientY: 20 })
+  fireEvent.pointerMove(element, { pointerId: 1, pointerType: 'touch', isPrimary: true, clientX: 300 - distancePx / 2, clientY: 21 })
+  fireEvent.pointerMove(element, { pointerId: 1, pointerType: 'touch', isPrimary: true, clientX: 300 - distancePx, clientY: 22 })
+  fireEvent.pointerUp(element, { pointerId: 1, pointerType: 'touch', isPrimary: true, clientX: 300 - distancePx, clientY: 22 })
+}
+
+test('should remove the set when the row is swiped far to the left', async () => {
+  const onRemove = vi.fn()
+  renderRow('weight_reps', {}, { onRemove })
+  swipeLeft(screen.getByRole('row'), 200)
+  await waitFor(() => expect(onRemove).toHaveBeenCalledTimes(1))
+})
+
+test('should keep the set when the swipe is short', () => {
+  const onRemove = vi.fn()
+  renderRow('weight_reps', {}, { onRemove })
+  swipeLeft(screen.getByRole('row'), 40)
+  expect(onRemove).not.toHaveBeenCalled()
 })

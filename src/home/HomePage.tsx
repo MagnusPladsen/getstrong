@@ -5,22 +5,27 @@ import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
 import { db } from '@/db/db'
 import type { Template } from '@/db/types'
+import type { WeightUnit } from '@/lib/units'
 import { cn } from '@/lib/utils'
 import { getActiveSession } from '@/session/session-repo'
 import { useStartWorkout } from '@/session/use-start-workout'
 import { listTemplates } from '@/templates/template-repo'
+import { getSetting } from '@/settings/settings-repo'
 import { templateDisplayName } from '@/templates/template-display-name'
 import { t } from '@/i18n/translate'
 import { useXpProfile } from '@/xp/load-xp'
 import { FriendActivityCard } from '@/social/FriendActivityCard'
 import { HowItWorksCard } from './HowItWorksCard'
 import { LastWeekCard } from './LastWeekCard'
+import { LastWorkoutCard } from './LastWorkoutCard'
 import { NotificationBell } from '@/social/NotificationBell'
 import { StartTips } from './StartTips'
 import { WhatsNewBanner } from './WhatsNewBanner'
-import { greetingFor, pickRecentTemplates } from './home-data'
+import { greetingFor, pickQuickTemplates } from './home-data'
+import { listRecentWorkouts } from './recent-workouts'
+import { useRepeatWorkout } from './use-repeat-workout'
 
-const QUICK_TEMPLATE_COUNT = 2
+const QUICK_TEMPLATE_COUNT = 3
 
 /** Opening the app mid-workout lands on the workout, once per app launch. */
 let hasCheckedLaunch = false
@@ -28,11 +33,19 @@ let hasCheckedLaunch = false
 const RESUMED_ON_LAUNCH = { isResumedOnLaunch: true }
 
 async function loadHome() {
-  const [active, templates, sessions] = await Promise.all([getActiveSession(db), listTemplates(db), db.sessions.toArray()])
+  const [active, templates, sessions, recentWorkouts, unit] = await Promise.all([
+    getActiveSession(db),
+    listTemplates(db),
+    db.sessions.toArray(),
+    listRecentWorkouts(db, 1),
+    getSetting<WeightUnit>(db, 'unit', 'kg'),
+  ])
   return {
     activeName: active?.name,
     hasWorkouts: sessions.some((session) => session.endedAt !== undefined),
-    quickTemplates: pickRecentTemplates(templates, sessions, QUICK_TEMPLATE_COUNT),
+    quickTemplates: pickQuickTemplates(templates, sessions, QUICK_TEMPLATE_COUNT),
+    lastWorkout: recentWorkouts.at(0),
+    unit,
   }
 }
 
@@ -43,14 +56,14 @@ function WeekCard() {
   return (
     <Link to="/profile/streak" className="flex flex-col gap-3 rounded-2xl bg-card p-4 hover:bg-secondary">
       <span className="flex items-center justify-between gap-3">
-        <span className="flex flex-col">
+        <span className="flex shrink-0 flex-col">
           <span className="font-medium">{t('home.week.title')}</span>
           <span className="text-sm text-muted-foreground">
             {t('home.week.progress', { done: profile.thisWeekWorkouts, count: profile.weeklyGoal })}
           </span>
         </span>
-        <span className="flex items-center gap-1 text-sm font-semibold">
-          <Flame aria-hidden="true" className={cn('size-5', profile.currentWeekStreak > 0 ? 'fill-primary text-primary' : 'text-muted-foreground')} />
+        <span className="flex min-w-0 items-center gap-1 text-right text-sm font-semibold">
+          <Flame aria-hidden="true" className={cn('size-5 shrink-0', profile.currentWeekStreak > 0 ? 'fill-primary text-primary' : 'text-muted-foreground')} />
           {formatWeekStreak(profile.currentWeekStreak)}
         </span>
       </span>
@@ -76,33 +89,41 @@ function StartCard({ activeName, quickTemplates, onStartEmpty, onOpenTemplate }:
         {t('home.start.button')}
       </button>
       {quickTemplates.length > 0 && (
-        <p className="pt-2 text-sm text-muted-foreground">{t('home.start.recent')}</p>
+        <div className="flex items-center justify-between gap-3">
+          <p className="text-sm text-muted-foreground">{t('home.start.fromTemplate')}</p>
+          <Link to="/templates" className="flex min-h-11 shrink-0 items-center text-sm font-medium text-primary">
+            {t('home.start.allTemplates')}
+          </Link>
+        </div>
       )}
       {quickTemplates.length > 0 && (
-        <div className="flex gap-2">
+        <ul className="-mx-4 flex snap-x scroll-px-4 gap-2 overflow-x-auto px-4 scrollbar-none">
           {quickTemplates.map((template) => (
-            <button
-              key={template.id}
-              type="button"
-              onClick={() => onOpenTemplate(template.id)}
-              className="min-h-12 flex-1 truncate rounded-xl border border-border bg-card px-4 text-sm font-medium"
-            >
-              {templateDisplayName(template)}
-            </button>
+            <li key={template.id} className="min-w-[9.5rem] flex-1 snap-start">
+              <button
+                type="button"
+                onClick={() => onOpenTemplate(template.id)}
+                className="flex h-full min-h-16 w-full flex-col justify-center gap-0.5 rounded-xl border border-border bg-card px-4 py-2 text-left active:bg-secondary"
+              >
+                <span className="line-clamp-2 text-sm font-medium leading-snug">{templateDisplayName(template)}</span>
+                <span className="text-xs text-muted-foreground">{t('templates.exerciseCount', { count: template.exercises.length })}</span>
+              </button>
+            </li>
           ))}
-        </div>
+        </ul>
       )}
     </section>
   )
 }
 
-/** Today at a glance: start or resume training, food, the week, and tips. */
+/** Today at a glance: start a workout, the last one, the week, friends and tips. */
 export default function HomePage() {
   const navigate = useNavigate()
   const { key: locationKey } = useLocation()
   const home = useLiveQuery(loadHome, [])
   const [greeting] = useState(() => greetingFor(new Date()))
   const { requestStart, openTemplate, dialog } = useStartWorkout(() => void navigate('/workout'))
+  const repeatWorkout = useRepeatWorkout()
 
   useEffect(() => {
     if (home === undefined || hasCheckedLaunch) return
@@ -112,6 +133,7 @@ export default function HomePage() {
   }, [home, navigate, locationKey])
 
   if (home === undefined) return null
+  const { lastWorkout } = home
 
   return (
     <main className="mx-auto flex max-w-xl flex-col gap-6 p-4 lg:max-w-3xl">
@@ -119,7 +141,6 @@ export default function HomePage() {
         <h1 className="text-2xl font-bold">{greeting}</h1>
         <NotificationBell />
       </header>
-      {home.hasWorkouts && <WhatsNewBanner />}
       <StartCard
         activeName={home.activeName}
         quickTemplates={home.quickTemplates}
@@ -127,7 +148,16 @@ export default function HomePage() {
         onOpenTemplate={openTemplate}
       />
       {!home.hasWorkouts && <HowItWorksCard />}
+      {lastWorkout && (
+        <LastWorkoutCard
+          workout={lastWorkout}
+          unit={home.unit}
+          canRepeat={home.activeName === undefined}
+          onRepeat={() => repeatWorkout(lastWorkout.session.id)}
+        />
+      )}
       <WeekCard />
+      {home.hasWorkouts && <WhatsNewBanner />}
       <LastWeekCard />
       <FriendActivityCard />
       <StartTips />

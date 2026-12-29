@@ -2,7 +2,9 @@ import { useNavigate, useParams } from 'react-router'
 import { Link } from 'react-router'
 import { BackButton } from '@/components/BackButton'
 import { NotFoundMessage } from '@/components/NotFoundMessage'
+import { PullToRefresh } from '@/gestures/PullToRefresh'
 import { confirmAction } from '@/lib/confirm-action'
+import { showToast } from '@/lib/toast'
 import { describeMilestone, type SharedMilestone } from './milestones'
 import { HighFiveControl } from './HighFiveControl'
 import { MilestoneList } from './MilestoneList'
@@ -12,11 +14,11 @@ import { SharedWorkoutRow } from './SharedWorkoutRow'
 import { useFriends } from './use-friends'
 import { t } from '@/i18n/translate'
 
-/** One friend's recent workouts, with a link to their public profile. */
+/** One friend's recent workouts, with a link to their public profile. Pull down to reload. */
 export default function FriendActivityPage() {
   const { username = '' } = useParams()
   const navigate = useNavigate()
-  const { state } = useFriends()
+  const { state, reload } = useFriends()
   if (state.status === 'loading') return null
   const friend = state.status === 'ready' ? state.friends.find((item) => item.username === username && item.status === 'accepted') : undefined
   if (!friend) return <NotFoundMessage title={t('social.friendPage.notFound')} backTo="/friends" backLabel={t('social.friendPage.backToFriends')} />
@@ -24,6 +26,7 @@ export default function FriendActivityPage() {
   async function handleRemove() {
     if (!friend || !(await confirmAction({ title: t('social.friendPage.removeTitle', { username: friend.username }), confirmLabel: t('social.friendPage.remove'), isDestructive: true }))) return
     await removeFriendship(friend.id)
+    showToast(t('social.friendPage.removed', { username: friend.username }))
     void navigate('/friends', { replace: true })
   }
 
@@ -38,6 +41,7 @@ export default function FriendActivityPage() {
 
   return (
     <main className="mx-auto flex max-w-xl flex-col gap-6 p-4 lg:max-w-2xl">
+      <PullToRefresh onRefresh={reload} />
       <BackButton fallback="/friends" label={t('social.friends.title')} />
       <header className="flex items-center justify-between gap-3">
         <h1 className="text-2xl font-bold">@{friend.username}</h1>

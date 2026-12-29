@@ -27,11 +27,15 @@ function subscribe(listener: () => void): () => void {
   return () => listeners.delete(listener)
 }
 
-function refresh(userId: string): void {
+function refresh(userId: string): Promise<void> {
   lastRefreshAt = Date.now()
-  Promise.all([listHighFives(), listHighFiveCounts()]).then(
-    ([highFives, counts]) => ownerId === userId && setState({ status: 'ready', highFives, counts }),
-    () => ownerId === userId && setState({ status: 'unavailable' }),
+  return Promise.all([listHighFives(), listHighFiveCounts()]).then(
+    ([highFives, counts]) => {
+      if (ownerId === userId) setState({ status: 'ready', highFives, counts })
+    },
+    () => {
+      if (ownerId === userId) setState({ status: 'unavailable' })
+    },
   )
 }
 
@@ -41,7 +45,12 @@ function refreshIfStale(userId: string): void {
     lastRefreshAt = Number.NEGATIVE_INFINITY
     setState({ status: 'loading' })
   }
-  if (Date.now() - lastRefreshAt >= REFRESH_INTERVAL_MS) refresh(userId)
+  if (Date.now() - lastRefreshAt >= REFRESH_INTERVAL_MS) void refresh(userId)
+}
+
+/** Loads high-fives again right now, for a pull to refresh. Settles once they are in; does nothing while signed out. */
+export function refreshHighFives(): Promise<void> {
+  return ownerId ? refresh(ownerId) : Promise.resolve()
 }
 
 function withToggled(current: Extract<HighFivesState, { status: 'ready' }>, friendId: string, target: HighFiveTarget, isGiving: boolean) {

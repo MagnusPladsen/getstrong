@@ -1,61 +1,144 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { BookOpen, History } from 'lucide-react'
+import { BicepsFlexed, BookOpen, History, TrendingUp, type LucideIcon } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { db } from '@/db/db'
 import { ProgressSection } from '@/progress/ProgressSection'
 import { RepMaxSection } from '@/progress/RepMaxSection'
-import type { Muscle } from '@/db/types'
 import { getExercise } from './exercise-repo'
-import { MuscleDiagram } from './MuscleDiagram'
-import { formatMuscleLabel } from './muscles'
+import { ExerciseMuscles } from './MuscleDiagram'
+import { formatEquipmentLabel, formatMuscleLabel } from './muscles'
 import { StickyNoteEditor } from './StickyNoteEditor'
 import { ExerciseHistorySection } from './ExerciseHistorySection'
 import { ExerciseThumb } from './ExerciseThumb'
 import { CustomBadge } from './CustomBadge'
-import { ExerciseFigure } from './ExerciseFigure'
-import { hasExerciseFigure } from './exercise-figures'
-import { getExerciseAdvice } from './exercise-advice'
-import { ExerciseAdviceList } from './ExerciseAdviceList'
+import { ExerciseHowTo } from './ExerciseHowTo'
+import { readHowToContent } from './how-to-content'
 import { BackButton } from '@/components/BackButton'
 import { NotFoundMessage } from '@/components/NotFoundMessage'
 import { ArticleTeaser } from '@/help/ArticleTeaser'
 import { t } from '@/i18n/translate'
+import { cn } from '@/lib/utils'
 
-function MuscleChips({ title, muscles }: { title: string; muscles: Muscle[] }) {
-  if (muscles.length === 0) return null
-  return (
-    <section aria-label={title} className="flex flex-col gap-2">
-      <h2 className="text-sm text-muted-foreground">{title}</h2>
-      <ul className="flex flex-wrap gap-2">
-        {muscles.map((muscle) => (
-          <li key={muscle} className="rounded-full border border-border bg-card px-3 py-1 text-sm">
-            {formatMuscleLabel(muscle)}
-          </li>
-        ))}
-      </ul>
-    </section>
-  )
+/** Leaves room for the sticky section bar when a section is scrolled to. Keep in step with the bar's height. */
+const SECTION_SCROLL_CLASS = 'scroll-mt-[calc(env(safe-area-inset-top)+5.25rem)] lg:scroll-mt-24'
+
+interface PageSection {
+  id: string
+  label: string
+  icon: LucideIcon
 }
 
-const JUMP_LINK_CLASS = 'flex min-h-11 items-center gap-2 rounded-full border border-border bg-card px-4 text-sm font-medium'
+/** How far below the section bar a heading may sit and still count as the section being read. */
+const CURRENT_SECTION_SLACK_PX = 32
 
 function scrollToSection(sectionId: string) {
-  document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  const isReducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
+  document.getElementById(sectionId)?.scrollIntoView({ behavior: isReducedMotion ? 'auto' : 'smooth', block: 'start' })
 }
 
-function JumpLinks({ hasInstructions }: { hasInstructions: boolean }) {
+/** On wide screens the muscles sit in a side column that stays in view, so scrolling never "arrives" at them. */
+function isInPinnedColumn(section: HTMLElement): boolean {
+  return section.parentElement !== null && getComputedStyle(section.parentElement).position === 'sticky'
+}
+
+/** Events that mean the person took over scrolling after a jump. */
+const MANUAL_SCROLL_EVENTS = ['touchstart', 'wheel', 'keydown'] as const
+
+/** Follows the page scroll: which section is being read, and whether the bar is pinned to the top. */
+function useSectionBar(sectionIds: string[]) {
+  const barRef = useRef<HTMLElement>(null)
+  const jumpTargetRef = useRef<string | undefined>(undefined)
+  const [state, setState] = useState({ currentId: sectionIds[0], isPinned: false })
+  const idsKey = sectionIds.join(' ')
+
+  useEffect(() => {
+    const ids = idsKey.split(' ')
+    let frame = 0
+
+    function measure() {
+      frame = 0
+      const bar = barRef.current
+      if (!bar) return
+      const barBox = bar.getBoundingClientRect()
+      const pinnedTop = Number.parseFloat(getComputedStyle(bar).top) || 0
+      const isPinned = window.scrollY > 0 && barBox.top <= pinnedTop + 1
+      const readingLine = barBox.bottom + CURRENT_SECTION_SLACK_PX
+      let currentId = ids[0]
+      for (const id of ids) {
+        const section = document.getElementById(id)
+        // A section with no boxes is not laid out (hidden, or no layout engine), so it cannot be the one being read.
+        if (!section || section.getClientRects().length === 0 || isInPinnedColumn(section)) continue
+        if (section.getBoundingClientRect().top <= readingLine) currentId = id
+      }
+      currentId = jumpTargetRef.current ?? currentId
+      setState((previous) => (previous.currentId === currentId && previous.isPinned === isPinned ? previous : { currentId, isPinned }))
+    }
+
+    function handleScroll() {
+      if (frame === 0) frame = requestAnimationFrame(measure)
+    }
+
+    function handleManualScroll() {
+      jumpTargetRef.current = undefined
+    }
+
+    measure()
+    window.addEventListener('scroll', handleScroll, { passive: true })
+    window.addEventListener('resize', handleScroll)
+    for (const type of MANUAL_SCROLL_EVENTS) window.addEventListener(type, handleManualScroll, { passive: true })
+    return () => {
+      if (frame !== 0) cancelAnimationFrame(frame)
+      window.removeEventListener('scroll', handleScroll)
+      window.removeEventListener('resize', handleScroll)
+      for (const type of MANUAL_SCROLL_EVENTS) window.removeEventListener(type, handleManualScroll)
+    }
+  }, [idsKey])
+
+  /** Scrolls to a section and keeps it marked until the person scrolls by hand (short pages cannot bring the last sections to the top). */
+  function jumpTo(sectionId: string) {
+    jumpTargetRef.current = sectionId
+    setState((previous) => ({ ...previous, currentId: sectionId }))
+    scrollToSection(sectionId)
+  }
+
+  return { barRef, jumpTo, ...state }
+}
+
+/** Buttons for the main parts of the page. Stays under the top edge while scrolling, so every part is one tap away. */
+function SectionBar({ sections }: { sections: PageSection[] }) {
+  const { barRef, jumpTo, currentId, isPinned } = useSectionBar(sections.map((section) => section.id))
   return (
-    <nav aria-label={t('exercises.detail.jumpTo')} className="flex flex-wrap gap-2 lg:col-span-2">
-      {hasInstructions && (
-        <button type="button" onClick={() => scrollToSection('exercise-how-to')} className={JUMP_LINK_CLASS}>
-          <BookOpen aria-hidden="true" className="size-4" />
-          {t('exercises.detail.howTo')}
-        </button>
+    <nav
+      ref={barRef}
+      aria-label={t('exercises.detail.jumpTo')}
+      className={cn(
+        'sticky top-[env(safe-area-inset-top)] z-20 -mx-4 bg-background px-4 py-2 lg:top-0 lg:col-span-2 lg:mx-0 lg:px-0',
+        'before:absolute before:inset-x-0 before:bottom-full before:hidden before:h-[env(safe-area-inset-top)] before:bg-background',
+        isPinned && 'border-b border-border before:block',
       )}
-      <button type="button" onClick={() => scrollToSection('exercise-history')} className={JUMP_LINK_CLASS}>
-        <History aria-hidden="true" className="size-4" />
-        {t('exercises.detail.history')}
-      </button>
+    >
+      <ul className="grid auto-cols-fr grid-flow-col gap-1.5">
+        {sections.map(({ id, label, icon: Icon }) => {
+          const isCurrent = id === currentId
+          return (
+            <li key={id} className="min-w-0">
+              <button
+                type="button"
+                aria-current={isCurrent ? 'true' : undefined}
+                onClick={() => jumpTo(id)}
+                className={cn(
+                  'flex min-h-14 w-full flex-col items-center justify-center gap-1 rounded-xl border px-1 py-1.5 text-center text-xs leading-tight font-medium text-balance',
+                  isCurrent ? 'border-primary bg-card text-foreground' : 'border-border bg-card text-muted-foreground',
+                )}
+              >
+                <Icon aria-hidden="true" className={cn('size-5 shrink-0', isCurrent && 'text-primary')} />
+                {label}
+              </button>
+            </li>
+          )
+        })}
+      </ul>
     </nav>
   )
 }
@@ -69,20 +152,27 @@ export default function ExerciseDetailPage() {
 
   if (exercise === undefined) return null
   if (exercise === null) return <NotFoundMessage title={t('exercises.notFound')} backTo="/exercises" backLabel={t('exercises.backToList')} />
-  const hasFigure = !exercise.isCustom && hasExerciseFigure(exercise.id)
-  const advice = exercise.isCustom ? undefined : getExerciseAdvice(exercise.id)
-  const hasHowTo = hasFigure || advice !== undefined || exercise.instructions.length > 0
+  const hasHowTo = !readHowToContent(exercise).isEmpty
+  const sections: PageSection[] = [
+    ...(hasHowTo ? [{ id: 'exercise-how-to', label: t('exercises.detail.howTo'), icon: BookOpen }] : []),
+    { id: 'exercise-muscles', label: t('exercises.detail.muscles'), icon: BicepsFlexed },
+    { id: 'exercise-progress', label: t('exercises.detail.progress'), icon: TrendingUp },
+    { id: 'exercise-history', label: t('exercises.detail.history'), icon: History },
+  ]
 
   return (
     <main className="mx-auto flex max-w-xl flex-col gap-6 p-4 lg:grid lg:max-w-5xl lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-start lg:gap-x-10">
       <div className="lg:col-span-2">
         <BackButton fallback="/exercises" label={t('exercises.title')} />
       </div>
-      <header className="flex items-center gap-3 lg:col-span-2">
+      <header className="-mt-2 flex items-center gap-3 lg:col-span-2">
         <ExerciseThumb exerciseId={exercise.id} name={exercise.name} muscles={exercise.primaryMuscles} className="size-16 rounded-xl" />
-        <div className="flex flex-1 flex-col items-start gap-1">
-          <h1 className="text-2xl font-bold">{exercise.name}</h1>
-          {exercise.isCustom && <CustomBadge />}
+        <div className="flex min-w-0 flex-1 flex-col items-start gap-1">
+          <h1 className="text-2xl leading-tight font-bold">{exercise.name}</h1>
+          <p className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+            {formatMuscleLabel(exercise.group)} · {formatEquipmentLabel(exercise.equipment)}
+            {exercise.isCustom && <CustomBadge />}
+          </p>
         </div>
         {exercise.isCustom && (
           <Link
@@ -93,30 +183,27 @@ export default function ExerciseDetailPage() {
           </Link>
         )}
       </header>
-      <JumpLinks hasInstructions={hasHowTo} />
-      <div className="flex flex-col gap-4 lg:sticky lg:top-6">
-        <MuscleDiagram primary={exercise.primaryMuscles} secondary={exercise.secondaryMuscles} />
-        <MuscleChips title={t('exercises.detail.primaryMuscles')} muscles={exercise.primaryMuscles} />
-        <MuscleChips title={t('exercises.detail.secondaryMuscles')} muscles={exercise.secondaryMuscles} />
-      </div>
-      <div className="flex flex-col gap-4">
+      <SectionBar key={exercise.id} sections={sections} />
+      {hasHowTo && (
+        <section id="exercise-how-to" aria-labelledby="exercise-how-to-heading" className={cn('flex flex-col gap-4 lg:col-start-1 lg:row-start-4', SECTION_SCROLL_CLASS)}>
+          <h2 id="exercise-how-to-heading" className="text-lg font-semibold">{t('exercises.detail.howTo')}</h2>
+          <ExerciseHowTo exercise={exercise} />
+          <ArticleTeaser slug="control-beats-heavy" />
+        </section>
+      )}
+      <div className={cn('flex flex-col gap-6 lg:sticky lg:top-24 lg:col-start-2 lg:row-start-4', hasHowTo && 'lg:row-span-2')}>
+        <section id="exercise-muscles" aria-labelledby="exercise-muscles-heading" className={cn('flex flex-col gap-4', SECTION_SCROLL_CLASS)}>
+          <h2 id="exercise-muscles-heading" className="text-lg font-semibold">{t('exercises.detail.muscles')}</h2>
+          <ExerciseMuscles primary={exercise.primaryMuscles} secondary={exercise.secondaryMuscles} />
+        </section>
         <StickyNoteEditor key={exercise.id} exerciseId={exercise.id} />
-        {hasHowTo && (
-          <section id="exercise-how-to" aria-label={t('exercises.detail.howTo')} className="flex scroll-mt-4 flex-col gap-2">
-            <h2 className="text-lg font-semibold">{t('exercises.detail.howTo')}</h2>
-            {hasFigure && <ExerciseFigure exerciseId={exercise.id} name={exercise.name} />}
-            {advice && <ExerciseAdviceList advice={advice} />}
-            <ol className="flex list-decimal flex-col gap-2 pl-5">
-              {exercise.instructions.map((step, index) => (
-                <li key={index}>{step}</li>
-              ))}
-            </ol>
-            <ArticleTeaser slug="control-beats-heavy" />
-          </section>
-        )}
-        <ProgressSection key={`progress-${exercise.id}`} exercise={exercise} />
-        <RepMaxSection key={`rep-max-${exercise.id}`} exercise={exercise} />
-        <ExerciseHistorySection key={`history-${exercise.id}`} exercise={exercise} />
+      </div>
+      <div className={cn('flex flex-col gap-6 lg:col-start-1', hasHowTo ? 'lg:row-start-5' : 'lg:row-start-4')}>
+        <div id="exercise-progress" className={cn('flex flex-col gap-6', SECTION_SCROLL_CLASS)}>
+          <ProgressSection key={`progress-${exercise.id}`} exercise={exercise} />
+          <RepMaxSection key={`rep-max-${exercise.id}`} exercise={exercise} />
+        </div>
+        <ExerciseHistorySection key={`history-${exercise.id}`} exercise={exercise} scrollClassName={SECTION_SCROLL_CLASS} />
       </div>
     </main>
   )

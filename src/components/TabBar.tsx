@@ -1,8 +1,10 @@
+import { Play, Plus } from 'lucide-react'
 import type { ReactNode } from 'react'
-import { NavLink, useLocation } from 'react-router'
+import { Link, useLocation } from 'react-router'
 import { CountBadge } from '@/components/CountBadge'
 import { cn } from '@/lib/utils'
 import { t, type TranslationKey } from '@/i18n/translate'
+import { useWorkoutStatus } from '@/session/use-workout-status'
 import { formatNotificationCount, useNotificationCount } from '@/social/notifications'
 
 interface TabDefinition {
@@ -10,6 +12,8 @@ interface TabDefinition {
   path: string
   /** Other routes that belong to this tab, e.g. History under Workout. */
   alsoActiveOn?: string[]
+  /** The raised round button in the middle of the phone tab bar. */
+  isCentre?: boolean
   icon: ReactNode
 }
 
@@ -42,21 +46,22 @@ const TABS: TabDefinition[] = [
     ),
   },
   {
-    labelKey: 'app.tabs.workout',
-    path: '/workout',
-    alsoActiveOn: ['/history', '/templates'],
-    icon: (
-      <TabIcon>
-        <path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12" />
-      </TabIcon>
-    ),
-  },
-  {
     labelKey: 'app.tabs.exercises',
     path: '/exercises',
     icon: (
       <TabIcon>
         <path d="M4 6h16M4 12h16M4 18h16" />
+      </TabIcon>
+    ),
+  },
+  {
+    labelKey: 'app.tabs.workout',
+    path: '/workout',
+    alsoActiveOn: ['/history', '/templates'],
+    isCentre: true,
+    icon: (
+      <TabIcon>
+        <path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12" />
       </TabIcon>
     ),
   },
@@ -85,37 +90,87 @@ function isUnder(pathname: string, prefix: string): boolean {
   return pathname === prefix || pathname.startsWith(`${prefix}/`)
 }
 
-export default function TabBar() {
+function isTabActive(tab: TabDefinition, pathname: string): boolean {
+  if (tab.path === '/') return pathname === '/'
+  return [tab.path, ...(tab.alsoActiveOn ?? [])].some((prefix) => isUnder(pathname, prefix))
+}
+
+/** The phone's centre button: a raised accent circle that starts a workout, or resumes the one that is open. */
+function CentreButtonIcon({ isRunning, isActive }: { isRunning: boolean; isActive: boolean }) {
+  const Icon = isRunning ? Play : Plus
+  return (
+    <span aria-hidden="true" className="relative h-6 w-14 lg:hidden">
+      <span
+        className={cn(
+          'absolute -bottom-0.5 left-0 flex size-14 items-center justify-center rounded-full bg-primary text-primary-foreground ring-4 ring-card transition-transform duration-150 group-active:scale-95',
+          isActive ? 'shadow-[0_0_18px_color-mix(in_srgb,var(--gs-accent)_45%,transparent)]' : 'shadow-[0_4px_12px_rgb(0_0_0/0.35)]',
+        )}
+      >
+        <Icon className={cn(isRunning ? 'size-6 translate-x-0.5 fill-current' : 'size-7')} strokeWidth={2.5} />
+      </span>
+    </span>
+  )
+}
+
+interface TabBarProps {
+  /** A running workout takes the whole phone screen. The desktop sidebar always stays. */
+  isHiddenOnPhone?: boolean
+}
+
+export default function TabBar({ isHiddenOnPhone = false }: TabBarProps) {
   const { pathname } = useLocation()
   const notificationCount = useNotificationCount()
+  const isRunning = !!useWorkoutStatus()
+
+  /** Only the phone's centre button turns into Resume; the desktop sidebar keeps its plain list of names. */
+  function labelFor(tab: TabDefinition): ReactNode {
+    if (!tab.isCentre || !isRunning) return t(tab.labelKey)
+    return (
+      <>
+        <span className="lg:hidden">{t('app.tabs.resume')}</span>
+        <span className="hidden lg:inline">{t(tab.labelKey)}</span>
+      </>
+    )
+  }
+
+  function ariaLabelFor(tab: TabDefinition): string | undefined {
+    if (tab.isCentre && isRunning) return t('app.tabs.resumeWorkout')
+    if (tab.path === '/' && notificationCount > 0) return `${t(tab.labelKey)}, ${formatNotificationCount(notificationCount)}`
+    return undefined
+  }
+
   return (
     <nav
       aria-label={t('app.navLabel')}
-      className="fixed inset-x-0 bottom-0 z-50 flex h-[var(--gs-tab-bar-height)] box-content border-t border-border bg-card pb-[env(safe-area-inset-bottom)] lg:inset-y-0 lg:right-auto lg:box-border lg:h-auto lg:w-[var(--gs-sidebar-width)] lg:flex-col lg:gap-1 lg:border-t-0 lg:border-r lg:p-4"
+      className={cn(
+        'fixed inset-x-0 bottom-0 z-50 h-[var(--gs-tab-bar-height)] box-content border-t border-border bg-card pb-[env(safe-area-inset-bottom)] lg:inset-y-0 lg:right-auto lg:box-border lg:flex lg:h-auto lg:w-[var(--gs-sidebar-width)] lg:flex-col lg:gap-1 lg:border-t-0 lg:border-r lg:p-4',
+        isHiddenOnPhone ? 'hidden' : 'flex',
+      )}
     >
       <span className="hidden px-3 pb-6 pt-2 font-display text-2xl font-bold text-primary lg:block">GetStrong</span>
-      {TABS.map((tab) => (
-        <NavLink
-          key={tab.path}
-          to={tab.path}
-          aria-label={tab.path === '/' && notificationCount > 0 ? `${t(tab.labelKey)}, ${formatNotificationCount(notificationCount)}` : undefined}
-          end={tab.path === '/'}
-          className={({ isActive: isOnPath }) => {
-            const isActive = isOnPath || (tab.alsoActiveOn ?? []).some((prefix) => isUnder(pathname, prefix))
-            return cn(
-              'flex min-h-11 min-w-0 flex-1 flex-col items-center justify-center gap-1 text-[11px] font-medium transition-colors duration-150 min-[360px]:text-xs',
+      {TABS.map((tab) => {
+        const isActive = isTabActive(tab, pathname)
+        return (
+          <Link
+            key={tab.path}
+            to={tab.path}
+            aria-label={ariaLabelFor(tab)}
+            aria-current={isActive ? 'page' : undefined}
+            className={cn(
+              'group flex min-h-11 min-w-0 flex-1 flex-col items-center justify-center gap-1 text-[11px] font-medium transition-colors duration-150 min-[360px]:text-xs',
               'lg:min-h-12 lg:flex-none lg:flex-row lg:justify-start lg:gap-3 lg:rounded-xl lg:px-3 lg:text-base lg:hover:bg-muted',
-              isActive ? 'text-primary lg:bg-muted' : 'text-muted-foreground lg:hover:text-foreground',
-            )
-          }}
-        >
-          <span className="relative">
-            {tab.icon}
-            {tab.path === '/' && <CountBadge count={notificationCount} className="absolute -right-2.5 -top-1.5" />}
-          </span>
-          {t(tab.labelKey)}
-        </NavLink>
-      ))}
+              isActive ? 'text-primary lg:bg-muted' : tab.isCentre ? 'font-semibold text-foreground lg:font-medium lg:text-muted-foreground lg:hover:text-foreground' : 'text-muted-foreground lg:hover:text-foreground',
+            )}
+          >
+            {tab.isCentre && <CentreButtonIcon isRunning={isRunning} isActive={isActive} />}
+            <span className={cn('relative', tab.isCentre && 'hidden lg:block')}>
+              {tab.icon}
+              {tab.path === '/' && <CountBadge count={notificationCount} className="absolute -right-2.5 -top-1.5" />}
+            </span>
+            {labelFor(tab)}
+          </Link>
+        )
+      })}
     </nav>
   )
 }

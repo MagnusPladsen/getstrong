@@ -16,6 +16,7 @@ export const nutrition: Widen<Messages['nutrition']> = {
     empty: 'Ingenting logget ennå.',
     label: 'Mat og kosttilskudd',
     remove: 'Fjern {name}',
+    removed: '{name} er fjernet',
   },
   foodLog: {
     title: 'Logg mat',
@@ -27,6 +28,7 @@ export const nutrition: Widen<Messages['nutrition']> = {
     amount: 'Mengde (g)',
     amountHint: '3 til 5 g om dagen er vanlig dose.',
     add: 'Legg til',
+    added: '{name} er logget',
   },
   goals: {
     health: { label: 'Holde meg frisk', description: 'Minimum for voksne som ikke trener' },
@@ -45,6 +47,7 @@ export const nutrition: Widen<Messages['nutrition']> = {
     eatAbout: 'Spis rundt',
     perDay: 'protein om dagen, eller {perMeal} g i hvert av {meals} måltider',
     save: 'Lagre som dagsmål',
+    saved: 'Dagsmålet for protein er lagret',
     sources:
       'Basert på International Society of Sports Nutrition (1,4 til 2,0 g/kg for folk som trener) og en oversikt fra 2018 over 49 studier, som fant at muskelveksten flater ut rundt 1,6 g/kg. Det hjelper å fordele proteinet utover dagen. Har du nyresykdom, snakk med legen din først.',
   },

@@ -9,10 +9,21 @@ import { ExerciseSummary } from './ExerciseSummary'
 import GroupChips from './GroupChips'
 import { useGroupFilter } from './use-group-filter'
 import { ExerciseSectionList, ExerciseSortSelect } from './ExerciseSectionList'
-import { listEquipment } from './exercise-repo'
+import { archiveExercise, listEquipment } from './exercise-repo'
+import type { Exercise } from '@/db/types'
+import { showToast } from '@/lib/toast'
 import { formatEquipmentLabel } from './muscles'
 import { useArrangedExercises } from './use-arranged-exercises'
 import { intlLocale, t } from '@/i18n/translate'
+
+/** Archives one of your own exercises at once and offers Undo. Past workouts keep it either way. */
+async function archiveWithUndo(exercise: Exercise): Promise<void> {
+  await archiveExercise(db, exercise.id)
+  showToast({
+    message: t('exercises.list.archived', { name: exercise.name }),
+    action: { label: t('common.undo'), onSelect: () => void db.exercises.update(exercise.id, { archived: false }) },
+  })
+}
 
 export default function ExerciseListPage() {
   const [query, setQuery] = useState('')
@@ -68,8 +79,9 @@ export default function ExerciseListPage() {
         <ExerciseSectionList
           arranged={arranged}
           listClassName="lg:grid lg:grid-cols-2 lg:gap-x-8"
+          swipeToArchive={{ label: t('exercises.list.archive'), onArchive: archiveWithUndo }}
           renderExercise={(exercise) => (
-            <Link to={`/exercises/${exercise.id}`} className="flex min-h-16 items-center gap-3 py-2">
+            <Link to={`/exercises/${exercise.id}`} className="flex min-h-16 items-center gap-3 py-2 active:opacity-70">
               <ExerciseSummary exercise={exercise} />
             </Link>
           )}

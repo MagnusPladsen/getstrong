@@ -8,7 +8,10 @@ import { getSetting } from '@/settings/settings-repo'
 import { t } from '@/i18n/translate'
 import { formatJournalDay, hasNoteContent, summarizeJournalEntry } from './format-journal'
 import { useToday } from '@/lib/use-today'
-import { listJournalEntries } from './journal-repo'
+import { deleteJournalEntry, listJournalEntries, restoreJournalEntry } from './journal-repo'
+import { SwipeToDelete } from '@/gestures/SwipeToDelete'
+import { useSwipePaging } from '@/gestures/use-swipe-paging'
+import { showToast } from '@/lib/toast'
 import { BackButton } from '@/components/BackButton'
 import { FoodLogList } from '@/nutrition/FoodLogList'
 import { ProteinTodayCard } from '@/nutrition/ProteinTodayCard'
@@ -24,6 +27,15 @@ async function loadJournal() {
   }
 }
 
+/** Deletes a day at once and offers Undo, which puts back the note and its food logs. */
+async function deleteWithUndo(entry: JournalEntry): Promise<void> {
+  await deleteJournalEntry(db, entry.date)
+  showToast({
+    message: t('journal.page.entryDeleted'),
+    action: { label: t('common.undo'), onSelect: () => void restoreJournalEntry(db, entry) },
+  })
+}
+
 function JournalHistory({ entries, unit, today }: { entries: JournalEntry[]; unit: WeightUnit; today: string }) {
   const [params, setParams] = useSearchParams()
   const latestWeekStart = weekStartKey(today)
@@ -32,36 +44,40 @@ function JournalHistory({ entries, unit, today }: { entries: JournalEntry[]; uni
   const oldest = entries.reduce((earliest, entry) => (entry.date < earliest ? entry.date : earliest), today)
   const weekEnd = shiftWeek(weekStart, 1)
   const weekEntries = entries.filter((entry) => entry.date >= weekStart && entry.date < weekEnd)
+  // The rows are swiped left to delete, so the list itself only slides in when the week changes.
+  const paging = useSwipePaging({ onPrevious: () => undefined, onNext: () => undefined, isDisabled: true })
 
   return (
-    <section aria-labelledby="journal-history-heading" className="flex flex-col gap-3">
+    <section aria-labelledby="journal-history-heading" className="flex flex-col gap-3 overflow-x-clip">
       <h2 id="journal-history-heading" className="text-lg font-semibold">{t('journal.page.history')}</h2>
       <WeekSelector
         weekStart={weekStart}
         latestWeekStart={latestWeekStart}
         earliestWeekStart={weekStartKey(oldest)}
-        onChange={(next) => setParams({ week: next }, { replace: true })}
+        onChange={(next, direction) => {
+          setParams({ week: next }, { replace: true })
+          paging.slideIn(direction)
+        }}
       />
-      {weekEntries.length === 0 ? (
-        <p className="text-muted-foreground">{t('journal.page.nothingThisWeek')}</p>
-      ) : (
-        <ul className="flex flex-col">
-          {weekEntries.map((entry) => (
-            <li key={entry.date}>
-              <Link
-                to={`/journal/${entry.date}`}
-                className="flex min-h-14 items-center justify-between gap-3 border-b border-border py-2"
-              >
-                <span className="flex min-w-0 flex-col">
-                  <span className="font-medium">{formatJournalDay(entry.date)}</span>
-                  <span className="truncate text-sm text-muted-foreground">{summarizeJournalEntry(entry, unit)}</span>
-                </span>
-                <ChevronRight aria-hidden="true" className="size-5 shrink-0 text-muted-foreground" />
-              </Link>
-            </li>
-          ))}
-        </ul>
-      )}
+      <div ref={paging.ref}>
+        {weekEntries.length === 0 ? (
+          <p className="text-muted-foreground">{t('journal.page.nothingThisWeek')}</p>
+        ) : (
+          <ul className="flex flex-col">
+            {weekEntries.map((entry) => (
+              <SwipeToDelete key={entry.date} as="li" onDelete={() => deleteWithUndo(entry)} label={t('common.delete')} className="border-b border-border">
+                <Link to={`/journal/${entry.date}`} className="flex min-h-14 items-center justify-between gap-3 bg-background py-2 active:bg-secondary">
+                  <span className="flex min-w-0 flex-col">
+                    <span className="font-medium">{formatJournalDay(entry.date)}</span>
+                    <span className="truncate text-sm text-muted-foreground">{summarizeJournalEntry(entry, unit)}</span>
+                  </span>
+                  <ChevronRight aria-hidden="true" className="size-5 shrink-0 text-muted-foreground" />
+                </Link>
+              </SwipeToDelete>
+            ))}
+          </ul>
+        )}
+      </div>
     </section>
   )
 }

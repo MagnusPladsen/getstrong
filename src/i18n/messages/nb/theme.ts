@@ -13,5 +13,7 @@ export const theme: Widen<Messages['theme']> = {
     gold: 'Gull',
     teal: 'Blågrønn',
     sageLight: 'Lys salvie',
+    cutePink: 'Søt rosa',
+    barbie: 'Barbie-rosa',
   },
 }

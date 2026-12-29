@@ -11,6 +11,9 @@ export const workout: Widen<Messages['workout']> = {
   },
   start: {
     empty: 'Zacznij pusty trening',
+    recentTitle: 'Ostatnie treningi',
+    repeat: 'Powtórz',
+    repeatNamed: 'Powtórz: {name}',
     templatesTitle: 'Szablony',
     allTemplates: 'Wszystkie szablony ({count})',
     noTemplates: 'Brak szablonów. Utwórz pierwszy w zakładce Szablony.',
