@@ -20,11 +20,13 @@ import { watchRestPush } from './rest-timer/rest-push'
 import { requestPersistentStorage } from './db/storage-persist'
 import './index.css'
 import { reportUnhandledRejections } from './lib/report-unhandled'
+import { installReplaceOnFocus } from './lib/replace-on-focus'
 import { applyTheme } from './theme/apply-theme'
 import { readStoredTheme } from './theme/use-theme'
 
 reportUnhandledRejections()
 reloadOnStaleChunk()
+installReplaceOnFocus()
 captureInstallPrompt()
 registerServiceWorker()
 watchRestPush()

@@ -3,6 +3,7 @@ import { Route, Routes, useLocation } from 'react-router'
 import { PageErrorBoundary } from '@/components/PageErrorBoundary'
 import TabBar from '@/components/TabBar'
 import { ConfirmHost } from '@/components/ConfirmHost'
+import { ToastHost } from '@/components/ToastHost'
 import { ActiveWorkoutBar } from '@/session/ActiveWorkoutBar'
 import { isWorkoutBarShown, useWorkoutStatus } from '@/session/use-workout-status'
 import { useSync } from '@/sync/use-sync'
@@ -93,6 +94,7 @@ export default function App() {
           </Suspense>
         </PageErrorBoundary>
         <ConfirmHost />
+        <ToastHost />
         <ActiveWorkoutBar />
         <TabBar />
       </div>
