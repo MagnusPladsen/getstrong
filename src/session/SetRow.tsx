@@ -176,15 +176,17 @@ function SetFieldInput({ field, set, setNumber, isLast, describedBy, onSave, onS
 /**
  * Column widths shared by the header and every row, so they line up without a real table.
  * Last time's numbers get their width first: the fields only grow once "77.5 × 9" fits.
- * With the RPE column everything is tighter: under 360px the set badge and the edges shrink, and Prev goes on two lines instead of being cut off.
+ * With the RPE column the fields and the set badge are narrower, so "102.5 × 10" fits on one line on a normal phone.
+ * Where it still does not fit, Prev goes on two lines instead of being cut off.
  */
 function setGridStyle(fields: FieldDefinition[], showRpe: boolean): CSSProperties {
   const columns = showRpe
     ? [
-        'clamp(1.75rem, 100vw - 18.25rem, 2.25rem)',
-        'minmax(clamp(2.75rem, 100vw - 17.25rem, 4.25rem), 1fr)',
-        ...fields.map((field) => (field.isWide ? 'minmax(3.5rem, 4.25rem)' : 'minmax(3rem, 3.75rem)')),
-        'clamp(2.125rem, 100vw - 18rem, 2.5rem)',
+        '1.75rem',
+        'minmax(clamp(2.75rem, 100vw - 17.25rem, 4.75rem), 1fr)',
+        // The first field holds the weight, which can be as long as "102.5".
+        ...fields.map((field, index) => (field.isWide || index === 0 ? 'minmax(2.75rem, 3.5rem)' : 'minmax(2.5rem, 2.9rem)')),
+        'clamp(2.125rem, 100vw - 18rem, 2.25rem)',
         '2.75rem',
       ]
     : ['2.25rem', 'minmax(4.5rem, 1fr)', `repeat(${fields.length}, minmax(2.75rem, 4.5rem))`, '2.75rem']
@@ -192,6 +194,11 @@ function setGridStyle(fields: FieldDefinition[], showRpe: boolean): CSSPropertie
 }
 
 const GRID_CLASS = 'grid items-center gap-x-1 px-1 min-[360px]:gap-x-1.5 min-[360px]:px-3'
+const RPE_GRID_CLASS = 'grid items-center gap-x-1 px-1 min-[360px]:px-2'
+
+function gridClass(showRpe: boolean): string {
+  return showRpe ? RPE_GRID_CLASS : GRID_CLASS
+}
 
 interface SetTableHeaderProps {
   setType: SetType
@@ -205,7 +212,7 @@ export function SetTableHeader({ setType, unit, showRpe = false }: SetTableHeade
   const fields = getSetFields(setType, unit)
   return (
     <div role="rowgroup">
-      <div role="row" style={setGridStyle(fields, showRpe)} className={cn(GRID_CLASS, 'pb-1 text-center text-xs font-medium uppercase text-muted-foreground', showRpe && 'max-[359px]:text-[0.625rem]')}>
+      <div role="row" style={setGridStyle(fields, showRpe)} className={cn(gridClass(showRpe), 'pb-1 text-center text-xs font-medium uppercase text-muted-foreground', showRpe && 'max-[359px]:text-[0.625rem]')}>
         <span role="columnheader">{t('session.setTable.set')}</span>
         <span role="columnheader" className="truncate text-left">
           <abbr title={t('session.setTable.previous')} className="no-underline">{t('session.setTable.previousShort')}</abbr>
@@ -321,7 +328,7 @@ function PreviousCell({ text, showRpe }: PreviousCellProps) {
       role="cell"
       className={cn(
         'min-w-0 text-sm tabular-nums text-muted-foreground',
-        showRpe && 'max-[359px]:text-[0.6875rem] max-[359px]:leading-tight',
+        showRpe && 'text-[0.8125rem] max-[359px]:text-[0.6875rem] max-[359px]:leading-tight',
         lines.length > 1 && 'leading-tight',
       )}
     >
@@ -404,7 +411,7 @@ export default function SetRow({
           data-next-set={isNext || undefined}
           style={setGridStyle(fields, showRpe)}
           className={cn(
-            GRID_CLASS,
+            gridClass(showRpe),
             'scroll-mt-28 scroll-mb-40 py-1 transition-[background-color,box-shadow] duration-200',
             set.done && 'bg-[var(--gs-done-tint)]',
             isNext && 'shadow-[inset_3px_0_0_0_var(--primary)]',
