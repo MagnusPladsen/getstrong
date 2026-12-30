@@ -27,11 +27,16 @@ export const MIN_LIMB_CONTRAST = 2.2
 /** The fill of a near part against the tile: the far side is carried by its outline alone. */
 export const MIN_NEAR_FILL_CONTRAST = 1.12
 /** The outline of a near part that moves against the outline of a near part that stays put, per cue level: the less moves, the higher. */
-export const MIN_CUE_CONTRAST: Record<CueLevel, number> = { broad: 4.2, small: 4.6, spot: 5.1 }
-/** The same on the far side, where both outlines are dimmer. */
-export const MIN_FAR_CUE_CONTRAST = 1.6
+export const MIN_CUE_CONTRAST: Record<CueLevel, number> = { broad: 2, small: 2.1, spot: 2.2 }
+/**
+ * And no more than this, at any level: the person has to read as one body in one colour family, with
+ * the parts that move a little more than subtly picked out, not as a bright limb on a dark body.
+ */
+export const MAX_CUE_CONTRAST = 2.8
+/** The same floor on the far side, where both outlines are dimmer. */
+export const MIN_FAR_CUE_CONTRAST = 1.3
 /** The fill of a near part that moves against the fill of one that stays put. It cannot be much more: the secondary green has to show on both. */
-export const MIN_CUE_FILL_CONTRAST = 1.15
+export const MIN_CUE_FILL_CONTRAST = 1.07
 
 const NEAR_TONES: Tone[] = ['body', 'still', 'move']
 
@@ -57,6 +62,7 @@ export function contrastProblems(variant: Variant, hasCue: boolean, level: CueLe
   }
   if (hasCue) {
     need(`the outline of a moving part against a still one (${level} cue)`, contrast(color('moveEdge'), color('stillEdge')), MIN_CUE_CONTRAST[level])
+    if (contrast(color('moveEdge'), color('stillEdge')) > MAX_CUE_CONTRAST) problems.push(`${variant} set: the outline of a moving part against a still one (${level} cue) is ${contrast(color('moveEdge'), color('stillEdge')).toFixed(2)}:1, over ${MAX_CUE_CONTRAST}:1`)
     need(`the outline of a far moving part against a far still one (${level} cue)`, contrast(color('farMoveEdge'), color('farStillEdge')), MIN_FAR_CUE_CONTRAST)
     need(`the fill of a moving part against a still one (${level} cue)`, contrast(color('move'), color('still')), MIN_CUE_FILL_CONTRAST)
   }

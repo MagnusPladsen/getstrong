@@ -159,10 +159,11 @@ describe.each(['dark', 'light'] as Variant[])('%s exercise figure colours', (var
     expect(contrastRatio(farStill, card)).toBeLessThanOrEqual(contrastRatio(far, card))
   })
 
-  test('should give the parts that move the strongest outline, well apart from the parts that stay put', () => {
-    expect(contrastRatio(moveEdge, stillEdge)).toBeGreaterThanOrEqual(2.5)
+  test('should give the parts that move the strongest outline, apart from the parts that stay put but in the same family', () => {
+    expect(contrastRatio(moveEdge, stillEdge)).toBeGreaterThanOrEqual(2)
+    expect(contrastRatio(moveEdge, stillEdge)).toBeLessThanOrEqual(2.8)
     expect(contrastRatio(moveEdge, card)).toBeGreaterThan(contrastRatio(edge, card))
-    expect(contrastRatio(farMoveEdge, farStillEdge)).toBeGreaterThanOrEqual(1.5)
+    expect(contrastRatio(farMoveEdge, farStillEdge)).toBeGreaterThanOrEqual(1.3)
     expect(contrastRatio(farMoveEdge, card)).toBeGreaterThan(contrastRatio(farEdge, card))
     // The near side stays in front: a far limb that moves is never outlined as strongly as a near one.
     expect(contrastRatio(moveEdge, card)).toBeGreaterThan(contrastRatio(farMoveEdge, card))

@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import seed from '../../src/exercises/exercise-seed.json'
-import { MIN_CUE_CONTRAST, MIN_LIMB_CONTRAST, contrast, contrastProblems, paletteProblems, tonesIn } from './contrast'
+import { MAX_CUE_CONTRAST, MIN_CUE_CONTRAST, MIN_LIMB_CONTRAST, contrast, contrastProblems, paletteProblems, tonesIn } from './contrast'
 import { CUE_LEVELS, SMALL_SHARE, SPOT_SHARE, cueOf, gearToneOf, levelOf, movingEquipment, movingShare } from './cue'
 import { MUSCLE_IDS, PALETTES, colorOf, drawFigure, type Figure, type MuscleId, type MuscleLevels, type Variant } from './figure'
 import { CUE_EDGE_WIDTH, HALO, LIT_EDGE_WIDTH, TONE_EDGE } from './tones'
@@ -194,6 +194,20 @@ describe('contrast of the limbs and of the cue', () => {
     expect(MIN_CUE_CONTRAST.small).toBeLessThan(MIN_CUE_CONTRAST.spot)
   })
 
+  test('should hold the cue to one colour family: never a bright limb on a dark body', () => {
+    for (const variant of ['dark', 'light'] as Variant[]) {
+      for (const level of CUE_LEVELS) expect(contrast(colorOf(variant, 'moveEdge', level), colorOf(variant, 'stillEdge', level)), `${variant} ${level}`).toBeLessThanOrEqual(MAX_CUE_CONTRAST)
+    }
+    const { moveEdge } = PALETTES.dark
+    try {
+      PALETTES.dark.moveEdge = '#d0d0d6'
+
+      expect(contrastProblems('dark', true, 'broad').some((problem) => problem.includes(`over ${MAX_CUE_CONTRAST}:1`))).toBe(true)
+    } finally {
+      PALETTES.dark.moveEdge = moveEdge
+    }
+  })
+
   test('should report a limb that is too faint and a cue that is too weak', () => {
     const { farStillEdge, moveEdge } = PALETTES.light
     try {
@@ -238,7 +252,7 @@ describe('every figure', () => {
     }
 
     expect(weak).toEqual([])
-  })
+  }, SLOW_TEST_MS)
 
   test('should keep a lit muscle off the bold outline of the limb it sits on', () => {
     expect(LIT_GAP).toBeGreaterThanOrEqual(1)

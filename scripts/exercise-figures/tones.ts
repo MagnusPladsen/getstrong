@@ -1,7 +1,8 @@
 /**
- * The tones a body part can be drawn in. A figure picks out the parts that move: they get a brighter,
- * slightly thicker outline and a fill one step stronger than the plain body, and the parts that stay
- * put are drawn a little weaker. When nothing moves (a plank), or the whole body does, every part
+ * The tones a body part can be drawn in. A figure picks out the parts that move: they get a somewhat
+ * brighter, slightly thicker outline and a fill one step stronger than the plain body, and the parts
+ * that stay put are drawn a touch weaker. The difference is kept small on purpose: the person reads as
+ * one body in one colour family (see "Parts that move" in docs/exercise-figures.md). When nothing moves (a plank), or the whole body does, every part
  * keeps the plain tone.
  */
 
@@ -25,25 +26,26 @@ export const TONE_EDGE: Record<Tone, ColorKey> = { body: 'edge', far: 'farEdge',
 /** Width of the outline stroke. It is painted under the fill, so half of it shows outside the shape. */
 export const EDGE = 2.4
 /**
- * The outline of a part that moves is thicker, and thicker still the less of the person moves, so it
- * reads at the size of the small preview (a pose is 96 px wide there).
+ * The outline of a part that moves is a little thicker, and a little more the less of the person moves.
+ * One decimal each: the widths are written into every file.
  */
-export const CUE_EDGE_WIDTH: Record<CueLevel, number> = { broad: 3.3, small: 3.4, spot: 3.6 }
+export const CUE_EDGE_WIDTH: Record<CueLevel, number> = { broad: 2.8, small: 2.9, spot: 3 }
 /**
  * Where much of the person moves (`broad`), the outline of a moving part that carries a lit muscle is
- * drawn this wide: a bright thigh takes the eye off a thin line around it (lunges, split squats).
+ * drawn this wide: a bright thigh takes the eye off a thin line around it (lunges, split squats). It was
+ * 5.2 up to v12, which read as a white ring around the leg.
  */
-export const LIT_EDGE_WIDTH = 5.2
+export const LIT_EDGE_WIDTH = 3.8
 /** The widest outline a part can get: what the grid in visibility.ts paints for a part that moves. */
 export const MOVING_EDGE = Math.max(CUE_EDGE_WIDTH.spot, LIT_EDGE_WIDTH)
 export const TONE_EDGE_WIDTH: Record<Tone, number> = { body: EDGE, far: EDGE, still: EDGE, farStill: EDGE, move: MOVING_EDGE, farMove: MOVING_EDGE }
 export const isMovingTone = (tone: Tone) => tone === 'move' || tone === 'farMove'
 
-/** The soft halo behind a near part that moves: a wide faint line in the outline colour, only when little of the person moves. */
+/** The soft halo behind a near part that moves: a wide, very faint line, only when little of the person moves. */
 export const HALO: Record<CueLevel, { width: number; opacity: Record<Variant, number> } | undefined> = {
   broad: undefined,
   small: undefined,
-  spot: { width: 9, opacity: { dark: 0.12, light: 0.1 } },
+  spot: { width: 9, opacity: { dark: 0.06, light: 0.05 } },
 }
 
 /** The tone of each part of one arm and one leg. */

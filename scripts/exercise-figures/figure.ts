@@ -131,30 +131,30 @@ export const PALETTES: Record<Variant, Record<ColorKey, string>> = {
     edge: '#7c7c86',
     far: '#27272b',
     farEdge: '#525259',
-    still: '#2b2b30',
-    stillEdge: '#5a5a63',
-    farStill: '#202024',
-    farStillEdge: '#50505a',
+    still: '#3b3b42',
+    stillEdge: '#6b6b75',
+    farStill: '#252529',
+    farStillEdge: '#51515a',
     move: '#4a4a53',
-    moveEdge: '#d0d0d6',
+    moveEdge: '#a6a6ae',
     farMove: '#29292e',
-    farMoveEdge: '#a1a1aa',
+    farMoveEdge: '#7a7a82',
     halo: '#ffffff',
     primary: '#a3e635',
     secondary: '#476517',
     metal: '#a1a1aa',
-    metalMove: '#d8d8dc',
-    metalStill: '#85858f',
+    metalMove: '#bdbdc3',
+    metalStill: '#93939d',
     iron: '#71717a',
-    ironMove: '#b4b4bd',
-    ironStill: '#606069',
+    ironMove: '#93939c',
+    ironStill: '#696972',
     ironDark: '#27272a',
     equipment: '#2d2d32',
-    equipmentMove: '#3b3b42',
-    equipmentStill: '#29292e',
+    equipmentMove: '#34343a',
+    equipmentStill: '#2b2b30',
     equipmentEdge: '#4d4d55',
-    equipmentEdgeMove: '#a1a1aa',
-    equipmentEdgeStill: '#46464e',
+    equipmentEdgeMove: '#777780',
+    equipmentEdgeStill: '#4a4a52',
     accent: '#a3e635',
   },
   light: {
@@ -166,50 +166,51 @@ export const PALETTES: Record<Variant, Record<ColorKey, string>> = {
     edge: '#83838d',
     far: '#e5e5e9',
     farEdge: '#9d9da7',
-    still: '#e2e2e7',
-    stillEdge: '#8e8e98',
-    farStill: '#e6e6ea',
+    still: '#dadae0',
+    stillEdge: '#898993',
+    farStill: '#e5e5e9',
     farStillEdge: '#9d9da7',
     move: '#d1d1d8',
-    moveEdge: '#27272a',
+    moveEdge: '#55555c',
     farMove: '#e3e3e8',
-    farMoveEdge: '#6b6b75',
+    farMoveEdge: '#84848e',
     halo: '#18181b',
     primary: '#15803d',
     secondary: '#91c3a4',
     metal: '#71717a',
-    metalMove: '#3f3f48',
-    metalStill: '#8e8e98',
+    metalMove: '#585861',
+    metalStill: '#808089',
     iron: '#8e8e98',
-    ironMove: '#5c5c66',
-    ironStill: '#a3a3ad',
+    ironMove: '#75757f',
+    ironStill: '#9999a3',
     ironDark: '#dcdce0',
     equipment: '#bdbdc6',
-    equipmentMove: '#b0b0ba',
-    equipmentStill: '#c4c4cc',
+    equipmentMove: '#b7b7c0',
+    equipmentStill: '#c1c1c9',
     equipmentEdge: '#9d9da7',
-    equipmentEdgeMove: '#55555e',
-    equipmentEdgeStill: '#a3a3ad',
+    equipmentEdgeMove: '#797983',
+    equipmentEdgeStill: '#a0a0aa',
     accent: '#15803d',
   },
 }
 
 /**
  * The colours of the parts that move when little of the person moves: the smaller the moving part,
- * the stronger its outline, so the eye still finds it in the small preview. The fill stays the same:
- * a lighter one would swallow a secondary muscle. None of them is pure white or black: on the dark tile
- * the lit muscle has to stay the first thing the eye finds.
+ * the stronger its outline, by a small step each. The fill stays the same: a lighter one would swallow
+ * a secondary muscle. All of them stay mid greys, at most 2.8:1 from the outline of a still part
+ * (`MAX_CUE_CONTRAST` in contrast.ts): the lit muscle is the first thing the eye finds, and the person
+ * reads as one body.
  */
 export const CUE_PALETTES: Record<Variant, Record<CueLevel, Partial<Record<ColorKey, string>>>> = {
   dark: {
     broad: {},
-    small: { moveEdge: '#d8d8de', farMoveEdge: '#a8a8b1' },
-    spot: { moveEdge: '#e4e4e8', farMoveEdge: '#b4b4bd' },
+    small: { moveEdge: '#aaaab2', farMoveEdge: '#7d7d85' },
+    spot: { moveEdge: '#b0b0b7', farMoveEdge: '#83838b' },
   },
   light: {
     broad: {},
-    small: { moveEdge: '#232326', farMoveEdge: '#66666f' },
-    spot: { moveEdge: '#1c1c1f', farMoveEdge: '#5f5f69' },
+    small: { moveEdge: '#53535a', farMoveEdge: '#82828b' },
+    spot: { moveEdge: '#505056', farMoveEdge: '#7e7e88' },
   },
 }
 
@@ -368,10 +369,10 @@ const PLATE_RING = 15 / 23
 
 /** Width of the outline around a pad, a bench top or a box, and around a machine lever that moves. */
 const GEAR_EDGE = 2
-const MOVING_GEAR_EDGE = 2.6
+const MOVING_GEAR_EDGE = 2.3
 const FRAME_WIDTH = 6
 /** The outline of a lever that moves is quieter than a limb's: a lever is long, and the person comes first. */
-const FRAME_EDGE = 1.8
+const FRAME_EDGE = 1.4
 
 /**
  * One piece of equipment. `tone` picks its shade: what moves between the two poses (a barbell, a
