@@ -4,7 +4,7 @@
     {
       "label": "standing, bar resting on the collarbones",
       "ground": 190,
-      "scale": 0.8,
+      "scale": 0.87,
       "body": {
         "head": [100, 35],
         "neck": [100, 52],
@@ -30,14 +30,15 @@
       "equipment": [
         {
           "type": "plate",
-          "at": [113, 60]
+          "at": [113, 60],
+          "radius": 20
         }
       ]
     },
     {
       "label": "bar pressed straight up to locked arms overhead",
       "ground": 190,
-      "scale": 0.8,
+      "scale": 0.87,
       "body": {
         "head": [108, 37],
         "neck": [100, 52],
@@ -64,11 +65,13 @@
         {
           "type": "plate",
           "at": [113, 60],
-          "ghost": true
+          "ghost": true,
+          "radius": 20
         },
         {
           "type": "plate",
-          "at": [94, 4]
+          "at": [94, 4],
+          "radius": 20
         }
       ]
     }

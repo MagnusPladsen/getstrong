@@ -4,7 +4,7 @@
     {
       "label": "standing on a low board, feet flat, dumbbells at the sides",
       "ground": 190,
-      "scale": 0.92,
+      "scale": 0.97,
       "body": {
         "head": [98, 27.5], "neck": [98, 45], "hip": [98, 97],
         "near": { "shoulder": [100, 54], "elbow": [100, 84], "hand": [100, 113], "knee": [102, 138], "ankle": [98, 173], "toes": "right" },
@@ -19,7 +19,7 @@
     {
       "label": "up on the toes, heels lifted as high as possible",
       "ground": 190,
-      "scale": 0.92,
+      "scale": 0.97,
       "body": {
         "head": [99, 19.5], "neck": [99, 37], "hip": [99, 89],
         "near": { "shoulder": [101, 46], "elbow": [101, 76], "hand": [101, 105], "knee": [101, 130], "ankle": [99, 166], "toes": "right", "footAngle": 30 },
@@ -29,7 +29,7 @@
         { "type": "box", "at": [84, 183], "width": 50, "height": 7 },
         { "type": "dumbbell", "at": [96, 109], "far": true, "layer": "back" },
         { "type": "dumbbell", "at": [101, 109] },
-        { "type": "motion", "d": "M140 156 L140 122 M145.0 128.0 L140 122 L135.0 128.0" }
+        { "type": "motion", "d": "M140 156 L140 122 M145 128 L140 122 L135 128" }
       ]
     }
   ]

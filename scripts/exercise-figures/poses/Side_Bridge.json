@@ -1,5 +1,6 @@
 {
   "id": "Side_Bridge",
+  "moving": [],
   "poses": [
     {
       "label": "seen from the front, lying on one side propped on the forearm, hip on the floor",
@@ -17,10 +18,7 @@
         "head": [166.5, 144.2], "neck": [150, 148.3], "hip": [99.6, 161.1],
         "near": { "shoulder": [140.3, 150.8], "elbow": [118.8, 129.9], "hand": [100, 152], "knee": [59.9, 171.2], "ankle": [25, 180], "toes": "front" },
         "far": { "shoulder": [138.3, 153.8], "elbow": [138.3, 183.8], "hand": [148.3, 183.8], "hip": [97.6, 164.1], "knee": [57.9, 174.2], "ankle": [23, 183], "toes": "front" }
-      },
-      "equipment": [
-        { "type": "motion", "d": "M82 148 Q78 132 82 116 M85.4 123 L82 116 L75.7 120.6" }
-      ]
+      }
     }
   ]
 }

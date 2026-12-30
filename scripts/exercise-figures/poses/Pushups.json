@@ -3,22 +3,22 @@
   "poses": [
     {
       "label": "arms straight, hands under the shoulders, body in one line",
-      "scale": 0.97,
+      "scale": 0.98,
       "ground": 190,
       "body": {
-        "head": [160.2, 112.1], "neck": [145.1, 120], "hip": [99, 144],
-        "near": { "shoulder": [136.3, 124.6], "elbow": [136.3, 154.6], "hand": [136.3, 183.6], "knee": [60, 156.5], "ankle": [25.7, 167.5], "toes": "right", "footAngle": 70 },
-        "far": { "shoulder": [131.3, 124.6], "elbow": [131.3, 154.6], "hand": [131.3, 183.6], "hip": [94, 144], "knee": [55, 156.5], "ankle": [20.7, 167.5], "toes": "right", "footAngle": 70 }
+        "head": [161.2, 112.1], "neck": [146.1, 120], "hip": [100, 144],
+        "near": { "shoulder": [137.3, 124.6], "elbow": [137.3, 154.6], "hand": [137.3, 183.6], "knee": [61, 156.5], "ankle": [26.7, 167.5], "toes": "right", "footAngle": 70 },
+        "far": { "shoulder": [132.3, 124.6], "elbow": [132.3, 154.6], "hand": [132.3, 183.6], "hip": [95, 144], "knee": [56, 156.5], "ankle": [21.7, 167.5], "toes": "right", "footAngle": 70 }
       }
     },
     {
       "label": "lowered until the chest nearly touches the floor, elbows back",
-      "scale": 0.97,
+      "scale": 0.98,
       "ground": 190,
       "body": {
-        "head": [174.9, 155.4], "neck": [158.2, 158.2], "hip": [106.9, 167],
-        "near": { "shoulder": [148.3, 159.9], "elbow": [118.3, 160.8], "hand": [136.2, 183.6], "knee": [65.9, 167.3], "ankle": [29.9, 167.5], "toes": "right", "footAngle": 70 },
-        "far": { "shoulder": [143.3, 159.9], "elbow": [113.3, 160.8], "hand": [131.2, 183.6], "hip": [101.9, 167], "knee": [60.9, 167.3], "ankle": [24.9, 167.5], "toes": "right", "footAngle": 70 }
+        "head": [175.9, 155.4], "neck": [159.2, 158.2], "hip": [107.9, 167],
+        "near": { "shoulder": [149.3, 159.9], "elbow": [119.3, 160.8], "hand": [137.2, 183.6], "knee": [66.9, 167.3], "ankle": [30.9, 167.5], "toes": "right", "footAngle": 70 },
+        "far": { "shoulder": [144.3, 159.9], "elbow": [114.3, 160.8], "hand": [132.2, 183.6], "hip": [102.9, 167], "knee": [61.9, 167.3], "ankle": [25.9, 167.5], "toes": "right", "footAngle": 70 }
       }
     }
   ]

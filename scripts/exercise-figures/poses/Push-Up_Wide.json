@@ -4,21 +4,19 @@
     {
       "label": "plank on hands and toes, arms straight, hands wide",
       "ground": 180,
-      "scale": 0.85,
       "body": {
-        "head": [163, 106], "neck": [147, 111], "hip": [100, 135],
-        "near": { "shoulder": [139, 115], "elbow": [133, 144], "hand": [135, 173], "knee": [60.8, 147], "ankle": [26.4, 157.5], "toes": "right", "footAngle": 70 },
-        "far": { "shoulder": [142, 112], "elbow": [136, 141], "hand": [138, 170], "hip": [103, 132], "knee": [63.8, 144], "ankle": [29.4, 154.5], "toes": "right", "footAngle": 70 }
+        "head": [161, 106], "neck": [145, 111], "hip": [98, 135],
+        "near": { "shoulder": [137, 115], "elbow": [131, 144], "hand": [133, 173], "knee": [58.8, 147], "ankle": [24.4, 157.5], "toes": "right", "footAngle": 70 },
+        "far": { "shoulder": [140, 112], "elbow": [134, 141], "hand": [136, 170], "hip": [101, 132], "knee": [61.8, 144], "ankle": [27.4, 154.5], "toes": "right", "footAngle": 70 }
       }
     },
     {
       "label": "elbows bent, chest lowered almost to the floor",
       "ground": 180,
-      "scale": 0.85,
       "body": {
-        "head": [177, 155], "neck": [160, 154], "hip": [108, 160],
-        "near": { "shoulder": [151, 155], "elbow": [122, 148], "hand": [135, 174], "knee": [67, 158.7], "ankle": [31, 157.5], "toes": "right", "footAngle": 70 },
-        "far": { "shoulder": [154, 152], "elbow": [125, 145], "hand": [138, 171], "hip": [111, 157], "knee": [70, 155.7], "ankle": [34, 154.5], "toes": "right", "footAngle": 70 }
+        "head": [175, 155], "neck": [158, 154], "hip": [106, 160],
+        "near": { "shoulder": [149, 155], "elbow": [120, 148], "hand": [133, 174], "knee": [65, 158.7], "ankle": [29, 157.5], "toes": "right", "footAngle": 70 },
+        "far": { "shoulder": [152, 152], "elbow": [123, 145], "hand": [136, 171], "hip": [109, 157], "knee": [68, 155.7], "ankle": [32, 154.5], "toes": "right", "footAngle": 70 }
       }
     }
   ]

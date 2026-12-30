@@ -4,7 +4,7 @@
     {
       "label": "standing under the shoulder pads, balls of the feet on the block, heels dropped below it",
       "ground": 190,
-      "scale": 0.9,
+      "scale": 0.94,
       "body": {
         "head": [96, 26.5], "neck": [96, 44], "hip": [96, 96],
         "near": { "shoulder": [96, 53], "elbow": [95, 83], "hand": [98, 111.5], "knee": [100, 137], "ankle": [95, 172], "toes": "right", "footAngle": -12 },
@@ -19,7 +19,7 @@
     {
       "label": "up on the toes, heels raised as high as possible",
       "ground": 190,
-      "scale": 0.9,
+      "scale": 0.94,
       "body": {
         "head": [98, 14.5], "neck": [98, 32], "hip": [98, 84],
         "near": { "shoulder": [98, 41], "elbow": [97, 71], "hand": [100, 99.5], "knee": [100, 125], "ankle": [97, 161], "toes": "right", "footAngle": 30 },
@@ -29,7 +29,7 @@
         { "type": "box", "at": [104, 178], "width": 30, "height": 12 },
         { "type": "frame", "points": [[58, 190], [58, 42], [88, 28]] },
         { "type": "pad", "at": [85, 24], "width": 26, "height": 9, "layer": "front" },
-        { "type": "motion", "d": "M76 180 L76 146 M81.0 152.0 L76 146 L71.0 152.0" }
+        { "type": "motion", "d": "M76 180 L76 146 M81 152 L76 146 L71 152" }
       ]
     }
   ]

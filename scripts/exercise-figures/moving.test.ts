@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { drawFigure, drawPose, type Figure, type Pose } from './figure'
-import { SEGMENTS, detectMoving, isMovingName, movingSegments, namedSegments, type Segment } from './moving'
+import { detectMoving, isMovingName, movingSegments, namedSegments, type Segment } from './moving'
 import { PLAIN_TONES, tonesOf } from './tones'
 
 const POSES_DIR = join(__dirname, 'poses')
@@ -23,7 +23,8 @@ const sorted = (segments: Segment[]) => [...segments].sort()
 
 describe('moving parts of an exercise figure', () => {
   test('should pick out only the forearm in a curl', () => {
-    expect(moving('Dumbbell_Bicep_Curl')).toEqual(['near forearm'])
+    expect(moving('Dumbbell_Bicep_Curl')).toEqual(sorted(['near forearm', 'far forearm']))
+    expect(moving('Concentration_Curls')).toEqual(['near forearm'])
     expect(moving('Barbell_Curl')).toEqual(sorted(['near forearm', 'far forearm']))
   })
 
@@ -148,11 +149,16 @@ describe('tones of the moving and the still parts', () => {
     expect(plank).not.toMatch(/class="[a-z]+ o[tv]"/)
   })
 
-  test('should keep the worked muscles the same whatever moves', () => {
+  test('should keep the worked muscles the same on the parts that stay put, and a little inside the edge of the parts that move', () => {
     const [start, end] = figureOf('Dumbbell_Bicep_Curl').poses
     const muscles = { biceps: 'primary', forearms: 'secondary' } as const
-    const lit = (drawing: string) => drawing.match(/<path d="[^"]+" class="(?:primary|secondary)"\/>/g)
+    const lit = (drawing: string) => drawing.match(/<path d="[^"]+" class="(?:primary|secondary)"\/>/g) ?? []
+    const plain = lit(drawPose(start, end, muscles))
+    // The forearm moves, the upper arm stays: the biceps is drawn as ever, the forearm muscle keeps off the bold outline.
+    const curling = lit(drawPose(start, end, muscles, start.ground, { segments: new Set<Segment>(['near forearm']), level: 'spot', equipment: new Set([0]) }))
 
-    expect(lit(drawPose(start, end, muscles, start.ground, { segments: new Set(SEGMENTS), level: 'spot', equipment: new Set([0]) }))).toEqual(lit(drawPose(start, end, muscles)))
+    expect(curling).toHaveLength(plain.length)
+    expect(curling.filter((patch) => patch.includes('primary'))).toEqual(plain.filter((patch) => patch.includes('primary')))
+    expect(curling.filter((patch) => patch.includes('secondary'))).not.toEqual(plain.filter((patch) => patch.includes('secondary')))
   })
 })

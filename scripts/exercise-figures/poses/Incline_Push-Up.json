@@ -3,28 +3,28 @@
   "poses": [
     {
       "label": "hands on the edge of the bench, arms straight, body in one line",
-      "scale": 0.92,
+      "scale": 0.99,
       "ground": 190,
       "body": {
-        "head": [139.2, 83.1], "neck": [126.5, 94.4], "hip": [87.6, 128.9],
-        "near": { "shoulder": [119, 101], "elbow": [138.9, 123.4], "hand": [158.2, 145.1], "knee": [52.1, 149.5], "ankle": [21, 167.5], "toes": "right", "footAngle": 70 },
-        "far": { "shoulder": [114, 101], "elbow": [136, 121.4], "hand": [152.9, 144.9], "hip": [82.6, 128.9], "knee": [47.1, 149.5], "ankle": [16, 167.5], "toes": "right", "footAngle": 70 }
+        "head": [146.2, 83.1], "neck": [133.5, 94.4], "hip": [94.6, 128.9],
+        "near": { "shoulder": [126, 101], "elbow": [145.9, 123.4], "hand": [165.2, 145.1], "knee": [59.1, 149.5], "ankle": [28, 167.5], "toes": "right", "footAngle": 70 },
+        "far": { "shoulder": [121, 101], "elbow": [143, 121.4], "hand": [159.9, 144.9], "hip": [89.6, 128.9], "knee": [54.1, 149.5], "ankle": [23, 167.5], "toes": "right", "footAngle": 70 }
       },
       "equipment": [
-        { "type": "box", "at": [155, 150], "width": 32, "height": 40 }
+        { "type": "box", "at": [162, 150], "width": 32, "height": 40 }
       ]
     },
     {
       "label": "elbows bent until the chest touches the edge, body still straight",
-      "scale": 0.92,
+      "scale": 0.99,
       "ground": 190,
       "body": {
-        "head": [158.9, 111.5], "neck": [143.9, 119.5], "hip": [98, 143.9],
-        "near": { "shoulder": [135.1, 124.2], "elbow": [130.4, 153.8], "hand": [158, 145], "knee": [59, 156.5], "ankle": [24.7, 167.5], "toes": "right", "footAngle": 70 },
-        "far": { "shoulder": [130.1, 124.2], "elbow": [125.4, 153.8], "hand": [153, 145], "hip": [93, 143.9], "knee": [54, 156.5], "ankle": [19.7, 167.5], "toes": "right", "footAngle": 70 }
+        "head": [165.9, 111.5], "neck": [150.9, 119.5], "hip": [105, 143.9],
+        "near": { "shoulder": [142.1, 124.2], "elbow": [137.4, 153.8], "hand": [165, 145], "knee": [66, 156.5], "ankle": [31.7, 167.5], "toes": "right", "footAngle": 70 },
+        "far": { "shoulder": [137.1, 124.2], "elbow": [132.4, 153.8], "hand": [160, 145], "hip": [100, 143.9], "knee": [61, 156.5], "ankle": [26.7, 167.5], "toes": "right", "footAngle": 70 }
       },
       "equipment": [
-        { "type": "box", "at": [155, 150], "width": 32, "height": 40 }
+        { "type": "box", "at": [162, 150], "width": 32, "height": 40 }
       ]
     }
   ]

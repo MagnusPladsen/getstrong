@@ -4,7 +4,7 @@
     {
       "label": "back to the low pulley, elbows pointing up, rope held behind the head",
       "ground": 190,
-      "scale": 0.85,
+      "scale": 0.9,
       "body": {
         "head": [110, 38.5], "neck": [101, 52.5], "hip": [100, 104],
         "near": { "shoulder": [99, 61], "elbow": [83.5, 35.3], "hand": [68, 59.8], "knee": [106.2, 144.5], "ankle": [100, 180], "toes": "right" },
@@ -19,7 +19,7 @@
     {
       "label": "arms straightened, rope pressed up overhead",
       "ground": 190,
-      "scale": 0.85,
+      "scale": 0.9,
       "body": {
         "head": [110, 38.5], "neck": [101, 52.5], "hip": [100, 104],
         "near": { "shoulder": [99, 61], "elbow": [86, 34], "hand": [80, 5.6], "knee": [106.2, 144.5], "ankle": [100, 180], "toes": "right" },

@@ -11,7 +11,7 @@
 import type { Body, ColorKey, Equipment, Limbs, MuscleId, MuscleLevel, MuscleLevels, Pose, Toes } from './figure'
 import { Pen, add, bentLineData, circleData, cross, cubicSlice, cubicStart, distance, distanceToSegment, dot, jointAngle, loopData, mix, normal, place, reversed, smoothLoop, smoothPath, sub, times, unit } from './geometry'
 import type { Cubic, Point } from './geometry'
-import { PLAIN_FRONT_TONES, PLAIN_TONES, TONE_FILL, type LimbTones, type Tone, type Tones } from './tones'
+import { PLAIN_FRONT_TONES, PLAIN_TONES, TONE_FILL, isMovingTone, type LimbTones, type Tone, type Tones } from './tones'
 
 /** +1 or -1: which side of a line something lies on. */
 type Side = 1 | -1
@@ -94,6 +94,25 @@ const FRONT_SHIN: Profile = { rootRadius: 6.5, tipRadius: 3.9, flex: [0.28, 9.2,
 function scaled(profile: Profile, factor: number): Profile {
   const side = ([along1, out1, along2, out2]: Profile['flex']): Profile['flex'] => [along1, out1 * factor, along2, out2 * factor]
   return { rootRadius: profile.rootRadius * factor, tipRadius: profile.tipRadius * factor, flex: side(profile.flex), extend: side(profile.extend) }
+}
+
+/**
+ * A lit muscle on a part that moves stays this far (px) inside the part's edge. The bold outline of the
+ * part then runs round the whole silhouette with a thin band of body colour inside it, so the outline
+ * and the green both read: a bright muscle that touches a bright outline swallows it.
+ */
+export const LIT_GAP = 1.5
+/** The gap a muscle keeps from the edge of a part in this tone. */
+export const litGapOf = (tone: Tone) => (isMovingTone(tone) ? LIT_GAP : 0)
+/** No part gets thinner than this (px, half its width) when its edge is moved in for a muscle. */
+const MIN_INSET_RADIUS = 1.5
+
+/** The same part with every width reduced by `gap` px: the edge a muscle follows on a part that moves. */
+function narrowed(profile: Profile, gap: number): Profile {
+  if (gap === 0) return profile
+  const less = (out: number) => Math.max(MIN_INSET_RADIUS, out - gap)
+  const side = ([along1, out1, along2, out2]: Profile['flex']): Profile['flex'] => [along1, less(out1), along2, less(out2)]
+  return { rootRadius: less(profile.rootRadius), tipRadius: less(profile.tipRadius), flex: side(profile.flex), extend: side(profile.extend) }
 }
 
 /** A limb part placed between two joints: its two side curves, each running from root to tip. */
@@ -380,15 +399,19 @@ function arm(limbs: Limbs | undefined, tones: LimbTones, straightFlexSide: Side,
   const fore = part(limbs.elbow, limbs.hand, profiles[1], flexSide)
   const capProfile = profiles[2] && scaled(profiles[2], 1 - shortness * (1 - SHORT_CAP_SCALE))
   const cap = capProfile ? partData(part(limbs.shoulder, mix(limbs.shoulder, limbs.elbow, CAP_LENGTH), capProfile, flexSide)) : ''
-  const paint = painter?.(upper, fore, flexSide)
   const { upperArm: upperTone, forearm: foreTone } = tones
+  // On an arm that moves the muscles follow an edge a little inside the arm's own, see `LIT_GAP`.
+  const [upperGap, foreGap] = [litGapOf(upperTone), litGapOf(foreTone)]
+  const paint = painter?.(upperGap ? part(limbs.shoulder, limbs.elbow, narrowed(upper.profile, upperGap), flexSide) : upper, foreGap ? part(limbs.elbow, limbs.hand, narrowed(fore.profile, foreGap), flexSide) : fore, flexSide)
   // Folded tight or seen end-on, shoulder and upper arm are one shape: a line between them is only noise.
   // A worked shoulder is still drawn, or the figure would not show it.
   const isOneShape = fold < TIGHT_FOLD || shortness > 0.5
   const { data: handData, isOver } = hand(limbs, context)
   // A lit cap stays whole on top, except over a primary biceps or triceps when the shoulder itself is only secondary.
   const isCapLit = paint?.cap !== undefined && !(paint.isArmPrimary === true && paint.cap === 'secondary')
-  const capShape = isOneShape && !isCapLit ? '' : outlined([cap], upperTone, paint?.cap)
+  // A worked cap on an arm that moves: the cap in the arm's colour with its outline, and the muscle a little smaller on it.
+  const litCap = capProfile && paint?.cap && upperGap ? `<path d="${partData(part(limbs.shoulder, mix(limbs.shoulder, limbs.elbow, CAP_LENGTH), narrowed(capProfile, upperGap), flexSide))}" class="${paint.cap}"/>` : ''
+  const capShape = isOneShape && !isCapLit ? '' : litCap ? outlined([cap], upperTone) + litCap : outlined([cap], upperTone, paint?.cap)
   // `overUpper` (the front of a worked chest) lies over the root of the upper arm and under the shoulder cap.
   const upperShape = outlined([partData(upper), isOneShape ? cap : ''], upperTone) + overUpper
   const foreShape = outlined([partData(fore), handData], foreTone) + (paint?.fore ?? '')
@@ -424,7 +447,8 @@ function leg(hip: Point, limbs: Limbs | undefined, tones: LimbTones, straightFle
   const flexSide = foldSide(root, limbs.knee, limbs.ankle, straightFlexSide)
   const thigh = part(root, limbs.knee, profiles[0], flexSide)
   const shin = part(limbs.knee, limbs.ankle, profiles[1], flexSide)
-  const paint = painter?.(thigh, shin, flexSide, tones)
+  const [thighGap, shinGap] = [litGapOf(tones.thigh), litGapOf(tones.shin)]
+  const paint = painter?.(thighGap ? part(root, limbs.knee, narrowed(profiles[0], thighGap), flexSide) : thigh, shinGap ? part(limbs.knee, limbs.ankle, narrowed(profiles[1], shinGap), flexSide) : shin, flexSide, tones)
   const upper = outlined([partData(thigh)], tones.thigh) + (paint?.thigh ?? '')
   const lower = outlined([partData(shin)], tones.shin) + (paint?.shin ?? '') + shoe(limbs.ankle, limbs.toes ?? defaultToes, tones.foot, limbs.footAngle)
   // A knee that points at the viewer is closer than the shin below it.
@@ -577,16 +601,21 @@ function sideTrunk(body: Body, chest: Side, muscles: MuscleLevels, tone: Tone): 
   const front = times(normal(up), chest)
   const at = ([share, out]: [number, number]): Point => add(mix(body.hip, body.neck, share), times(front, out))
   const loop = smoothLoop(TRUNK.map(([share, extra, out]) => add(at([share, out]), times(up, extra))))
-  const neck = taper(add(body.neck, times(front, -0.8)), add(body.head, times(front, HEAD_FORWARD * 0.6)), ...NECK_WIDTHS)
-  const patch = (muscle: TrunkMuscle) => edgedData(loopSlice(loop, ...muscle.edge), muscle.inner.map(at))
+  const [neckFrom, neckTo] = [add(body.neck, times(front, -0.8)), add(body.head, times(front, HEAD_FORWARD * 0.6))]
+  const neck = taper(neckFrom, neckTo, ...NECK_WIDTHS)
+  // On a trunk that moves the muscles follow an edge a little inside the trunk's own, see `LIT_GAP`.
+  const gap = litGapOf(tone)
+  const litLoop = gap ? smoothLoop(TRUNK.map(([share, extra, out]) => add(at([share, Math.sign(out) * Math.max(0, Math.abs(out) - gap)]), times(up, extra)))) : loop
+  const litNeck = gap ? taper(neckFrom, neckTo, NECK_WIDTHS[0] - 2 * gap, NECK_WIDTHS[1] - 2 * gap) : neck
+  const patch = (muscle: TrunkMuscle) => edgedData(loopSlice(litLoop, ...muscle.edge), muscle.inner.map(at))
   const patches: MusclePatch[] = [
     ['chest', patch(CHEST)],
     ['abdominals', patch(ABDOMINALS)],
     ['lower_back', patch(LOWER_BACK)],
     ['lats', patch(LATS)],
     ['middle_back', patch(MIDDLE_BACK)],
-    ['traps', patch(TRAPS) + bellyData(neck, chest === 1 ? -1 : 1, NECK_TRAPS)],
-    ['neck', neckMuscle(neck)],
+    ['traps', patch(TRAPS) + bellyData(litNeck, chest === 1 ? -1 : 1, NECK_TRAPS)],
+    ['neck', neckMuscle(litNeck)],
   ]
   // Two short lines, under the chest and above the lower back, split the trunk as the muscle map does.
   const lines = [bentLineData(at([0.58, 4.4]), at([0.6, 10]), at([0.58, 15.4])), bentLineData(at([0.46, -3.6]), at([0.45, -8]), at([0.48, -11.6]))]
@@ -766,7 +795,9 @@ export function drawSideBody(pose: Pose, other: Pose | undefined, muscles: Muscl
   // The near arm is closer to the viewer than the head, so wherever the two overlap the whole arm is drawn over the head.
   const isHeadOverArm = pose.nearArm === 'under'
   const abductors = loopData(smoothLoop(SIDE_ABDUCTORS.map(([above, forward]) => add(add(body.hip, times(up, above)), times(front, forward)))))
-  const glute = outlined([circleData(gluteCenter(body, chest), GLUTE_MUSCLE_RADIUS)], tones.trunk, muscles.glutes)
+  const gluteGap = muscles.glutes ? litGapOf(tones.trunk) : 0
+  const gluteDisc = (radius: number) => circleData(gluteCenter(body, chest), radius)
+  const glute = gluteGap ? outlined([gluteDisc(GLUTE_MUSCLE_RADIUS)], tones.trunk) + `<path d="${gluteDisc(GLUTE_MUSCLE_RADIUS - gluteGap)}" class="${muscles.glutes}"/>` : outlined([gluteDisc(GLUTE_MUSCLE_RADIUS)], tones.trunk, muscles.glutes)
   return {
     behind: farArm.arm + farLeg,
     trunk: outlined([trunk.shape], tones.trunk) + trunk.paint,

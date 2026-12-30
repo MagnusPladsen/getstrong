@@ -9,7 +9,7 @@ import { drawSideBody, frontBodyLayers } from './body'
 import { SEAM, drawPose } from './figure'
 import { TONE_EDGE_WIDTH, type Tone } from './tones'
 import type { PoseCue } from './cue'
-import type { Equipment, MuscleLevel, MuscleLevels, Pose } from './figure'
+import type { Body, Equipment, MuscleLevel, MuscleLevels, Pose } from './figure'
 import type { Point } from './geometry'
 
 /** Grid cells per px of the 200×200 pose box, each way. */
@@ -476,6 +476,44 @@ export function movingAreas(pose: Pose, other: Pose | undefined, muscles: Muscle
   return { parts: parts / CELLS_PER_PX ** 2, gear: gear / CELLS_PER_PX ** 2 }
 }
 
+/**
+ * The least area (px² of the pose box) of bold outline that must be in view in each pose of a figure
+ * that picks parts out: about 35 px of outline. Less and the parts that move are filled in but not framed.
+ */
+export const MIN_MOVING_OUTLINE = 60
+/**
+ * The largest share of the bold outline in view that may touch a lit muscle. A muscle on a part that
+ * moves keeps a gap from the part's edge (`LIT_GAP` in body.ts), so what is left is a moving limb that
+ * crosses a lit muscle of a part that stays put: the forearm over the biceps at the top of a curl.
+ */
+export const MAX_LIT_CONTACT = 0.35
+
+const MOVING_OUTLINE = 3
+const LIT = 4
+
+/**
+ * The bold outline of the parts that move, as it ends up in the picture: `area` is how much of it is in
+ * view (px² of the pose box, near and far side), `litContact` the share of it (0–1) that lies right
+ * against a lit muscle, where a bright green swallows a bright line.
+ */
+export function movingOutline(pose: Pose, other: Pose | undefined, muscles: MuscleLevels, cue: PoseCue): { area: number; litContact: number } {
+  const grid = new Uint8Array(SIZE * SIZE)
+  const strokeOf = (classes: string[]) => (classes.includes('o-move') || classes.includes('o-farMove') ? MOVING_OUTLINE : OTHER)
+  paint(grid, drawPose(pose, other, muscles, pose.ground, cue), (fillColor) => (fillColor === 'primary' || fillColor === 'secondary' ? LIT : OTHER), strokeOf)
+  let [cells, touching] = [0, 0]
+  for (let row = 1; row < SIZE - 1; row += 1) {
+    for (let column = 1; column < SIZE - 1; column += 1) {
+      const cell = row * SIZE + column
+      if (grid[cell] !== MOVING_OUTLINE) continue
+      cells += 1
+      if (grid[cell - 1] === LIT || grid[cell + 1] === LIT || grid[cell - SIZE] === LIT || grid[cell + SIZE] === LIT) touching += 1
+    }
+  }
+  // A line of outline cells against a muscle is one cell deep: compare it with the outline's length in cells, not with its area.
+  const depth = (TONE_EDGE_WIDTH.move / 2) * CELLS_PER_PX
+  return { area: cells / CELLS_PER_PX ** 2, litContact: cells === 0 ? 0 : Math.min(1, touching / (cells / depth)) }
+}
+
 // ---------------------------------------------------------------------------------------------------
 // Room around the person
 // ---------------------------------------------------------------------------------------------------
@@ -497,6 +535,49 @@ export function personBox(pose: Pose, other: Pose | undefined): [number, number,
     }
   }
   return box
+}
+
+/** The tile's own edge is at 4.5: equipment and arrows stay this far (px) inside the pose box, so nothing touches it. */
+export const MIN_GEAR_MARGIN = 7
+
+/**
+ * The box around the equipment and the arrows of a pose as drawn (scale applied, line widths included):
+ * left, top, right, bottom. `undefined` for a pose without any. `only` picks the items to measure.
+ */
+export function gearBox(pose: Pose, other: Pose | undefined, only: (item: Equipment) => boolean = () => true): [number, number, number, number] | undefined {
+  const items = (pose.equipment ?? []).filter(only)
+  if (items.length === 0) return undefined
+  const box: [number, number, number, number] = [Infinity, Infinity, -Infinity, -Infinity]
+  const hidden: Body = { head: [-999, -999], neck: [-999, -998], hip: [-999, -990], near: {} }
+  for (const { tag, outlines, scale } of shapesOf(drawPose({ ...pose, ground: undefined, body: hidden, equipment: items }, other, {}, pose.ground))) {
+    if ((attribute(tag, 'class') ?? '').split(' ').some((token) => token.startsWith('o-'))) continue
+    const half = (numberOf(tag, 'stroke-width', 0) * scale) / 2
+    for (const { points } of outlines) {
+      for (const [x, y] of points) {
+        if (x < -1000) continue
+        box[0] = Math.min(box[0], (x - half) / CELLS_PER_PX)
+        box[1] = Math.min(box[1], (y - half) / CELLS_PER_PX)
+        box[2] = Math.max(box[2], (x + half) / CELLS_PER_PX)
+        box[3] = Math.max(box[3], (y + half) / CELLS_PER_PX)
+      }
+    }
+  }
+  return box
+}
+
+/** Things a hand holds or that mark the movement: these may never touch the tile's edge. Frames, cables and benches may run off the tile, as a machine does. */
+const isLooseGear = (item: Equipment) => item.type === 'plate' || item.type === 'dumbbell' || item.type === 'kettlebell' || item.type === 'bar' || item.type === 'ball' || item.type === 'motion'
+
+/** The sides on which a plate, a dumbbell, a bar or an arrow of a pose comes too close to the edge of the tile, as notes. */
+export function tightGear(pose: Pose, other: Pose | undefined): string[] {
+  const box = gearBox(pose, other, isLooseGear)
+  if (!box) return []
+  const notes: string[] = []
+  if (box[0] < MIN_GEAR_MARGIN) notes.push(`${box[0].toFixed(1)} px from the left edge`)
+  if (box[1] < MIN_GEAR_MARGIN) notes.push(`${box[1].toFixed(1)} px from the top edge`)
+  if (box[2] > BOX - MIN_GEAR_MARGIN) notes.push(`${(BOX - box[2]).toFixed(1)} px from the right edge`)
+  if (box[3] > BOX - MIN_GEAR_MARGIN) notes.push(`${(BOX - box[3]).toFixed(1)} px from the bottom edge`)
+  return notes
 }
 
 /** The sides on which the person of a pose comes too close to the edge of the tile, as notes. The floor side is left out: feet stand on the floor line. */

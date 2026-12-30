@@ -27,10 +27,10 @@ bun scripts/build-exercise-figures.ts Barbell_Squat --png /tmp/figures
 
 - The build checks **motion arrows** (`arrowGaps` in `visibility.ts`, same grid): it warns when an arrow head is closer than 5 px, or its dashed line closer than 3 px, to the person, the equipment or the floor line. That list must stay empty too, and `visibility.test.ts` fails when it is not. Move the arrow into open space next to the limb that moves; aim for 7 px or more.
 
-- The build checks **the cue for what moves** (`weakCues` in the build script, with `contrast.ts` and `movingAreas` in `visibility.ts`). For every figure, in the dark and in the light set: the outline of every part of the person, far and still ones included, is at least 2.2:1 against the tile; in a figure that picks parts out, the outline of a moving part is at least 4.2:1 (broad cue), 5:1 (small) or 5.6:1 (spot) against the outline of a still part, and the fills at least 1.15:1 apart; and at least 150 px² of the moving parts is in view in each pose, so the cue is not hidden behind a thigh, a bench or a plate. That list must stay empty, and `cue.test.ts` fails when it is not.
-- The build checks **room around the person** (`tightSides` in `visibility.ts`): it warns when the person comes closer than 12 px to the left, top or right side of the 200×200 pose box (the tile's edge is at 4.5, so a hand or a foot would touch it). That list must stay empty too. Fix it with `scale` on both poses, or move the whole pose sideways first when it sits off centre.
+- The build checks **the cue for what moves** (`weakCues` in the build script, with `contrast.ts` and `movingAreas` in `visibility.ts`). For every figure, in the dark and in the light set: the outline of every part of the person, far and still ones included, is at least 2.2:1 against the tile; in a figure that picks parts out, the outline of a moving part is at least 4.2:1 (broad cue), 5:1 (small) or 5.6:1 (spot) against the outline of a still part, and the fills at least 1.15:1 apart; and at least 150 px² of the moving parts is in view in each pose, so the cue is not hidden behind a thigh, a bench or a plate. Two more for the bold outline itself (`movingOutline` in `visibility.ts`): at least 60 px² of it is in view in each pose, and no more than 35 % of it lies right against a lit muscle, where a bright green swallows a bright line (see "Parts that move"). That list must stay empty, and `cue.test.ts` fails when it is not.
+- The build checks **room around the person** (`tightSides` in `visibility.ts`): it warns when the person comes closer than 12 px to the left, top or right side of the 200×200 pose box (the tile's edge is at 4.5, so a hand or a foot would touch it). The same check (`tightGear`) warns when a plate, a dumbbell, a kettlebell, a bar, a ball or an arrow comes closer than 7 px to any side of the pose box. Frames, cables, benches and pads may run to the edge, as a machine does. That list must stay empty too. Fix it with `scale` on both poses, or move the whole pose sideways first when it sits off centre. Do not shrink more than the check asks for, see "Size" below.
 
-## The look (v10)
+## The look (v11)
 
 The person is drawn in the style and the colours of the app's muscle map (`src/exercises/BodyFigure.tsx`): a flat dark-grey athletic body in one colour, a lighter outline around every part and thin lighter lines between its muscles, no face, no hair and no clothes. The muscles the exercise works are filled in: **primary muscles bright, secondary muscles in a darker green**. The body is worked out from the joints, so every figure gets it without any work in the pose. The build is one set of constants in `body.ts` (limb profiles, `TRUNK`, `HEAD`, the muscle shapes, the front-view shapes): change it there and rebuild everything.
 
@@ -55,6 +55,7 @@ The person is drawn in the style and the colours of the app's muscle map (`src/e
 Many body parts are drawn in every figure, so the figure picks out the ones that move between the start and the end pose. It is the same in both poses, so the eye can follow one limb from the start to the end.
 
 - **Parts that move** get a brighter and thicker outline and a fill one step stronger than the plain body. **Parts that stay put** get a weaker fill and a dimmer outline. Worked muscles keep their colours on both.
+- **A lit muscle keeps off the bold outline.** On a part that moves, a worked muscle follows an edge 1.5 px inside the part's own (`LIT_GAP` in `body.ts`): limb bellies, the shoulder cap, the glute disc and the trunk muscles alike. So the bold outline runs round the whole silhouette with a thin band of body colour inside it, and both the line and the green read. Without the gap a bright thigh swallows its own outline (lunges, split squats, the thigh machines). On a part that stays put the muscle still reaches the edge, as on the muscle map. The build measures it, see "Build and look".
 - **The less moves, the stronger the cue** (`cue.ts`). The build adds up the rough area of the moving parts as a share of the person (a far-side limb counts for 35 %) and picks one of three levels:
   - `broad`, 27 % or more (the legs in a squat, the trunk in a deadlift): outline 3.3 wide (the plain outline is 2.4), light grey in the dark set, near black in the light set. In the dark set it stays darker than the primary green, so the lit muscles are the brightest thing in a figure where much moves.
   - `small`, 13–27 % (the arms in a press, a pulldown or a shrug, the lower legs in a leg curl): outline 3.6 wide and almost white (dark set) or almost black (light set).
@@ -70,7 +71,8 @@ Many body parts are drawn in every figure, so the figure picks out the ones that
   - The trunk, and the head with it, moves when it turns 24° or more, the hips fold with it (not a body that tips as one plank), and it turns at least half as far as the thighs. So a deadlift and a sit-up move the trunk, and a squat does not.
   - In a side view a far bone that shadows the near one in both poses (vectors within 8 px) takes the near one's verdict.
   - When every arm and leg bone moves, in a figure that shows both arms and legs, the whole body moves and nothing is picked out.
-- **Override in the pose file.** When the rule picks parts that do not match how the exercise feels, list the parts yourself with `"moving"` (see "Pose file"). 15 of the 168 figures do: split squats and step-ups (the legs, not the arms that are carried), barbell hip thrust and glute bridge, dips and pike push-ups (the arms only), a few where the trunk is the point (cable crunch, stiff-legged deadlift), bird dog (one leg and the other arm) and the wall sit (a hold, so nothing).
+- **Override in the pose file.** When the rule picks parts that do not match how the exercise feels, list the parts yourself with `"moving"` (see "Pose file"). 17 of the 168 figures do: split squats and step-ups (the legs, not the arms that are carried), barbell hip thrust and glute bridge, dips and pike push-ups (the arms only), a few where the trunk is the point (cable crunch, stiff-legged deadlift), bird dog (one leg and the other arm), the wall sit and the side bridge (holds, so nothing) and the farmers walk (the whole person walks, so nothing: the arrow says which way).
+- **Holds get no arrow.** Plank, side bridge, wall sit and hollow hold show how to get into the position and the position itself: nothing is picked out and no `motion` arrow is drawn. A test keeps it so.
 - **How it is drawn.** `tones.ts` turns the moving parts into a tone per body part (`body`, `far`, `still`, `farStill`, `move`, `farMove`); `body.ts` draws each part in its tone. The level only changes the style block of the file (outline colour and width, from `CUE_PALETTES` and `CUE_EDGE_WIDTH`) and adds the halo paths. Tests in `moving.test.ts` keep the rule stable: in a curl the forearm moves and the trunk and legs do not, and in a plank nothing moves.
 
 ### Body
@@ -91,7 +93,7 @@ Many body parts are drawn in every figure, so the figure picks out the ones that
 - Every figure is built twice from the same pose: dark colours for dark themes, light colours for light themes. `ExerciseFigure.tsx` picks the folder from the theme. The file is loaded as an image, so the app's theme colours cannot reach inside it; all colours live in the two palettes in `figure.ts` (`PALETTES`), and each file carries the ones it uses in one small `<style>` block.
 - **Dark set:** a dark-grey body with a lighter outline on the dark tile, far limbs darker with a dim outline; primary muscles bright lime, secondary a dark green. **Light set:** a pale-grey body with a darker outline on the light tile, far limbs paler; primary muscles a strong deep green, secondary a pale green, as on the muscle map in a light theme. In both sets the primary colour is the strong one and the secondary the muted one.
 - **Contrast rules** (checked by `scripts/exercise-figures/figure.test.ts` for both palettes): primary against the body grey at least 3:1; primary against secondary at least 2.5:1 and secondary against the body at least 1.3:1, so the two levels differ in lightness and not only in hue (for colour-blind people); the outline at least 3:1 against the tile and 2:1 against the body, so the silhouette reads; the body at least 1.25:1 and both greens at least 1.5:1 against the tile; the far limbs between tile and body, with an outline of at least 1.5:1 against the tile. For the parts that move and the parts that stay put: primary at least 3:1 and secondary at least 1.3:1 against both fills; the still fill weaker than the body but at least 1.15:1 against the tile, its outline at least 2.2:1 against the tile, on the far side too; the moving outline at least 2.5:1 against the still outline at every level (the build asks for more, see "Build and look"); a far part never as strong as a near one. The build's check that a primary muscle is in view counts the same pixels whatever the tone, because the muscle keeps its colour.
-- File size (both sets are precached by the PWA, about 1.32 MB each; keep each under 1.5 MB, the build warns when a set is over): paths are written in relative commands with one decimal, parts and muscles of one colour that belong together share one `<path>`, and a shape that is the same in both poses is written once and repeated with `<use>`. Because of those ids, show figures with `<img>` (as the app and `--sheet` do), never pasted inline next to each other.
+- File size (both sets are precached by the PWA, about 1.34 MB each; keep each under 1.5 MB, the build warns when a set is over): paths are written in relative commands with one decimal, parts and muscles of one colour that belong together share one `<path>`, and a shape that is the same in both poses is written once and repeated with `<use>`. Because of those ids, show figures with `<img>` (as the app and `--sheet` do), never pasted inline next to each other.
 
 ### Which way the person faces
 
@@ -117,7 +119,16 @@ Keep these lengths the same in both poses (a limb may look shorter only when it 
 - **Lying on a bench:** `bench` at `[38, 138]`, width 108 (its top is at y 127); `ground` 162; head (53, 113), neck (70, 117), hip (122, 120), shoulder (79, 117), knee (163, 115), ankle (155, 150). Far side shifted `[+4, -3]`.
 - **Seated:** hip on the seat top, thigh roughly level, shin down to the floor.
 - **Hanging:** no `ground`; a `bar` above the hands.
-- **Overhead (press lockouts, pull-ups):** keep the normal coordinates, even if hands or plate go above y 0, and set `"scale": 0.8` on **both** poses. The pose shrinks toward the floor centre, so everything fits. Check the PNG.
+- **Overhead (press lockouts, pull-ups):** keep the normal coordinates, even if hands or plate go above y 0, and set `scale` on **both** poses (see "Size"; about 0.87–0.92). The pose shrinks toward the floor centre, so everything fits. Check the PNG.
+
+## Size
+
+A figure is drawn as large as its tile allows: the person 12 px inside the left, top and right side, loose equipment and arrows 7 px inside every side, the floor no lower than y 190. `scale` shrinks a pose toward the middle of its floor line (toward the middle of the box when there is no floor), and both poses of a figure share one scale. Of the 168 figures 31 are scaled, 11 of them below 0.9 and none below 0.86.
+
+- **Find the scale, do not guess it.** Move the pose so it sits in the middle of the room it has (a hanging pose usually has to move down, a lying one sideways), then take the largest scale at which the build stays quiet.
+- **A body stretched out on the floor** is longer than the tile (about 210 px from fingers to toes), so it cannot reach full size. Keep it as short as an honest pose allows: arms reached overhead go out in a Y, so they are about 13 % shorter on the page (they point a little at the viewer); face down, the toes are tucked under (`toes: "right"`, `footAngle` about 100, the ankle 18 px above the floor); face up, the feet point at the ceiling (`footAngle` about -85). Reference: `gs_Superman_Pull.json`, `gs_Hollow_Hold.json`.
+- **A bar pressed overhead** reaches above the box with a full plate: use `radius: 20` on the plates and the largest scale that then fits. Reference: `Standing_Military_Press.json`.
+- A test fails when a figure is scaled below 0.85 or its two poses differ in scale.
 
 ## Pose file
 
@@ -156,7 +167,7 @@ Keep these lengths the same in both poses (a limb may look shorter only when it 
 
 | `type` | Fields | Use |
 |---|---|---|
-| `plate` | `at`, `ghost?` | Barbell seen end-on (the bar points at the viewer). Put it where the hands hold the bar. `ghost: true` = dashed start position. For a bar on the upper back (squat, lunge, good morning) put it just behind and below the `neck`, about 12 px behind the spine and 6 px down it, with the hand on it and the elbow below |
+| `plate` | `at`, `ghost?`, `radius?` | Barbell seen end-on (the bar points at the viewer). Put it where the hands hold the bar. `ghost: true` = dashed start position. `radius` (default 23) draws a smaller plate, on the plate and on its ghost: only where the full plate is what forces the figure to shrink (20 on the standing military press and the push press). For a bar on the upper back (squat, lunge, good morning) put it just behind and below the `neck`, about 12 px behind the spine and 6 px down it, with the hand on it and the elbow below |
 | `dumbbell` | `at`, `angle?`, `far?` | Centre just past the hand. `far: true` + `layer: "back"` for the far hand's dumbbell |
 | `kettlebell` | `at` | `at` is the handle; the bell hangs below |
 | `bar` | `from`, `to` | A straight bar seen from the side: pull-up bar, cable handle, EZ bar along its length |
@@ -214,7 +225,9 @@ The near arm is drawn over the head and the far arm under it, always. What the p
 - **Ankles.** Shoes tilt with `footAngle` (see above). Wrists bend with `fist`.
 - **Tilted `bench` keeps upright legs.** For incline and decline benches, use a rotated `pad` for the top and `frame` lines for the legs and struts.
 - **No shapes for rollers, wheels, ropes, V-bars or trap bars.** Use a small `ball` for rollers and wheels, `cable` segments for a jump rope, two short `bar`s for a V-bar, and a `plate` for a trap bar.
-- **Tall or long poses.** Use `scale` (0.8–0.85) on both poses rather than shortening bones. Lying and plank poses often need it too.
+- **Tall or long poses.** Use `scale` on both poses rather than shortening bones, and see "Size" for how to keep it high.
+- **A bar the person hangs under** (inverted row). Seen end-on the bar is a dot behind the fist. Draw it along the page as the pull-up bar is, with a rack upright at each end (`frame`s, `bar` in `layer: "back"`), the hands on it and the body hanging under it at an angle.
+- **Dumbbell curls** are drawn with both arms curling together: the far forearm and its dumbbell follow the near ones a few px behind, so both show. One-arm exercises (concentration curl, one-arm row, kickback) keep the far arm where it rests.
 - **Front view.** Jumping jacks and the side bridge are drawn from the front, since a side view hides the movement.
 - **Sideways resistance.** A cable that pulls from the side (Pallof press) cannot be seen side-on: draw the tower behind the person with the pulley at hand height, and show the press itself.
 - **Flyes on a bench** are drawn from above the feet: arms pressed up frame the head and meet above it, then open out to the sides.
@@ -228,13 +241,13 @@ The near arm is drawn over the head and the far arm under it, always. What the p
 5. Nothing is cut off at the frame edge; the floor line is visible when there is a floor.
 6. The worked muscles show where you expect them: on the right side of the limb, and a primary muscle in plain view in **both** poses (the build lists the poses where it is not).
 7. No arm runs through the middle of the head, and no far hand is half hidden behind it (the build lists both).
-8. Nothing of the person is closer than 12 px to the left, top or right of the pose box (the build lists the poses where it is).
+8. Nothing of the person is closer than 12 px to the left, top or right of the pose box, and no weight, bar or arrow closer than 7 px to any side (the build lists the poses where it is). The figure is not smaller than that needs.
 9. The arrow sits in open space beside the limb that moves, clear of the person and the equipment (the build lists the ones that are not).
-10. The parts with the bold outline are the ones that move in this exercise. If not, fix the pose first, and use `"moving"` only when the pose is right.
+10. The parts with the bold outline are the ones that move in this exercise. If not, fix the pose first, and use `"moving"` only when the pose is right. A hold has no bold outline and no arrow.
 11. The PNG has been opened and looked at.
 
 ## Reviewing
 
 Build a sheet with `--sheet`, open it, and for each figure ask: would someone who has never done this exercise understand the movement from these two poses? Mark each as **good**, **fix** (say what) or **skip** (cannot be shown well). Fix, rebuild, and look again.
 
-After a change to the look, old figures are replaced on installed apps without any work: `src/pwa/warm-figures.ts` fetches every figure again once per app version, past the cache, so the next deploy brings the new files. The version in the heading "The look (v10)" is only a name for people.
+After a change to the look, old figures are replaced on installed apps without any work: `src/pwa/warm-figures.ts` fetches every figure again once per app version, past the cache, so the next deploy brings the new files. The version in the heading "The look (v11)" is only a name for people.

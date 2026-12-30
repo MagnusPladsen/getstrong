@@ -5,7 +5,7 @@
     {
       "label": "one foot up on the box, dumbbells hanging at the sides",
       "ground": 190,
-      "scale": 0.8,
+      "scale": 0.9,
       "body": {
         "head": [93, 34], "neck": [92, 52], "hip": [88, 104],
         "near": { "shoulder": [93, 61], "elbow": [88, 90.5], "hand": [81, 118.5], "knee": [127, 116], "ankle": [124, 152], "toes": "right" },
@@ -20,7 +20,7 @@
     {
       "label": "standing tall on the box with both feet",
       "ground": 190,
-      "scale": 0.8,
+      "scale": 0.9,
       "body": {
         "head": [128, 6], "neck": [128, 24], "hip": [128, 76],
         "near": { "shoulder": [130, 33], "elbow": [127, 62.5], "hand": [122, 91], "knee": [135, 116], "ankle": [130, 152], "toes": "right" },

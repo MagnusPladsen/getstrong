@@ -1,7 +1,7 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import seed from '../src/exercises/exercise-seed.json'
-import { MIN_ARROW_HEAD_GAP, MIN_ARROW_LINE_GAP, MIN_MOVING_AREA, MIN_PRIMARY_AREA, arrowGaps, headArmReport, litAreas, movingAreas, tightSides } from './exercise-figures/visibility'
+import { MIN_ARROW_HEAD_GAP, MIN_ARROW_LINE_GAP, MAX_LIT_CONTACT, MIN_MOVING_AREA, MIN_MOVING_OUTLINE, MIN_PRIMARY_AREA, arrowGaps, headArmReport, litAreas, movingAreas, movingOutline, tightGear, tightSides } from './exercise-figures/visibility'
 import { contrastProblems } from './exercise-figures/contrast'
 import { cueOf } from './exercise-figures/cue'
 import { isMovingName, movingSegments } from './exercise-figures/moving'
@@ -110,7 +110,8 @@ function crowdedArrows(figure: Figure, muscles: MuscleLevels): string[] {
 
 /**
  * A weak cue: a limb that is too faint against the tile or a moving part that is too close to a still
- * one, in either set, and a pose in which the parts that move are hidden behind something.
+ * one, in either set, and a pose in which the parts that move are hidden behind something, or in which
+ * their bold outline is hidden or runs against a lit muscle.
  */
 function weakCues(figure: Figure, muscles: MuscleLevels): string[] {
   const cue = cueOf(figure)
@@ -120,13 +121,19 @@ function weakCues(figure: Figure, muscles: MuscleLevels): string[] {
   figure.poses.forEach((pose, index) => {
     const area = movingAreas(pose, figure.poses[1 - index], muscles, cue.poses[index]).parts
     if (area < MIN_MOVING_AREA) notes.push(`the parts that move are hard to see (${Math.round(area)} px² in view) in "${pose.label}"`)
+    const outline = movingOutline(pose, figure.poses[1 - index], muscles, cue.poses[index])
+    if (outline.area < MIN_MOVING_OUTLINE) notes.push(`the bold outline of the parts that move is hard to see (${Math.round(outline.area)} px² in view) in "${pose.label}"`)
+    if (outline.litContact > MAX_LIT_CONTACT) notes.push(`${Math.round(outline.litContact * 100)} % of the bold outline lies against a lit muscle in "${pose.label}"`)
   })
   return notes
 }
 
-/** Poses in which the person touches or nearly touches the edge of the tile. */
+/** Poses in which the person, or something loose such as a plate or an arrow, touches or nearly touches the edge of the tile. */
 function clippedPoses(figure: Figure): string[] {
-  return figure.poses.flatMap((pose, index) => tightSides(pose, figure.poses[1 - index]).map((side) => `the person is ${side} in "${pose.label}"`))
+  return figure.poses.flatMap((pose, index) => [
+    ...tightSides(pose, figure.poses[1 - index]).map((side) => `the person is ${side} in "${pose.label}"`),
+    ...tightGear(pose, figure.poses[1 - index]).map((side) => `a weight, a bar or an arrow is ${side} in "${pose.label}"`),
+  ])
 }
 
 let hasWarnedNoConverter = false

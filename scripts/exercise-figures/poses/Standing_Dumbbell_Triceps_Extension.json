@@ -4,7 +4,7 @@
     {
       "label": "standing, elbows pointing up, dumbbell held with both hands behind the head",
       "ground": 190,
-      "scale": 0.85,
+      "scale": 0.88,
       "body": {
         "head": [110, 38.5], "neck": [101, 52.5], "hip": [100, 104],
         "near": { "shoulder": [99, 60], "elbow": [83.5, 34.3], "hand": [68, 58.8], "knee": [106, 145], "ankle": [100, 180], "toes": "right" },
@@ -17,7 +17,7 @@
     {
       "label": "arms straightened, dumbbell pressed up overhead",
       "ground": 190,
-      "scale": 0.85,
+      "scale": 0.88,
       "body": {
         "head": [110, 38.5], "neck": [101, 52.5], "hip": [100, 104],
         "near": { "shoulder": [99, 60], "elbow": [86, 33], "hand": [80, 4.6], "knee": [106, 145], "ankle": [100, 180], "toes": "right" },

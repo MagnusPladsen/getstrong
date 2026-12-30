@@ -5,7 +5,8 @@ import { MIN_CUE_CONTRAST, MIN_LIMB_CONTRAST, contrast, contrastProblems, palett
 import { CUE_LEVELS, SMALL_SHARE, SPOT_SHARE, cueOf, gearToneOf, levelOf, movingEquipment, movingShare } from './cue'
 import { MUSCLE_IDS, PALETTES, colorOf, drawFigure, type Figure, type MuscleId, type MuscleLevels, type Variant } from './figure'
 import { CUE_EDGE_WIDTH, HALO, TONE_EDGE } from './tones'
-import { MIN_MOVING_AREA, MIN_TILE_MARGIN, movingAreas, personBox, tightSides } from './visibility'
+import { LIT_GAP } from './body'
+import { MAX_LIT_CONTACT, MIN_GEAR_MARGIN, MIN_MOVING_AREA, MIN_MOVING_OUTLINE, MIN_TILE_MARGIN, gearBox, movingAreas, movingOutline, personBox, tightGear, tightSides } from './visibility'
 
 const POSES_DIR = join(__dirname, 'poses')
 const figures = new Map(
@@ -30,6 +31,9 @@ function workedMuscles(id: string): MuscleLevels {
   for (const muscle of exercise?.primaryMuscles ?? []) if (isMuscle(muscle)) levels[muscle] = 'primary'
   return levels
 }
+
+/** No figure is drawn smaller than this: a body stretched out on the floor is the longest thing a tile has to hold. */
+const MIN_SCALE = 0.85
 
 const relativeLuminance = (hex: string) => contrast(hex, '#000000') * 0.05 - 0.05
 
@@ -192,6 +196,83 @@ describe('every figure', () => {
     }
 
     expect(weak).toEqual([])
+  })
+
+  test('should show the bold outline of the parts that move in both poses, clear of the lit muscles', () => {
+    const weak: string[] = []
+    for (const figure of figures.values()) {
+      const cue = cueOf(figure)
+      if (cue.segments.size === 0) continue
+      figure.poses.forEach((pose, index) => {
+        const outline = movingOutline(pose, figure.poses[1 - index], workedMuscles(figure.id), cue.poses[index])
+        if (outline.area < MIN_MOVING_OUTLINE) weak.push(`${figure.id}: ${Math.round(outline.area)} px² of outline in "${pose.label}"`)
+        if (outline.litContact > MAX_LIT_CONTACT) weak.push(`${figure.id}: ${Math.round(outline.litContact * 100)} % of the outline against a lit muscle in "${pose.label}"`)
+      })
+    }
+
+    expect(weak).toEqual([])
+  })
+
+  test('should keep a lit muscle off the bold outline of the limb it sits on', () => {
+    expect(LIT_GAP).toBeGreaterThanOrEqual(1)
+    // Thighs that move with a primary muscle on them: lunges, split squats, step-ups, the thigh machines, squats and the leg press.
+    for (const id of ['Dumbbell_Lunges', 'gs_Bulgarian_Split_Squat', 'Dumbbell_Step_Ups', 'Thigh_Adductor', 'Thigh_Abductor', 'Barbell_Squat', 'Leg_Press']) {
+      const figure = figureOf(id)
+      const cue = cueOf(figure)
+      figure.poses.forEach((pose, index) => {
+        const outline = movingOutline(pose, figure.poses[1 - index], workedMuscles(id), cue.poses[index])
+        expect(outline.litContact, `${id}, "${pose.label}"`).toBeLessThan(0.1)
+        expect(outline.area, `${id}, "${pose.label}"`).toBeGreaterThan(2 * MIN_MOVING_OUTLINE)
+      })
+    }
+  })
+
+  test('should draw a lit muscle to the very edge of a limb that stays put', () => {
+    // In a curl the upper arm stays put: its biceps reuses the arm's own edge, as on the muscle map.
+    const figure = figureOf('Barbell_Curl')
+    const cue = cueOf(figure)
+    const plain = movingOutline(figure.poses[0], figure.poses[1], workedMuscles(figure.id), { ...cue.poses[0], segments: new Set(['near upper arm']) })
+
+    expect(plain.litContact).toBeGreaterThan(MAX_LIT_CONTACT / 2 - 0.15)
+    expect(drawFigure(figure, 'dark', workedMuscles(figure.id))).toContain('class="p"')
+  })
+
+  test('should keep weights, bars and arrows clear of the edge of the tile', () => {
+    const tight: string[] = []
+    for (const figure of figures.values()) figure.poses.forEach((pose, index) => tight.push(...tightGear(pose, figure.poses[1 - index]).map((side) => `${figure.id}: ${side}`)))
+
+    expect(tight).toEqual([])
+  })
+
+  test('should measure a plate with its rim, and a smaller plate as smaller', () => {
+    const [start, end] = figureOf('Barbell_Squat').poses
+    const plate = { type: 'plate' as const, at: [100, 100] as [number, number] }
+    const full = gearBox({ ...start, equipment: [plate] }, end)
+    const small = gearBox({ ...start, equipment: [{ ...plate, radius: 15 }] }, end)
+
+    expect(full?.[0]).toBeCloseTo(100 - 23 - 1.5, 0)
+    expect(small?.[0]).toBeCloseTo(100 - 15 - 1.5, 0)
+    expect(tightGear({ ...start, equipment: [{ ...plate, at: [20, 100] }] }, end)).toHaveLength(1)
+    expect(MIN_GEAR_MARGIN).toBeGreaterThan(4.5)
+  })
+
+  test('should draw no figure smaller than it has to be', () => {
+    const small: string[] = []
+    for (const figure of figures.values()) {
+      const [start, end] = figure.poses
+      if ((start.scale ?? 1) !== (end.scale ?? 1)) small.push(`${figure.id}: the two poses differ in scale`)
+      if ((start.scale ?? 1) < MIN_SCALE) small.push(`${figure.id}: scale ${start.scale}`)
+    }
+
+    expect(small).toEqual([])
+  })
+
+  test('should put no arrow on a hold', () => {
+    for (const id of ['Plank', 'Side_Bridge', 'gs_Wall_Sit', 'gs_Hollow_Hold']) {
+      const figure = figureOf(id)
+      expect(cueOf(figure).segments.size, id).toBe(0)
+      expect(figure.poses.flatMap((pose) => pose.equipment ?? []).filter((item) => item.type === 'motion'), id).toEqual([])
+    }
   })
 
   test('should keep the person clear of the edge of the tile', () => {

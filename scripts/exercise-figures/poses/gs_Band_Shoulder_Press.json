@@ -4,7 +4,7 @@
     {
       "label": "standing on the band, hands at shoulder height, band behind the arms",
       "ground": 190,
-      "scale": 0.85,
+      "scale": 0.91,
       "body": {
         "head": [100, 34.5],
         "neck": [100, 52],
@@ -39,7 +39,7 @@
     {
       "label": "hands pressed straight up overhead, band stretched",
       "ground": 190,
-      "scale": 0.85,
+      "scale": 0.91,
       "body": {
         "head": [98, 34.5],
         "neck": [100, 52],
@@ -71,7 +71,7 @@
         },
         {
           "type": "motion",
-          "d": "M140 62 Q140.0 38.0 140 14 M144.8 20.0 L140 14 L135.2 20.0"
+          "d": "M140 62 Q140 38 140 14 M144.8 20 L140 14 L135.2 20"
         }
       ]
     }

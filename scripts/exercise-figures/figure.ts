@@ -42,7 +42,7 @@ export type Bone = 'upper arm' | 'forearm' | 'thigh' | 'shin'
 export type Layer = 'back' | 'middle' | 'front'
 
 export type Equipment =
-  | { type: 'plate'; at: Point; layer?: Layer; ghost?: boolean }
+  | { type: 'plate'; at: Point; layer?: Layer; ghost?: boolean; radius?: number }
   | { type: 'dumbbell'; at: Point; angle?: number; layer?: Layer; far?: boolean }
   | { type: 'kettlebell'; at: Point; layer?: Layer }
   | { type: 'bar'; from: Point; to: Point; layer?: Layer }
@@ -350,6 +350,10 @@ function motion(d: string, level: CueLevel = 'broad'): string {
   return `${line}<polygon points="${points}" class="accent s-card" stroke-width="1.5" stroke-linejoin="round" paint-order="stroke"/>`
 }
 
+/** A full-size plate, and where the ring on it sits as a share of the radius. A pose may ask for a smaller plate with `radius`. */
+export const PLATE_RADIUS = 23
+const PLATE_RING = 15 / 23
+
 /** Width of the outline around a pad, a bench top or a box, and around a machine lever that moves. */
 const GEAR_EDGE = 2
 const MOVING_GEAR_EDGE = 2.6
@@ -368,8 +372,10 @@ function drawEquipment(item: Equipment, tone: GearTone = 'plain', level: CueLeve
   switch (item.type) {
     case 'plate': {
       const [x, y] = item.at
-      if (item.ghost) return `<circle cx="${x}" cy="${y}" r="22" fill="none" class="s-iron" stroke-width="2" stroke-dasharray="4 5" opacity="0.6"/>`
-      return `<circle cx="${x}" cy="${y}" r="23" class="ironDark s-${shade('iron')}" stroke-width="3"/><circle cx="${x}" cy="${y}" r="15" fill="none" class="s-${shade('equipment')}" stroke-width="2.5"/><circle cx="${x}" cy="${y}" r="6.5" class="${shade('equipmentEdge')} s-ironDark" stroke-width="1.5"/><circle cx="${x}" cy="${y}" r="3" class="${shade('metal')}"/>`
+      const radius = item.radius ?? PLATE_RADIUS
+      if (item.ghost) return `<circle cx="${x}" cy="${y}" r="${radius - 1}" fill="none" class="s-iron" stroke-width="2" stroke-dasharray="4 5" opacity="0.6"/>`
+      // The ring on the plate keeps its share of the radius; the hub and the bar end are the same on every plate.
+      return `<circle cx="${x}" cy="${y}" r="${radius}" class="ironDark s-${shade('iron')}" stroke-width="3"/><circle cx="${x}" cy="${y}" r="${round(radius * PLATE_RING)}" fill="none" class="s-${shade('equipment')}" stroke-width="2.5"/><circle cx="${x}" cy="${y}" r="6.5" class="${shade('equipmentEdge')} s-ironDark" stroke-width="1.5"/><circle cx="${x}" cy="${y}" r="3" class="${shade('metal')}"/>`
     }
     case 'dumbbell': {
       const [x, y] = item.at

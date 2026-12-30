@@ -4,28 +4,28 @@
     {
       "label": "kneeling, knees on the floor, hands on the roller under the shoulders",
       "ground": 180,
-      "scale": 0.8,
+      "scale": 0.86,
       "body": {
-        "head": [129, 114], "neck": [112, 117], "hip": [62, 131],
-        "near": { "shoulder": [103, 121], "elbow": [122.4, 143.9], "hand": [108, 169], "knee": [60, 172], "ankle": [24, 171], "toes": "left" },
-        "far": { "shoulder": [99, 119], "elbow": [118.4, 141.9], "hand": [104, 167], "hip": [58, 129], "knee": [56, 170], "ankle": [20, 169], "toes": "left" }
+        "head": [130, 114], "neck": [113, 117], "hip": [63, 131],
+        "near": { "shoulder": [104, 121], "elbow": [123.4, 143.9], "hand": [109, 169], "knee": [61, 172], "ankle": [25, 171], "toes": "left" },
+        "far": { "shoulder": [100, 119], "elbow": [119.4, 141.9], "hand": [105, 167], "hip": [59, 129], "knee": [57, 170], "ankle": [21, 169], "toes": "left" }
       },
       "equipment": [
-        { "type": "ball", "at": [108, 170], "radius": 10, "layer": "middle" }
+        { "type": "ball", "at": [109, 170], "radius": 10, "layer": "middle" }
       ]
     },
     {
       "label": "rolled forward on the knees, body stretched out long",
       "ground": 180,
-      "scale": 0.8,
+      "scale": 0.86,
       "body": {
-        "head": [161.5, 135.6], "neck": [146.5, 144], "hip": [95, 151],
-        "near": { "shoulder": [138, 147], "elbow": [167.8, 150.3], "hand": [190, 169], "knee": [60, 172], "ankle": [24, 171], "toes": "left" },
-        "far": { "shoulder": [134, 145], "elbow": [163.8, 148.3], "hand": [186, 167], "hip": [91, 149], "knee": [56, 170], "ankle": [20, 169], "toes": "left" }
+        "head": [162.5, 135.6], "neck": [147.5, 144], "hip": [96, 151],
+        "near": { "shoulder": [139, 147], "elbow": [168.8, 150.3], "hand": [191, 169], "knee": [61, 172], "ankle": [25, 171], "toes": "left" },
+        "far": { "shoulder": [135, 145], "elbow": [164.8, 148.3], "hand": [187, 167], "hip": [92, 149], "knee": [57, 170], "ankle": [21, 169], "toes": "left" }
       },
       "equipment": [
-        { "type": "ball", "at": [190, 170], "radius": 10, "layer": "middle" },
-        { "type": "motion", "d": "M100 108 L158 108 M152 113 L158 108 L152 103" }
+        { "type": "ball", "at": [191, 170], "radius": 10, "layer": "middle" },
+        { "type": "motion", "d": "M101 108 L159 108 M153 113 L159 108 L153 103" }
       ]
     }
   ]

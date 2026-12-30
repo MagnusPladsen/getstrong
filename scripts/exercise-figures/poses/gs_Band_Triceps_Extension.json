@@ -4,7 +4,7 @@
     {
       "label": "standing on the band, elbows pointing up, hands holding it behind the head",
       "ground": 190,
-      "scale": 0.85,
+      "scale": 0.9,
       "body": {
         "head": [110, 38.5],
         "neck": [101, 52.5],
@@ -39,7 +39,7 @@
     {
       "label": "arms straightened, hands above the head, band stretched",
       "ground": 190,
-      "scale": 0.85,
+      "scale": 0.9,
       "body": {
         "head": [110, 38.5],
         "neck": [101, 52.5],
