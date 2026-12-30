@@ -121,7 +121,7 @@ interface WorkoutToolbarProps {
 function WorkoutToolbar({ startedAt, progress, volumeText, onMinimize, onFinish, swipeHandlers }: WorkoutToolbarProps) {
   const progressPercent = progress.total === 0 ? 0 : Math.round((progress.done / progress.total) * 100)
   return (
-    <div className="sticky top-0 z-30 -mx-4 -mt-[env(safe-area-inset-top)] bg-background/95 px-4 pt-[env(safe-area-inset-top)] backdrop-blur-sm lg:-mt-6 lg:pt-6">
+    <div className="sticky top-0 z-30 -mx-4 -mt-[env(safe-area-inset-top)] bg-background/95 px-4 pt-[calc(env(safe-area-inset-top)+0.5rem)] backdrop-blur-sm lg:-mt-6 lg:pt-6">
       {/* Equal side columns keep the clock centred; when a long line under it needs the room, they give way instead of overlapping. */}
       <div {...swipeHandlers} className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 py-2">
         <button
