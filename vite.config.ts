@@ -54,7 +54,17 @@ export default defineConfig({
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,jpg,ico,woff2,json}'],
         // Alphabets none of the app's languages use, and the launch images iOS fetches by itself, stay out of the offline download.
-        globIgnores: ['**/*-{cyrillic,cyrillic-ext,greek,greek-ext,vietnamese}-*.woff2', 'apple-splash-*.png'],
+        // The how-to figures stay out too: 300 files that change together made an update too slow to finish on a phone.
+        // They are cached as they are used and warmed after launch (src/pwa/warm-figures.ts).
+        globIgnores: ['**/*-{cyrillic,cyrillic-ext,greek,greek-ext,vietnamese}-*.woff2', 'apple-splash-*.png', 'exercise-figures/**'],
+        runtimeCaching: [
+          {
+            urlPattern: ({ url }) => url.pathname.startsWith('/exercise-figures/'),
+            handler: 'StaleWhileRevalidate',
+            options: { cacheName: 'gs-figures', expiration: { maxEntries: 400 } },
+          },
+        ],
+        cleanupOutdatedCaches: true,
         navigateFallback: '/index.html',
         importScripts: ['push-sw.js'],
       },
