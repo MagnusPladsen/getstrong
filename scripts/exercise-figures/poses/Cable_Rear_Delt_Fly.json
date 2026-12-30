@@ -3,6 +3,7 @@
   "poses": [
     {
       "label": "seen from behind, standing between two high pulleys, arms crossed in front holding the opposite handles",
+      "foreshortened": ["upper arm"],
       "view": "front",
       "ground": 190,
       "body": {

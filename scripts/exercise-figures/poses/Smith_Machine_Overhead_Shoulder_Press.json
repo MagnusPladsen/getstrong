@@ -20,9 +20,9 @@
       "label": "bar pressed straight up overhead",
       "ground": 190,
       "body": {
-        "head": [89.5, 68], "neck": [91, 85], "hip": [91, 137],
-        "near": { "shoulder": [91, 94.5], "elbow": [104.5, 67.7], "hand": [106, 38.7], "knee": [131.5, 144], "ankle": [132, 180], "toes": "right" },
-        "far": { "shoulder": [86, 94.5], "elbow": [99.5, 67.7], "hand": [101, 38.7], "hip": [86, 137], "knee": [126.5, 144], "ankle": [127, 180], "toes": "right" }
+        "head": [88.5, 68], "neck": [91, 85], "hip": [91, 137],
+        "near": { "shoulder": [91, 94.5], "elbow": [107, 68.7], "hand": [106, 38.7], "knee": [131.5, 144], "ankle": [132, 180], "toes": "right" },
+        "far": { "shoulder": [86, 94.5], "elbow": [102, 68.7], "hand": [101, 38.7], "hip": [86, 137], "knee": [126.5, 144], "ankle": [127, 180], "toes": "right" }
       },
       "equipment": [
         { "type": "frame", "points": [[106, 188], [106, 10]] },

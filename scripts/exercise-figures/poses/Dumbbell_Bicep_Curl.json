@@ -25,7 +25,7 @@
       "equipment": [
         { "type": "dumbbell", "at": [95, 127], "far": true, "layer": "back" },
         { "type": "dumbbell", "at": [121, 63] },
-        { "type": "motion", "d": "M150 124 a36 36 0 0 0 -22 -56 m-6 2 l6 -2 l1 7" }
+        { "type": "motion", "d": "M150 126 Q158 96 144 78 M150.8 80.3 L144 78 L144.5 85.2" }
       ]
     }
   ]

@@ -20,16 +20,16 @@
       "label": "dumbbells pressed overhead while the palms turn forward",
       "ground": 190,
       "body": {
-        "head": [90, 68], "neck": [91, 85], "hip": [91, 137],
-        "near": { "shoulder": [91, 94.5], "elbow": [105, 68], "hand": [103, 39], "knee": [131.5, 144], "ankle": [132, 180], "toes": "right" },
-        "far": { "shoulder": [86, 94.5], "elbow": [100, 68], "hand": [98, 39], "hip": [86, 137], "knee": [126.5, 144], "ankle": [127, 180], "toes": "right" }
+        "head": [89, 68], "neck": [91, 85], "hip": [91, 137],
+        "near": { "shoulder": [91, 94.5], "elbow": [107.5, 69], "hand": [105.5, 39.5], "knee": [131.5, 144], "ankle": [132, 180], "toes": "right" },
+        "far": { "shoulder": [86, 94.5], "elbow": [102.5, 69], "hand": [100.5, 39.5], "hip": [86, 137], "knee": [126.5, 144], "ankle": [127, 180], "toes": "right" }
       },
       "equipment": [
         { "type": "bench", "at": [56, 152], "width": 56, "height": 38 },
         { "type": "pad", "at": [72, 74], "width": 10, "height": 66 },
-        { "type": "dumbbell", "at": [98, 36], "far": true, "layer": "back" },
-        { "type": "dumbbell", "at": [103, 36] },
-        { "type": "motion", "d": "M140 92 Q146 56 126 34 M132.6 35.6 L126 34 L127.2 40.8" }
+        { "type": "dumbbell", "at": [100.5, 36.5], "far": true, "layer": "back" },
+        { "type": "dumbbell", "at": [105.5, 36.5] },
+        { "type": "motion", "d": "M141 92 Q148 60 131 38 M137.8 40.3 L131 38 L131.5 45.2" }
       ]
     }
   ]

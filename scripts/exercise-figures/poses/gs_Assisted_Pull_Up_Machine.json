@@ -3,6 +3,7 @@
   "poses": [
     {
       "label": "kneeling on the assist pad, arms straight up on the handles",
+      "scale": 0.9,
       "ground": 190,
       "body": {
         "head": [100, 59.5], "neck": [100, 76.5], "hip": [100, 128.5],
@@ -18,6 +19,7 @@
     },
     {
       "label": "pulled up until the chin is over the hands, elbows driven down",
+      "scale": 0.9,
       "ground": 190,
       "body": {
         "head": [97.6, 18.2], "neck": [100, 35], "hip": [100, 87],
@@ -29,7 +31,7 @@
         { "type": "bar", "from": [109, 30], "to": [127, 30] },
         { "type": "pad", "at": [54, 135], "width": 60, "height": 8 },
         { "type": "frame", "points": [[110, 139], [158, 118]] },
-        { "type": "motion", "d": "M80.0 108.0 L80.0 72.0 M84.8 78.0 L80.0 72.0 L75.2 78.0" }
+        { "type": "motion", "d": "M68 108 L68 72 M72.8 78 L68 72 L63.2 78" }
       ]
     }
   ]

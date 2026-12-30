@@ -5,80 +5,27 @@
       "label": "bent over with a flat back, dumbbells hanging at arm length",
       "ground": 190,
       "body": {
-        "head": [137.5, 89],
-        "neck": [122, 96.5],
-        "hip": [72, 111],
-        "near": {
-          "shoulder": [113, 99.5],
-          "elbow": [105.5, 128.5],
-          "hand": [114, 156],
-          "knee": [96.5, 144],
-          "ankle": [97, 180],
-          "toes": "right"
-        },
-        "far": {
-          "shoulder": [108, 99.5],
-          "elbow": [100.5, 128.5],
-          "hand": [109, 156],
-          "hip": [67, 111],
-          "knee": [91.5, 144],
-          "ankle": [92, 180],
-          "toes": "right"
-        }
+        "head": [137.5, 89], "neck": [122, 96.5], "hip": [72, 111],
+        "near": { "shoulder": [114, 102.9], "elbow": [106.5, 131.9], "hand": [115, 159.4], "knee": [96.5, 144], "ankle": [97, 180], "toes": "right" },
+        "far": { "shoulder": [109, 102.9], "elbow": [101.5, 131.9], "hand": [110, 159.4], "hip": [67, 111], "knee": [91.5, 144], "ankle": [92, 180], "toes": "right" }
       },
       "equipment": [
-        {
-          "type": "dumbbell",
-          "at": [109, 160],
-          "far": true,
-          "layer": "back"
-        },
-        {
-          "type": "dumbbell",
-          "at": [114, 160]
-        }
+        { "type": "dumbbell", "at": [110, 163.4], "far": true, "layer": "back" },
+        { "type": "dumbbell", "at": [115, 163.4] }
       ]
     },
     {
       "label": "dumbbells rowed up to the waist, elbows driven back",
       "ground": 190,
       "body": {
-        "head": [137.5, 89],
-        "neck": [122, 96.5],
-        "hip": [72, 111],
-        "near": {
-          "shoulder": [113, 99.5],
-          "elbow": [83, 98],
-          "hand": [103, 119],
-          "knee": [96.5, 144],
-          "ankle": [97, 180],
-          "toes": "right"
-        },
-        "far": {
-          "shoulder": [108, 99.5],
-          "elbow": [78, 98],
-          "hand": [98, 119],
-          "hip": [67, 111],
-          "knee": [91.5, 144],
-          "ankle": [92, 180],
-          "toes": "right"
-        }
+        "head": [137.5, 89], "neck": [122, 96.5], "hip": [72, 111],
+        "near": { "shoulder": [114, 102.9], "elbow": [84.2, 102.6], "hand": [104.2, 123.6], "knee": [96.5, 144], "ankle": [97, 180], "toes": "right" },
+        "far": { "shoulder": [109, 102.9], "elbow": [79.2, 102.6], "hand": [99.2, 123.6], "hip": [67, 111], "knee": [91.5, 144], "ankle": [92, 180], "toes": "right" }
       },
       "equipment": [
-        {
-          "type": "dumbbell",
-          "at": [98, 123],
-          "far": true,
-          "layer": "back"
-        },
-        {
-          "type": "dumbbell",
-          "at": [103, 123]
-        },
-        {
-          "type": "motion",
-          "d": "M136 158 Q138 132 118 118 M125 118 L118 118 L120.5 124.5"
-        }
+        { "type": "dumbbell", "at": [99.2, 127.6], "far": true, "layer": "back" },
+        { "type": "dumbbell", "at": [104.2, 127.6] },
+        { "type": "motion", "d": "M138 160 Q142 138 127 124 M134.1 125.2 L127 124 L128.7 131" }
       ]
     }
   ]

@@ -17,9 +17,9 @@
       "label": "pulled up until the chin is over the bar, elbows down and back",
       "scale": 0.82,
       "body": {
-        "head": [100, -0.7], "neck": [99.4, 16.3], "hip": [94, 68],
-        "near": { "shoulder": [98.4, 26.2], "elbow": [116.3, 50.3], "hand": [110, 22], "knee": [90.4, 108.8], "ankle": [56.6, 121.2], "toes": "right", "footAngle": 165 },
-        "far": { "shoulder": [93.4, 26.2], "elbow": [111.3, 50.3], "hand": [105, 22], "hip": [89, 68], "knee": [83.3, 108.6], "ankle": [48.9, 119.1], "toes": "right", "footAngle": 165 }
+        "head": [100, 2.3], "neck": [99.4, 19.3], "hip": [94, 71],
+        "near": { "shoulder": [98.4, 29.2], "elbow": [113, 50.5], "hand": [110, 22], "knee": [90.4, 111.8], "ankle": [56.6, 124.2], "toes": "right", "footAngle": 165 },
+        "far": { "shoulder": [93.4, 29.2], "elbow": [108, 50.5], "hand": [105, 22], "hip": [89, 71], "knee": [83.3, 111.6], "ankle": [48.9, 122.1], "toes": "right", "footAngle": 165 }
       },
       "equipment": [
         { "type": "bar", "from": [64, 20], "to": [150, 20], "layer": "back" },

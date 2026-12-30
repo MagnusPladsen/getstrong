@@ -3,6 +3,7 @@
   "poses": [
     {
       "label": "seen from the feet, upper back on a stability ball, straight arms holding the handle toward the cable side",
+      "foreshortened": ["forearm"],
       "view": "front",
       "ground": 190,
       "body": {
@@ -19,6 +20,7 @@
     },
     {
       "label": "torso and straight arms rotated away from the cable to one side",
+      "foreshortened": ["forearm"],
       "view": "front",
       "ground": 190,
       "body": {

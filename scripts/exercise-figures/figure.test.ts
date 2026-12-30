@@ -1,5 +1,5 @@
 import { MUSCLES } from '../../src/db/types'
-import { MUSCLE_IDS, PALETTES, drawFigure, drawPose, type Figure, type MuscleId, type Variant } from './figure'
+import { MUSCLE_IDS, PALETTES, drawFigure, drawPose, isForeshortened, type Figure, type Pose, type MuscleId, type Variant } from './figure'
 import squat from './poses/Barbell_Squat.json'
 import curlPoses from './poses/Dumbbell_Bicep_Curl.json'
 import lateralRaise from './poses/Side_Lateral_Raise.json'
@@ -76,6 +76,21 @@ describe('exercise figure muscles', () => {
     expect(countFilled(svg, 'secondary')).toBeGreaterThan(0)
     expect(svg).toContain(`.p{fill:${PALETTES.dark.primary}}`)
     expect(svg).toContain(`.s{fill:${PALETTES.dark.secondary}}`)
+  })
+})
+
+describe('foreshortened bones', () => {
+  const pose = (foreshortened?: Pose['foreshortened']): Pose => ({ label: 'pose', foreshortened, body: { head: [0, 0], neck: [0, 0], hip: [0, 0], near: {} } })
+
+  it('accepts a bone that is shorter in the pose that marks it', () => {
+    expect(isForeshortened([pose(), pose(['upper arm'])], 'near upper arm', 30, 14)).toBe(true)
+    expect(isForeshortened([pose(['forearm']), pose()], 'far forearm', 20, 29)).toBe(true)
+  })
+
+  it('does not accept a bone that is longer in the pose that marks it, or another bone', () => {
+    expect(isForeshortened([pose(), pose(['upper arm'])], 'near upper arm', 14, 30)).toBe(false)
+    expect(isForeshortened([pose(), pose(['upper arm'])], 'near forearm', 29, 14)).toBe(false)
+    expect(isForeshortened([pose(), pose()], 'near thigh', 41, 20)).toBe(false)
   })
 })
 

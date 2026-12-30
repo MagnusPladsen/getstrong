@@ -17,17 +17,18 @@
     },
     {
       "label": "dumbbells lowered to the sides of the chest, elbows below the bench",
+      "foreshortened": ["upper arm"],
       "ground": 162,
       "body": {
         "head": [58, 114], "neck": [70, 117], "hip": [122, 120],
-        "near": { "shoulder": [80, 117.5], "elbow": [71, 135], "hand": [77, 102.5], "knee": [162.5, 115], "ankle": [155, 150], "toes": "right" },
-        "far": { "shoulder": [84, 114.5], "elbow": [75, 132], "hand": [81, 99.5], "hip": [126, 117], "knee": [166.5, 112], "ankle": [159, 147], "toes": "right" }
+        "near": { "shoulder": [80, 117.5], "elbow": [76, 130], "hand": [84, 101], "knee": [162.5, 115], "ankle": [155, 150], "toes": "right" },
+        "far": { "shoulder": [84, 114.5], "elbow": [80, 127], "hand": [88, 98], "hip": [126, 117], "knee": [166.5, 112], "ankle": [159, 147], "toes": "right" }
       },
       "equipment": [
         { "type": "bench", "at": [38, 138], "width": 108, "height": 24 },
-        { "type": "dumbbell", "at": [81, 96.5], "far": true, "layer": "back" },
-        { "type": "dumbbell", "at": [77, 99.5] },
-        { "type": "motion", "d": "M100 52 Q102 70 100 88 M96.5 81.5 L100 88 L104.5 82.5" }
+        { "type": "dumbbell", "at": [88, 95], "far": true, "layer": "back" },
+        { "type": "dumbbell", "at": [84, 98] },
+        { "type": "motion", "d": "M112 46 L112 82 M107.5 76 L112 82 L116.5 76" }
       ]
     }
   ]

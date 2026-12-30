@@ -144,6 +144,7 @@
     },
     {
       "label": "handles pushed together in front of the chest, elbows slightly bent",
+      "foreshortened": ["upper arm"],
       "view": "front",
       "ground": 184,
       "body": {

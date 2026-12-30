@@ -3,6 +3,7 @@
   "poses": [
     {
       "label": "seen from behind, seated facing the machine, hands together in front holding the handles",
+      "foreshortened": ["upper arm"],
       "view": "front",
       "ground": 184,
       "body": {

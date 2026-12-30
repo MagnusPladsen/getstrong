@@ -33,6 +33,9 @@ export interface Body {
   far?: Limbs
 }
 
+/** A bone of an arm or a leg, on both sides of the body. */
+export type Bone = 'upper arm' | 'forearm' | 'thigh' | 'shin'
+
 export type Layer = 'back' | 'middle' | 'front'
 
 export type Equipment =
@@ -63,6 +66,8 @@ export interface Pose {
   chest?: 'right' | 'left' | 'up' | 'down'
   /** `under` paints the head over the near arm (both arms in a front view). The default is `over`: the arm is closer to the viewer. The build fails when head and arm then overlap. */
   nearArm?: 'over' | 'under'
+  /** Bones that are drawn short in this pose because they point at the viewer. The build then accepts that they are shorter here than in the other pose. */
+  foreshortened?: Bone[]
   body: Body
   equipment?: Equipment[]
 }
@@ -70,6 +75,15 @@ export interface Pose {
 export interface Figure {
   id: string
   poses: [Pose, Pose]
+}
+
+/**
+ * True when a bone may be shorter in one pose than in the other: the pose with the shorter length marks
+ * it as `foreshortened`. `sidedBone` is a bone with its side, such as `near upper arm`.
+ */
+export function isForeshortened(poses: readonly Pose[], sidedBone: string, first: number, second: number): boolean {
+  const shorterPose = poses[first <= second ? 0 : 1]
+  return (shorterPose?.foreshortened ?? []).some((bone) => sidedBone.endsWith(` ${bone}`))
 }
 
 /** The muscle ids of the exercise seed (`MUSCLES` in src/db/types.ts). */

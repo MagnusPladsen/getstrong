@@ -2,7 +2,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 
 import { join } from 'node:path'
 import seed from '../src/exercises/exercise-seed.json'
 import { MIN_PRIMARY_AREA, headArmReport, litAreas } from './exercise-figures/visibility'
-import { MUSCLE_IDS, drawFigure, type Figure, type Limbs, type MuscleId, type MuscleLevels, type Point, type Pose } from './exercise-figures/figure'
+import { MUSCLE_IDS, drawFigure, isForeshortened, type Figure, type Limbs, type MuscleId, type MuscleLevels, type Point, type Pose } from './exercise-figures/figure'
 
 const POSES_DIR = new URL('./exercise-figures/poses/', import.meta.url).pathname
 const OUTPUT_DIR = new URL('../public/exercise-figures/', import.meta.url).pathname
@@ -58,6 +58,7 @@ function checkFigure(figure: Figure): string[] {
     for (const [bone, length] of Object.entries(first)) {
       const other = second[bone]
       if (!length || !other) continue
+      if (isForeshortened(figure.poses, bone, length, other)) continue
       if (Math.abs(length - other) / Math.max(length, other) > MAX_LENGTH_CHANGE) problems.push(`${bone} changes from ${Math.round(length)} to ${Math.round(other)}`)
     }
   }

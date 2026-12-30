@@ -80,6 +80,7 @@
     },
     {
       "label": "bar pulled up close to the body to chest height, elbows no higher than the shoulders",
+      "foreshortened": ["upper arm"],
       "ground": 190,
       "body": {
         "head": [

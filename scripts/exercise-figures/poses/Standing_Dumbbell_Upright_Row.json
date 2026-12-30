@@ -16,6 +16,7 @@
     },
     {
       "label": "dumbbells pulled up to chest height, elbows no higher than the shoulders",
+      "foreshortened": ["upper arm"],
       "ground": 190,
       "body": {
         "head": [100, 34], "neck": [100, 52], "hip": [100, 104],

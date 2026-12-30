@@ -2,34 +2,34 @@
   "id": "Cable_Rope_Overhead_Triceps_Extension",
   "poses": [
     {
-      "label": "back to the low pulley, rope held straight overhead",
+      "label": "back to the low pulley, elbows pointing up, rope held behind the head",
       "ground": 190,
       "scale": 0.8,
       "body": {
-        "head": [104, 35.5], "neck": [100, 52], "hip": [100, 104],
-        "near": { "shoulder": [100, 62], "elbow": [94, 32.6], "hand": [90, 3.9], "knee": [106.2, 144.5], "ankle": [100, 180], "toes": "right" },
-        "far": { "shoulder": [95, 62], "elbow": [89, 32.6], "hand": [85, 3.9], "hip": [95, 104], "knee": [101.2, 144.5], "ankle": [95, 180], "toes": "right" }
+        "head": [108, 36], "neck": [100, 52], "hip": [100, 104],
+        "near": { "shoulder": [101, 62], "elbow": [89.5, 34.3], "hand": [76, 60], "knee": [106.2, 144.5], "ankle": [100, 180], "toes": "right" },
+        "far": { "shoulder": [96, 62], "elbow": [84.5, 34.3], "hand": [71, 60], "hip": [95, 104], "knee": [101.2, 144.5], "ankle": [95, 180], "toes": "right" }
       },
       "equipment": [
         { "type": "frame", "points": [[30, 190], [30, 40]] },
         { "type": "pulley", "at": [36, 182] },
-        { "type": "cable", "from": [36, 182], "to": [90, 3.9], "layer": "back" }
+        { "type": "cable", "from": [36, 182], "to": [76, 60], "layer": "back" }
       ]
     },
     {
-      "label": "elbows still pointing up, rope lowered behind the head",
+      "label": "arms straightened, rope pressed up overhead",
       "ground": 190,
       "scale": 0.8,
       "body": {
-        "head": [104, 35.5], "neck": [100, 52], "hip": [100, 104],
-        "near": { "shoulder": [100, 62], "elbow": [94, 32.6], "hand": [79, 57.5], "knee": [106.2, 144.5], "ankle": [100, 180], "toes": "right" },
-        "far": { "shoulder": [95, 62], "elbow": [89, 32.6], "hand": [74, 57.5], "hip": [95, 104], "knee": [101.2, 144.5], "ankle": [95, 180], "toes": "right" }
+        "head": [108, 36], "neck": [100, 52], "hip": [100, 104],
+        "near": { "shoulder": [101, 62], "elbow": [92.5, 33.2], "hand": [88.5, 4.5], "knee": [106.2, 144.5], "ankle": [100, 180], "toes": "right" },
+        "far": { "shoulder": [96, 62], "elbow": [87.5, 33.2], "hand": [83.5, 4.5], "hip": [95, 104], "knee": [101.2, 144.5], "ankle": [95, 180], "toes": "right" }
       },
       "equipment": [
         { "type": "frame", "points": [[30, 190], [30, 40]] },
         { "type": "pulley", "at": [36, 182] },
-        { "type": "cable", "from": [36, 182], "to": [79, 57.5], "layer": "back" },
-        { "type": "motion", "d": "M78 0 Q58 12 60 42 M64 35.5 L60 42 L55.5 36.5" }
+        { "type": "cable", "from": [36, 182], "to": [88.5, 4.5], "layer": "back" },
+        { "type": "motion", "d": "M56 50 Q50 22 64 2 M58.5 5 L64 2 L64.5 9" }
       ]
     }
   ]

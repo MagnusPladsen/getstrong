@@ -5,25 +5,25 @@
       "label": "lying on the back, knees bent, hands behind the head",
       "ground": 166,
       "body": {
-        "head": [39, 155], "neck": [56, 155], "hip": [108, 155],
-        "near": { "shoulder": [65, 155], "elbow": [58.2, 125.8], "hand": [42.3, 150], "knee": [134, 124], "ankle": [150, 156], "toes": "right" },
-        "far": { "shoulder": [69, 152], "elbow": [62.2, 122.8], "hand": [43.9, 148.8], "hip": [112, 152], "knee": [138, 121], "ankle": [154, 153], "toes": "right" }
+        "head": [33, 155], "neck": [50, 155], "hip": [102, 155],
+        "near": { "shoulder": [59, 155], "elbow": [52.2, 125.8], "hand": [36.3, 150], "knee": [134.3, 129.8], "ankle": [159, 156], "toes": "right" },
+        "far": { "shoulder": [63, 152], "elbow": [56.2, 122.8], "hand": [37.9, 148.8], "hip": [106, 152], "knee": [138.3, 126.8], "ankle": [163, 153], "toes": "right" }
       },
       "equipment": [
-        { "type": "mat", "at": [26, 166], "width": 148 }
+        { "type": "mat", "at": [20, 166], "width": 148 }
       ]
     },
     {
       "label": "upper body lifted off the floor toward the knees, hands still behind the head",
       "ground": 166,
       "body": {
-        "head": [85.2, 88.8], "neck": [90.2, 106.1], "hip": [108, 155],
-        "near": { "shoulder": [93.3, 114.6], "elbow": [118.8, 98.8], "hand": [91, 90.5], "knee": [134, 124], "ankle": [150, 156], "toes": "right" },
-        "far": { "shoulder": [97.3, 111.6], "elbow": [122.8, 95.8], "hand": [92.6, 89.3], "hip": [112, 152], "knee": [138, 121], "ankle": [154, 153], "toes": "right" }
+        "head": [86, 87.5], "neck": [88.5, 104.8], "hip": [102, 155],
+        "near": { "shoulder": [90.8, 113.5], "elbow": [118.5, 103.5], "hand": [89, 92.5], "knee": [134.3, 129.8], "ankle": [159, 156], "toes": "right" },
+        "far": { "shoulder": [94.8, 110.5], "elbow": [120.5, 100.5], "hand": [90.6, 91.3], "hip": [106, 152], "knee": [138.3, 126.8], "ankle": [163, 153], "toes": "right" }
       },
       "equipment": [
-        { "type": "mat", "at": [26, 166], "width": 148 },
-        { "type": "motion", "d": "M44 128 A 62 62 0 0 1 72 96 m-7 1 l7 -1 l-2 7" }
+        { "type": "mat", "at": [20, 166], "width": 148 },
+        { "type": "motion", "d": "M38 128 A 62 62 0 0 1 66 96 m-7 1 l7 -1 l-2 7" }
       ]
     }
   ]
