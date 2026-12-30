@@ -5,202 +5,30 @@
       "label": "seen from above the feet, lying on a flat bench, arms pressed straight up with the dumbbells together",
       "view": "front",
       "body": {
-        "head": [
-          100,
-          58
-        ],
-        "neck": [
-          100,
-          76
-        ],
-        "hip": [
-          100,
-          128
-        ],
-        "near": {
-          "shoulder": [
-            117,
-            85
-          ],
-          "elbow": [
-            119,
-            64
-          ],
-          "hand": [
-            109,
-            38
-          ],
-          "hip": [
-            109,
-            128
-          ],
-          "knee": [
-            116,
-            169
-          ],
-          "ankle": [
-            119,
-            184
-          ]
-        },
-        "far": {
-          "shoulder": [
-            83,
-            85
-          ],
-          "elbow": [
-            81,
-            64
-          ],
-          "hand": [
-            91,
-            38
-          ],
-          "hip": [
-            91,
-            128
-          ],
-          "knee": [
-            84,
-            169
-          ],
-          "ankle": [
-            81,
-            184
-          ]
-        }
+        "head": [100, 58], "neck": [100, 76], "hip": [100, 128],
+        "near": { "shoulder": [117, 85], "elbow": [121.5, 62], "hand": [108, 37], "hip": [109, 128], "knee": [116, 169], "ankle": [119, 184] },
+        "far": { "shoulder": [83, 85], "elbow": [78.5, 62], "hand": [92, 37], "hip": [91, 128], "knee": [84, 169], "ankle": [81, 184] }
       },
       "equipment": [
-        {
-          "type": "pad",
-          "at": [
-            84,
-            46
-          ],
-          "width": 32,
-          "height": 124
-        },
-        {
-          "type": "dumbbell",
-          "at": [
-            110,
-            36
-          ],
-          "angle": 90
-        },
-        {
-          "type": "dumbbell",
-          "at": [
-            90,
-            36
-          ],
-          "angle": 90
-        }
+        { "type": "pad", "at": [84, 46], "width": 32, "height": 124 },
+        { "type": "dumbbell", "at": [110, 36], "angle": 90 },
+        { "type": "dumbbell", "at": [90, 36], "angle": 90 }
       ]
     },
     {
       "label": "arms lowered out wide to the sides, elbows slightly bent",
       "view": "front",
       "body": {
-        "head": [
-          100,
-          58
-        ],
-        "neck": [
-          100,
-          76
-        ],
-        "hip": [
-          100,
-          128
-        ],
-        "near": {
-          "shoulder": [
-            117,
-            85
-          ],
-          "elbow": [
-            147,
-            88
-          ],
-          "hand": [
-            175,
-            95
-          ],
-          "hip": [
-            109,
-            128
-          ],
-          "knee": [
-            116,
-            169
-          ],
-          "ankle": [
-            119,
-            184
-          ]
-        },
-        "far": {
-          "shoulder": [
-            83,
-            85
-          ],
-          "elbow": [
-            53,
-            88
-          ],
-          "hand": [
-            25,
-            95
-          ],
-          "hip": [
-            91,
-            128
-          ],
-          "knee": [
-            84,
-            169
-          ],
-          "ankle": [
-            81,
-            184
-          ]
-        }
+        "head": [100, 58], "neck": [100, 76], "hip": [100, 128],
+        "near": { "shoulder": [117, 85], "elbow": [147, 88], "hand": [175, 95], "hip": [109, 128], "knee": [116, 169], "ankle": [119, 184] },
+        "far": { "shoulder": [83, 85], "elbow": [53, 88], "hand": [25, 95], "hip": [91, 128], "knee": [84, 169], "ankle": [81, 184] }
       },
       "equipment": [
-        {
-          "type": "pad",
-          "at": [
-            84,
-            46
-          ],
-          "width": 32,
-          "height": 124
-        },
-        {
-          "type": "dumbbell",
-          "at": [
-            175,
-            95
-          ],
-          "angle": 90
-        },
-        {
-          "type": "dumbbell",
-          "at": [
-            25,
-            95
-          ],
-          "angle": 90
-        },
-        {
-          "type": "motion",
-          "d": "M124 36 a60 60 0 0 1 48 36 m-6 -5 l6 5 l3 -7"
-        },
-        {
-          "type": "motion",
-          "d": "M76 36 a60 60 0 0 0 -48 36 m6 -5 l-6 5 l-3 -7"
-        }
+        { "type": "pad", "at": [84, 46], "width": 32, "height": 124 },
+        { "type": "dumbbell", "at": [175, 95], "angle": 90 },
+        { "type": "dumbbell", "at": [25, 95], "angle": 90 },
+        { "type": "motion", "d": "M124 36 a60 60 0 0 1 48 36 m-6 -5 l6 5 l3 -7" },
+        { "type": "motion", "d": "M76 36 a60 60 0 0 0 -48 36 m6 -5 l-6 5 l-3 -7" }
       ]
     }
   ]

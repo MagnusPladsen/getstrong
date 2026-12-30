@@ -61,7 +61,7 @@ export interface Pose {
   scale?: number
   /** Side view only: the way the chest points on the page, for the rare pose where the knees do not show it. */
   chest?: 'right' | 'left' | 'up' | 'down'
-  /** Side view only: draw the near arm `over` or `under` the head, for a pose where the default (under when the arm is raised beside the head) reads badly. */
+  /** `under` paints the head over the near arm (both arms in a front view). The default is `over`: the arm is closer to the viewer. The build fails when head and arm then overlap. */
   nearArm?: 'over' | 'under'
   body: Body
   equipment?: Equipment[]

@@ -22,6 +22,7 @@ bun scripts/build-exercise-figures.ts Barbell_Squat --png /tmp/figures
 - `--sheet <file.html>` writes one page with every figure, for reviewing many at once.
 - The build warns when a body point leaves the -60–200 range or a bone changes length by more than 35 % between the two poses. A warning is a hint, not a failure: lying and overhead poses foreshorten for real.
 - The build also lists every pose in which **the primary muscles are hard to see**: less than 50 px² of primary colour left in view once arms, legs and equipment are drawn over it (`MIN_PRIMARY_AREA` in `visibility.ts`, which paints the pose onto a small grid to find out). That list must stay empty, and `visibility.test.ts` fails when it is not. Fix it in the pose: move the arm, the dumbbell or the knee that covers the muscle.
+- The build checks **arms against the head** in every pose (`headArmReport` in `visibility.ts`, same grid). It is an error, and the build exits with a failure, when the head is painted over more than 4 px² of a near arm. It warns when the near arm (both arms in a front view) covers more than a third of the head, when an arm bone passes within 5 px of the middle of the head (the last 30 % of the forearm is left out, so a fist can rest at the ear), and when a far hand is half hidden by the head (more than a quarter of it behind the head while more than 15 % still shows). Both lists must stay empty, and `visibility.test.ts` fails when they are not. Fix it in the pose, see "Arms and the head" below.
 
 ## The look (v8)
 
@@ -33,7 +34,7 @@ The person is drawn in the style and the colours of the app's muscle map (`src/e
 - **Every muscle id has a shape** (`MUSCLE_IDS` in `figure.ts`, kept equal to `MUSCLES` in `src/db/types.ts` by a test). A muscle that cannot be seen in a view is left out without a warning: adductors from the side; glutes, hamstrings, lower back, middle back and triceps from the front.
 - **No clipping.** A muscle is a closed shape built from the same curves as the part it sits on. Where it reaches the edge of a limb or of the trunk it reuses that edge (`bellyData`, `edgedData`), so it cannot stick out and the file needs no `<clipPath>`. Shapes that do not touch an edge (front-view chest and abs, the glute disc) stay a little inside the body.
 - **In view in both poses.** At least one primary muscle must be plainly visible in the start and in the end pose; the build checks it (see "Build and look").
-- **Biceps and triceps.** Half an upper arm is a strip about 6 px wide on a phone, so a **primary** biceps or triceps is drawn bigger: its belly reaches past the bone when the other one is not worked, its side of the arm bulges a little more (`PUMP`), and it is painted over the lower part of the shoulder cap unless the shoulder is primary too. In a tight curl the upper arm is drawn over the forearm, so the forearm cannot hide the biceps. When the exercise is about the arm, a raised near arm is drawn over the head (overhead triceps extensions).
+- **Biceps and triceps.** Half an upper arm is a strip about 6 px wide on a phone, so a **primary** biceps or triceps is drawn bigger: its belly reaches past the bone when the other one is not worked, its side of the arm bulges a little more (`PUMP`), and it is painted over the lower part of the shoulder cap unless the shoulder is primary too. In a tight curl the upper arm is drawn over the forearm, so the forearm cannot hide the biceps.
 - **Chest.** The pectoral covers the upper front of the trunk and wraps under the shoulder. When the chest is primary its front is painted again over the root of the near upper arm (the pectoral inserts on the arm), further the more the arm presses out of the chest, and a shoulder that is not primary itself is drawn smaller. The shoulder cap always stays on top.
 - **Back.** The lat runs from the armpit down to the lower back, the middle back from the shoulder blade down, and the trapezius up the back of the neck, so part of each still shows when the near arm is pulled back or the shoulder is shrugged.
 - **Limbs.** A limb muscle is a belly on one side of the bone: pointed where it starts and ends, following the limb's own edge in between. Biceps and triceps share the upper arm, quadriceps and hamstrings the thigh, the calf sits high on the back of the lower leg, the forearm is one spindle. Which side is which follows the way the joint folds; a limb that is straight in one pose uses the side from the other pose, so a muscle never jumps from front to back between start and end.
@@ -49,10 +50,10 @@ The person is drawn in the style and the colours of the app's muscle map (`src/e
 - **Glutes.** A disc behind the hip joint, placed half way between the back of the trunk and the back of the near thigh. It slides round the hip as the hip folds, so the seat is a round curve in a stand, a hip hinge and a deep squat, never a corner.
 - **Shoulder.** The deltoid is a rounded cap centred on the `shoulder` joint, drawn over the top of the arm with its own outline. It overlaps the trunk, the arm grows out of it, and it turns with the arm (hanging, forward, overhead, pulled back). The far shoulder shows as a darker cap behind the trunk. Two cases drop the line between cap and upper arm and draw them as one shape: an elbow folded tighter than about 64° (hands on a bar on the upper back), and an upper arm that is short on the page because it points at the viewer (the cap and the arm are also drawn a little smaller then). A worked shoulder is always drawn as its own cap, so it can be seen.
 - **Limbs.** Each part is a closed shape with a different curve on each side: biceps and triceps, a forearm that is thick below the elbow, a quad sweep and a flatter hamstring, a calf high on the lower leg. The curves swap sides by themselves when the person faces left or the limb points up or back.
-- **Head.** A slightly egg-shaped head with a chin, a jaw and a flat front, which is enough to show which way the person looks. No nose, no face, no hair. When the near arm is lifted beside the head (press lockout, dead hang, hands behind the head) the head is drawn over the arm, so the head stays whole and the elbow sticks out behind it; an exercise for the biceps or triceps keeps the arm on top. A pose can set `"nearArm": "over"` or `"under"` when the default reads badly.
+- **Head.** A slightly egg-shaped head with a chin, a jaw and a flat front, which is enough to show which way the person looks. No nose, no face, no hair. The near arm is closer to the viewer than the head, so it is always drawn over the head, whole and with its outline: upper arm, forearm and hand read as one limb from shoulder to hand. The far arm is always under the head. The pose keeps the arm off the middle of the head, see "Arms and the head".
 - **Hands and feet.** A fist when the hand is on a plate, bar, handle, dumbbell or kettlebell (drawn over the handle, so the hand wraps it) and when it rests against the head, a flat hand when it is planted on the floor, a relaxed mitten otherwise. Feet are shaped like a trainer with a heel and a toe box, in the body colour.
 - **Depth.** Every part has the same outline, lighter than the body in the dark set and darker in the light set (a stroke under the fill, so only its outer half shows). It is what keeps an arm in front of the chest, a hand at the head or a thigh over the trunk readable at phone size (a pose is about 170 px wide in the app). Far-side limbs get a dimmer outline.
-- **Front view.** Shoulders clearly wider than the hips, a trapezius slope from a thick neck, lats under the armpit and a waist that tapers only slightly; the shoulder is part of the upper arm there. Arms are drawn over the trunk with their outline; when a forearm passes over the middle of the head (arms pressed up at the viewer in a fly) the head is drawn on top instead.
+- **Front view.** Shoulders clearly wider than the hips, a trapezius slope from a thick neck, lats under the armpit and a waist that tapers only slightly; the shoulder is part of the upper arm there. Arms are drawn over the trunk and over the head with their outline; arms pressed up at the viewer (the start of a fly) go up beside the head and meet above it.
 
 ### Colours, equipment and files
 
@@ -113,7 +114,7 @@ Keep these lengths the same in both poses (a limb may look shorter only when it 
 - `id` must match the exercise id in `src/exercises/exercise-seed.json`.
 - `label` is a short plain-English description of the pose, for whoever edits the file and for build warnings. The file itself carries no title or aria text: the component sets the image's `alt`.
 - `chest` (optional, side view): `up`, `down`, `left` or `right`, the way the chest points. Only when the code guesses wrong, see "Which way the person faces".
-- `nearArm` (optional, side view): `over` or `under`, whether the near arm is drawn over or under the head. Only when the default reads badly, see "Head" above.
+- `nearArm` (optional): `under` draws the head over the near arm (over both arms in a front view). No figure uses it and the build fails when the two then overlap; it is only for an arm that really is behind the head and does not touch it on the page. `over` is the default.
 - `fist` (optional): knuckles about 10 px past `hand`, to bend the wrist. Only for wrist exercises.
 - `near` / `far`: any of `shoulder`, `elbow`, `hand`, `fist`, `hip`, `knee`, `ankle`, `toes`. Leave out an arm or leg that is hidden; an arm needs all three of shoulder, elbow and hand, a leg needs knee and ankle.
 - `toes`: `right` (default), `left`, `up` (the foot turned a quarter turn, sole against a platform) or `none` (feet hidden).
@@ -156,10 +157,21 @@ Set `"view": "front"` on both poses when the movement goes sideways (lateral rai
 - Keep the head upright and the chin above the shoulder line, also when the person leans toward the viewer: `head` about 16–18 px above `neck`. A head placed below the neck is drawn upside down.
 - Reference: `Side_Lateral_Raise.json`.
 
+## Arms and the head
+
+The near arm is drawn over the head and the far arm under it, always. What the pose has to do is keep the head readable: an arm that runs up the middle of the head hides it, and a far hand that pokes out past the head reads as a lump. The build warns about both (see "Build and look").
+
+- **Overhead press, seen from the side.** The upper arm goes up just in front of the face: elbow about 14 px forward of the shoulder and level with the head, the forearm upright above it, the hand above and a little in front of the head. The far arm is the same arm 5 px back. Reference: `Dumbbell_Shoulder_Press.json`. With a barbell locked out the other way works too: the head pushed 8 px forward and the arms straight up behind the face (`Standing_Military_Press.json`).
+- **Hanging** (pull-up, chin-up, leg raise). Arms up in front of the ears: elbow about 10 px forward of the shoulder, and the head leaning 3–4 px back from the spine line, between and a little behind the arms. Reference: `Pullups.json`.
+- **Overhead triceps extension.** The upper arm is beside the ear, so it has to cover part of the head: tilt it a little back (elbow 6–8 px behind the shoulder) and bring the head 4 px forward, so the face stays in view in front of the arm and the forearm drops behind the head. Reference: `Standing_Dumbbell_Triceps_Extension.json`.
+- **Hands behind the head** (crunch, sit-up, air bike). The elbow points forward and up from the chest, so shoulder, elbow and head make a triangle; the forearm comes to the ear and `hand` sits about 6 px from `head` on the elbow's side. It is drawn as a small fist over the head (a hand within 14 px of `head` is a fist). The far hand goes behind the head, about 2 px from the near one, so only the far forearm shows.
+- **Lying presses.** The arm rises from the shoulder, over the chest: the hand stays on the chest side of the shoulder, never over the face. At the bottom the elbow drops below the bench.
+- **Arms stretched past the head** (superman, ab roller, pullover). Lift the head a few px and keep the arm along its lower edge, or bend the elbow so the arm clears the face.
+- **Front view.** Arms pressed up at the viewer go up outside the head (elbows about 21 px out from the middle) and the hands meet above it. Reference: `Dumbbell_Flyes.json`.
+
 ## Known limits and workarounds
 
 - **Upper arm pointing at the viewer** (upright rows, face pulls). Do not draw the elbow behind the body. Put it a little forward and up from the shoulder (about 14 px away) and let the forearm hang to the hands: a three-quarter cue that keeps the arm readable.
-- **Hands behind the head** (crunches, sit-ups). Put `hand` within about 10 px of `head`, so the head covers it; a hand further out reads as a ponytail. Point the elbow clearly away from the head (up from the chest when lying), so shoulder, elbow and head make a triangle.
 - **Dumbbells at the sides** (lunges, split squats, step-ups). A dumbbell hanging straight down covers the thigh that is worked. Let the arm hang a little behind the hip (hand about 9 px behind the shoulder), so the dumbbell sits behind the thigh.
 - **Rows and presses.** An upper arm that lies across the trunk hides the back or the chest. Pull the elbow back past the body in a row and let it drop below the bench in a press, so the worked muscle stays in view.
 
@@ -169,7 +181,7 @@ Set `"view": "front"` on both poses when the movement goes sideways (lateral rai
 - **Tall or long poses.** Use `scale` (0.8–0.85) on both poses rather than shortening bones. Lying and plank poses often need it too.
 - **Front view.** Jumping jacks and the side bridge are drawn from the front, since a side view hides the movement.
 - **Sideways resistance.** A cable that pulls from the side (Pallof press) cannot be seen side-on: draw the tower behind the person with the pulley at hand height, and show the press itself.
-- **Flyes on a bench** are drawn from above the feet: arms pressed up appear above the head, then open out to the sides.
+- **Flyes on a bench** are drawn from above the feet: arms pressed up frame the head and meet above it, then open out to the sides.
 
 ## Checklist for each figure
 
@@ -179,7 +191,8 @@ Set `"view": "front"` on both poses when the movement goes sideways (lateral rai
 4. The start and end really differ in the way the exercise moves.
 5. Nothing is cut off at the frame edge; the floor line is visible when there is a floor.
 6. The worked muscles show where you expect them: on the right side of the limb, and a primary muscle in plain view in **both** poses (the build lists the poses where it is not).
-7. The PNG has been opened and looked at.
+7. No arm runs through the middle of the head, and no far hand is half hidden behind it (the build lists both).
+8. The PNG has been opened and looked at.
 
 ## Reviewing
 

@@ -347,6 +347,8 @@ interface ArmDrawing {
   arm: string
   /** The fist again, to paint over a handle that is drawn over the person. */
   grip: string
+  /** The hand alone, for the build checks. */
+  hand: string
 }
 
 /** What is painted on one arm: muscle patches for the upper arm and the forearm, and the level of the shoulder cap when it is worked. */
@@ -365,7 +367,7 @@ type ArmPainter = (upper: Part, fore: Part, flexSide: Side) => ArmPaint
 
 /** `painter` is left out for a far-side arm, which is never filled in. */
 function arm(limbs: Limbs | undefined, color: ColorKey, straightFlexSide: Side, profiles: [Profile, Profile, Profile?], context: HandContext, painter?: ArmPainter, overUpper = ''): ArmDrawing {
-  if (!limbs?.shoulder || !limbs.elbow || !limbs.hand) return { arm: '', grip: '' }
+  if (!limbs?.shoulder || !limbs.elbow || !limbs.hand) return { arm: '', grip: '', hand: '' }
   const flexSide = foldSide(limbs.shoulder, limbs.elbow, limbs.hand, straightFlexSide)
   const fold = jointAngle(limbs.shoulder, limbs.elbow, limbs.hand)
   const reach = distance(limbs.shoulder, limbs.elbow)
@@ -394,6 +396,7 @@ function arm(limbs: Limbs | undefined, color: ColorKey, straightFlexSide: Side, 
   return {
     arm: isUpperOnTop ? foreShape + upperArm : isCapLit ? upperShape + (paint?.upper ?? '') + foreShape + capShape : upperShape + foreShape + capShape + (paint?.upper ?? ''),
     grip: isOver ? outlined([handData], color) : '',
+    hand: outlined([handData], color),
   }
 }
 
@@ -647,19 +650,6 @@ export function chestSide(pose: Pose, otherTurn = 0): Side {
   return toes === 'left' && up[1] < -0.5 ? -1 : 1
 }
 
-/** An upper arm reaching this far (px) past the shoulder toward the head counts as raised. */
-const RAISED_REACH = 8
-
-/**
- * Whether the near arm is lifted beside the head (a press lockout, a dead hang, hands behind the head).
- * The head is then drawn over the arm, so it stays whole instead of hiding behind the biceps.
- */
-function isArmRaised(body: Body): boolean {
-  const { shoulder, elbow } = body.near
-  if (!shoulder || !elbow) return false
-  return dot(sub(elbow, shoulder), unit(sub(body.head, body.neck))) > RAISED_REACH
-}
-
 /** Biceps: the front of the upper arm, from under the shoulder cap to the fold of the elbow. */
 const BICEPS: Belly = { origin: [0.14, 1.2], edge: [0.3, 0.86], insertion: [1, 1.6], inset: 0.6 }
 /** Triceps: the back of the upper arm, down to the point of the elbow. */
@@ -728,8 +718,15 @@ export interface BodyLayers {
   trunk: string
   /** Near leg and glute: over things in the `middle` layer. */
   front: string
-  /** Head and near arm, in the order they overlap. */
+  /** Head and near arm, in the order they overlap: `head` and `nearArm` in one string. */
   top: string
+  head: string
+  /** The near arm with its hand, shoulder cap and muscles. */
+  nearArm: string
+  /** The far hand alone: it is part of `behind`. */
+  farHand: string
+  /** Whether the head is painted after the near arm, so over it. Only when the pose asks for it. */
+  isHeadOverArm: boolean
   /** Fists that close over equipment in the `front` layer. */
   grip: string
 }
@@ -758,9 +755,8 @@ export function drawSideBody(pose: Pose, other: Pose | undefined, muscles: Muscl
   const farLeg = leg(body.hip, body.far, 'far', legSide('far'), [THIGH, SHIN], 'right')
   const nearLeg = leg(body.hip, body.near, 'body', legSide('near'), [THIGH, SHIN], 'right', sideLegPainter(muscles))
   const head = sideHead(body, chest)
-  // A raised arm goes behind the head, unless the exercise is about that arm's biceps or triceps (or the pose says so).
-  const isArmWork = muscles.biceps === 'primary' || muscles.triceps === 'primary'
-  const isHeadOverArm = pose.nearArm ? pose.nearArm === 'under' : isArmRaised(body) && !isArmWork
+  // The near arm is closer to the viewer than the head, so wherever the two overlap the whole arm is drawn over the head.
+  const isHeadOverArm = pose.nearArm === 'under'
   const abductors = loopData(smoothLoop(SIDE_ABDUCTORS.map(([above, forward]) => add(add(body.hip, times(up, above)), times(front, forward)))))
   const glute = outlined([circleData(gluteCenter(body, chest), GLUTE_MUSCLE_RADIUS)], muscles.glutes ?? 'body')
   return {
@@ -768,6 +764,10 @@ export function drawSideBody(pose: Pose, other: Pose | undefined, muscles: Muscl
     trunk: outlined([trunk.shape], 'body') + trunk.paint,
     front: nearLeg + filled([['abductors', abductors]], muscles) + glute,
     top: isHeadOverArm ? nearArm.arm + head : head + nearArm.arm,
+    head,
+    nearArm: nearArm.arm,
+    farHand: farArm.hand,
+    isHeadOverArm,
     grip: nearArm.grip,
   }
 }
@@ -905,11 +905,25 @@ function frontLegPainter(muscles: MuscleLevels, otherHip: Point): LegPainter {
   }
 }
 
-/** A forearm passing this close (px) to the middle of the head covers the face. */
-const HEAD_COVER_REACH = 13
 const FRONT_NECK_WIDTHS: [number, number] = [14.6, 12.4]
 
+/** The person seen from the front, in the layers the pose is built from, back to front. */
+export interface FrontBodyLayers {
+  /** Legs, trunk and neck with their muscles. */
+  under: string
+  head: string
+  /** Both arms: in a front view each of them is on the viewer's side of the head. */
+  arms: string
+  /** Whether the head is painted after the arms, so over them. Only when the pose asks for it. */
+  isHeadOverArm: boolean
+}
+
 export function drawFrontBody(pose: Pose, muscles: MuscleLevels): string {
+  const layers = frontBodyLayers(pose, muscles)
+  return layers.under + (layers.isHeadOverArm ? layers.arms + layers.head : layers.head + layers.arms)
+}
+
+export function frontBodyLayers(pose: Pose, muscles: MuscleLevels): FrontBodyLayers {
   const { body } = pose
   const equipment = pose.equipment ?? []
   const nearShoulder = body.near.shoulder ?? add(body.neck, DEFAULT_SHOULDER)
@@ -950,9 +964,13 @@ export function drawFrontBody(pose: Pose, muscles: MuscleLevels): string {
   const headUp = unit(sub(body.head, body.neck))
   const headOut = normal(headUp)
   const face = outlined([loopData(smoothLoop(FRONT_HEAD.map(([across, above]) => add(add(body.head, times(headOut, across)), times(headUp, above)))))], 'body')
-  // Arms pressed straight up at the viewer (a fly seen from above) would hide the head: it goes on top.
-  const isHeadOverArms = [body.near, body.far].some((limbs) => limbs?.elbow !== undefined && limbs.hand !== undefined && distanceToSegment(body.head, limbs.elbow, limbs.hand) < HEAD_COVER_REACH)
-  return farLeg + nearLeg + outlined([loopData(loop) + partData(neck)], 'body') + filled(patches, muscles) + (isHeadOverArms ? farArm.arm + nearArm.arm + face : face + farArm.arm + nearArm.arm)
+  // Arms lifted in front of the head are closer to the viewer than the head: they are drawn over it, and the pose keeps them off its middle.
+  return {
+    under: farLeg + nearLeg + outlined([loopData(loop) + partData(neck)], 'body') + filled(patches, muscles),
+    head: face,
+    arms: farArm.arm + nearArm.arm,
+    isHeadOverArm: pose.nearArm === 'under',
+  }
 }
 
 /** Fists of a front-view pose that close over equipment drawn over the person. */

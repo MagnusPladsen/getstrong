@@ -1,7 +1,7 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import seed from '../src/exercises/exercise-seed.json'
-import { MIN_PRIMARY_AREA, litAreas } from './exercise-figures/visibility'
+import { MIN_PRIMARY_AREA, headArmReport, litAreas } from './exercise-figures/visibility'
 import { MUSCLE_IDS, drawFigure, type Figure, type Limbs, type MuscleId, type MuscleLevels, type Point, type Pose } from './exercise-figures/figure'
 
 const POSES_DIR = new URL('./exercise-figures/poses/', import.meta.url).pathname
@@ -73,6 +73,17 @@ function hiddenPrimaries(figure: Figure, muscles: MuscleLevels): string[] {
   })
 }
 
+/** Arms that are drawn wrongly against the head (errors) or that make the head hard to read (warnings). */
+function headArmNotes(figure: Figure, muscles: MuscleLevels): { errors: string[]; warnings: string[] } {
+  const notes = { errors: [] as string[], warnings: [] as string[] }
+  figure.poses.forEach((pose, index) => {
+    const report = headArmReport(pose, figure.poses[1 - index], muscles)
+    for (const error of report.errors) notes.errors.push(`${figure.id}: ${error} in "${pose.label}"`)
+    for (const warning of report.warnings) notes.warnings.push(`${figure.id}: ${warning} in "${pose.label}"`)
+  })
+  return notes
+}
+
 let hasWarnedNoConverter = false
 
 function renderPng(svgPath: string, id: string): void {
@@ -98,6 +109,8 @@ const files = readdirSync(POSES_DIR).filter((file) => file.endsWith('.json'))
 const built: string[] = []
 let problemCount = 0
 const hidden: string[] = []
+const headErrors: string[] = []
+const headWarnings: string[] = []
 for (const file of files) {
   const figure = JSON.parse(readFileSync(join(POSES_DIR, file), 'utf8')) as Figure
   if (only.length > 0 && !only.includes(figure.id)) continue
@@ -108,6 +121,9 @@ for (const file of files) {
   const svgPath = join(OUTPUT_DIR, `${figure.id}.svg`)
   const muscles = workedMuscles(figure.id)
   for (const note of hiddenPrimaries(figure, muscles)) hidden.push(`${figure.id}: ${note}`)
+  const headNotes = headArmNotes(figure, muscles)
+  headErrors.push(...headNotes.errors)
+  headWarnings.push(...headNotes.warnings)
   writeFileSync(svgPath, drawFigure(figure, 'dark', muscles))
   writeFileSync(join(LIGHT_DIR, `${figure.id}.svg`), drawFigure(figure, 'light', muscles))
   renderPng(svgPath, figure.id)
@@ -116,5 +132,7 @@ for (const file of files) {
 const allIds = readdirSync(OUTPUT_DIR).filter((file) => file.endsWith('.svg')).map((file) => file.replace(/\.svg$/, '')).filter((id) => existsSync(join(POSES_DIR, `${id}.json`))).sort()
 writeFileSync(INDEX_PATH, `${JSON.stringify(allIds, null, 2)}\n`)
 writeSheet(only.length > 0 ? built : allIds)
-for (const note of hidden) console.warn(note)
-console.log(`Built ${built.length} figures, ${problemCount} warnings, ${hidden.length} poses with a primary muscle that is hard to see. ${allIds.length} of ${seed.length} exercises have a figure.`)
+for (const note of [...hidden, ...headWarnings]) console.warn(note)
+for (const note of headErrors) console.error(note)
+console.log(`Built ${built.length} figures, ${problemCount} warnings, ${hidden.length} poses with a primary muscle that is hard to see, ${headErrors.length} poses with the head over the near arm, ${headWarnings.length} arm-and-head warnings. ${allIds.length} of ${seed.length} exercises have a figure.`)
+if (headErrors.length > 0) process.exitCode = 1

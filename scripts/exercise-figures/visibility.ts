@@ -5,6 +5,7 @@
  * under an arm, a thigh or a dumbbell counts as hidden, exactly as it is in the picture.
  */
 
+import { drawSideBody, frontBodyLayers } from './body'
 import { drawPose } from './figure'
 import type { MuscleLevel, MuscleLevels, Pose } from './figure'
 import type { Point } from './geometry'
@@ -231,11 +232,10 @@ function stroke(grid: Uint8Array, outlines: Outline[], width: number, value: num
   }
 }
 
-/** Visible area, in px² of the 200×200 pose box, of the primary and of the secondary muscles of a pose. */
-export function litAreas(pose: Pose, other: Pose | undefined, muscles: MuscleLevels): Record<MuscleLevel, number> {
-  const grid = new Uint8Array(SIZE * SIZE)
+/** Paints a drawing onto the grid, element by element and back to front; `valueOf` gives the cell value for a fill colour. */
+function paint(grid: Uint8Array, drawing: string, valueOf: (fillColor: string) => number, strokeValue: number): void {
   const stack: Matrix[] = [[CELLS_PER_PX, 0, 0, CELLS_PER_PX, 0, 0]]
-  for (const [tag, closing, name] of drawPose(pose, other, muscles).matchAll(/<(\/?)(\w+)\b[^<>]*>/g)) {
+  for (const [tag, closing, name] of drawing.matchAll(/<(\/?)(\w+)\b[^<>]*>/g)) {
     if (name === 'g') {
       if (closing) stack.pop()
       else stack.push(multiply(stack[stack.length - 1], parseTransform(attribute(tag, 'transform') ?? '')))
@@ -250,13 +250,94 @@ export function litAreas(pose: Pose, other: Pose | undefined, muscles: MuscleLev
     const hasFill = fillColor !== undefined && attribute(tag, 'fill') !== 'none' && name !== 'line' && name !== 'polyline'
     const width = classes.includes('outline') || classes.includes('farOutline') ? OUTLINE_WIDTH : classes.includes('seam') ? SEAM_WIDTH : classes.some((token) => token.startsWith('s-')) ? numberOf(tag, 'stroke-width', 1) : 0
     // The stroke goes first: an outline is painted under its fill, and for the others the order makes no difference here.
-    if (width > 0) stroke(grid, outlines, width * scaleOf(matrix), OTHER)
-    if (hasFill) fill(grid, outlines, fillColor === 'primary' || fillColor === 'secondary' ? CELL_OF[fillColor] : OTHER)
+    if (width > 0) stroke(grid, outlines, width * scaleOf(matrix), strokeValue)
+    if (hasFill) fill(grid, outlines, valueOf(fillColor))
   }
+}
+
+/** Visible area, in px² of the 200×200 pose box, of the primary and of the secondary muscles of a pose. */
+export function litAreas(pose: Pose, other: Pose | undefined, muscles: MuscleLevels): Record<MuscleLevel, number> {
+  const grid = new Uint8Array(SIZE * SIZE)
+  paint(grid, drawPose(pose, other, muscles), (fillColor) => (fillColor === 'primary' || fillColor === 'secondary' ? CELL_OF[fillColor] : OTHER), OTHER)
   const areas: Record<MuscleLevel, number> = { primary: 0, secondary: 0 }
   for (const cell of grid) {
     if (cell === CELL_OF.primary) areas.primary += 1
     if (cell === CELL_OF.secondary) areas.secondary += 1
   }
   return { primary: areas.primary / CELLS_PER_PX ** 2, secondary: areas.secondary / CELLS_PER_PX ** 2 }
+}
+
+// ---------------------------------------------------------------------------------------------------
+// Arms and the head
+// ---------------------------------------------------------------------------------------------------
+
+/** Head drawn over this much (px²) of the near arm is an error: less is two outlines touching. */
+export const MAX_HEAD_OVER_ARM = 4
+/** The near arm may cover this share of the head before the pose is flagged: the head has to stay readable. */
+export const MAX_HEAD_COVERED = 1 / 3
+/** A near-arm bone passing this close (px) to the middle of the head splits the head in two. */
+export const HEAD_CENTRE_REACH = 5
+/** The last part of the forearm is left out of that: a hand resting at the ear is where it belongs. */
+const HAND_SHARE = 0.3
+/** A far hand is half swallowed when the head hides more than the first share of it while more than the second is still in view. */
+export const HALF_HIDDEN_HAND: [number, number] = [0.25, 0.15]
+
+/** The cells a drawing covers, fills and outlines alike. */
+function footprint(drawing: string): Uint8Array {
+  const grid = new Uint8Array(SIZE * SIZE)
+  paint(grid, drawing, () => 1, 1)
+  return grid
+}
+
+function distanceToBone(point: Point, from: Point, to: Point): number {
+  const [dx, dy] = [to[0] - from[0], to[1] - from[1]]
+  const along = Math.max(0, Math.min(1, ((point[0] - from[0]) * dx + (point[1] - from[1]) * dy) / (dx * dx + dy * dy || 1)))
+  return Math.hypot(point[0] - from[0] - along * dx, point[1] - from[1] - along * dy)
+}
+
+export interface HeadArmReport {
+  /** Must be empty: the head is painted over part of the near arm, which is closer to the viewer. */
+  errors: string[]
+  /** Should be empty: the arm hides too much of the head, or a far hand is half behind it. */
+  warnings: string[]
+}
+
+/**
+ * How the arms and the head of a pose overlap. A near arm is closer to the viewer than the head, so the
+ * head may never be painted over it; and an arm that crosses the middle of the head, or hides a large
+ * part of it, makes the head hard to read. In a front view both arms are near arms.
+ */
+export function headArmReport(pose: Pose, other: Pose | undefined, muscles: MuscleLevels): HeadArmReport {
+  const report: HeadArmReport = { errors: [], warnings: [] }
+  const isFront = pose.view === 'front'
+  const side = isFront ? undefined : drawSideBody(pose, other, muscles)
+  const front = isFront ? frontBodyLayers(pose, muscles) : undefined
+  const head = footprint(side?.head ?? front?.head ?? '')
+  const arm = footprint(side?.nearArm ?? front?.arms ?? '')
+  const farHand = footprint(side?.farHand ?? '')
+  const isHeadOverArm = side?.isHeadOverArm ?? front?.isHeadOverArm ?? false
+  let [headArea, shared, handArea, hiddenHand, shownHand] = [0, 0, 0, 0, 0]
+  for (let cell = 0; cell < head.length; cell += 1) {
+    headArea += head[cell]
+    shared += head[cell] & arm[cell]
+    handArea += farHand[cell]
+    hiddenHand += farHand[cell] & head[cell]
+    shownHand += farHand[cell] & (1 - head[cell]) & (1 - arm[cell])
+  }
+  const px = (cells: number) => cells / CELLS_PER_PX ** 2
+  const name = isFront ? 'arms cover' : 'near arm covers'
+  if (isHeadOverArm && px(shared) > MAX_HEAD_OVER_ARM) report.errors.push(`head is drawn over the ${isFront ? 'arms' : 'near arm'} (${Math.round(px(shared))} px²)`)
+  if (shared / headArea > MAX_HEAD_COVERED) report.warnings.push(`${name} ${Math.round((100 * shared) / headArea)} % of the head`)
+  for (const limbs of isFront ? [pose.body.near, pose.body.far] : [pose.body.near]) {
+    if (!limbs?.shoulder || !limbs.elbow || !limbs.hand) continue
+    const { shoulder, elbow, hand } = limbs
+    const wrist: Point = [elbow[0] + (hand[0] - elbow[0]) * (1 - HAND_SHARE), elbow[1] + (hand[1] - elbow[1]) * (1 - HAND_SHARE)]
+    const reach = Math.min(distanceToBone(pose.body.head, shoulder, elbow), distanceToBone(pose.body.head, elbow, wrist))
+    if (reach < HEAD_CENTRE_REACH) report.warnings.push(`${isFront ? 'an arm' : 'near arm'} passes ${reach.toFixed(1)} px from the middle of the head`)
+  }
+  // A far hand that only shows a sliver past the head, or none at all, is hidden cleanly; one that is mostly in view reads as a hand.
+  if (handArea > 0 && hiddenHand / handArea > HALF_HIDDEN_HAND[0] && shownHand / handArea > HALF_HIDDEN_HAND[1]) {
+    report.warnings.push(`far hand is half hidden by the head (${Math.round((100 * hiddenHand) / handArea)} % behind it)`)
+  }
+  return report
 }

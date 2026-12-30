@@ -1,8 +1,8 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import seed from '../../src/exercises/exercise-seed.json'
-import { MUSCLE_IDS, type Figure, type MuscleId, type MuscleLevels } from './figure'
-import { MIN_PRIMARY_AREA, flattenPath, litAreas } from './visibility'
+import { MUSCLE_IDS, type Figure, type MuscleId, type MuscleLevels, type Pose } from './figure'
+import { MIN_PRIMARY_AREA, flattenPath, headArmReport, litAreas } from './visibility'
 import curlPoses from './poses/Dumbbell_Bicep_Curl.json'
 import squatPoses from './poses/Barbell_Squat.json'
 
@@ -62,6 +62,48 @@ describe('litAreas', () => {
   })
 })
 
+describe('headArmReport', () => {
+  const [standing] = curl.poses
+  const { head } = standing.body
+  /** The curl's standing pose with the near arm lifted so that it runs up past the head, `forward` px in front of its middle. */
+  const armRaised = (forward: number): Pose => {
+    const shoulder = standing.body.near.shoulder ?? standing.body.neck
+    return { ...standing, equipment: [], body: { ...standing.body, near: { ...standing.body.near, shoulder, elbow: [head[0] + forward, head[1]], hand: [head[0] + forward, head[1] - 29] }, far: undefined } }
+  }
+
+  test('should find nothing wrong with an arm that hangs clear of the head', () => {
+    expect(headArmReport(standing, undefined, {})).toEqual({ errors: [], warnings: [] })
+  })
+
+  test('should draw a raised near arm over the head, not the head over the arm', () => {
+    const report = headArmReport(armRaised(14), undefined, {})
+
+    expect(report.errors).toEqual([])
+  })
+
+  test('should fail when the pose puts the head over the near arm', () => {
+    const report = headArmReport({ ...armRaised(14), nearArm: 'under' }, undefined, {})
+
+    expect(report.errors).toHaveLength(1)
+    expect(report.errors[0]).toContain('head is drawn over the near arm')
+  })
+
+  test('should warn when the near arm runs through the middle of the head', () => {
+    const { errors, warnings } = headArmReport(armRaised(1), undefined, {})
+
+    expect(errors).toEqual([])
+    expect(warnings.some((warning) => warning.includes('% of the head'))).toBe(true)
+    expect(warnings.some((warning) => warning.includes('from the middle of the head'))).toBe(true)
+  })
+
+  test('should accept a fist resting at the ear', () => {
+    const shoulder = standing.body.near.shoulder ?? standing.body.neck
+    const atTheEar: Pose = { ...standing, equipment: [], body: { ...standing.body, near: { ...standing.body.near, shoulder, elbow: [head[0] + 34, head[1] - 12], hand: [head[0] + 7, head[1] - 2.5] }, far: undefined } }
+
+    expect(headArmReport(atTheEar, undefined, {})).toEqual({ errors: [], warnings: [] })
+  })
+})
+
 describe('every exercise figure', () => {
   const figures = readdirSync(POSES_DIR).filter((file) => file.endsWith('.json')).map((file) => JSON.parse(readFileSync(join(POSES_DIR, file), 'utf8')) as Figure)
 
@@ -73,5 +115,19 @@ describe('every exercise figure', () => {
     })
 
     expect(hidden).toEqual([])
+  })
+
+  const headNotes = (kind: 'errors' | 'warnings') =>
+    figures.flatMap((figure) => {
+      const muscles = workedMuscles(figure.id)
+      return figure.poses.flatMap((pose, index) => headArmReport(pose, figure.poses[1 - index], muscles)[kind].map((note) => `${figure.id}: ${note} in "${pose.label}"`))
+    })
+
+  test('should never draw the head over a near arm', () => {
+    expect(headNotes('errors')).toEqual([])
+  })
+
+  test('should keep the head readable behind the arms', () => {
+    expect(headNotes('warnings')).toEqual([])
   })
 })

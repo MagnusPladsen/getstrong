@@ -6,12 +6,12 @@
       "ground": 190,
       "scale": 0.8,
       "body": {
-        "head": [100, 34], "neck": [100, 52], "hip": [100, 104],
-        "near": { "shoulder": [102, 61], "elbow": [110, 32], "hand": [112.5, 3], "knee": [106, 145], "ankle": [100, 180], "toes": "right" },
-        "far": { "shoulder": [94, 61], "elbow": [103, 33], "hand": [105.5, 4], "hip": [95, 104], "knee": [101, 145], "ankle": [95, 180], "toes": "right" }
+        "head": [104.6, 35.6], "neck": [100, 52], "hip": [100, 104],
+        "near": { "shoulder": [102, 61], "elbow": [94, 32.1], "hand": [91.5, 3.2], "knee": [106, 145], "ankle": [100, 180], "toes": "right" },
+        "far": { "shoulder": [97, 61], "elbow": [89, 32.1], "hand": [86.5, 3.2], "hip": [95, 104], "knee": [101, 145], "ankle": [95, 180], "toes": "right" }
       },
       "equipment": [
-        { "type": "dumbbell", "at": [112.5, 0], "angle": 90 }
+        { "type": "dumbbell", "at": [91.2, 0.2], "angle": 90 }
       ]
     },
     {
@@ -19,13 +19,13 @@
       "ground": 190,
       "scale": 0.8,
       "body": {
-        "head": [100, 34], "neck": [100, 52], "hip": [100, 104],
-        "near": { "shoulder": [102, 61], "elbow": [110, 32], "hand": [88, 51], "knee": [106, 145], "ankle": [100, 180], "toes": "right" },
-        "far": { "shoulder": [94, 61], "elbow": [103, 33], "hand": [81, 52], "hip": [95, 104], "knee": [101, 145], "ankle": [95, 180], "toes": "right" }
+        "head": [104.6, 35.6], "neck": [100, 52], "hip": [100, 104],
+        "near": { "shoulder": [102, 61], "elbow": [94, 32.1], "hand": [79.5, 57.2], "knee": [106, 145], "ankle": [100, 180], "toes": "right" },
+        "far": { "shoulder": [97, 61], "elbow": [89, 32.1], "hand": [74.5, 57.2], "hip": [95, 104], "knee": [101, 145], "ankle": [95, 180], "toes": "right" }
       },
       "equipment": [
-        { "type": "dumbbell", "at": [87, 54], "angle": 90 },
-        { "type": "motion", "d": "M92 -6 Q66 -2 64 28 M68.5 22 L64 28 L60 21.5" }
+        { "type": "dumbbell", "at": [78.5, 60.2], "angle": 90 },
+        { "type": "motion", "d": "M82 -4 Q58 4 58 34 M62.5 28 L58 34 L54 27.5" }
       ]
     }
   ]

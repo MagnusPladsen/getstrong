@@ -20,16 +20,16 @@
       "label": "bar pressed straight up overhead",
       "ground": 190,
       "body": {
-        "head": [91, 68], "neck": [91, 85], "hip": [91, 137],
-        "near": { "shoulder": [91, 94.5], "elbow": [98.6, 65.5], "hand": [106, 37], "knee": [131.5, 144], "ankle": [132, 180], "toes": "right" },
-        "far": { "shoulder": [86, 94.5], "elbow": [93.6, 65.5], "hand": [101, 37], "hip": [86, 137], "knee": [126.5, 144], "ankle": [127, 180], "toes": "right" }
+        "head": [89.5, 68], "neck": [91, 85], "hip": [91, 137],
+        "near": { "shoulder": [91, 94.5], "elbow": [104.5, 67.7], "hand": [106, 38.7], "knee": [131.5, 144], "ankle": [132, 180], "toes": "right" },
+        "far": { "shoulder": [86, 94.5], "elbow": [99.5, 67.7], "hand": [101, 38.7], "hip": [86, 137], "knee": [126.5, 144], "ankle": [127, 180], "toes": "right" }
       },
       "equipment": [
         { "type": "frame", "points": [[106, 188], [106, 10]] },
         { "type": "bench", "at": [56, 152], "width": 56, "height": 38 },
         { "type": "pad", "at": [72, 74], "width": 10, "height": 66 },
         { "type": "plate", "at": [106, 85], "ghost": true },
-        { "type": "plate", "at": [106, 37] }
+        { "type": "plate", "at": [106, 38.7] }
       ]
     }
   ]
