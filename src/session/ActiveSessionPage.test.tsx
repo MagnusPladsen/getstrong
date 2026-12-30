@@ -77,8 +77,10 @@ test('Workout tab starts an empty workout', async () => {
   expect(await screen.findByRole('button', { name: 'From a template' })).toHaveTextContent('1 template')
 
   await user.click(screen.getByRole('button', { name: 'Empty workout' }))
+  expect(await screen.findByRole('heading', { name: 'How do you want to warm up?' })).toBeInTheDocument()
+  expect(await db.sessions.count()).toBe(0)
+  await user.click(screen.getByRole('button', { name: 'Skip warm-up' }))
   expect(await screen.findByRole('button', { name: 'Finish' })).toBeInTheDocument()
-  expect(screen.queryByRole('heading', { name: 'How do you want to warm up?' })).not.toBeInTheDocument()
   expect(await db.sessions.count()).toBe(1)
 })
 

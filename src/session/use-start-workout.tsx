@@ -28,9 +28,9 @@ export function useStartWorkout(onStarted?: () => void): StartWorkout {
     onStarted?.()
   }
 
-  /** An empty workout starts at once: the warm-up question is for workouts that come with a plan. */
+  /** Every new workout asks about the warm-up first, unless its template already starts with cardio. */
   async function requestStart(templateId?: string) {
-    if (!templateId || (await templateStartsWithCardio(db, templateId))) return start(templateId)
+    if (templateId && (await templateStartsWithCardio(db, templateId))) return start(templateId)
     setStep({ kind: 'asking', templateId })
   }
 

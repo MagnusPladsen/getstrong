@@ -208,12 +208,13 @@ test('should repeat a past workout picked in the start sheet', async () => {
   expect(open.map((session) => session.name)).toEqual(['Old Legs'])
 })
 
-test('should start an empty workout at once, without the warm-up question, when Empty workout is picked', async () => {
+test('should ask about the warm-up, then start an empty workout, when Empty workout is picked', async () => {
   renderHome()
   const sheet = await openStartSheet()
   await userEvent.click(within(sheet).getByRole('button', { name: 'Empty workout' }))
+  expect(await screen.findByRole('heading', { name: 'How do you want to warm up?' })).toBeInTheDocument()
+  await userEvent.click(screen.getByRole('button', { name: 'Skip warm-up' }))
   expect(await screen.findByRole('button', { name: 'Finish' })).toBeInTheDocument()
-  expect(screen.queryByRole('heading', { name: 'How do you want to warm up?' })).not.toBeInTheDocument()
   expect(screen.queryByRole('dialog', { name: 'Start workout' })).not.toBeInTheDocument()
   expect((await db.sessions.toArray()).filter((session) => session.endedAt === undefined)).toHaveLength(1)
 })
