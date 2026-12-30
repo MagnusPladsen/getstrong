@@ -4,7 +4,7 @@
     {
       "label": "down in a plank, hands on the floor under the shoulders",
       "ground": 190,
-      "scale": 0.85,
+      "scale": 0.83,
       "body": {
         "head": [160.2, 112.1], "neck": [145.1, 120], "hip": [99, 144],
         "near": { "shoulder": [136.3, 124.6], "elbow": [136.3, 154.6], "hand": [136.3, 183.6], "knee": [60, 156.5], "ankle": [25.7, 167.5], "toes": "right", "footAngle": 70 },
@@ -14,7 +14,7 @@
     {
       "label": "feet jumped back in, then jumping straight up with the arms overhead",
       "ground": 190,
-      "scale": 0.85,
+      "scale": 0.83,
       "body": {
         "head": [98.5, 17.1], "neck": [100, 34], "hip": [100, 86],
         "near": { "shoulder": [100, 44], "elbow": [114, 17.5], "hand": [120.5, -10.8], "knee": [112.5, 125], "ankle": [98, 158], "toes": "right" },

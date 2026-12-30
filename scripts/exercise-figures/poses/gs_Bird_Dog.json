@@ -4,6 +4,7 @@
   "poses": [
     {
       "label": "on hands and knees, hands under the shoulders, back flat",
+      "scale": 0.85,
       "ground": 186,
       "body": {
         "head": [156.5, 112.6],
@@ -30,6 +31,7 @@
     },
     {
       "label": "one arm reached forward and the opposite leg back, both level with the body",
+      "scale": 0.85,
       "ground": 186,
       "body": {
         "head": [156.5, 112.6],

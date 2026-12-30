@@ -3,6 +3,7 @@
   "poses": [
     {
       "label": "hands on the edge of the bench, arms straight, body in one line",
+      "scale": 0.92,
       "ground": 190,
       "body": {
         "head": [139.2, 83.1], "neck": [126.5, 94.4], "hip": [87.6, 128.9],
@@ -15,6 +16,7 @@
     },
     {
       "label": "elbows bent until the chest touches the edge, body still straight",
+      "scale": 0.92,
       "ground": 190,
       "body": {
         "head": [158.9, 111.5], "neck": [143.9, 119.5], "hip": [98, 143.9],

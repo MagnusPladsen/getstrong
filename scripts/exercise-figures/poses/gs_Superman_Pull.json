@@ -4,7 +4,7 @@
     {
       "label": "face down, chest lifted, arms reaching forward off the floor",
       "ground": 170,
-      "scale": 0.85,
+      "scale": 0.8,
       "body": {
         "head": [155.3, 132.6],
         "neck": [144.5, 146.4],
@@ -31,23 +31,23 @@
     {
       "label": "elbows pulled down and back to the ribs, shoulder blades together",
       "ground": 170,
-      "scale": 0.85,
+      "scale": 0.8,
       "body": {
         "head": [155.3, 132.6],
         "neck": [144.5, 146.4],
         "hip": [94, 159],
         "near": {
           "shoulder": [135.8, 148.6],
-          "elbow": [109.8, 133.6],
-          "hand": [138.2, 139.6],
+          "elbow": [110.6, 130.4],
+          "hand": [139, 136.6],
           "knee": [53.2, 163.3],
           "ankle": [17.2, 162.0],
           "toes": "left"
         },
         "far": {
           "shoulder": [138.8, 145.6],
-          "elbow": [112.8, 130.6],
-          "hand": [141.2, 136.6],
+          "elbow": [113.6, 127.4],
+          "hand": [142, 133.6],
           "knee": [56.2, 160.3],
           "ankle": [20.2, 159.0],
           "toes": "left",

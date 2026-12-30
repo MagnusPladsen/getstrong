@@ -8,6 +8,7 @@
 import { drawSideBody, frontBodyLayers } from './body'
 import { SEAM, drawPose } from './figure'
 import { TONE_EDGE_WIDTH, type Tone } from './tones'
+import type { PoseCue } from './cue'
 import type { Equipment, MuscleLevel, MuscleLevels, Pose } from './figure'
 import type { Point } from './geometry'
 
@@ -256,7 +257,7 @@ function shapesOf(drawing: string): Shape[] {
 }
 
 /** Paints a drawing onto the grid, element by element and back to front; `valueOf` gives the cell value for a fill colour. */
-function paint(grid: Uint8Array, drawing: string, valueOf: (fillColor: string) => number, strokeValue: number): void {
+function paint(grid: Uint8Array, drawing: string, valueOf: (fillColor: string) => number, strokeValue: number | ((classes: string[]) => number)): void {
   for (const { tag, name, outlines, scale } of shapesOf(drawing)) {
     // A dashed line (motion arrow, ghost plate) is mostly gaps: it hides nothing.
     if (attribute(tag, 'stroke-dasharray')) continue
@@ -266,7 +267,7 @@ function paint(grid: Uint8Array, drawing: string, valueOf: (fillColor: string) =
     const outline = classes.find((token) => token.startsWith('o-'))
     const width = outline ? TONE_EDGE_WIDTH[outline.slice(2) as Tone] : classes.some((token) => token.startsWith('q-')) ? SEAM : classes.some((token) => token.startsWith('s-')) ? numberOf(tag, 'stroke-width', 1) : 0
     // The stroke goes first: an outline is painted under its fill, and for the others the order makes no difference here.
-    if (width > 0) stroke(grid, outlines, width * scale, strokeValue)
+    if (width > 0) stroke(grid, outlines, width * scale, typeof strokeValue === 'number' ? strokeValue : strokeValue(classes))
     if (hasFill) fill(grid, outlines, valueOf(fillColor))
   }
 }
@@ -443,4 +444,67 @@ export function arrowGapMeter(pose: Pose, other: Pose | undefined, muscles: Musc
 export function arrowGaps(pose: Pose, other: Pose | undefined, muscles: MuscleLevels): ArrowGaps | undefined {
   const arrows = (pose.equipment ?? []).filter((item) => item.type === 'motion')
   return arrows.length > 0 ? arrowGapMeter(pose, other, muscles)(arrows) : undefined
+}
+
+// ---------------------------------------------------------------------------------------------------
+// The parts that move
+// ---------------------------------------------------------------------------------------------------
+
+/**
+ * The least area (px² of the 200×200 pose box) of the parts that move that must be in view in each pose,
+ * outline included. Less than this and the cue is behind a thigh, a bench or a plate: nothing reads as moving.
+ */
+export const MIN_MOVING_AREA = 150
+
+const MOVING_PART = 1
+const MOVING_GEAR = 2
+const isMovingGear = (token: string) => /^(?:s-)?(?:metal|iron|equipment|equipmentEdge)Move$/.test(token)
+
+/**
+ * Visible area, in px² of the pose box, of the parts of the person that are picked out as moving
+ * (fill and outline; a lit muscle on them is not counted) and of the equipment that moves.
+ */
+export function movingAreas(pose: Pose, other: Pose | undefined, muscles: MuscleLevels, cue: PoseCue): { parts: number; gear: number } {
+  const grid = new Uint8Array(SIZE * SIZE)
+  const strokeOf = (classes: string[]) => (classes.includes('o-move') || classes.includes('o-farMove') ? MOVING_PART : classes.some(isMovingGear) ? MOVING_GEAR : OTHER)
+  paint(grid, drawPose(pose, other, muscles, pose.ground, cue), (fillColor) => (fillColor === 'move' || fillColor === 'farMove' ? MOVING_PART : isMovingGear(fillColor) ? MOVING_GEAR : OTHER), strokeOf)
+  let [parts, gear] = [0, 0]
+  for (const cell of grid) {
+    if (cell === MOVING_PART) parts += 1
+    if (cell === MOVING_GEAR) gear += 1
+  }
+  return { parts: parts / CELLS_PER_PX ** 2, gear: gear / CELLS_PER_PX ** 2 }
+}
+
+// ---------------------------------------------------------------------------------------------------
+// Room around the person
+// ---------------------------------------------------------------------------------------------------
+
+/** The person stays this far (px) inside the 200×200 pose box: the tile's edge is at 4.5, so a hand or a foot never touches it. */
+export const MIN_TILE_MARGIN = 12
+
+/** The box around the person of a pose as drawn (scale applied, outline left out): left, top, right, bottom. */
+export function personBox(pose: Pose, other: Pose | undefined): [number, number, number, number] {
+  const box: [number, number, number, number] = [Infinity, Infinity, -Infinity, -Infinity]
+  for (const { outlines } of shapesOf(drawPose({ ...pose, ground: undefined, equipment: [] }, other, {}, pose.ground))) {
+    for (const { points } of outlines) {
+      for (const [x, y] of points) {
+        box[0] = Math.min(box[0], x / CELLS_PER_PX)
+        box[1] = Math.min(box[1], y / CELLS_PER_PX)
+        box[2] = Math.max(box[2], x / CELLS_PER_PX)
+        box[3] = Math.max(box[3], y / CELLS_PER_PX)
+      }
+    }
+  }
+  return box
+}
+
+/** The sides on which the person of a pose comes too close to the edge of the tile, as notes. The floor side is left out: feet stand on the floor line. */
+export function tightSides(pose: Pose, other: Pose | undefined): string[] {
+  const [left, top, right] = personBox(pose, other)
+  const notes: string[] = []
+  if (left < MIN_TILE_MARGIN) notes.push(`${Math.round(left)} px from the left edge`)
+  if (top < MIN_TILE_MARGIN) notes.push(`${Math.round(top)} px from the top edge`)
+  if (right > BOX - MIN_TILE_MARGIN) notes.push(`${Math.round(BOX - right)} px from the right edge`)
+  return notes
 }

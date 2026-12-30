@@ -4,7 +4,7 @@
     {
       "label": "face down, chest lifted, arms by the sides off the floor",
       "ground": 170,
-      "scale": 0.85,
+      "scale": 0.8,
       "body": {
         "head": [155.3, 132.6],
         "neck": [144.5, 146.4],
@@ -31,7 +31,7 @@
     {
       "label": "straight arms swept out and up until the hands are above the head",
       "ground": 170,
-      "scale": 0.85,
+      "scale": 0.8,
       "body": {
         "head": [155.3, 132.6],
         "neck": [144.5, 146.4],

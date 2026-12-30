@@ -3,6 +3,7 @@
   "poses": [
     {
       "label": "arms straight, hands under the shoulders, body in one line",
+      "scale": 0.97,
       "ground": 190,
       "body": {
         "head": [160.2, 112.1], "neck": [145.1, 120], "hip": [99, 144],
@@ -12,6 +13,7 @@
     },
     {
       "label": "lowered until the chest nearly touches the floor, elbows back",
+      "scale": 0.97,
       "ground": 190,
       "body": {
         "head": [174.9, 155.4], "neck": [158.2, 158.2], "hip": [106.9, 167],

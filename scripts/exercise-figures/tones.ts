@@ -5,7 +5,8 @@
  * keeps the plain tone.
  */
 
-import type { ColorKey } from './figure'
+import type { CueLevel } from './cue'
+import type { ColorKey, Variant } from './figure'
 import type { Segment } from './moving'
 
 /**
@@ -23,9 +24,22 @@ export const TONE_EDGE: Record<Tone, ColorKey> = { body: 'edge', far: 'farEdge',
 
 /** Width of the outline stroke. It is painted under the fill, so half of it shows outside the shape. */
 export const EDGE = 2.4
-/** The outline of a part that moves is a little thicker, so it still reads at the size of the small preview (a pose is 96 px wide there). */
-export const MOVING_EDGE = 3
+/**
+ * The outline of a part that moves is thicker, and thicker still the less of the person moves, so it
+ * reads at the size of the small preview (a pose is 96 px wide there).
+ */
+export const CUE_EDGE_WIDTH: Record<CueLevel, number> = { broad: 3.3, small: 3.6, spot: 4 }
+/** The widest outline a part can get: what the grid in visibility.ts paints for a part that moves. */
+export const MOVING_EDGE = CUE_EDGE_WIDTH.spot
 export const TONE_EDGE_WIDTH: Record<Tone, number> = { body: EDGE, far: EDGE, still: EDGE, farStill: EDGE, move: MOVING_EDGE, farMove: MOVING_EDGE }
+export const isMovingTone = (tone: Tone) => tone === 'move' || tone === 'farMove'
+
+/** The soft halo behind a near part that moves: a wide faint line in the outline colour, only when little of the person moves. */
+export const HALO: Record<CueLevel, { width: number; opacity: Record<Variant, number> } | undefined> = {
+  broad: undefined,
+  small: undefined,
+  spot: { width: 9, opacity: { dark: 0.22, light: 0.16 } },
+}
 
 /** The tone of each part of one arm and one leg. */
 export interface LimbTones {

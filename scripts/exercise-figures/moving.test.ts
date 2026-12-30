@@ -153,6 +153,6 @@ describe('tones of the moving and the still parts', () => {
     const muscles = { biceps: 'primary', forearms: 'secondary' } as const
     const lit = (drawing: string) => drawing.match(/<path d="[^"]+" class="(?:primary|secondary)"\/>/g)
 
-    expect(lit(drawPose(start, end, muscles, start.ground, new Set(SEGMENTS)))).toEqual(lit(drawPose(start, end, muscles)))
+    expect(lit(drawPose(start, end, muscles, start.ground, { segments: new Set(SEGMENTS), level: 'spot', equipment: new Set([0]) }))).toEqual(lit(drawPose(start, end, muscles)))
   })
 })

@@ -1,7 +1,9 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import seed from '../src/exercises/exercise-seed.json'
-import { MIN_ARROW_HEAD_GAP, MIN_ARROW_LINE_GAP, MIN_PRIMARY_AREA, arrowGaps, headArmReport, litAreas } from './exercise-figures/visibility'
+import { MIN_ARROW_HEAD_GAP, MIN_ARROW_LINE_GAP, MIN_MOVING_AREA, MIN_PRIMARY_AREA, arrowGaps, headArmReport, litAreas, movingAreas, tightSides } from './exercise-figures/visibility'
+import { contrastProblems } from './exercise-figures/contrast'
+import { cueOf } from './exercise-figures/cue'
 import { isMovingName, movingSegments } from './exercise-figures/moving'
 import { MUSCLE_IDS, drawFigure, isForeshortened, type Figure, type Limbs, type MuscleId, type MuscleLevels, type Point, type Pose } from './exercise-figures/figure'
 
@@ -106,6 +108,27 @@ function crowdedArrows(figure: Figure, muscles: MuscleLevels): string[] {
   })
 }
 
+/**
+ * A weak cue: a limb that is too faint against the tile or a moving part that is too close to a still
+ * one, in either set, and a pose in which the parts that move are hidden behind something.
+ */
+function weakCues(figure: Figure, muscles: MuscleLevels): string[] {
+  const cue = cueOf(figure)
+  const hasCue = cue.segments.size > 0
+  const notes = (['dark', 'light'] as const).flatMap((variant) => contrastProblems(variant, hasCue, cue.level))
+  if (!hasCue) return notes
+  figure.poses.forEach((pose, index) => {
+    const area = movingAreas(pose, figure.poses[1 - index], muscles, cue.poses[index]).parts
+    if (area < MIN_MOVING_AREA) notes.push(`the parts that move are hard to see (${Math.round(area)} px² in view) in "${pose.label}"`)
+  })
+  return notes
+}
+
+/** Poses in which the person touches or nearly touches the edge of the tile. */
+function clippedPoses(figure: Figure): string[] {
+  return figure.poses.flatMap((pose, index) => tightSides(pose, figure.poses[1 - index]).map((side) => `the person is ${side} in "${pose.label}"`))
+}
+
 let hasWarnedNoConverter = false
 
 function renderPng(svgPath: string, id: string): void {
@@ -134,6 +157,8 @@ const hidden: string[] = []
 const headErrors: string[] = []
 const headWarnings: string[] = []
 const arrowWarnings: string[] = []
+const cueWarnings: string[] = []
+const edgeWarnings: string[] = []
 for (const file of files) {
   const figure = JSON.parse(readFileSync(join(POSES_DIR, file), 'utf8')) as Figure
   if (only.length > 0 && !only.includes(figure.id)) continue
@@ -148,6 +173,8 @@ for (const file of files) {
   headErrors.push(...headNotes.errors)
   headWarnings.push(...headNotes.warnings)
   for (const note of crowdedArrows(figure, muscles)) arrowWarnings.push(`${figure.id}: ${note}`)
+  for (const note of clippedPoses(figure)) edgeWarnings.push(`${figure.id}: ${note}`)
+  for (const note of weakCues(figure, muscles)) cueWarnings.push(`${figure.id}: ${note}`)
   writeFileSync(svgPath, drawFigure(figure, 'dark', muscles))
   writeFileSync(join(LIGHT_DIR, `${figure.id}.svg`), drawFigure(figure, 'light', muscles))
   renderPng(svgPath, figure.id)
@@ -167,7 +194,7 @@ for (const [set, bytes] of Object.entries(sizes)) {
   console.warn(`the ${set} set is ${(bytes / 1e6).toFixed(2)} MB, over the ${MAX_SET_BYTES / 1e6} MB a set may weigh`)
 }
 writeSheet(only.length > 0 ? built : allIds)
-for (const note of [...hidden, ...headWarnings, ...arrowWarnings]) console.warn(note)
+for (const note of [...hidden, ...headWarnings, ...arrowWarnings, ...cueWarnings, ...edgeWarnings]) console.warn(note)
 for (const note of headErrors) console.error(note)
-console.log(`Built ${built.length} figures, ${problemCount} warnings, ${hidden.length} poses with a primary muscle that is hard to see, ${headErrors.length} poses with the head over the near arm, ${headWarnings.length} arm-and-head warnings, ${arrowWarnings.length} crowded arrows. ${allIds.length} of ${seed.length} exercises have a figure. Dark set ${(sizes.dark / 1e6).toFixed(2)} MB, light set ${(sizes.light / 1e6).toFixed(2)} MB.`)
+console.log(`Built ${built.length} figures, ${problemCount} warnings, ${hidden.length} poses with a primary muscle that is hard to see, ${headErrors.length} poses with the head over the near arm, ${headWarnings.length} arm-and-head warnings, ${arrowWarnings.length} crowded arrows, ${cueWarnings.length} weak cues, ${edgeWarnings.length} poses too close to the tile edge. ${allIds.length} of ${seed.length} exercises have a figure. Dark set ${(sizes.dark / 1e6).toFixed(2)} MB, light set ${(sizes.light / 1e6).toFixed(2)} MB.`)
 if (headErrors.length > 0) process.exitCode = 1

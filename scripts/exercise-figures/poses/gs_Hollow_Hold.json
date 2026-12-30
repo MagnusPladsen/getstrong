@@ -4,7 +4,7 @@
     {
       "label": "lying flat on the back, arms stretched out behind the head, legs straight",
       "ground": 172,
-      "scale": 0.9,
+      "scale": 0.8,
       "body": {
         "head": [37, 156.5],
         "neck": [54, 160.1],
@@ -33,7 +33,7 @@
     {
       "label": "shoulders, arms and legs lifted a little, lower back pressed into the floor",
       "ground": 172,
-      "scale": 0.9,
+      "scale": 0.8,
       "body": {
         "head": [40.3, 140.9],
         "neck": [55.1, 150.2],

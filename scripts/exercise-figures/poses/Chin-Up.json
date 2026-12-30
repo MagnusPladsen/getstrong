@@ -3,7 +3,7 @@
   "poses": [
     {
       "label": "hanging from the bar, palms facing you, arms straight",
-      "scale": 0.82,
+      "scale": 0.8,
       "body": {
         "head": [95.4, 54.6], "neck": [99.8, 71], "hip": [98, 123],
         "near": { "shoulder": [99.5, 81], "elbow": [109.5, 52.7], "hand": [110, 23.7], "knee": [94.4, 163.8], "ankle": [60.6, 176.2], "toes": "right", "footAngle": 165 },
@@ -15,7 +15,7 @@
     },
     {
       "label": "pulled up until the chin is over the bar, elbows down in front",
-      "scale": 0.82,
+      "scale": 0.8,
       "body": {
         "head": [104.8, 2.2], "neck": [103.6, 19.1], "hip": [100, 71],
         "near": { "shoulder": [102.9, 29.1], "elbow": [122, 48], "hand": [112, 22], "knee": [96.4, 111.8], "ankle": [62.6, 124.2], "toes": "right", "footAngle": 165 },

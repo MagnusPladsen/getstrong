@@ -3,26 +3,70 @@
   "poses": [
     {
       "label": "shoulders curled up, far knee pulled in toward the near elbow, near leg straight",
+      "scale": 1,
       "ground": 172,
       "body": {
-        "head": [35, 122], "neck": [50, 131], "hip": [94, 159],
-        "near": { "shoulder": [58, 136], "elbow": [66.7, 107.3], "hand": [40.4, 119.5], "knee": [133, 145], "ankle": [167, 135], "toes": "right" },
-        "far": { "shoulder": [61, 133], "elbow": [69.7, 104.3], "hand": [41.6, 118.3], "hip": [98, 156], "knee": [83, 118], "ankle": [118, 111], "toes": "right" }
+        "head": [26, 122],
+        "neck": [41, 131],
+        "hip": [85, 159],
+        "near": {
+          "shoulder": [49, 136],
+          "elbow": [57.7, 107.3],
+          "hand": [31.4, 119.5],
+          "knee": [124, 145],
+          "ankle": [158, 135],
+          "toes": "right"
+        },
+        "far": {
+          "shoulder": [52, 133],
+          "elbow": [60.7, 104.3],
+          "hand": [32.6, 118.3],
+          "hip": [89, 156],
+          "knee": [74, 118],
+          "ankle": [109, 111],
+          "toes": "right"
+        }
       },
       "equipment": [
-        { "type": "mat", "at": [28, 172], "width": 146 }
+        {
+          "type": "mat",
+          "at": [19, 172],
+          "width": 146
+        }
       ]
     },
     {
       "label": "switch: near knee pulled in toward the far elbow, far leg straight",
+      "scale": 1,
       "ground": 172,
       "body": {
-        "head": [35, 122], "neck": [50, 131], "hip": [94, 159],
-        "near": { "shoulder": [58, 136], "elbow": [66.7, 107.3], "hand": [40.4, 119.5], "knee": [101, 119], "ankle": [136, 111], "toes": "right" },
-        "far": { "shoulder": [61, 133], "elbow": [69.7, 104.3], "hand": [41.6, 118.3], "hip": [98, 156], "knee": [137, 142], "ankle": [171, 132], "toes": "right" }
+        "head": [26, 122],
+        "neck": [41, 131],
+        "hip": [85, 159],
+        "near": {
+          "shoulder": [49, 136],
+          "elbow": [57.7, 107.3],
+          "hand": [31.4, 119.5],
+          "knee": [92, 119],
+          "ankle": [127, 111],
+          "toes": "right"
+        },
+        "far": {
+          "shoulder": [52, 133],
+          "elbow": [60.7, 104.3],
+          "hand": [32.6, 118.3],
+          "hip": [89, 156],
+          "knee": [128, 142],
+          "ankle": [162, 132],
+          "toes": "right"
+        }
       },
       "equipment": [
-        { "type": "mat", "at": [28, 172], "width": 146 }
+        {
+          "type": "mat",
+          "at": [19, 172],
+          "width": 146
+        }
       ]
     }
   ]

@@ -4,6 +4,7 @@
   "poses": [
     {
       "label": "seen from the front, standing with feet together and arms at the sides",
+      "scale": 0.96,
       "view": "front",
       "ground": 190,
       "body": {
@@ -14,6 +15,7 @@
     },
     {
       "label": "jumped out to feet wide with the arms raised overhead",
+      "scale": 0.96,
       "view": "front",
       "ground": 190,
       "body": {

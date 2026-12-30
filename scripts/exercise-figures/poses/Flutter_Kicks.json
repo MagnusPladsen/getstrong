@@ -3,6 +3,7 @@
   "poses": [
     {
       "label": "face down on the bench, hips at the edge, straight legs level with the hips",
+      "scale": 0.91,
       "chest": "up",
       "ground": 162,
       "body": {
@@ -16,6 +17,7 @@
     },
     {
       "label": "one leg kicked up while the other drops, then switch",
+      "scale": 0.91,
       "chest": "up",
       "ground": 162,
       "body": {

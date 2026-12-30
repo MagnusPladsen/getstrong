@@ -4,28 +4,79 @@
     {
       "label": "lying on the bench, hands holding its sides, legs straight out off the end",
       "ground": 162,
-      "scale": 0.92,
+      "scale": 0.96,
       "body": {
-        "head": [31.5, 112.8], "neck": [48.1, 116.4], "hip": [100, 120],
-        "near": { "shoulder": [58.1, 117.1], "elbow": [81.7, 135.5], "hand": [110, 129], "knee": [140.6, 125.7], "ankle": [176.1, 132], "toes": "right", "footAngle": -60 },
-        "far": { "shoulder": [62.1, 114.1], "elbow": [85.7, 132.5], "hand": [114, 126], "hip": [104, 117], "knee": [144.8, 121.3], "ankle": [180.4, 126.3], "toes": "right", "footAngle": -60 }
+        "head": [20.5, 112.8],
+        "neck": [37.1, 116.4],
+        "hip": [89, 120],
+        "near": {
+          "shoulder": [47.1, 117.1],
+          "elbow": [70.7, 135.5],
+          "hand": [99, 129],
+          "knee": [129.6, 125.7],
+          "ankle": [165.1, 132],
+          "toes": "right",
+          "footAngle": -60
+        },
+        "far": {
+          "shoulder": [51.1, 114.1],
+          "elbow": [74.7, 132.5],
+          "hand": [103, 126],
+          "hip": [93, 117],
+          "knee": [133.8, 121.3],
+          "ankle": [169.4, 126.3],
+          "toes": "right",
+          "footAngle": -60
+        }
       },
       "equipment": [
-        { "type": "bench", "at": [22, 138], "width": 100, "height": 24 }
+        {
+          "type": "bench",
+          "at": [11, 138],
+          "width": 100,
+          "height": 24
+        }
       ]
     },
     {
       "label": "straight legs raised until they point at the ceiling",
       "ground": 162,
-      "scale": 0.92,
+      "scale": 0.96,
       "body": {
-        "head": [31.5, 112.8], "neck": [48.1, 116.4], "hip": [100, 120],
-        "near": { "shoulder": [58.1, 117.1], "elbow": [81.7, 135.5], "hand": [110, 129], "knee": [101.4, 79], "ankle": [103.9, 43.1], "toes": "right", "footAngle": -128 },
-        "far": { "shoulder": [62.1, 114.1], "elbow": [85.7, 132.5], "hand": [114, 126], "hip": [104, 117], "knee": [104, 76], "ankle": [105.3, 40], "toes": "right", "footAngle": -128 }
+        "head": [20.5, 112.8],
+        "neck": [37.1, 116.4],
+        "hip": [89, 120],
+        "near": {
+          "shoulder": [47.1, 117.1],
+          "elbow": [70.7, 135.5],
+          "hand": [99, 129],
+          "knee": [90.4, 79],
+          "ankle": [92.9, 43.1],
+          "toes": "right",
+          "footAngle": -128
+        },
+        "far": {
+          "shoulder": [51.1, 114.1],
+          "elbow": [74.7, 132.5],
+          "hand": [103, 126],
+          "hip": [93, 117],
+          "knee": [93, 76],
+          "ankle": [94.3, 40],
+          "toes": "right",
+          "footAngle": -128
+        }
       },
       "equipment": [
-        { "type": "bench", "at": [22, 138], "width": 100, "height": 24 },
-        { "type": "motion", "d": "M170 112 Q166 62 128 46 M132.5 51.4 L128 46 L134.9 44.8" }
+        {
+          "type": "bench",
+          "at": [11, 138],
+          "width": 100,
+          "height": 24
+        },
+        {
+          "type": "motion",
+          "d": "M159 112 Q155 62 117 46 M121.5 51.4 L117 46 L123.9 44.8"
+        }
       ]
     }
   ]

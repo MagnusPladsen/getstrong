@@ -3,6 +3,7 @@
   "poses": [
     {
       "label": "on the forearms and knees, elbows under the shoulders",
+      "scale": 0.99,
       "ground": 186,
       "body": {
         "head": [170.8, 143.5], "neck": [154.3, 147.4], "hip": [105.8, 166.2],
@@ -12,6 +13,7 @@
     },
     {
       "label": "knees lifted, body held in one straight line on forearms and toes",
+      "scale": 0.99,
       "ground": 186,
       "body": {
         "head": [171.7, 147.2], "neck": [154.7, 148.7], "hip": [104.1, 160.6],

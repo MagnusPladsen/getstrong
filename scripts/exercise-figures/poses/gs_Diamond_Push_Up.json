@@ -3,6 +3,7 @@
   "poses": [
     {
       "label": "arms straight, hands together under the chest, body in one line",
+      "scale": 0.97,
       "ground": 190,
       "body": {
         "head": [162.9, 116.4],
@@ -31,6 +32,7 @@
     },
     {
       "label": "chest lowered to the hands, elbows close to the sides",
+      "scale": 0.97,
       "ground": 190,
       "body": {
         "head": [172.0, 158.3],

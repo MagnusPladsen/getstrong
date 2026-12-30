@@ -155,7 +155,7 @@ describe.each(['dark', 'light'] as Variant[])('%s exercise figure colours', (var
     expect(contrastRatio(stillEdge, card)).toBeLessThan(contrastRatio(edge, card))
     expect(contrastRatio(stillEdge, card)).toBeGreaterThanOrEqual(2.2)
     expect(contrastRatio(farStillEdge, card)).toBeLessThanOrEqual(contrastRatio(farEdge, card))
-    expect(contrastRatio(farStillEdge, card)).toBeGreaterThanOrEqual(1.5)
+    expect(contrastRatio(farStillEdge, card)).toBeGreaterThanOrEqual(2.2)
     expect(contrastRatio(farStill, card)).toBeLessThanOrEqual(contrastRatio(far, card))
   })
 
@@ -171,7 +171,7 @@ describe.each(['dark', 'light'] as Variant[])('%s exercise figure colours', (var
   test('should keep a worked muscle clear on a part that moves, and stronger than the outline around it', () => {
     expect(contrastRatio(primary, move)).toBeGreaterThanOrEqual(3)
     expect(contrastRatio(secondary, move)).toBeGreaterThanOrEqual(1.3)
-    // On the dark tile the primary green stays the brightest thing in the picture.
+    // On the dark tile the primary green stays the brightest thing in a figure where a large part of the person moves.
     if (variant === 'dark') expect(relativeLuminance(primary)).toBeGreaterThan(relativeLuminance(moveEdge))
   })
 

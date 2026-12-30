@@ -6,8 +6,8 @@
  */
 
 import { drawFrontBody, drawSideBody, frontGrips } from './body'
-import { movingSegments, type Segment } from './moving'
-import { TONES, TONE_EDGE, TONE_EDGE_WIDTH, tonesOf, type Tone, type Tones } from './tones'
+import { cueOf, gearToneOf, type CueLevel, type GearTone, type PoseCue } from './cue'
+import { CUE_EDGE_WIDTH, EDGE, HALO, TONES, TONE_EDGE, isMovingTone, tonesOf, type Tone, type Tones } from './tones'
 import type { Point } from './geometry'
 import type { MovingName } from './moving'
 
@@ -103,7 +103,11 @@ export type MuscleLevels = Partial<Record<MuscleId, MuscleLevel>>
 
 export type Variant = 'dark' | 'light'
 
-export type ColorKey = 'card' | 'cardEdge' | 'floor' | 'shadow' | 'body' | 'edge' | 'far' | 'farEdge' | 'still' | 'stillEdge' | 'farStill' | 'farStillEdge' | 'move' | 'moveEdge' | 'farMove' | 'farMoveEdge' | MuscleLevel | 'metal' | 'iron' | 'ironDark' | 'equipment' | 'equipmentEdge' | 'accent'
+/** The colours of the equipment that change with what moves: each also has a `Move` and a `Still` shade. */
+export const GEAR_KEYS = ['metal', 'iron', 'equipment', 'equipmentEdge'] as const
+export type GearKey = (typeof GEAR_KEYS)[number]
+
+export type ColorKey = 'card' | 'cardEdge' | 'floor' | 'shadow' | 'body' | 'edge' | 'far' | 'farEdge' | 'still' | 'stillEdge' | 'farStill' | 'farStillEdge' | 'move' | 'moveEdge' | 'farMove' | 'farMoveEdge' | 'halo' | MuscleLevel | GearKey | `${GearKey}Move` | `${GearKey}Still` | 'ironDark' | 'accent'
 
 /**
  * Fixed colours, one set per variant. A figure is loaded as an image, so the app's theme colours cannot
@@ -118,22 +122,31 @@ export const PALETTES: Record<Variant, Record<ColorKey, string>> = {
     body: '#3d3d43',
     edge: '#7c7c86',
     far: '#27272b',
-    farEdge: '#4b4b53',
-    still: '#313136',
-    stillEdge: '#66666f',
-    farStill: '#222226',
-    farStillEdge: '#44444b',
-    move: '#45454c',
-    moveEdge: '#c4c4cc',
-    farMove: '#2b2b30',
-    farMoveEdge: '#70707a',
+    farEdge: '#525259',
+    still: '#2b2b30',
+    stillEdge: '#5a5a63',
+    farStill: '#202024',
+    farStillEdge: '#50505a',
+    move: '#4a4a53',
+    moveEdge: '#d0d0d6',
+    farMove: '#29292e',
+    farMoveEdge: '#a1a1aa',
+    halo: '#ffffff',
     primary: '#a3e635',
     secondary: '#4a6614',
     metal: '#a1a1aa',
+    metalMove: '#d8d8dc',
+    metalStill: '#85858f',
     iron: '#71717a',
+    ironMove: '#b4b4bd',
+    ironStill: '#606069',
     ironDark: '#27272a',
     equipment: '#2d2d32',
+    equipmentMove: '#3b3b42',
+    equipmentStill: '#29292e',
     equipmentEdge: '#4d4d55',
+    equipmentEdgeMove: '#a1a1aa',
+    equipmentEdgeStill: '#46464e',
     accent: '#a3e635',
   },
   light: {
@@ -143,25 +156,57 @@ export const PALETTES: Record<Variant, Record<ColorKey, string>> = {
     shadow: '#e2e2e6',
     body: '#d9d9de',
     edge: '#83838d',
-    far: '#e7e7eb',
-    farEdge: '#b4b4bc',
-    still: '#dfdfe4',
-    stillEdge: '#93939d',
-    farStill: '#eaeaed',
-    farStillEdge: '#b9b9c1',
-    move: '#d3d3d9',
-    moveEdge: '#3f3f48',
+    far: '#e5e5e9',
+    farEdge: '#9d9da7',
+    still: '#e2e2e7',
+    stillEdge: '#8e8e98',
+    farStill: '#e6e6ea',
+    farStillEdge: '#9d9da7',
+    move: '#d1d1d8',
+    moveEdge: '#27272a',
     farMove: '#e3e3e8',
-    farMoveEdge: '#8a8a94',
+    farMoveEdge: '#6b6b75',
+    halo: '#18181b',
     primary: '#15803d',
     secondary: '#82c796',
     metal: '#71717a',
+    metalMove: '#3f3f48',
+    metalStill: '#8e8e98',
     iron: '#8e8e98',
+    ironMove: '#5c5c66',
+    ironStill: '#a3a3ad',
     ironDark: '#dcdce0',
     equipment: '#bdbdc6',
+    equipmentMove: '#b0b0ba',
+    equipmentStill: '#c4c4cc',
     equipmentEdge: '#9d9da7',
+    equipmentEdgeMove: '#55555e',
+    equipmentEdgeStill: '#a3a3ad',
     accent: '#3f8f0b',
   },
+}
+
+/**
+ * The colours of the parts that move when little of the person moves: the smaller the moving part,
+ * the stronger its outline, so the eye still finds it in the small preview. The fill stays the same:
+ * a lighter one would swallow a secondary muscle.
+ */
+export const CUE_PALETTES: Record<Variant, Record<CueLevel, Partial<Record<ColorKey, string>>>> = {
+  dark: {
+    broad: {},
+    small: { moveEdge: '#f4f4f5', farMoveEdge: '#a8a8b1' },
+    spot: { moveEdge: '#ffffff', farMoveEdge: '#b4b4bd' },
+  },
+  light: {
+    broad: {},
+    small: { moveEdge: '#18181b', farMoveEdge: '#66666f' },
+    spot: { moveEdge: '#09090b', farMoveEdge: '#5f5f69' },
+  },
+}
+
+/** The colour of a key in a figure whose cue has the given level. */
+export function colorOf(variant: Variant, key: ColorKey, level: CueLevel = 'broad'): string {
+  return CUE_PALETTES[variant][level][key] ?? PALETTES[variant][key]
 }
 
 /** Short class names for the output: `b` fills with the body colour, `s-b` strokes with it. */
@@ -182,13 +227,22 @@ const CLASS_NAMES: Record<ColorKey, string> = {
   moveEdge: 'vg',
   farMove: 'w',
   farMoveEdge: 'wg',
+  halo: 'h',
   primary: 'p',
   secondary: 's',
   metal: 'm',
+  metalMove: 'mv',
+  metalStill: 'mt',
   iron: 'i',
+  ironMove: 'iv',
+  ironStill: 'it',
   ironDark: 'id',
   equipment: 'e',
+  equipmentMove: 'ev',
+  equipmentStill: 'et',
   equipmentEdge: 'ee',
+  equipmentEdgeMove: 'eev',
+  equipmentEdgeStill: 'eet',
   accent: 'x',
 }
 
@@ -204,24 +258,39 @@ const seamClass = (tone: Tone) => `q${TONE_SUFFIX[tone]}`
 export const SEAM = 1
 
 /** The rules a drawing really uses, so no file carries colours it never shows. */
-function styleSheet(variant: Variant, drawing: string): string {
+function styleSheet(variant: Variant, drawing: string, level: CueLevel): string {
   const used = new Set([...drawing.matchAll(/class="([^"]+)"/g)].flatMap((match) => match[1].split(' ')))
   const rules = (Object.keys(CLASS_NAMES) as ColorKey[]).flatMap((key) => {
     const name = CLASS_NAMES[key]
-    return [used.has(name) ? `.${name}{fill:${PALETTES[variant][key]}}` : '', used.has(`s-${name}`) ? `.s-${name}{stroke:${PALETTES[variant][key]}}` : '']
+    return [used.has(name) ? `.${name}{fill:${colorOf(variant, key, level)}}` : '', used.has(`s-${name}`) ? `.s-${name}{stroke:${colorOf(variant, key, level)}}` : '']
   })
-  const edged = TONES.map((tone) => (used.has(outlineClass(tone)) ? `.${outlineClass(tone)}{stroke:${PALETTES[variant][TONE_EDGE[tone]]};stroke-width:${TONE_EDGE_WIDTH[tone]};stroke-linejoin:round;paint-order:stroke}` : ''))
-  const seams = TONES.map((tone) => (used.has(seamClass(tone)) ? `.${seamClass(tone)}{fill:none;stroke:${PALETTES[variant][TONE_EDGE[tone]]};stroke-width:${SEAM};stroke-linecap:round}` : ''))
-  return `<style>${rules.join('')}${edged.join('')}${seams.join('')}</style>`
+  const widthOf = (tone: Tone) => (isMovingTone(tone) ? CUE_EDGE_WIDTH[level] : EDGE)
+  const edged = TONES.map((tone) => (used.has(outlineClass(tone)) ? `.${outlineClass(tone)}{stroke:${colorOf(variant, TONE_EDGE[tone], level)};stroke-width:${widthOf(tone)};stroke-linejoin:round;paint-order:stroke}` : ''))
+  const seams = TONES.map((tone) => (used.has(seamClass(tone)) ? `.${seamClass(tone)}{fill:none;stroke:${colorOf(variant, TONE_EDGE[tone], level)};stroke-width:${SEAM};stroke-linecap:round}` : ''))
+  const halo = HALO[level]
+  const glow = halo && used.has(HALO_CLASS) ? `.${HALO_CLASS}{fill:none;stroke:${colorOf(variant, 'halo', level)};stroke-width:${halo.width};stroke-linejoin:round;opacity:${halo.opacity[variant]}}` : ''
+  return `<style>${rules.join('')}${edged.join('')}${seams.join('')}${glow}</style>`
 }
 
 /** Swaps the readable colour keys the drawing code writes in `class` for their short names. */
 function shortenClasses(svg: string): string {
-  const short = (token: string) => (token.startsWith('o-') ? outlineClass(token.slice(2) as Tone) : token.startsWith('q-') ? seamClass(token.slice(2) as Tone) : token.startsWith('s-') ? `s-${CLASS_NAMES[token.slice(2) as ColorKey]}` : CLASS_NAMES[token as ColorKey])
+  const short = (token: string) => (token === HALO_CLASS ? token : token.startsWith('o-') ? outlineClass(token.slice(2) as Tone) : token.startsWith('q-') ? seamClass(token.slice(2) as Tone) : token.startsWith('s-') ? `s-${CLASS_NAMES[token.slice(2) as ColorKey]}` : CLASS_NAMES[token as ColorKey])
   return svg.replace(/class="([^"]+)"/g, (_match, tokens: string) => `class="${tokens.split(' ').map(short).join(' ')}"`)
 }
 
 const round = (value: number) => Math.round(value * 10) / 10
+
+/** Class of the soft halo behind a small part that moves. */
+const HALO_CLASS = 'hl'
+
+/**
+ * Puts a soft halo behind every near part that moves, when the cue of the figure has one: a second
+ * copy of the part's shape, drawn as a wide faint line just under it. Far-side parts get none.
+ */
+function haloed(drawing: string, level: CueLevel): string {
+  if (!HALO[level]) return drawing
+  return drawing.replace(/<path d="([^"]+)" class="\w+ o-move"\/>/g, (part, data: string) => `<path d="${data}" class="${HALO_CLASS}"/>${part}`)
+}
 
 function rotated(at: Point, angle: number | undefined, inner: string): string {
   return angle ? `<g transform="rotate(${angle} ${at[0]} ${at[1]})">${inner}</g>` : inner
@@ -252,17 +321,21 @@ function subPaths(d: string): { d: string; start: Point; points: Point[] }[] {
 const ARROW_LENGTH = 9
 const ARROW_HALF_WIDTH = 5
 const ARROW_OVERSHOOT = 2.5
+const ARROW_LINE_WIDTH = 2.5
+/** The arrow of a `spot` cue is drawn this much larger: the part it belongs to is only a few px wide in the small preview. */
+const SPOT_ARROW_SCALE = 1.2
 
 /**
  * A lime dashed line for the movement, ending in a solid arrow head. Poses write the head as a last
  * sub-path of two short lines (`m… l… l…`, wing, tip, wing); only its tip and direction are used, so
  * every arrow head has the same size and shape.
  */
-function motion(d: string): string {
+function motion(d: string, level: CueLevel = 'broad'): string {
+  const size = level === 'spot' ? SPOT_ARROW_SCALE : 1
   const parts = subPaths(d)
   const head = parts.length > 1 && parts[parts.length - 1].points.length === 3 ? parts.pop() : undefined
   const shaft = parts.map((part) => part.d).join(' ')
-  const line = `<path d="${shaft}" fill="none" class="s-accent" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="3 5.5"/>`
+  const line = `<path d="${shaft}" fill="none" class="s-accent" stroke-width="${round(ARROW_LINE_WIDTH * size)}" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="3 5.5"/>`
   if (!head) return line
   const [wingA, end, wingB] = head.points
   const [dx, dy] = [end[0] - (wingA[0] + wingB[0]) / 2, end[1] - (wingA[1] + wingB[1]) / 2]
@@ -270,71 +343,88 @@ function motion(d: string): string {
   const [ux, uy] = [dx / length, dy / length]
   // The head reaches a little past the line's end, so the last dash never pokes out of its point.
   const tip: Point = [end[0] + ux * ARROW_OVERSHOOT, end[1] + uy * ARROW_OVERSHOOT]
-  const base: Point = [tip[0] - ux * ARROW_LENGTH, tip[1] - uy * ARROW_LENGTH]
-  const corners: Point[] = [tip, [base[0] - uy * ARROW_HALF_WIDTH, base[1] + ux * ARROW_HALF_WIDTH], [base[0] + uy * ARROW_HALF_WIDTH, base[1] - ux * ARROW_HALF_WIDTH]]
+  const [long, half] = [ARROW_LENGTH * size, ARROW_HALF_WIDTH * size]
+  const base: Point = [tip[0] - ux * long, tip[1] - uy * long]
+  const corners: Point[] = [tip, [base[0] - uy * half, base[1] + ux * half], [base[0] + uy * half, base[1] - ux * half]]
   const points = corners.map(([x, y]) => `${round(x)},${round(y)}`).join(' ')
   return `${line}<polygon points="${points}" class="accent s-card" stroke-width="1.5" stroke-linejoin="round" paint-order="stroke"/>`
 }
 
-function drawEquipment(item: Equipment): string {
+/** Width of the outline around a pad, a bench top or a box, and around a machine lever that moves. */
+const GEAR_EDGE = 2
+const MOVING_GEAR_EDGE = 2.6
+const FRAME_WIDTH = 6
+/** The outline of a lever that moves is quieter than a limb's: a lever is long, and the person comes first. */
+const FRAME_EDGE = 1.8
+
+/**
+ * One piece of equipment. `tone` picks its shade: what moves between the two poses (a barbell, a
+ * handle, a machine lever) is drawn brighter with a stronger outline, what stays (a bench, a rack)
+ * a step dimmer; `plain` when the figure picks nothing out.
+ */
+function drawEquipment(item: Equipment, tone: GearTone = 'plain', level: CueLevel = 'broad'): string {
+  const shade = (key: GearKey): ColorKey => (tone === 'plain' ? key : tone === 'move' ? `${key}Move` : `${key}Still`)
+  const edge = tone === 'move' ? MOVING_GEAR_EDGE : GEAR_EDGE
   switch (item.type) {
     case 'plate': {
       const [x, y] = item.at
       if (item.ghost) return `<circle cx="${x}" cy="${y}" r="22" fill="none" class="s-iron" stroke-width="2" stroke-dasharray="4 5" opacity="0.6"/>`
-      return `<circle cx="${x}" cy="${y}" r="23" class="ironDark s-iron" stroke-width="3"/><circle cx="${x}" cy="${y}" r="15" fill="none" class="s-equipment" stroke-width="2.5"/><circle cx="${x}" cy="${y}" r="6.5" class="equipmentEdge s-ironDark" stroke-width="1.5"/><circle cx="${x}" cy="${y}" r="3" class="metal"/>`
+      return `<circle cx="${x}" cy="${y}" r="23" class="ironDark s-${shade('iron')}" stroke-width="3"/><circle cx="${x}" cy="${y}" r="15" fill="none" class="s-${shade('equipment')}" stroke-width="2.5"/><circle cx="${x}" cy="${y}" r="6.5" class="${shade('equipmentEdge')} s-ironDark" stroke-width="1.5"/><circle cx="${x}" cy="${y}" r="3" class="${shade('metal')}"/>`
     }
     case 'dumbbell': {
       const [x, y] = item.at
-      const tone = item.far ? 'equipmentEdge' : 'metal'
+      const color = item.far ? shade('equipmentEdge') : shade('metal')
       return rotated(
         item.at,
         item.angle,
-        `<rect x="${x - 11}" y="${y - 2.5}" width="22" height="5" rx="2" class="${tone}"/><rect x="${x - 17}" y="${y - 9}" width="8" height="18" rx="2.5" class="ironDark s-${tone}" stroke-width="2"/><rect x="${x + 9}" y="${y - 9}" width="8" height="18" rx="2.5" class="ironDark s-${tone}" stroke-width="2"/>`,
+        `<rect x="${x - 11}" y="${y - 2.5}" width="22" height="5" rx="2" class="${color}"/><rect x="${x - 17}" y="${y - 9}" width="8" height="18" rx="2.5" class="ironDark s-${color}" stroke-width="2"/><rect x="${x + 9}" y="${y - 9}" width="8" height="18" rx="2.5" class="ironDark s-${color}" stroke-width="2"/>`,
       )
     }
     case 'kettlebell': {
       const [x, y] = item.at
-      return `<path d="M${x - 7} ${y - 4} q0 -12 7 -12 q7 0 7 12" fill="none" class="s-metal" stroke-width="4" stroke-linecap="round"/><circle cx="${x}" cy="${y + 8}" r="12" class="ironDark s-iron" stroke-width="2.5"/>`
+      return `<path d="M${x - 7} ${y - 4} q0 -12 7 -12 q7 0 7 12" fill="none" class="s-${shade('metal')}" stroke-width="4" stroke-linecap="round"/><circle cx="${x}" cy="${y + 8}" r="12" class="ironDark s-${shade('iron')}" stroke-width="2.5"/>`
     }
     case 'bar':
-      return `<line x1="${item.from[0]}" y1="${item.from[1]}" x2="${item.to[0]}" y2="${item.to[1]}" class="s-metal" stroke-width="5" stroke-linecap="round"/>`
+      return `<line x1="${item.from[0]}" y1="${item.from[1]}" x2="${item.to[0]}" y2="${item.to[1]}" class="s-${shade('metal')}" stroke-width="5" stroke-linecap="round"/>`
     case 'cable':
-      return `<line x1="${item.from[0]}" y1="${item.from[1]}" x2="${item.to[0]}" y2="${item.to[1]}" class="s-iron" stroke-width="2"/>`
+      return `<line x1="${item.from[0]}" y1="${item.from[1]}" x2="${item.to[0]}" y2="${item.to[1]}" class="s-${shade('iron')}" stroke-width="2"/>`
     case 'pulley': {
       const [x, y] = item.at
-      return `<circle cx="${x}" cy="${y}" r="7" class="ironDark s-iron" stroke-width="2.5"/><circle cx="${x}" cy="${y}" r="2" class="metal"/>`
+      return `<circle cx="${x}" cy="${y}" r="7" class="ironDark s-${shade('iron')}" stroke-width="2.5"/><circle cx="${x}" cy="${y}" r="2" class="${shade('metal')}"/>`
     }
     case 'bench': {
       const [x, y] = item.at
       const height = item.height ?? 26
-      const top = rotated(item.at, item.angle, `<rect x="${x}" y="${y - 11}" width="${item.width}" height="11" rx="5" class="equipment s-equipmentEdge" stroke-width="2"/>`)
+      const top = rotated(item.at, item.angle, `<rect x="${x}" y="${y - 11}" width="${item.width}" height="11" rx="5" class="${shade('equipment')} s-${shade('equipmentEdge')}" stroke-width="${edge}"/>`)
       const legs = [x + 10, x + item.width - 18]
-        .map((legX) => `<rect x="${legX}" y="${y}" width="8" height="${height}" rx="2" class="equipment"/><rect x="${legX - 8}" y="${y + height - 4}" width="24" height="5" rx="2" class="equipment"/>`)
+        .map((legX) => `<rect x="${legX}" y="${y}" width="8" height="${height}" rx="2" class="${shade('equipment')}"/><rect x="${legX - 8}" y="${y + height - 4}" width="24" height="5" rx="2" class="${shade('equipment')}"/>`)
         .join('')
       return legs + top
     }
     case 'pad': {
       const [x, y] = item.at
-      return rotated(item.at, item.angle, `<rect x="${x}" y="${y}" width="${item.width}" height="${item.height}" rx="5" class="equipment s-equipmentEdge" stroke-width="2"/>`)
+      return rotated(item.at, item.angle, `<rect x="${x}" y="${y}" width="${item.width}" height="${item.height}" rx="5" class="${shade('equipment')} s-${shade('equipmentEdge')}" stroke-width="${edge}"/>`)
     }
     case 'frame': {
       const points = item.points.map(([x, y]) => `${x},${y}`).join(' ')
-      return `<polyline points="${points}" fill="none" class="s-equipment" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>`
+      const line = (color: ColorKey, width: number) => `<polyline points="${points}" fill="none" class="s-${color}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round"/>`
+      // A lever that moves gets an outline, as the pads have: a wider line under it.
+      return tone === 'move' ? line('iron', FRAME_WIDTH + FRAME_EDGE) + line('equipmentMove', FRAME_WIDTH - FRAME_EDGE) : line(shade('equipment'), FRAME_WIDTH)
     }
     case 'mat': {
       const [x, y] = item.at
-      return `<rect x="${x}" y="${y - 4}" width="${item.width}" height="4" rx="2" class="equipment"/>`
+      return `<rect x="${x}" y="${y - 4}" width="${item.width}" height="4" rx="2" class="${shade('equipment')}"/>`
     }
     case 'box': {
       const [x, y] = item.at
-      return `<rect x="${x}" y="${y}" width="${item.width}" height="${item.height}" rx="4" class="equipment s-equipmentEdge" stroke-width="2"/>`
+      return `<rect x="${x}" y="${y}" width="${item.width}" height="${item.height}" rx="4" class="${shade('equipment')} s-${shade('equipmentEdge')}" stroke-width="${edge}"/>`
     }
     case 'ball': {
       const [x, y] = item.at
-      return `<circle cx="${x}" cy="${y}" r="${item.radius ?? 12}" class="ironDark s-iron" stroke-width="2.5"/>`
+      return `<circle cx="${x}" cy="${y}" r="${item.radius ?? 12}" class="ironDark s-${shade('iron')}" stroke-width="2.5"/>`
     }
     case 'motion':
-      return motion(item.d)
+      return motion(item.d, level)
     case 'path':
       return `<line x1="${item.from[0]}" y1="${item.from[1]}" x2="${item.to[0]}" y2="${item.to[1]}" class="s-accent" stroke-width="2" stroke-dasharray="3 5" opacity="0.7"/>`
   }
@@ -366,31 +456,34 @@ function ground(y: number, body: Body): string {
   return `<ellipse cx="${round(center)}" cy="${y + SHADOW_DROP}" rx="${round(radius)}" ry="${SHADOW_HEIGHT}" class="shadow"/><line x1="24" y1="${y}" x2="176" y2="${y}" class="s-floor" stroke-width="2" stroke-linecap="round"/>`
 }
 
-function layerDrawer(pose: Pose): (layer: Layer) => string {
+function layerDrawer(pose: Pose, cue?: PoseCue): (layer: Layer) => string {
   const equipment = pose.equipment ?? []
-  return (layer) => equipment.filter((item) => layerOf(item) === layer).map(drawEquipment).join('')
+  return (layer) => equipment.map((item, index) => (layerOf(item) === layer ? drawEquipment(item, gearToneOf(cue, index), cue?.level) : '')).join('')
 }
 
-function drawFrontPose(pose: Pose, muscles: MuscleLevels, tones: Tones): string {
-  const inLayer = layerDrawer(pose)
-  return [pose.ground === undefined ? '' : ground(pose.ground, pose.body), inLayer('back'), inLayer('middle'), drawFrontBody(pose, muscles, tones), inLayer('front'), frontGrips(pose, tones)].join('')
+function drawFrontPose(pose: Pose, muscles: MuscleLevels, tones: Tones, cue?: PoseCue): string {
+  const inLayer = layerDrawer(pose, cue)
+  const glow = (drawing: string) => haloed(drawing, cue?.level ?? 'broad')
+  // The hands that are drawn again over a handle get no second halo.
+  return [pose.ground === undefined ? '' : ground(pose.ground, pose.body), inLayer('back'), inLayer('middle'), glow(drawFrontBody(pose, muscles, tones)), inLayer('front'), frontGrips(pose, tones)].join('')
 }
 
-function drawSidePose(pose: Pose, other: Pose | undefined, muscles: MuscleLevels, tones: Tones): string {
-  const inLayer = layerDrawer(pose)
+function drawSidePose(pose: Pose, other: Pose | undefined, muscles: MuscleLevels, tones: Tones, cue?: PoseCue): string {
+  const inLayer = layerDrawer(pose, cue)
+  const glow = (drawing: string) => haloed(drawing, cue?.level ?? 'broad')
   const person = drawSideBody(pose, other, muscles, tones)
-  return [pose.ground === undefined ? '' : ground(pose.ground, pose.body), inLayer('back'), person.behind, person.trunk, inLayer('middle'), person.front, person.top, inLayer('front'), person.grip].join('')
+  return [pose.ground === undefined ? '' : ground(pose.ground, pose.body), inLayer('back'), glow(person.behind), glow(person.trunk), inLayer('middle'), glow(person.front), glow(person.top), inLayer('front'), person.grip].join('')
 }
 
 /**
  * One pose drawn in a 200×200 box, back to front. `other` is the figure's other pose: it settles which
  * way the person faces, and which side of a limb a muscle is on, when this pose's own limbs are straight.
- * `moving` are the parts that move in the exercise: they are picked out and the rest of the person is drawn weaker.
+ * `cue` says what moves in the exercise: those parts and pieces of equipment are picked out and the rest is drawn weaker.
  */
-export function drawPose(pose: Pose, other?: Pose, muscles: MuscleLevels = {}, scaleFloor = pose.ground, moving?: ReadonlySet<Segment>): string {
+export function drawPose(pose: Pose, other?: Pose, muscles: MuscleLevels = {}, scaleFloor = pose.ground, cue?: PoseCue): string {
   const isFront = pose.view === 'front'
-  const tones = tonesOf(moving, isFront)
-  const parts = isFront ? drawFrontPose(pose, muscles, tones) : drawSidePose(pose, other, muscles, tones)
+  const tones = tonesOf(cue?.segments, isFront)
+  const parts = isFront ? drawFrontPose(pose, muscles, tones, cue) : drawSidePose(pose, other, muscles, tones, cue)
   if (!pose.scale || pose.scale === 1) return parts
   // `scaleFloor` is the floor a scaled pose shrinks toward: the pose's own, unless a part of it is drawn without its floor.
   const [cx, cy] = [100, scaleFloor ?? 100]
@@ -428,8 +521,8 @@ const frame = () => `<rect x="4.5" y="4.5" width="191" height="191" rx="16" clas
  */
 export function drawFigure(figure: Figure, variant: Variant = 'dark', muscles: MuscleLevels = {}): string {
   const [start, end] = figure.poses
-  const moving = movingSegments(figure)
-  const drawing = `<g>${frame()}${drawPose(start, end, muscles, start.ground, moving)}</g><g transform="translate(200 0)">${frame()}${drawPose(end, start, muscles, end.ground, moving)}</g>`
+  const cue = cueOf(figure)
+  const drawing = `<g>${frame()}${drawPose(start, end, muscles, start.ground, cue.poses[0])}</g><g transform="translate(200 0)">${frame()}${drawPose(end, start, muscles, end.ground, cue.poses[1])}</g>`
   const body = shareRepeats(shortenClasses(drawing))
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 200">${styleSheet(variant, body)}${body}</svg>\n`
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 200">${styleSheet(variant, body, cue.level)}${body}</svg>\n`
 }

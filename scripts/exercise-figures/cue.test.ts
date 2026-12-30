@@ -1,0 +1,215 @@
+import { readdirSync, readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import seed from '../../src/exercises/exercise-seed.json'
+import { MIN_CUE_CONTRAST, MIN_LIMB_CONTRAST, contrast, contrastProblems, paletteProblems, tonesIn } from './contrast'
+import { CUE_LEVELS, SMALL_SHARE, SPOT_SHARE, cueOf, gearToneOf, levelOf, movingEquipment, movingShare } from './cue'
+import { MUSCLE_IDS, PALETTES, colorOf, drawFigure, type Figure, type MuscleId, type MuscleLevels, type Variant } from './figure'
+import { CUE_EDGE_WIDTH, HALO, TONE_EDGE } from './tones'
+import { MIN_MOVING_AREA, MIN_TILE_MARGIN, movingAreas, personBox, tightSides } from './visibility'
+
+const POSES_DIR = join(__dirname, 'poses')
+const figures = new Map(
+  readdirSync(POSES_DIR)
+    .filter((file) => file.endsWith('.json'))
+    .map((file) => JSON.parse(readFileSync(join(POSES_DIR, file), 'utf8')) as Figure)
+    .map((figure) => [figure.id, figure]),
+)
+
+function figureOf(id: string): Figure {
+  const figure = figures.get(id)
+  if (!figure) throw new Error(`no pose file for ${id}`)
+  return figure
+}
+
+/** The muscles the seed lists for an exercise, as the build passes them to the figure. */
+function workedMuscles(id: string): MuscleLevels {
+  const exercise = seed.find((entry) => entry.id === id)
+  const isMuscle = (value: string): value is MuscleId => (MUSCLE_IDS as readonly string[]).includes(value)
+  const levels: MuscleLevels = {}
+  for (const muscle of exercise?.secondaryMuscles ?? []) if (isMuscle(muscle)) levels[muscle] = 'secondary'
+  for (const muscle of exercise?.primaryMuscles ?? []) if (isMuscle(muscle)) levels[muscle] = 'primary'
+  return levels
+}
+
+const relativeLuminance = (hex: string) => contrast(hex, '#000000') * 0.05 - 0.05
+
+describe('how strong the cue is', () => {
+  test('should grow as less of the person moves', () => {
+    expect(levelOf(SPOT_SHARE - 0.01)).toBe('spot')
+    expect(levelOf(SPOT_SHARE)).toBe('small')
+    expect(levelOf(SMALL_SHARE)).toBe('broad')
+  })
+
+  test('should give a forearm, a foot and a wrist the strongest cue', () => {
+    for (const id of ['Dumbbell_Bicep_Curl', 'Standing_Calf_Raises', 'gs_Bodyweight_Calf_Raise', 'Palms-Up_Barbell_Wrist_Curl_Over_A_Bench', 'Triceps_Pushdown']) expect(cueOf(figureOf(id)).level, id).toBe('spot')
+  })
+
+  test('should give the arms of a press, a pulldown and a shrug the middle cue', () => {
+    for (const id of ['Barbell_Bench_Press_-_Medium_Grip', 'Wide-Grip_Lat_Pulldown', 'Barbell_Shrug', 'Dumbbell_Shrug', 'Side_Lateral_Raise']) expect(cueOf(figureOf(id)).level, id).toBe('small')
+  })
+
+  test('should give a squat and a deadlift the plain cue', () => {
+    for (const id of ['Barbell_Squat', 'Barbell_Deadlift', 'Sit-Up']) expect(cueOf(figureOf(id)).level, id).toBe('broad')
+  })
+
+  test('should count a far-side limb for less than a near one, and both sides alike from the front', () => {
+    const [side] = figureOf('Barbell_Curl').poses
+    const [front] = figureOf('Side_Lateral_Raise').poses
+
+    expect(movingShare(new Set(['far forearm']), side)).toBeLessThan(movingShare(new Set(['near forearm']), side))
+    expect(movingShare(new Set(['far forearm']), front)).toBeCloseTo(movingShare(new Set(['near forearm']), front))
+  })
+
+  test('should draw a thicker and stronger outline at each step, and a halo only for the smallest parts', () => {
+    expect(CUE_EDGE_WIDTH.broad).toBeLessThan(CUE_EDGE_WIDTH.small)
+    expect(CUE_EDGE_WIDTH.small).toBeLessThan(CUE_EDGE_WIDTH.spot)
+    expect(HALO.broad).toBeUndefined()
+    expect(HALO.small).toBeUndefined()
+    expect(HALO.spot).toBeDefined()
+    for (const variant of ['dark', 'light'] as Variant[]) {
+      const strength = CUE_LEVELS.map((level) => contrast(colorOf(variant, 'moveEdge', level), colorOf(variant, 'stillEdge', level)))
+      expect(strength[0]).toBeLessThan(strength[1])
+      expect(strength[1]).toBeLessThan(strength[2])
+    }
+  })
+
+  test('should put a halo behind the forearm of a curl and none behind the legs of a squat', () => {
+    const curl = drawFigure(figureOf('Dumbbell_Bicep_Curl'), 'dark', { biceps: 'primary' })
+
+    expect(curl).toMatch(/class="hl"\/><path d="[^"]+" class="v ov"/)
+    expect(curl).toMatch(/\.hl\{fill:none;stroke:#ffffff/)
+    expect(curl).toContain(`.ov{stroke:#ffffff;stroke-width:${CUE_EDGE_WIDTH.spot}`)
+    expect(drawFigure(figureOf('Barbell_Squat'), 'dark')).not.toContain('class="hl"')
+  })
+
+  test('should keep the primary green brighter than the outline wherever a large part of the person moves', () => {
+    expect(relativeLuminance(PALETTES.dark.primary)).toBeGreaterThan(relativeLuminance(colorOf('dark', 'moveEdge', 'broad')))
+  })
+
+  test('should keep both greens clear on a part that moves at every cue level', () => {
+    for (const variant of ['dark', 'light'] as Variant[]) {
+      for (const level of CUE_LEVELS) {
+        expect(contrast(PALETTES[variant].primary, colorOf(variant, 'move', level))).toBeGreaterThanOrEqual(3)
+        expect(contrast(PALETTES[variant].secondary, colorOf(variant, 'move', level))).toBeGreaterThanOrEqual(1.3)
+      }
+    }
+  })
+})
+
+describe('equipment that moves', () => {
+  test('should pick out the dumbbell that is curled and leave the bench where it is', () => {
+    const [start, end] = figureOf('Concentration_Curls').poses
+    const types = (pose: typeof start, other: typeof start) => [...movingEquipment(pose, other)].map((index) => pose.equipment?.[index].type)
+
+    expect(types(start, end)).toEqual(['dumbbell'])
+    expect(types(end, start)).toEqual(['dumbbell'])
+  })
+
+  test('should leave a pull-up bar, a rack and the dashed start plate alone', () => {
+    const [start, end] = figureOf('Pullups').poses
+    const [down, up] = figureOf('Barbell_Bench_Press_-_Medium_Grip').poses
+
+    expect(movingEquipment(start, end).size).toBe(0)
+    expect([...movingEquipment(up, down)].map((index) => up.equipment?.[index]).every((item) => item?.type === 'plate' && !item.ghost)).toBe(true)
+  })
+
+  test('should not count a piece that only changes layer', () => {
+    const [start] = figureOf('Dumbbell_Bicep_Curl').poses
+    const relayered = { ...start, equipment: start.equipment?.map((item) => ({ ...item, layer: 'middle' as const })) }
+
+    expect(movingEquipment(start, relayered).size).toBe(0)
+  })
+
+  test('should draw the equipment plain when nothing on the person is picked out', () => {
+    const cue = cueOf(figureOf('Plank'))
+
+    expect(gearToneOf(cue.poses[0], 0)).toBe('plain')
+    expect(gearToneOf(undefined, 0)).toBe('plain')
+  })
+
+  test('should draw a moving barbell brighter and a bench dimmer than the plain equipment', () => {
+    const press = drawFigure(figureOf('Barbell_Bench_Press_-_Medium_Grip'), 'dark')
+
+    expect(press).toContain(`.s-iv{stroke:${PALETTES.dark.ironMove}}`)
+    expect(press).toContain(`.et{fill:${PALETTES.dark.equipmentStill}}`)
+    expect(press).not.toMatch(/\.e\{fill/)
+    for (const variant of ['dark', 'light'] as Variant[]) {
+      const { card, metal, metalMove, metalStill, iron, ironMove, ironStill, equipmentEdge, equipmentEdgeMove, equipmentEdgeStill } = PALETTES[variant]
+      for (const [plain, move, still] of [[metal, metalMove, metalStill], [iron, ironMove, ironStill], [equipmentEdge, equipmentEdgeMove, equipmentEdgeStill]]) {
+        expect(contrast(move, card)).toBeGreaterThan(contrast(plain, card))
+        expect(contrast(still, card)).toBeLessThan(contrast(plain, card))
+        // Still equipment is quiet, not gone.
+        expect(contrast(still, card)).toBeGreaterThanOrEqual(1.6)
+      }
+    }
+  })
+})
+
+describe('contrast of the limbs and of the cue', () => {
+  test('should hold every rule in both sets at every cue level', () => {
+    expect(paletteProblems()).toEqual([])
+  })
+
+  test('should keep the outline of every limb, far and still ones included, clear of the tile', () => {
+    for (const variant of ['dark', 'light'] as Variant[]) {
+      for (const level of CUE_LEVELS) {
+        for (const tone of [...tonesIn(true), ...tonesIn(false)]) expect(contrast(colorOf(variant, TONE_EDGE[tone], level), PALETTES[variant].card), `${variant} ${tone}`).toBeGreaterThanOrEqual(MIN_LIMB_CONTRAST)
+      }
+    }
+  })
+
+  test('should ask for more contrast the less of the person moves', () => {
+    expect(MIN_CUE_CONTRAST.broad).toBeLessThan(MIN_CUE_CONTRAST.small)
+    expect(MIN_CUE_CONTRAST.small).toBeLessThan(MIN_CUE_CONTRAST.spot)
+  })
+
+  test('should report a limb that is too faint and a cue that is too weak', () => {
+    const { farStillEdge, moveEdge } = PALETTES.light
+    try {
+      PALETTES.light.farStillEdge = '#e0e0e4'
+      PALETTES.light.moveEdge = '#9d9da7'
+
+      const problems = contrastProblems('light', true, 'broad')
+
+      expect(problems.some((problem) => problem.includes('"farStill" part against the tile'))).toBe(true)
+      expect(problems.some((problem) => problem.includes('moving part against a still one'))).toBe(true)
+    } finally {
+      Object.assign(PALETTES.light, { farStillEdge, moveEdge })
+    }
+  })
+})
+
+describe('every figure', () => {
+  test('should show enough of the parts that move in both poses', () => {
+    const weak: string[] = []
+    for (const figure of figures.values()) {
+      const cue = cueOf(figure)
+      if (cue.segments.size === 0) continue
+      figure.poses.forEach((pose, index) => {
+        const area = movingAreas(pose, figure.poses[1 - index], workedMuscles(figure.id), cue.poses[index]).parts
+        if (area < MIN_MOVING_AREA) weak.push(`${figure.id}: ${Math.round(area)} px² in "${pose.label}"`)
+      })
+    }
+
+    expect(weak).toEqual([])
+  })
+
+  test('should keep the person clear of the edge of the tile', () => {
+    const tight: string[] = []
+    for (const figure of figures.values()) figure.poses.forEach((pose, index) => tight.push(...tightSides(pose, figure.poses[1 - index]).map((side) => `${figure.id}: ${side}`)))
+
+    expect(tight).toEqual([])
+  })
+
+  test('should measure the person as drawn, scale applied', () => {
+    const [start, end] = figureOf('Barbell_Squat').poses
+    const [left, top, right, bottom] = personBox(start, end)
+    const [smallLeft, smallTop] = personBox({ ...start, scale: 0.5 }, end)
+
+    expect(left).toBeGreaterThanOrEqual(MIN_TILE_MARGIN)
+    expect(right).toBeLessThanOrEqual(200 - MIN_TILE_MARGIN)
+    expect(bottom).toBeGreaterThan(top)
+    expect(smallLeft).toBeGreaterThan(left)
+    expect(smallTop).toBeGreaterThan(top)
+  })
+})
