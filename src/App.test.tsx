@@ -38,7 +38,7 @@ test('should cover the phone status bar area so scrolled text never shows behind
     </MemoryRouter>,
   )
   const cover = container.querySelector('[data-status-bar-cover]')
-  expect(cover).toHaveClass('fixed', 'top-0', 'h-[env(safe-area-inset-top)]', 'bg-background', 'pointer-events-none')
+  expect(cover).toHaveClass('fixed', 'top-0', 'h-[var(--gs-safe-top)]', 'bg-background', 'pointer-events-none')
   expect(cover).toHaveAttribute('aria-hidden', 'true')
 })
 

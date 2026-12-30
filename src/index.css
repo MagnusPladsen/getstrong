@@ -73,6 +73,12 @@
 }
 
 :root {
+    /*
+     * Where content may start at the top. On a phone with a notch this is the status bar plus a little air:
+     * iOS dims the strip just under the clock in an installed app, so text right at the edge looks darkened.
+     * Without a status bar inset it stays 0.
+     */
+    --gs-safe-top: max(env(safe-area-inset-top), min(env(safe-area-inset-top) * 100, env(safe-area-inset-top) + 0.625rem));
     --gs-tab-bar-height: 72px;
     /* How far the raised centre button of the tab bar sticks out above the bar; pages keep this much extra room at the bottom. */
     --gs-tab-bar-overhang: 16px;

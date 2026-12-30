@@ -9,7 +9,7 @@ const VIBRATION_MS = 200
  * Sticks just under the workout toolbar (clock, Finish, progress line: 72px on a phone, 88px on a wide screen),
  * and one layer below it, so it can never cover the clock or Finish. Keep in step with WorkoutToolbar's height.
  */
-const BELOW_TOOLBAR_CLASS = 'top-[calc(env(safe-area-inset-top)+5rem)] lg:top-24'
+const BELOW_TOOLBAR_CLASS = 'top-[calc(var(--gs-safe-top)+5rem)] lg:top-24'
 
 function useNow(): number {
   const [now, setNow] = useState(() => Date.now())

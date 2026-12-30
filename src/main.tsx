@@ -17,6 +17,7 @@ import { seedIfEmpty } from './db/seed'
 import { captureInstallPrompt } from './pwa/install-prompt-store'
 import { rememberLaunchPaint } from './pwa/launch-paint'
 import { registerServiceWorker } from './pwa/register-sw'
+import { settleStandaloneViewport } from './pwa/settle-standalone-viewport'
 import { scheduleFigureWarmUp } from './pwa/warm-figures'
 import { reloadOnStaleChunk } from './pwa/stale-chunk-reload'
 import { watchRestPush } from './rest-timer/rest-push'
@@ -36,6 +37,7 @@ installReplaceOnFocus()
 captureInstallPrompt()
 registerServiceWorker()
 scheduleFigureWarmUp()
+settleStandaloneViewport()
 watchRestPush()
 applyTheme(readStoredTheme())
 rememberLaunchPaint()

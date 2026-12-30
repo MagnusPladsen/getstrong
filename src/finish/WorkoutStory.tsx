@@ -143,7 +143,7 @@ export function StoryPlayer({ label, caption, slideKeys, renderSlide, startIndex
   }
 
   return (
-    <div ref={frame} role="dialog" aria-modal="true" aria-label={label} className="fixed inset-0 z-[60] flex flex-col overflow-hidden bg-background pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]">
+    <div ref={frame} role="dialog" aria-modal="true" aria-label={label} className="fixed inset-0 z-[60] flex flex-col overflow-hidden bg-background pt-[var(--gs-safe-top)] pb-[env(safe-area-inset-bottom)]">
       <div className="mx-auto flex w-full max-w-xl flex-1 flex-col gap-4 p-4">
         <div className="flex gap-1" aria-hidden="true">
           {slideKeys.map((slide, slideIndex) => (

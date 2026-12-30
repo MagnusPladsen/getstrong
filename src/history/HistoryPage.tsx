@@ -96,7 +96,7 @@ export default function HistoryPage() {
       <div ref={keepLeftSwipes} className="flex flex-col gap-6">
         {groupByMonth(shown).map(([heading, sessions]) => (
           <section key={heading} aria-label={heading} className="flex flex-col gap-2">
-            <h2 className="sticky top-[env(safe-area-inset-top)] z-10 -mx-4 flex items-baseline justify-between gap-3 bg-background/95 px-4 py-2 backdrop-blur-sm">
+            <h2 className="sticky top-[var(--gs-safe-top)] z-10 -mx-4 flex items-baseline justify-between gap-3 bg-background/95 px-4 py-2 backdrop-blur-sm">
               <span className="text-lg font-semibold">{heading}</span>
               <span className="text-sm font-normal text-muted-foreground">{t('history.list.count', { count: sessions.length })}</span>
             </h2>

@@ -144,7 +144,7 @@ export function PullToRefresh({ onRefresh, isDisabled = false }: PullToRefreshPr
     <div
       ref={indicatorRef}
       data-phase={phase}
-      className="pointer-events-none fixed left-1/2 top-[env(safe-area-inset-top)] z-40 flex size-10 items-center justify-center rounded-full border border-border bg-card text-primary opacity-0 shadow-lg lg:left-[calc(50%+var(--gs-sidebar-width)/2)]"
+      className="pointer-events-none fixed left-1/2 top-[var(--gs-safe-top)] z-40 flex size-10 items-center justify-center rounded-full border border-border bg-card text-primary opacity-0 shadow-lg lg:left-[calc(50%+var(--gs-sidebar-width)/2)]"
       style={{ transform: `translate3d(-50%, ${HIDDEN_OFFSET_PX}px, 0)` }}
     >
       {isRefreshing ? (

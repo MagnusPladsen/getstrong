@@ -534,7 +534,7 @@ test('should keep the water reminder under the toolbar, one layer below it, so i
   await startSession(db, { now: Date.now() - 16 * 60_000 })
   renderWorkout()
   const reminder = await screen.findByRole('status', { name: 'Water reminder' })
-  expect(reminder).toHaveClass('sticky', 'z-20', 'top-[calc(env(safe-area-inset-top)+5rem)]')
+  expect(reminder).toHaveClass('sticky', 'z-20', 'top-[calc(var(--gs-safe-top)+5rem)]')
   const toolbar = screen.getByRole('button', { name: 'Finish' }).closest('.sticky')
   expect(toolbar).toHaveClass('z-30', 'top-0')
 })

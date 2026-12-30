@@ -22,7 +22,7 @@ import { t } from '@/i18n/translate'
 import { cn } from '@/lib/utils'
 
 /** Leaves room for the sticky section bar when a section is scrolled to. Keep in step with the bar's height. */
-const SECTION_SCROLL_CLASS = 'scroll-mt-[calc(env(safe-area-inset-top)+5.25rem)] lg:scroll-mt-24'
+const SECTION_SCROLL_CLASS = 'scroll-mt-[calc(var(--gs-safe-top)+5.25rem)] lg:scroll-mt-24'
 
 interface PageSection {
   id: string
@@ -114,8 +114,8 @@ function SectionBar({ sections }: { sections: PageSection[] }) {
       ref={barRef}
       aria-label={t('exercises.detail.jumpTo')}
       className={cn(
-        'sticky top-[env(safe-area-inset-top)] z-20 -mx-4 bg-background px-4 py-2 lg:top-0 lg:col-span-2 lg:mx-0 lg:px-0',
-        'before:absolute before:inset-x-0 before:bottom-full before:hidden before:h-[env(safe-area-inset-top)] before:bg-background',
+        'sticky top-[var(--gs-safe-top)] z-20 -mx-4 bg-background px-4 py-2 lg:top-0 lg:col-span-2 lg:mx-0 lg:px-0',
+        'before:absolute before:inset-x-0 before:bottom-full before:hidden before:h-[var(--gs-safe-top)] before:bg-background',
         isPinned && 'border-b border-border before:block',
       )}
     >
