@@ -108,7 +108,7 @@ async function swapWithNeighbour<Row extends { order: number }>(
   ])
 }
 
-async function withExerciseFlags(db: GetStrongDb, entries: TemplateExercise[]) {
+async function withExerciseFlags(db: GetStrongDb, entries: PlanEntry[]) {
   const exercises = await db.exercises.bulkGet(entries.map((entry) => entry.exerciseId))
   return entries.flatMap((entry, index) => {
     const exercise = exercises[index]
@@ -116,10 +116,19 @@ async function withExerciseFlags(db: GetStrongDb, entries: TemplateExercise[]) {
   })
 }
 
+/** A template-style entry that may also say how many reps to fill in when the exercise is new to the person. */
+export type PlanEntry = TemplateExercise & { reps?: number }
+
+/** A ready list of exercises to start a workout with, when it comes from neither a template nor a past workout. */
+export interface StartPlan {
+  name: string
+  entries: PlanEntry[]
+}
+
 interface LoadedPlan {
   name: string
   templateId?: string
-  entries: (TemplateExercise & { isAssisted: boolean })[]
+  entries: (PlanEntry & { isAssisted: boolean })[]
 }
 
 async function loadTemplatePlan(db: GetStrongDb, templateId: string): Promise<LoadedPlan> {
@@ -133,7 +142,12 @@ async function loadRepeatPlan(db: GetStrongDb, sessionId: string): Promise<Loade
   return { name: session.name, templateId: session.templateId, entries: await withExerciseFlags(db, entries) }
 }
 
+async function loadGivenPlan(db: GetStrongDb, plan: StartPlan): Promise<LoadedPlan> {
+  return { name: plan.name, entries: await withExerciseFlags(db, plan.entries) }
+}
+
 function loadPlan(db: GetStrongDb, opts: StartSessionOptions): Promise<LoadedPlan> | undefined {
+  if (opts.plan) return loadGivenPlan(db, opts.plan)
   if (opts.templateId) return loadTemplatePlan(db, opts.templateId)
   if (opts.repeatSessionId) return loadRepeatPlan(db, opts.repeatSessionId)
   return undefined
@@ -142,7 +156,7 @@ function loadPlan(db: GetStrongDb, opts: StartSessionOptions): Promise<LoadedPla
 async function addTemplateExercises(
   db: GetStrongDb,
   sessionId: string,
-  entries: (TemplateExercise & { isAssisted: boolean })[],
+  entries: (PlanEntry & { isAssisted: boolean })[],
 ): Promise<void> {
   const sessionSupersetIds = new Map<string, string>()
   const sessionExercises = entries.map((entry, order) => {
@@ -156,8 +170,8 @@ async function addTemplateExercises(
   const sets: SetEntry[] = []
   for (const [index, sessionExercise] of sessionExercises.entries()) {
     const previous = await getPreviousSets(db, sessionExercise.exerciseId, sessionId)
-    const { sets: setCount, warmupSets = 0, durationSec } = entries[index]
-    const plan = { sets: setCount, warmupSets, durationSec }
+    const { sets: setCount, warmupSets = 0, durationSec, reps } = entries[index]
+    const plan = { sets: setCount, warmupSets, durationSec, reps }
     sets.push(...createPlannedSets(sessionExercise, plan, previous, entries[index].isAssisted))
   }
   await db.sessionExercises.bulkAdd(sessionExercises)
@@ -189,6 +203,8 @@ export async function templateStartsWithCardio(db: GetStrongDb, templateId: stri
 interface StartSessionOptions {
   templateId?: string
   repeatSessionId?: string
+  /** Exercises worked out elsewhere, e.g. by Start with help. */
+  plan?: StartPlan
   warmupExerciseId?: string
   now?: number
 }

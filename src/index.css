@@ -189,6 +189,12 @@
       }
     }
 
+  /* One clear keyboard focus ring on every control, in the theme's accent. A tap or a click never shows it. */
+  :where(a[href], button, summary, select, [role='button'], [role='tab'], [role='switch'], [role='checkbox'], [role='radio'], [role='menuitem'], [role='option'], [tabindex]:not([tabindex='-1'])):focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+    }
+
   /* iOS zooms the whole page when a focused field has text under 16px. Fields inherit their size, so lift small ones. */
   @media (pointer: coarse) {
     input, select, textarea {
@@ -207,6 +213,17 @@
 :root[data-workout-full-screen] {
     --gs-tab-bar-height: 0px;
     --gs-tab-bar-overhang: 0px;
+}
+/* The rest countdown sits on top of the tab bar (and the minimised-workout bar, when that shows). */
+.gs-rest-banner {
+    bottom: calc(var(--gs-tab-bar-height) + env(safe-area-inset-bottom) + var(--gs-floating-gap) + var(--gs-workout-bar-height, 0px));
+}
+/* In a full-screen workout nothing is under it, so it reaches the bottom edge and keeps its buttons above the home indicator. */
+@media (max-width: 1023.98px) {
+    :root[data-workout-full-screen] .gs-rest-banner {
+        bottom: 0;
+        padding-bottom: max(0.75rem, calc(0.25rem + env(safe-area-inset-bottom)));
+    }
 }
 @media (min-width: 1024px) {
     :root {

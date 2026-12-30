@@ -36,7 +36,7 @@ export function ExerciseRestSelect({ exerciseId, exerciseName, customSec, defaul
         aria-label={t('restTimer.exerciseRest.label', { name: exerciseName })}
         value={customSec ?? DEFAULT_VALUE}
         onChange={(event) => handleChange(event.target.value)}
-        className="absolute inset-0 cursor-pointer opacity-0"
+        className="absolute inset-x-0 -inset-y-0.5 cursor-pointer opacity-0"
       >
         <optgroup label={t('restTimer.exerciseRest.heading')}>
           <option value={DEFAULT_VALUE}>{t('restTimer.exerciseRest.default', { time: formatDuration(defaultSec) })}</option>

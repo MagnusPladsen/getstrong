@@ -10,7 +10,7 @@ export const home: Widen<Messages['home']> = {
   },
   start: {
     button: 'Start økt',
-    hint: 'Tom, fra en mal eller gjenta en tidligere',
+    hint: 'Tom, med hjelp, fra en mal eller en gjentakelse',
     resumeTitle: 'Økt pågår',
     resume: 'Fortsett',
     resumeNamed: 'Fortsett {name}',
@@ -38,7 +38,7 @@ export const home: Widen<Messages['home']> = {
     title: 'Slik virker GetStrong',
     hide: 'Skjul guiden',
     startTitle: 'Start en økt',
-    startText: 'Start tomt og legg til øvelser, eller velg en mal.',
+    startText: 'Start tomt og legg til øvelser, eller trykk Start med hjelp og få en ferdig økt.',
     tickTitle: 'Huk av hvert sett',
     tickText: 'Vektene fylles inn fra forrige gang. Pausetimeren starter av seg selv.',
     finishTitle: 'Fullfør og gå opp i nivå',
@@ -46,7 +46,8 @@ export const home: Widen<Messages['home']> = {
   },
   whatsNew: {
     items: {
-      startChooser: 'Start økt spør nå hvordan: tom økt, fra en mal eller gjenta en tidligere økt.',
+      startWithHelp: 'Start med hjelp: velg muskler, nivå og tid, og få en ferdig økt du kan bytte øvelser i og blande.',
+      startChooser: 'Start økt spør nå hvordan: tom økt, med hjelp, fra en mal eller gjenta en tidligere økt.',
       swipeGestures: 'Dra et sett mot venstre for å fjerne det. Trykk på et tall og skriv for å erstatte det.',
       nextSet: 'Neste sett er markert, og økten fyller hele skjermen. Pilen øverst minimerer den.',
       saveAsTemplate: 'Lagre en fullført økt som mal, når du er ferdig eller fra Historikk.',
@@ -57,6 +58,7 @@ export const home: Widen<Messages['home']> = {
       newFigures: 'Tegningene av øvelsene viser nå hvilke muskler som jobber, i samme stil som muskelkartet.',
       progressFirst: 'Fremgang starter med denne uka, hvordan perioden er mot den forrige, og de viktigste løftene dine.',
       pinkThemes: 'To nye temaer: Søt rosa og Barbie-rosa. Velg i Innstillinger.',
+      workoutTidy: 'Ryddigere økt: påminnelsen om vann holder seg under klokka og Fullfør, og pausetimeren går helt ned til kanten.',
       languages: 'GetStrong finnes nå på norsk og polsk. Appen følger språket på telefonen, eller du kan velge i Innstillinger.',
       tidierTabs: 'Roligere oppsett: totalene og ukegrafen ligger nå under Fremgang, og dagbok og protein under Fremgang › Kropp og mat.',
       templatesTab: 'Maler har fått egen fane under Trening, ved siden av Start og Historikk.',

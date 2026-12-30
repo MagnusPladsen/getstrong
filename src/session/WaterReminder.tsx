@@ -5,6 +5,11 @@ import { countDueReminders, readWaterState, saveWaterState, WATER_INTERVAL_MIN, 
 
 const TICK_MS = 30_000
 const VIBRATION_MS = 200
+/**
+ * Sticks just under the workout toolbar (clock, Finish, progress line: 72px on a phone, 88px on a wide screen),
+ * and one layer below it, so it can never cover the clock or Finish. Keep in step with WorkoutToolbar's height.
+ */
+const BELOW_TOOLBAR_CLASS = 'top-[calc(env(safe-area-inset-top)+5rem)] lg:top-24'
 
 function useNow(): number {
   const [now, setNow] = useState(() => Date.now())
@@ -41,12 +46,13 @@ export function WaterReminder({ sessionId, startedAt }: WaterReminderProps) {
     <section
       role="status"
       aria-label={t('session.water.label')}
-      className="sticky top-[calc(env(safe-area-inset-top)+0.5rem)] z-30 flex items-center gap-3 rounded-2xl border border-primary bg-card p-3 shadow-lg motion-safe:animate-[gs-line-in_250ms_ease-out] lg:top-6"
+      className={`sticky ${BELOW_TOOLBAR_CLASS} z-20 flex items-center gap-3 rounded-2xl border border-primary bg-card p-3 max-[359px]:gap-2 shadow-lg motion-safe:animate-[gs-line-in_250ms_ease-out]`}
     >
       <Droplets aria-hidden="true" className="size-6 shrink-0 text-primary" />
       <div className="flex min-w-0 flex-1 flex-col">
-        <span className="font-semibold">{t('session.water.title')}</span>
-        <span className="text-xs text-muted-foreground">{t('session.water.hint', { minutes: WATER_INTERVAL_MIN })}</span>
+        <span className="leading-tight font-semibold">{t('session.water.title')}</span>
+        {/* On a narrow phone the title says enough; the second line would make the card three lines tall. */}
+        <span className="text-xs text-muted-foreground max-[359px]:hidden">{t('session.water.hint', { minutes: WATER_INTERVAL_MIN })}</span>
       </div>
       <button
         type="button"

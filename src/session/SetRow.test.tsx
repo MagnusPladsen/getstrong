@@ -349,3 +349,16 @@ describe('optimistic tick', () => {
     expect(tickButton()).toHaveAttribute('aria-pressed', 'true')
   })
 })
+
+test('should let last time break before the × with the RPE column on, so it is never cut off', () => {
+  renderRow('weight_reps', {}, { showRpe: true, onRpeChange: () => {}, previous: { ...baseSet, id: 'earlier', weightKg: 102.5, reps: 10, done: true } })
+  const reps = screen.getByText('× 10')
+  expect(reps).toHaveClass('whitespace-nowrap')
+  expect(reps.parentElement).toHaveClass('flex-wrap')
+  expect(reps.parentElement).toHaveTextContent('102.5× 10')
+})
+
+test('should keep last time on one line without the RPE column', () => {
+  renderRow('weight_reps', {}, { previous: { ...baseSet, id: 'earlier', weightKg: 102.5, reps: 10, done: true } })
+  expect(screen.getByText('102.5 × 10')).toHaveClass('whitespace-nowrap')
+})

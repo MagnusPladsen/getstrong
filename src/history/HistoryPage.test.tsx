@@ -61,6 +61,12 @@ test('shows an empty state without workouts', async () => {
   expect(await screen.findByText('No workouts yet')).toBeInTheDocument()
 })
 
+test('offers Start with help from the empty state', async () => {
+  renderAt('/history')
+  await userEvent.setup().click(await screen.findByRole('button', { name: /Start with help/ }))
+  expect(await screen.findByRole('heading', { name: 'What do you want to train?' })).toBeInTheDocument()
+})
+
 test('groups finished workouts by month with name, date, duration and volume', async () => {
   await seedFinished('Push Day', new Date(2026, 11, 7, 10).getTime())
   await seedFinished('Pull Day', new Date(2026, 10, 30, 10).getTime())

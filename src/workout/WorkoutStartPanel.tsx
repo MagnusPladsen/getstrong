@@ -6,32 +6,42 @@ import { HowItWorksCard } from '@/home/HowItWorksCard'
 import { useRepeatWorkout } from '@/home/use-repeat-workout'
 import { useStartWorkout } from '@/session/use-start-workout'
 import { StartChoices } from './StartChoices'
+import { useStartDrawers } from './use-start-drawers'
 import { loadStartChoices } from './start-choices'
 import { WorkoutTabPage } from './WorkoutTabs'
 
-const PAGE_TEMPLATE_COUNT = 3
-const PAGE_WORKOUT_COUNT = 3
+/** A started workout takes this page over by itself (the page shows the open workout), so there is nowhere to go. */
+function stayHere() {}
 
-/** The Workout tab when nothing is running: start empty, from a template, or repeat a past workout. */
+/**
+ * The Workout tab when nothing is running. It only starts things: empty, with help, from a template or as a repeat.
+ * Editing templates and reading past workouts live on the two tabs next to it.
+ */
 export default function WorkoutStartPanel() {
-  const choices = useLiveQuery(() => loadStartChoices(db, PAGE_TEMPLATE_COUNT, PAGE_WORKOUT_COUNT), [])
+  const choices = useLiveQuery(() => loadStartChoices(db), [])
   const { requestStart, dialog } = useStartWorkout()
   const repeatWorkout = useRepeatWorkout()
   const community = useCommunityStats()
+  const { open, drawers } = useStartDrawers({
+    popularTemplateIds: popularTemplateIds(community ?? null),
+    onStartTemplate: requestStart,
+    onRepeat: repeatWorkout,
+    onGuidedStarted: stayHere,
+  })
 
   return (
-    <WorkoutTabPage overlays={dialog} isWide>
+    <WorkoutTabPage
+      overlays={
+        <>
+          {dialog}
+          {drawers}
+        </>
+      }
+    >
       {choices && (
         <>
-          <StartChoices
-            choices={choices}
-            isWide
-            popularTemplateIds={popularTemplateIds(community ?? null)}
-            onStartEmpty={() => requestStart()}
-            onStartTemplate={requestStart}
-            onRepeat={repeatWorkout}
-          />
-          {choices.workouts.length === 0 && <HowItWorksCard />}
+          <StartChoices choices={choices} onStartEmpty={() => requestStart()} onOpen={open} />
+          {choices.workoutCount === 0 && <HowItWorksCard />}
         </>
       )}
     </WorkoutTabPage>

@@ -311,8 +311,8 @@ interface PreviousCellProps {
 const TIMES_PATTERN = / (?=× )/
 
 /**
- * Last time's numbers. Distance and time go on a line each. With the RPE column on a small phone the text
- * shrinks and "102.5 × 12" breaks before the ×, so nothing is cut off.
+ * Last time's numbers. Distance and time go on a line each. With the RPE column the text shrinks on a small
+ * phone, and "102.5 × 12" breaks before the × wherever it would not fit, so nothing is cut off.
  */
 function PreviousCell({ text, showRpe }: PreviousCellProps) {
   const lines = text.split(PREVIOUS_PART_SEPARATOR)
@@ -325,18 +325,18 @@ function PreviousCell({ text, showRpe }: PreviousCellProps) {
         lines.length > 1 && 'leading-tight',
       )}
     >
-      {lines.map((line) => (
-        <span key={line} className="block whitespace-nowrap">
-          {showRpe
-            ? line.split(TIMES_PATTERN).map((piece, index) => (
-                <span key={piece} className="max-[359px]:block">
-                  {index > 0 && ' '}
-                  {piece}
-                </span>
-              ))
-            : line}
-        </span>
-      ))}
+      {lines.map((line) =>
+        showRpe ? (
+          // Breaks before the × only when the line does not fit, at any width: a cut-off "102.5 × 1" would read as one rep.
+          <span key={line} className="flex flex-wrap gap-x-1 leading-tight">
+            {line.split(TIMES_PATTERN).map((piece) => (
+              <span key={piece} className="whitespace-nowrap">{piece}</span>
+            ))}
+          </span>
+        ) : (
+          <span key={line} className="block whitespace-nowrap">{line}</span>
+        ),
+      )}
     </div>
   )
 }

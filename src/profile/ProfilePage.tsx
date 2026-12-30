@@ -206,12 +206,12 @@ export default function ProfilePage() {
           ))}
         </ul>
       </nav>
-      <nav aria-label={t('profile.elsewhere.label')} className="flex flex-col gap-1 text-sm text-muted-foreground">
+      <nav aria-label={t('profile.elsewhere.label')} className="flex flex-col gap-2 text-sm text-muted-foreground">
         <span>{t('profile.elsewhere.prompt')}</span>
-        <ul className="flex flex-wrap gap-x-4">
+        <ul className="flex flex-wrap gap-2">
           {ELSEWHERE_LINKS.map((link) => (
             <li key={link.to}>
-              <Link to={link.to} className="inline-flex min-h-11 items-center font-medium text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground">
+              <Link to={link.to} className="flex min-h-11 items-center rounded-full border border-border px-4 font-medium text-foreground active:bg-secondary">
                 {t(`profile.elsewhere.${link.key}`)}
               </Link>
             </li>

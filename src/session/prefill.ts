@@ -36,6 +36,8 @@ export interface SetPlan {
   sets: number
   warmupSets: number
   durationSec?: number
+  /** Reps to fill into the working sets of an exercise that has never been done, e.g. from a suggested plan. */
+  reps?: number
 }
 
 export interface PlannedSet {
@@ -100,8 +102,10 @@ export function planSets(plan: SetPlan, previous: SetEntry[], isAssisted = false
     values: pickValues(previousWorking[index] ?? previousWorking[previousWorking.length - 1]),
   }))
   const planned = [...warmups, ...working]
-  if (plan.durationSec === undefined || previous.length > 0) return planned
-  return planned.map((set) => ({ ...set, values: { ...set.values, durationSec: plan.durationSec } }))
+  if (previous.length > 0) return planned
+  if (plan.durationSec !== undefined) return planned.map((set) => ({ ...set, values: { ...set.values, durationSec: plan.durationSec } }))
+  if (plan.reps === undefined) return planned
+  return planned.map((set) => (set.kind === 'warmup' ? set : { ...set, values: { ...set.values, reps: plan.reps } }))
 }
 
 function formatNumber(value: number): string {

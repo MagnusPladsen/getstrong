@@ -1,6 +1,6 @@
 import { createDb, newId, type GetStrongDb } from '@/db/db'
 import type { Session, SetEntry } from '@/db/types'
-import { buildPrefilledSet, formatPrevious, getPreviousSets } from './prefill'
+import { buildPrefilledSet, formatPrevious, getPreviousSets, planSets } from './prefill'
 
 let db: GetStrongDb
 const exerciseId = 'bench'
@@ -151,5 +151,17 @@ describe('formatPrevious', () => {
   it('omits missing parts', () => {
     expect(formatPrevious(makeSet('s', 0, { distanceM: 2500 }), 'distance_time', 'kg')).toBe('2.5 km')
     expect(formatPrevious(makeSet('s', 0, { weightKg: 80 }), 'weight_reps', 'kg')).toBe('80')
+  })
+})
+
+describe('planSets with suggested reps', () => {
+  it('fills the suggested reps into working sets of an exercise never done before', () => {
+    const planned = planSets({ sets: 3, warmupSets: 1, reps: 8 }, [])
+    expect(planned.map((set) => [set.kind, set.values.reps])).toEqual([['warmup', undefined], [undefined, 8], [undefined, 8]])
+  })
+
+  it('keeps last time’s numbers when the exercise was done before', () => {
+    const planned = planSets({ sets: 2, warmupSets: 0, reps: 8 }, [makeSet('s', 0, { weightKg: 60, reps: 11 })])
+    expect(planned.map((set) => [set.values.weightKg, set.values.reps])).toEqual([[60, 11], [60, 11]])
   })
 })

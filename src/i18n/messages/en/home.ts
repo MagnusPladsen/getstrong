@@ -7,7 +7,7 @@ export const home = {
   },
   start: {
     button: 'Start workout',
-    hint: 'Empty, from a template or repeat a past one',
+    hint: 'Empty, with help, from a template or a repeat',
     resumeTitle: 'Workout in progress',
     resume: 'Resume',
     resumeNamed: 'Resume {name}',
@@ -35,7 +35,7 @@ export const home = {
     title: 'How GetStrong works',
     hide: 'Hide guide',
     startTitle: 'Start a workout',
-    startText: 'Start empty and add exercises, or pick a template.',
+    startText: 'Start empty and add exercises, or tap Start with help to get a ready workout.',
     tickTitle: 'Tick off each set',
     tickText: 'Weights fill in from last time. The rest timer starts on its own.',
     finishTitle: 'Finish to level up',
@@ -43,7 +43,8 @@ export const home = {
   },
   whatsNew: {
     items: {
-      startChooser: 'Start workout now asks how: empty, from a template, or repeat a past workout.',
+      startWithHelp: 'Start with help: pick muscles, level and time, and get a ready workout you can swap and shuffle.',
+      startChooser: 'Start workout now asks how: empty, with help, from a template, or repeat a past workout.',
       swipeGestures: 'Swipe a set left to remove it. Tap a number and type to replace it.',
       nextSet: 'Your next set is marked, and the workout fills the whole screen. The arrow at the top minimises it.',
       saveAsTemplate: 'Save a finished workout as a template, when you finish or from History.',
@@ -54,6 +55,7 @@ export const home = {
       newFigures: 'Exercise figures now show which muscles work, drawn in the same style as the muscle map.',
       progressFirst: 'Progress leads with this week, how the period compares with the one before, and your top lifts.',
       pinkThemes: 'Two new themes: Cute pink and Barbie pink. Pick one in Settings.',
+      workoutTidy: 'A tidier workout screen: the water reminder stays under the clock and Finish, and the rest timer reaches the bottom edge.',
       languages: 'GetStrong now speaks Norwegian and Polish too. It follows your phone, or pick a language in Settings.',
       tidierTabs: 'A calmer layout: your totals and weekly chart now live on Progress, and journal and protein under Progress › Body & food.',
       templatesTab: 'Templates have their own tab under Workout, next to Start and History.',

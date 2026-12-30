@@ -41,3 +41,12 @@ test('publishes its height for the page padding and removes it on unmount', () =
   unmount()
   expect(document.documentElement.style.getPropertyValue('--gs-rest-banner-height')).toBe('')
 })
+
+test('should carry the class that places it: above the tab bar, or flush with the bottom edge in a full-screen workout', () => {
+  render(<RestTimerBanner state={startRest(90, START)} onAdjust={() => {}} onSkip={() => {}} />)
+  const banner = screen.getByRole('region', { name: 'Rest timer' })
+  expect(banner).toHaveClass('gs-rest-banner', 'fixed')
+  // The position comes from index.css, so the full-screen rule can override it; an inline style would win over that rule.
+  expect(banner.style.bottom).toBe('')
+  for (const name of ['−15s', '+15s', 'Skip']) expect(screen.getByRole('button', { name })).toHaveClass('whitespace-nowrap')
+})

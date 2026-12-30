@@ -232,7 +232,7 @@ export function BottomSheet({
         aria-describedby={describedBy}
         tabIndex={-1}
         className={cn(
-          'flex max-h-[92dvh] w-full max-w-md flex-col gap-3 overflow-y-auto overscroll-contain rounded-t-3xl border border-b-0 border-border bg-background px-4 pt-2 pb-[calc(1rem+env(safe-area-inset-bottom))] shadow-2xl outline-none motion-safe:animate-[gs-sheet-in_260ms_cubic-bezier(0.2,0.9,0.3,1)] lg:rounded-3xl lg:border-b lg:pb-4',
+          'flex max-h-[min(92dvh,calc(100dvh-env(safe-area-inset-top)-0.5rem))] w-full max-w-md flex-col gap-3 overflow-y-auto overscroll-contain rounded-t-3xl border border-b-0 border-border bg-background px-4 pt-2 pb-[calc(1rem+env(safe-area-inset-bottom))] shadow-2xl outline-none motion-safe:animate-[gs-sheet-in_260ms_cubic-bezier(0.2,0.9,0.3,1)] lg:rounded-3xl lg:border-b lg:pb-4',
           className,
         )}
       >

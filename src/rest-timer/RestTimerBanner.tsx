@@ -17,7 +17,7 @@ interface RestTimerBannerProps {
 }
 
 const BANNER_BUTTON_CLASS =
-  'flex min-h-11 min-w-11 items-center justify-center rounded-full border border-current px-3 text-sm font-bold'
+  'flex min-h-11 min-w-11 items-center justify-center rounded-full border border-current px-3 text-sm font-bold whitespace-nowrap max-[359px]:px-2.5'
 
 export default function RestTimerBanner({ state, onAdjust, onSkip }: RestTimerBannerProps) {
   const now = useNow(TICK_INTERVAL_MS)
@@ -29,9 +29,8 @@ export default function RestTimerBanner({ state, onAdjust, onSkip }: RestTimerBa
     <section
       ref={bannerRef}
       aria-label={t('restTimer.banner.label')}
-      className="fixed inset-x-0 z-40 mx-auto flex max-w-xl flex-col gap-2 rounded-t-2xl p-3 shadow-lg lg:right-[var(--gs-floating-gap)] lg:left-auto lg:mx-0 lg:w-96 lg:rounded-2xl"
+      className="gs-rest-banner fixed inset-x-0 z-40 mx-auto flex max-w-xl flex-col gap-2 rounded-t-2xl p-3 shadow-lg lg:right-[var(--gs-floating-gap)] lg:left-auto lg:mx-0 lg:w-96 lg:rounded-2xl"
       style={{
-        bottom: 'calc(var(--gs-tab-bar-height) + env(safe-area-inset-bottom) + var(--gs-floating-gap) + var(--gs-workout-bar-height, 0px))',
         background: 'var(--gs-rest)',
         color: 'var(--gs-on-rest)',
       }}

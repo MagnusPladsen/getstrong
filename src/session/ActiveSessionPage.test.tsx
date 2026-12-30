@@ -74,8 +74,7 @@ test('Workout tab starts an empty workout', async () => {
   const user = userEvent.setup()
   await db.templates.add({ id: 'push', name: 'Push Day', isDefault: true, archived: false, exercises: [], updatedAt: 1 })
   renderWorkout()
-  expect(await screen.findByRole('button', { name: /Push Day/ })).toBeInTheDocument()
-  expect(screen.getByRole('link', { name: /All templates/ })).toHaveAttribute('href', '/templates')
+  expect(await screen.findByRole('button', { name: 'From a template' })).toHaveTextContent('1 template')
 
   await user.click(screen.getByRole('button', { name: 'Empty workout' }))
   expect(await screen.findByRole('button', { name: 'Finish' })).toBeInTheDocument()
@@ -88,6 +87,7 @@ test('should add a 10 minute jog when that warm-up is chosen', async () => {
   await db.exercises.add({ ...bench, id: 'Running_Treadmill', name: 'Treadmill Jog / Run', group: 'cardio', setType: 'distance_time' })
   await db.templates.add({ id: 'push', name: 'Push Day', isDefault: false, archived: false, exercises: [{ exerciseId: bench.id, sets: 2, warmupSets: 1 }], updatedAt: 1 })
   renderWorkout()
+  await user.click(await screen.findByRole('button', { name: 'From a template' }))
   await user.click(await screen.findByRole('button', { name: 'Start Push Day' }))
   await user.click(await screen.findByRole('button', { name: /min jog/ }))
   expect(await screen.findByRole('region', { name: 'Treadmill Jog / Run' })).toBeInTheDocument()
@@ -481,6 +481,16 @@ test('should remind to drink after 15 minutes and hide the reminder when Done is
   const reminder = await screen.findByRole('status', { name: 'Water reminder' })
   await user.click(within(reminder).getByRole('button', { name: 'Done' }))
   expect(screen.queryByRole('status', { name: 'Water reminder' })).not.toBeInTheDocument()
+})
+
+test('should keep the water reminder under the toolbar, one layer below it, so it never covers the clock or Finish', async () => {
+  localStorage.clear()
+  await startSession(db, { now: Date.now() - 16 * 60_000 })
+  renderWorkout()
+  const reminder = await screen.findByRole('status', { name: 'Water reminder' })
+  expect(reminder).toHaveClass('sticky', 'z-20', 'top-[calc(env(safe-area-inset-top)+5rem)]')
+  const toolbar = screen.getByRole('button', { name: 'Finish' }).closest('.sticky')
+  expect(toolbar).toHaveClass('z-30', 'top-0')
 })
 
 test('should not remind to drink when water reminders are off in Settings', async () => {

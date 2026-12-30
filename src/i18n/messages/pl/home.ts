@@ -10,7 +10,7 @@ export const home: Widen<Messages['home']> = {
   },
   start: {
     button: 'Zacznij trening',
-    hint: 'Pusty, z szablonu albo powtórka wcześniejszego',
+    hint: 'Pusty, z pomocą, z szablonu albo powtórka',
     resumeTitle: 'Trening trwa',
     resume: 'Wznów',
     resumeNamed: 'Wznów: {name}',
@@ -48,7 +48,7 @@ export const home: Widen<Messages['home']> = {
     title: 'Jak działa GetStrong',
     hide: 'Ukryj przewodnik',
     startTitle: 'Zacznij trening',
-    startText: 'Zacznij pusty trening i dodaj ćwiczenia albo wybierz szablon.',
+    startText: 'Zacznij pusty trening i dodaj ćwiczenia albo dotknij Zacznij z pomocą i dostań gotowy trening.',
     tickTitle: 'Odhaczaj każdą serię',
     tickText: 'Ciężary wpisują się z poprzedniego razu. Przerwa odlicza się sama.',
     finishTitle: 'Skończ i wbij poziom',
@@ -56,7 +56,8 @@ export const home: Widen<Messages['home']> = {
   },
   whatsNew: {
     items: {
-      startChooser: 'Zaczynając trening, wybierasz: pusty, z szablonu albo powtórka wcześniejszego.',
+      startWithHelp: 'Zacznij z pomocą: wybierz mięśnie, poziom i czas, a dostaniesz gotowy trening. Ćwiczenia możesz zamieniać i losować.',
+      startChooser: 'Zaczynając trening, wybierasz: pusty, z pomocą, z szablonu albo powtórka wcześniejszego.',
       swipeGestures: 'Przesuń serię w lewo, żeby ją usunąć. Dotknij liczby i wpisz nową, żeby ją zastąpić.',
       nextSet: 'Następna seria jest zaznaczona, a trening zajmuje cały ekran. Strzałka u góry go minimalizuje.',
       saveAsTemplate: 'Zapisz ukończony trening jako szablon, po zakończeniu albo z Historii.',
@@ -67,6 +68,7 @@ export const home: Widen<Messages['home']> = {
       newFigures: 'Rysunki ćwiczeń pokazują teraz, które mięśnie pracują, w tym samym stylu co mapa mięśni.',
       progressFirst: 'Postępy zaczynają się od tego tygodnia, porównania z poprzednim okresem i twoich głównych ćwiczeń.',
       pinkThemes: 'Dwa nowe motywy: Słodki róż i Róż Barbie. Wybierz w Ustawieniach.',
+      workoutTidy: 'Porządniejszy ekran treningu: przypomnienie o wodzie zostaje pod zegarem i przyciskiem Zakończ, a licznik przerwy sięga dolnej krawędzi.',
       languages: 'GetStrong działa teraz też po polsku i norwesku. Język jest taki jak w telefonie, a zmienisz go w Ustawieniach.',
       tidierTabs: 'Spokojniejszy układ: podsumowania i wykres tygodnia są teraz w Postępach, a dziennik i białko w Postępy › Ciało i dieta.',
       templatesTab: 'Szablony mają własną zakładkę w Treningu, obok Startu i Historii.',

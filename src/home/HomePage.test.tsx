@@ -170,25 +170,39 @@ async function openStartSheet() {
   return screen.findByRole('dialog', { name: 'Start workout' })
 }
 
-test('should ask how to start: empty, from a template, or as a repeat of a past workout', async () => {
+test('should ask how to start: empty, with help, from a template, or as a repeat of a past workout', async () => {
   await db.templates.add({ id: 'push', name: 'Push Day', isDefault: false, archived: false, exercises: [{ exerciseId: 'bench', sets: 3 }], updatedAt: 1 })
   await seedFinishedWorkout('Old Legs', 2)
   renderHome()
   const sheet = await openStartSheet()
-  expect(within(sheet).getByRole('button', { name: 'Empty workout' })).toBeInTheDocument()
-  const templates = within(sheet).getByRole('region', { name: 'From a template' })
-  expect(within(templates).getByRole('button', { name: 'Start Push Day' })).toHaveTextContent('1 exercise')
-  expect(within(templates).getByRole('link', { name: 'All templates (1)' })).toHaveAttribute('href', '/templates')
-  const repeats = within(sheet).getByRole('region', { name: 'Repeat a past workout' })
-  expect(within(repeats).getByRole('button', { name: 'Repeat Old Legs' })).toHaveTextContent('2 days ago · 1 exercise')
-  expect(within(repeats).getByRole('link', { name: 'History' })).toHaveAttribute('href', '/history')
+  const names = within(sheet).getAllByRole('button').map((button) => button.getAttribute('aria-label'))
+  expect(names).toEqual(['Empty workout', 'Start with help', 'From a template', 'Repeat a past workout'])
+  expect(within(sheet).getByRole('button', { name: 'From a template' })).toHaveTextContent('1 template')
+  expect(within(sheet).getByRole('button', { name: 'Repeat a past workout' })).toHaveTextContent('1 workout')
+})
+
+test('should list the templates in a drawer opened from the start sheet', async () => {
+  await db.templates.add({ id: 'push', name: 'Push Day', isDefault: false, archived: false, exercises: [{ exerciseId: 'bench', sets: 3 }], updatedAt: 1 })
+  renderHome()
+  await userEvent.click(within(await openStartSheet()).getByRole('button', { name: 'From a template' }))
+  const drawer = await screen.findByRole('dialog', { name: 'From a template' })
+  expect(within(drawer).getByRole('button', { name: 'Start Push Day' })).toHaveTextContent('1 exercise')
+  expect(within(drawer).getByRole('link', { name: 'Edit templates' })).toHaveAttribute('href', '/templates')
+})
+
+test('should point a new person on Home to Start with help', async () => {
+  renderHome()
+  await userEvent.click(await screen.findByRole('button', { name: 'Start with help' }))
+  expect(await screen.findByRole('heading', { name: 'What do you want to train?' })).toBeInTheDocument()
 })
 
 test('should repeat a past workout picked in the start sheet', async () => {
   await seedFinishedWorkout('Old Legs', 2)
   renderHome()
-  const sheet = await openStartSheet()
-  await userEvent.click(within(sheet).getByRole('button', { name: 'Repeat Old Legs' }))
+  await userEvent.click(within(await openStartSheet()).getByRole('button', { name: 'Repeat a past workout' }))
+  const drawer = await screen.findByRole('dialog', { name: 'Repeat a past workout' })
+  expect(within(drawer).getByRole('button', { name: 'Repeat Old Legs' })).toHaveTextContent('2 days ago · 1 exercise')
+  await userEvent.click(within(drawer).getByRole('button', { name: 'Repeat Old Legs' }))
   expect(await screen.findByRole('button', { name: 'Finish' })).toBeInTheDocument()
   const open = (await db.sessions.toArray()).filter((session) => session.endedAt === undefined)
   expect(open.map((session) => session.name)).toEqual(['Old Legs'])

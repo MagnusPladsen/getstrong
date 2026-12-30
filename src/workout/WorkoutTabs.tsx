@@ -40,15 +40,13 @@ interface WorkoutTabPageProps {
   children: ReactNode
   /** Sheets and dialogs, kept outside the part that slides. */
   overlays?: ReactNode
-  /** Lets the content use two columns on a wide screen. */
-  isWide?: boolean
 }
 
 /** Page frame for a view of the Workout tab: the shared header, then the content, which swipes sideways to the next view. */
-export function WorkoutTabPage({ children, overlays, isWide = false }: WorkoutTabPageProps) {
+export function WorkoutTabPage({ children, overlays }: WorkoutTabPageProps) {
   const swipeRef = useWorkoutTabSwipe()
   return (
-    <main className={cn('mx-auto flex max-w-xl flex-col gap-6 overflow-x-clip p-4', isWide && 'lg:max-w-3xl')}>
+    <main className="mx-auto flex max-w-xl flex-col gap-6 overflow-x-clip p-4">
       <WorkoutHeader />
       <div ref={swipeRef} className="flex min-h-[60dvh] flex-col gap-6">
         {children}

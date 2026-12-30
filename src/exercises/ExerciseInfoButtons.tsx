@@ -19,7 +19,7 @@ interface ExerciseInfoButtonsProps {
 }
 
 const SIZE_CLASS = {
-  sm: 'h-10 gap-1.5 px-2.5 text-sm max-[359px]:px-2',
+  sm: 'relative h-10 gap-1.5 px-2.5 text-sm max-[359px]:px-2 after:absolute after:inset-x-0 after:-inset-y-0.5',
   md: 'h-11 gap-2 px-4 text-sm',
 }
 

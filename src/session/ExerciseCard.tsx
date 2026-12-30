@@ -44,7 +44,7 @@ import { FigurePreview } from './FigurePreview'
 const TIMED_SET_TYPES = new Set<SetType>(['time', 'distance_time'])
 /** The look of the quiet labelled buttons under the exercise name, matching the Muscles button. */
 const CHIP_CLASS =
-  'flex h-10 shrink-0 items-center gap-1.5 rounded-full border border-border bg-secondary px-2.5 text-sm font-medium whitespace-nowrap active:bg-muted'
+  'relative flex h-10 shrink-0 items-center gap-1.5 rounded-full border border-border bg-secondary px-2.5 text-sm font-medium whitespace-nowrap active:bg-muted after:absolute after:inset-x-0 after:-inset-y-0.5'
 
 interface ExerciseCardProps {
   sessionExercise: SessionExercise

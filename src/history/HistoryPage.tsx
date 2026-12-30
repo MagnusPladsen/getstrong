@@ -3,6 +3,7 @@ import { History as HistoryIcon } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { StartOrResumeLink } from '@/session/StartOrResumeLink'
+import { GuidedStartEntry } from '@/workout/guided/GuidedStartEntry'
 import { WorkoutTabPage } from '@/workout/WorkoutTabs'
 import { keepLeftSwipes } from '@/workout/use-workout-tab-swipe'
 import { db } from '@/db/db'
@@ -86,6 +87,7 @@ export default function HistoryPage() {
           <p className="font-medium">{t('history.empty.title')}</p>
           <p className="text-sm text-muted-foreground">{t('history.empty.text')}</p>
           <StartOrResumeLink />
+          <GuidedStartEntry className="w-full" />
         </div>
       )}
       {history && cursor && history.sessions.length > 0 && (

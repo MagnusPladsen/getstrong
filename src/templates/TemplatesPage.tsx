@@ -87,7 +87,9 @@ function TemplateList({ title, templates, emptyText, popularIds, exerciseNames, 
   return (
     <section aria-label={title} className="flex flex-col gap-2">
       <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">{title}</h2>
-      {templates.length === 0 && <p className="text-sm text-muted-foreground">{emptyText}</p>}
+      {templates.length === 0 && (
+        <p className="rounded-2xl border border-dashed border-border px-4 py-5 text-center text-sm text-muted-foreground text-balance">{emptyText}</p>
+      )}
       <ul ref={keepLeftSwipes} className="flex flex-col gap-2">
         {templates.map((template) => (
           <TemplateRow

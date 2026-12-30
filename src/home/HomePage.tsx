@@ -10,6 +10,7 @@ import { getActiveSession } from '@/session/session-repo'
 import ElapsedTimer from '@/session/ElapsedTimer'
 import { useStartWorkout } from '@/session/use-start-workout'
 import { useWorkoutStatus, type WorkoutStatus } from '@/session/use-workout-status'
+import { GuidedStartEntry } from '@/workout/guided/GuidedStartEntry'
 import { StartWorkoutSheet } from '@/workout/StartWorkoutSheet'
 import { getSetting } from '@/settings/settings-repo'
 import { t } from '@/i18n/translate'
@@ -80,8 +81,9 @@ function WeekCard() {
           <span className="font-medium">{t('home.week.title')}</span>
           <span className="text-sm text-muted-foreground">{t('home.week.progress', { done: week.done, count: week.goal })}</span>
         </span>
-        <span className="flex min-w-0 items-center gap-1 text-right text-sm font-semibold text-balance">
-          <Flame aria-hidden="true" className={cn('size-5 shrink-0', week.streak > 0 ? 'fill-primary text-primary' : 'text-muted-foreground')} />
+        {/* The flame is part of the line, so it stays next to the words when they wrap on a narrow phone. */}
+        <span className="min-w-0 text-right text-sm font-semibold text-balance">
+          <Flame aria-hidden="true" className={cn('mr-1 inline size-5 align-[-0.3em]', week.streak > 0 ? 'fill-primary text-primary' : 'text-muted-foreground')} />
           {formatWeekStreak(week.streak)}
         </span>
       </span>
@@ -169,6 +171,8 @@ export default function HomePage() {
     <main className={MAIN_CLASS}>
       {header}
       {workoutStatus ? <ResumeCard status={workoutStatus} /> : <StartButton onStart={() => setIsChoosingStart(true)} />}
+      {/* Before the first workout, the guided start is one tap from Home. */}
+      {!home.hasWorkouts && <GuidedStartEntry />}
       {!home.hasWorkouts && <HowItWorksCard />}
       {lastWorkout && (
         <LastWorkoutCard
