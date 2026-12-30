@@ -1,4 +1,4 @@
-import { Disc3, Pin, Play, Plus } from 'lucide-react'
+import { Disc3, Pin, Plus } from 'lucide-react'
 import { confirmAction } from '@/lib/confirm-action'
 import { useId, useRef, useState, type RefObject } from 'react'
 import { flushSync } from 'react-dom'
@@ -161,7 +161,9 @@ export default function ExerciseCard({
   const hasFigure = readHowToContent(exercise).hasFigure
   const isFigureHidden = useIsFigurePreviewHidden()
   // Only the exercise you are on shows its drawing, so the workout stays short and the sets stay near the top.
-  const isFigurePreviewShown = hasFigure && !isFigureHidden && sets.some((set) => set.id === nextSetId)
+  // The menu's "Show the drawing" / "Hide the drawing" speaks for this card alone and wins over that.
+  const [figureChoice, setFigureChoice] = useState<boolean>()
+  const isFigurePreviewShown = hasFigure && (figureChoice ?? (!isFigureHidden && sets.some((set) => set.id === nextSetId)))
 
   async function handleTimedSet(setId: string, durationSec: number) {
     await updateSet(db, setId, { durationSec })
@@ -205,7 +207,7 @@ export default function ExerciseCard({
           <span className="relative shrink-0">
             <ExerciseThumb exerciseId={exercise.id} name={exercise.name} muscles={exercise.primaryMuscles} className="size-12" />
             <span aria-hidden="true" className="absolute -right-1.5 -bottom-1.5 flex size-5 items-center justify-center rounded-full bg-primary text-primary-foreground ring-2 ring-card">
-              <Play className="size-2.5 fill-current" />
+              <span className="text-[0.75rem] leading-none font-bold">?</span>
             </span>
           </span>
           <div className="flex min-w-0 flex-1 flex-col">
@@ -241,7 +243,7 @@ export default function ExerciseCard({
               ? [{ label: t('session.exerciseMenu.leaveSuperset'), onSelect: () => void leaveSuperset(db, sessionExercise.id) }]
               : []),
             ...(hasFigure
-              ? [{ label: t(isFigureHidden ? 'session.exerciseMenu.showFigure' : 'session.exerciseMenu.hideFigure'), onSelect: () => setFigurePreviewHidden(!isFigureHidden) }]
+              ? [{ label: t(isFigurePreviewShown ? 'session.exerciseMenu.hideFigure' : 'session.exerciseMenu.showFigure'), onSelect: () => setFigureChoice(!isFigurePreviewShown) }]
               : []),
             ...(onReplace ? [{ label: t('session.exerciseMenu.replace'), onSelect: onReplace }] : []),
             { label: t('session.exerciseMenu.remove'), isDestructive: true, onSelect: () => void confirmRemoveExercise(exercise, sessionExercise.id) },
@@ -273,7 +275,14 @@ export default function ExerciseCard({
           )}
         </ExerciseInfoButtons>
       </div>
-      {isFigurePreviewShown && <FigurePreview exerciseId={exercise.id} exerciseName={exercise.name} onOpen={() => setInfoTab('howTo')} />}
+      {isFigurePreviewShown && (
+        <FigurePreview
+          exerciseId={exercise.id}
+          exerciseName={exercise.name}
+          onOpen={() => setInfoTab('howTo')}
+          onHide={() => (figureChoice ? setFigureChoice(false) : setFigurePreviewHidden(true))}
+        />
+      )}
       {isPlateSheetOpen && (
         <PlateSheet
           initialWeight={kgToDisplay(findPlateWeightKg(sets), unit)}

@@ -1,4 +1,3 @@
-import { Play } from 'lucide-react'
 import { useState } from 'react'
 import type { Exercise } from '@/db/types'
 import { t } from '@/i18n/translate'
@@ -51,7 +50,7 @@ export function HowToThumb({ exercise, onOpen, className, badgeRingClassName = '
             aria-hidden="true"
             className={cn('absolute -right-1 -bottom-1 flex size-[1.125rem] items-center justify-center rounded-full bg-primary text-primary-foreground ring-2', badgeRingClassName)}
           >
-            <Play className="size-2 translate-x-px fill-current" />
+            <span className="text-[0.6875rem] leading-none font-bold">?</span>
           </span>
         </span>
       </button>

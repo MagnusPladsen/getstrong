@@ -1,4 +1,4 @@
-import { Play, X } from 'lucide-react'
+import { X } from 'lucide-react'
 import { useSyncExternalStore } from 'react'
 import { t } from '@/i18n/translate'
 import { hasSeenPictureHint, markPictureHintSeen, subscribePictureHintSeen } from './picture-hint-seen'
@@ -17,7 +17,7 @@ export function PictureHowToHint() {
       className="flex min-h-11 shrink-0 items-center gap-2.5 rounded-xl border border-primary/40 bg-primary/10 py-1.5 pr-1 pl-3 text-left text-sm"
     >
       <span aria-hidden="true" className="flex size-5 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground">
-        <Play className="size-2.5 translate-x-px fill-current" />
+        <span className="text-[0.75rem] leading-none font-bold">?</span>
       </span>
       <span className="min-w-0 flex-1">{text}</span>
       <span aria-hidden="true" className="flex size-9 shrink-0 items-center justify-center text-muted-foreground">

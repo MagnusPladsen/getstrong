@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react'
 import { setToastListener, type Toast } from '@/lib/toast'
 
-const DEFAULT_DURATION_MS = 4000
-const ACTION_DURATION_MS = 6000
+const DEFAULT_DURATION_MS = 2500
+/** A message with Undo stays a little longer, so there is time to tap it. */
+const ACTION_DURATION_MS = 4000
 
-/** Renders `showToast` messages above the tab bar, workout bar, rest timer and the finish page's Done bar. Mount once near the app root. */
+/** Renders `showToast` messages: at the top on a phone, above the bottom bars on a wide screen (see `.gs-toast-host`). Mount once near the app root. */
 export function ToastHost() {
   const [toast, setToast] = useState<Toast>()
 

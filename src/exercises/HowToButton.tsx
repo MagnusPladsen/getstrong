@@ -1,4 +1,4 @@
-import { CirclePlay } from 'lucide-react'
+import { CircleQuestionMark } from 'lucide-react'
 import { useState } from 'react'
 import type { Exercise } from '@/db/types'
 import { t } from '@/i18n/translate'
@@ -42,7 +42,7 @@ export function HowToChip({ exerciseName, onOpen, size = 'md', className }: HowT
         )}
       >
         {/* In a list row on a narrow phone the words alone say it, and the name keeps its room. */}
-        <CirclePlay aria-hidden="true" className={cn('size-4 shrink-0', size === 'sm' && 'max-[359px]:hidden')} />
+        <CircleQuestionMark aria-hidden="true" className={cn('size-4 shrink-0', size === 'sm' && 'max-[359px]:hidden')} />
         {t('exercises.info.howTo')}
       </span>
     </button>

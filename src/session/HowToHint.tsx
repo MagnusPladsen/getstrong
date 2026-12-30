@@ -1,4 +1,4 @@
-import { CirclePlay, X } from 'lucide-react'
+import { CircleQuestionMark, X } from 'lucide-react'
 import { useSyncExternalStore } from 'react'
 import { hasSeenHowTo, markHowToSeen, subscribeHowToSeen } from '@/exercises/how-to-seen'
 import { t } from '@/i18n/translate'
@@ -16,7 +16,7 @@ export function HowToHint() {
       onClick={markHowToSeen}
       className="-mt-1 flex min-h-11 items-center gap-2 rounded-xl border border-primary/40 bg-primary/10 py-1.5 pr-1 pl-3 text-left text-sm"
     >
-      <CirclePlay aria-hidden="true" className="size-4 shrink-0" />
+      <CircleQuestionMark aria-hidden="true" className="size-4 shrink-0" />
       <span className="min-w-0 flex-1">{text}</span>
       <span aria-hidden="true" className="flex size-9 shrink-0 items-center justify-center text-muted-foreground">
         <X className="size-4" />

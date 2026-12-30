@@ -244,6 +244,21 @@
         bottom: calc(max(var(--gs-rest-banner-height, 0px), env(safe-area-inset-bottom)) + var(--gs-workout-bar-height, 0px) + var(--gs-finish-bar-height, 0px) + 12px);
     }
 }
+/*
+ * On a phone, messages drop in at the top, clear of the thumb and of the buttons at the bottom. In a
+ * full-screen workout they sit under the clock and Finish. On a wide screen they stay at the bottom.
+ */
+@media (max-width: 1023.98px) {
+    .gs-toast-host,
+    :root[data-workout-full-screen] .gs-toast-host {
+        top: calc(var(--gs-safe-top) + 0.5rem);
+        bottom: auto;
+        --gs-toast-from: -16px;
+    }
+    :root[data-workout-full-screen] .gs-toast-host {
+        top: calc(var(--gs-safe-top) + 5.25rem);
+    }
+}
 @media (min-width: 1024px) {
     :root {
         --gs-tab-bar-height: 0px;
@@ -309,7 +324,7 @@
 }
 
 @keyframes gs-toast-in {
-    from { opacity: 0; transform: translate3d(0, 16px, 0) scale(0.96); }
+    from { opacity: 0; transform: translate3d(0, var(--gs-toast-from, 16px), 0) scale(0.96); }
     to { opacity: 1; transform: none; }
 }
 

@@ -1,5 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { BicepsFlexed, CirclePlay, History, Star, TrendingUp, type LucideIcon } from 'lucide-react'
+import { BicepsFlexed, CircleQuestionMark, History, Star, TrendingUp, type LucideIcon } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { db } from '@/db/db'
@@ -178,7 +178,7 @@ export default function ExerciseDetailPage() {
   if (exercise === null) return <NotFoundMessage title={t('exercises.notFound')} backTo="/exercises" backLabel={t('exercises.backToList')} />
   const hasHowTo = !readHowToContent(exercise).isEmpty
   const sections: PageSection[] = [
-    ...(hasHowTo ? [{ id: 'exercise-how-to', label: t('exercises.detail.howTo'), icon: CirclePlay }] : []),
+    ...(hasHowTo ? [{ id: 'exercise-how-to', label: t('exercises.detail.howTo'), icon: CircleQuestionMark }] : []),
     { id: 'exercise-muscles', label: t('exercises.detail.muscles'), icon: BicepsFlexed },
     { id: 'exercise-progress', label: t('exercises.detail.progress'), icon: TrendingUp },
     { id: 'exercise-history', label: t('exercises.detail.history'), icon: History },

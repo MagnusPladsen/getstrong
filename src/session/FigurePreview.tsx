@@ -8,6 +8,8 @@ interface FigurePreviewProps {
   exerciseId: string
   exerciseName: string
   onOpen: () => void
+  /** The cross. Left out, it hides the drawing on every exercise for good. */
+  onHide?: () => void
 }
 
 /**
@@ -16,7 +18,7 @@ interface FigurePreviewProps {
  * two square ones, so the card keeps its height and the person is twice as large as it would be in a pair.
  * A phone narrower than 360px is also short, so there the sets keep the room and the chip leads to the drawing.
  */
-export function FigurePreview({ exerciseId, exerciseName, onOpen }: FigurePreviewProps) {
+export function FigurePreview({ exerciseId, exerciseName, onOpen, onHide = () => setFigurePreviewHidden(true) }: FigurePreviewProps) {
   const { isWide, tiles } = figureLayout(exerciseId)
   return (
     <div className="relative flex justify-center max-[359px]:hidden">
@@ -27,7 +29,7 @@ export function FigurePreview({ exerciseId, exerciseName, onOpen }: FigurePrevie
       <button
         type="button"
         aria-label={t('session.figurePreview.hide', { name: exerciseName })}
-        onClick={() => setFigurePreviewHidden(true)}
+        onClick={onHide}
         className="absolute top-0 right-0 flex size-11 items-start justify-end text-muted-foreground"
       >
         <span className="flex size-8 items-center justify-center rounded-full bg-secondary active:bg-muted">
