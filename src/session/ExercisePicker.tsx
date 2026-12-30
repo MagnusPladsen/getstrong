@@ -3,7 +3,9 @@ import { ChevronLeft, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import type { Exercise, MuscleGroup } from '@/db/types'
 import { ExerciseInfoSheet } from '@/exercises/ExerciseInfoSheet'
-import { HowToChip } from '@/exercises/HowToButton'
+import { hasHowToContent } from '@/exercises/how-to-content'
+import { HowToThumb } from '@/exercises/HowToThumb'
+import { PictureHowToHint } from '@/exercises/PictureHowToHint'
 import ExerciseForm from '@/exercises/ExerciseForm'
 import { createCustomExercise, type CustomExerciseInput } from '@/exercises/exercise-repo'
 import { NoMatches } from '@/exercises/NoMatches'
@@ -16,6 +18,7 @@ import { t } from '@/i18n/translate'
 import { useGroupFilter } from '@/exercises/use-group-filter'
 import { useArrangedExercises, type ArrangedExercises } from '@/exercises/use-arranged-exercises'
 import { SuggestedExercises } from '@/exercises/suggest/SuggestedExercises'
+import { PickButton, type PickAction } from './PickButton'
 import { useSuggestions, type PickerSuggest } from '@/exercises/suggest/use-suggestions'
 
 interface ExercisePickerProps {
@@ -25,6 +28,8 @@ interface ExercisePickerProps {
   initialGroup?: MuscleGroup
   /** Left out of the list: the exercise that is being replaced. */
   excludeExerciseId?: string
+  /** What a pick does, which the button at the end of each row shows and says: add (the default) or take the place of another exercise. */
+  pickAction?: PickAction
   /** What the picker is opened for. When given, a few exercises that fit are offered above the list. */
   suggest?: PickerSuggest
 }
@@ -64,8 +69,8 @@ function NewExerciseStep({ name, onBack, onCreated }: NewExerciseStepProps) {
   )
 }
 
-/** Full-screen list for adding or swapping an exercise. A row picks it; the info button shows what it is first. */
-export default function ExercisePicker({ onPick, onClose, title = t('session.picker.addTitle'), initialGroup, excludeExerciseId, suggest }: ExercisePickerProps) {
+/** Full-screen list for adding or swapping an exercise. A row picks it; its picture shows how the exercise is done first. */
+export default function ExercisePicker({ onPick, onClose, title = t('session.picker.addTitle'), initialGroup, excludeExerciseId, pickAction = 'add', suggest }: ExercisePickerProps) {
   const [query, setQuery] = useState('')
   const [hasMouse] = useState(() => window.matchMedia?.('(pointer: fine)').matches ?? false)
   const groupFilter = useGroupFilter(initialGroup)
@@ -130,26 +135,28 @@ export default function ExercisePicker({ onPick, onClose, title = t('session.pic
         />
         <GroupChips filter={groupFilter} />
         {arranged && <ExerciseSortSelect sort={arranged.sort} hasPopularSort={arranged.hasPopularSort} />}
+        {arranged && suggestions && arranged.sections.length > 0 && <PictureHowToHint />}
         {/* The suggestions and the list wait for each other, so both appear in one go and nothing moves under a thumb. */}
         {suggest && suggestions && arranged && isBrowsing && (
-          <SuggestedExercises suggestions={suggestions} context={suggest.kind} onPick={onPick} onShowHowTo={setInfoExercise} />
+          <SuggestedExercises suggestions={suggestions} context={suggest.kind} pickAction={pickAction} onPick={onPick} onShowHowTo={setInfoExercise} />
         )}
         {arranged && suggestions && (
           <ExerciseSectionList
             arranged={arranged}
             emptyState={<NoMatches query={query} onClear={clearFilters} onSearchAll={groupFilter.group ? () => groupFilter.selectGroup(undefined) : undefined} onCreate={setNewExerciseName} />}
-            renderExercise={(exercise) => (
-              <div className="flex items-center gap-1">
-                <button
-                  type="button"
-                  onClick={() => onPick(exercise)}
-                  className="flex min-h-16 min-w-0 flex-1 items-center gap-3 py-2 text-left"
-                >
-                  <ExerciseSummary exercise={exercise} />
-                </button>
-                <HowToChip exerciseName={exercise.name} size="sm" isShort onOpen={() => setInfoExercise(exercise)} />
-              </div>
-            )}
+            renderExercise={(exercise) => {
+              // The picture opens the how-to sheet and never picks; the rest of the row picks.
+              const hasHowTo = hasHowToContent(exercise)
+              return (
+                <div className="flex items-stretch">
+                  {hasHowTo && <HowToThumb exercise={exercise} onOpen={setInfoExercise} />}
+                  <button type="button" onClick={() => onPick(exercise)} className="flex min-h-16 min-w-0 flex-1 items-center gap-3 py-2 text-left active:opacity-70">
+                    <ExerciseSummary exercise={exercise} hasThumb={!hasHowTo} />
+                  </button>
+                </div>
+              )
+            }}
+            renderTrailing={(exercise) => <PickButton exercise={exercise} action={pickAction} onPick={onPick} />}
           />
         )}
           </>

@@ -31,7 +31,7 @@ export const session: Widen<Messages['session']> = {
     mute: 'Slå av',
     done: 'Ferdig',
   },
-  picker: { backToSearch: 'Tilbake til søket', createAndAdd: 'Lag og legg til', addTitle: 'Legg til øvelse', close: 'Lukk', search: 'Søk i øvelser', replaceTitle: 'Bytt ut {name}' },
+  picker: { addLabel: 'Legg til {name}', replaceLabel: 'Bytt til {name}', backToSearch: 'Tilbake til søket', createAndAdd: 'Lag og legg til', addTitle: 'Legg til øvelse', close: 'Lukk', search: 'Søk i øvelser', replaceTitle: 'Bytt ut {name}' },
   suggest: {
     heading: 'Forslag',
     headingReplace: 'Lignende øvelser',

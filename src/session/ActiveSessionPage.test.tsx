@@ -461,7 +461,7 @@ test('should suggest similar exercises when one is replaced', async () => {
   await user.click(await screen.findByRole('button', { name: 'Bench Press options' }))
   await user.click(screen.getByRole('menuitem', { name: 'Replace exercise' }))
   const similar = await screen.findByRole('region', { name: 'Similar exercises' })
-  expect(within(similar).getAllByRole('button').map((button) => button.getAttribute('aria-label'))).toEqual(['Dumbbell Press. Same muscles · Chest', 'How to do Dumbbell Press'])
+  expect(within(similar).getAllByRole('button').map((button) => button.getAttribute('aria-label'))).toEqual(['Dumbbell Press. Same muscles · Chest', 'Replace with Dumbbell Press'])
   await user.click(within(similar).getByRole('button', { name: /^Dumbbell Press\./ }))
   expect(await screen.findByRole('region', { name: 'Dumbbell Press' })).toBeInTheDocument()
 })

@@ -300,3 +300,38 @@ test('should not archive a built-in exercise on a swipe', async () => {
   expect((await db.exercises.get('push-press'))?.archived).toBe(false)
   expect(screen.getByRole('link', { name: /Push Press/ })).toBeInTheDocument()
 })
+
+describe('the picture in a list row', () => {
+  beforeEach(() => localStorage.removeItem('gs-picture-how-to-seen'))
+
+  test('opens how-to without leaving the list, and the rest of the row opens the exercise page', async () => {
+    const user = userEvent.setup()
+    renderAt('/exercises')
+    const picture = await screen.findByRole('button', { name: 'How to do Cable Curl' })
+    const link = screen.getByRole('link', { name: /Cable Curl/ })
+    expect(link).not.toContainElement(picture)
+    await user.click(picture)
+    const sheet = await screen.findByRole('dialog', { name: 'Cable Curl' })
+    expect(within(sheet).getByText('Curl the handle up.')).toBeInTheDocument()
+    expect(screen.getByRole('searchbox', { name: 'Search exercises' })).toBeInTheDocument()
+  })
+
+  test('is a plain picture when the exercise has nothing to show, and the list has no add button', async () => {
+    renderAt('/exercises')
+    const link = await screen.findByRole('link', { name: /Push Press/ })
+    expect(screen.queryByRole('button', { name: 'How to do Push Press' })).not.toBeInTheDocument()
+    expect(link.closest('li')?.querySelector('[data-how-to]')).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /^Add / })).not.toBeInTheDocument()
+  })
+
+  test('is explained once, until the hint is dismissed', async () => {
+    const user = userEvent.setup()
+    const { unmount } = renderAt('/exercises')
+    await user.click(await screen.findByRole('button', { name: 'Tap a picture to see how it is done. Hide this tip' }))
+    expect(screen.queryByRole('button', { name: /Tap a picture/ })).not.toBeInTheDocument()
+    unmount()
+    renderAt('/exercises')
+    await screen.findByRole('link', { name: /Cable Curl/ })
+    expect(screen.queryByRole('button', { name: /Tap a picture/ })).not.toBeInTheDocument()
+  })
+})

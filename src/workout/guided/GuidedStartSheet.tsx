@@ -364,6 +364,7 @@ export function GuidedStartSheet({ onClose, onStarted }: GuidedStartSheetProps) 
             title={pickedRow?.item.isWarmup ? t('session.warmup.pickTitle') : undefined}
             initialGroup={pickedRow?.item.isWarmup ? 'cardio' : undefined}
             excludeExerciseId={pickedRow?.item.exerciseId}
+            pickAction={pickedRow ? 'replace' : 'add'}
           />,
           document.body,
         )}

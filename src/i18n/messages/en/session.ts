@@ -28,7 +28,7 @@ export const session = {
     mute: 'Mute',
     done: 'Done',
   },
-  picker: { backToSearch: 'Back to search', createAndAdd: 'Create and add', addTitle: 'Add exercise', close: 'Close', search: 'Search exercises', replaceTitle: 'Replace {name}' },
+  picker: { addLabel: 'Add {name}', replaceLabel: 'Replace with {name}', backToSearch: 'Back to search', createAndAdd: 'Create and add', addTitle: 'Add exercise', close: 'Close', search: 'Search exercises', replaceTitle: 'Replace {name}' },
   suggest: {
     heading: 'Suggested',
     headingReplace: 'Similar exercises',
@@ -133,7 +133,7 @@ export const session = {
     hide: 'Hide the drawing of {name}',
   },
   howToHint: {
-    text: 'Tap {label} to see the movement and the muscles it works',
+    text: 'Tap {label} for the movement and the muscles it works',
     dismiss: '{hint}. Hide this tip',
   },
   exerciseCard: {

@@ -1,7 +1,8 @@
 import { Link2, Minus, Plus, Trash2, Unlink } from 'lucide-react'
 import { useId, useState, type ReactNode } from 'react'
 import type { Exercise, Muscle } from '@/db/types'
-import { HowToButton } from '@/exercises/HowToButton'
+import { hasHowToContent } from '@/exercises/how-to-content'
+import { HowToThumb } from '@/exercises/HowToThumb'
 import { ExerciseThumb } from '@/exercises/ExerciseThumb'
 import { SwipeToDelete } from '@/gestures/SwipeToDelete'
 import { t } from '@/i18n/translate'
@@ -164,9 +165,13 @@ export function TemplateEntryCard({
       <div className="flex flex-col py-1.5 pl-3 pr-1">
         {supersetLabel && <p className="pt-1 text-xs font-bold uppercase tracking-wide text-primary">{supersetLabel}</p>}
         <div className="flex items-center gap-3">
-          <ExerciseThumb exerciseId={entry.exerciseId} name={name} muscles={muscles} className={exercise ? 'max-[359px]:hidden' : undefined} />
-          <span className="min-w-0 flex-1 py-1 font-semibold leading-snug [overflow-wrap:anywhere]">{name}</span>
-          {exercise && <HowToButton exercise={exercise} size="sm" isShort />}
+          {/* The picture is the how-to button when there is something to show. */}
+          {exercise && hasHowToContent(exercise) ? (
+            <HowToThumb exercise={exercise} badgeRingClassName="ring-card" className="pr-0" />
+          ) : (
+            <ExerciseThumb exerciseId={entry.exerciseId} name={name} muscles={muscles} />
+          )}
+          <span className="min-w-0 flex-1 py-1 font-semibold leading-snug hyphens-auto [overflow-wrap:anywhere]">{name}</span>
           {handle}
         </div>
         <div className="flex flex-wrap items-center justify-between gap-x-3 pr-2">

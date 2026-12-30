@@ -57,6 +57,10 @@ export const exercises: Widen<Messages['exercises']> = {
     primaryMuscles: 'Hovedmuskler',
     secondaryMuscles: 'Hjelpemuskler',
   },
+  pictureHint: {
+    text: 'Trykk på et bilde for å se hvordan du gjør øvelsen',
+    dismiss: '{hint}. Skjul tipset',
+  },
   info: {
     howTo: 'Teknikk',
     muscles: 'Muskler',

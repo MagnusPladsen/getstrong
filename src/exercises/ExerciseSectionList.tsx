@@ -12,6 +12,8 @@ import { t } from '@/i18n/translate'
 interface ExerciseSectionListProps {
   arranged: ArrangedExercises
   renderExercise: (exercise: Exercise) => ReactNode
+  /** What comes after the star, at the far right of a row: the picker's add button. */
+  renderTrailing?: (exercise: Exercise) => ReactNode
   listClassName?: string
   /** When set, your own exercises can be swiped left to archive them. The word is shown in the red area. */
   swipeToArchive?: { label: string; onArchive: (exercise: Exercise) => void | Promise<void> }
@@ -52,7 +54,7 @@ export function ExerciseSortSelect({ sort, hasPopularSort }: { sort: ExerciseSor
   )
 }
 
-export function ExerciseSectionList({ arranged, renderExercise, listClassName, swipeToArchive, emptyState }: ExerciseSectionListProps) {
+export function ExerciseSectionList({ arranged, renderExercise, renderTrailing, listClassName, swipeToArchive, emptyState }: ExerciseSectionListProps) {
   if (arranged.sections.length === 0) return emptyState ?? <p className="py-8 text-center">{t('exercises.list.empty')}</p>
   return arranged.sections.map((section) => (
     <section key={section.key} aria-label={section.title || t('exercises.title')} className="flex flex-col">
@@ -63,18 +65,19 @@ export function ExerciseSectionList({ arranged, renderExercise, listClassName, s
             <>
               <div className="min-w-0 flex-1">{renderExercise(exercise)}</div>
               <FavoriteButton exercise={exercise} isFavorite={arranged.favoriteIds.has(exercise.id)} />
+              {renderTrailing?.(exercise)}
             </>
           )
           if (!swipeToArchive || !exercise.isCustom) {
             return (
-              <li key={exercise.id} className="flex items-center gap-1 border-b border-border">
+              <li key={exercise.id} className="flex items-center border-b border-border">
                 {row}
               </li>
             )
           }
           return (
             <SwipeToDelete key={exercise.id} as="li" onDelete={() => swipeToArchive.onArchive(exercise)} label={swipeToArchive.label} icon={Archive} className="border-b border-border">
-              <div className="flex items-center gap-1 bg-background">{row}</div>
+              <div className="flex items-center bg-background">{row}</div>
             </SwipeToDelete>
           )
         })}

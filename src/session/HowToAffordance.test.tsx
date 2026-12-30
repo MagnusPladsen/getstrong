@@ -35,14 +35,14 @@ function renderWorkout() {
   )
 }
 
-const HINT = /Tap How to do it to see the movement and the muscles it works/
+const HINT = /Tap How to for the movement and the muscles it works/
 
-test('"How to do it" is the first chip on the card, and the picture and name open the same sheet', async () => {
+test('"How to" is the first chip on the card, and the picture and name open the same sheet', async () => {
   const user = userEvent.setup()
   const { container } = renderWorkout()
   const card = await screen.findByRole('region', { name: 'Barbell Squat' })
   const howTo = within(card).getByRole('button', { name: 'How to do Barbell Squat' })
-  expect(howTo).toHaveTextContent('How to do it')
+  expect(howTo).toHaveTextContent(/^How to$/)
   const isBefore = (other: HTMLElement) => Boolean(howTo.compareDocumentPosition(other) & Node.DOCUMENT_POSITION_FOLLOWING)
   expect(isBefore(within(card).getByRole('combobox', { name: /rest/i }))).toBe(true)
   expect(isBefore(within(card).getByRole('button', { name: /Plates/i }))).toBe(true)

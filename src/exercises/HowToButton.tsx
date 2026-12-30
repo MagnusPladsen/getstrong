@@ -18,16 +18,14 @@ interface HowToChipProps {
   exerciseName: string
   onOpen: () => void
   size?: HowToSize
-  /** Always the short label. Without it the long one shows from 360px up. */
-  isShort?: boolean
   className?: string
 }
 
 /**
- * The button that opens the how-to sheet. It is the one accent-tinted chip wherever an exercise is shown,
- * so it stands out from the quiet chips around it. The text is body colour, never accent on accent.
+ * The "How to" chip that opens the how-to sheet on a card about one exercise. It is the one accent-tinted chip there,
+ * so it stands out from the quiet chips around it. List rows use the picture instead (`HowToThumb`). The text is body colour, never accent on accent.
  */
-export function HowToChip({ exerciseName, onOpen, size = 'md', isShort = false, className }: HowToChipProps) {
+export function HowToChip({ exerciseName, onOpen, size = 'md', className }: HowToChipProps) {
   return (
     <button
       type="button"
@@ -45,14 +43,7 @@ export function HowToChip({ exerciseName, onOpen, size = 'md', isShort = false, 
       >
         {/* In a list row on a narrow phone the words alone say it, and the name keeps its room. */}
         <CirclePlay aria-hidden="true" className={cn('size-4 shrink-0', size === 'sm' && 'max-[359px]:hidden')} />
-        {isShort ? (
-          t('exercises.info.howTo')
-        ) : (
-          <>
-            <span className="min-[360px]:hidden">{t('exercises.info.howTo')}</span>
-            <span className="max-[359px]:hidden">{t('exercises.info.tabHowTo')}</span>
-          </>
-        )}
+        {t('exercises.info.howTo')}
       </span>
     </button>
   )

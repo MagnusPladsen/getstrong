@@ -28,7 +28,7 @@ export function SessionExerciseView({ sessionExercise, exercise, sets, unit, sho
           <span className="min-w-0">{exercise.name}</span>
           <ChevronRight aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
         </Link>
-        <HowToButton exercise={exercise} size="sm" isShort className="-my-2" />
+        <HowToButton exercise={exercise} size="sm" className="-my-2" />
       </div>
       {supersetLabel && <p className="-mt-1 text-xs font-medium text-muted-foreground">{supersetLabel}</p>}
       {note && <p className="text-sm text-muted-foreground">{note}</p>}

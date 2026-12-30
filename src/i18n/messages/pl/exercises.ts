@@ -57,6 +57,10 @@ export const exercises: Widen<Messages['exercises']> = {
     primaryMuscles: 'Główne mięśnie',
     secondaryMuscles: 'Mięśnie pomocnicze',
   },
+  pictureHint: {
+    text: 'Dotknij obrazka, aby zobaczyć, jak wykonać ćwiczenie',
+    dismiss: '{hint}. Ukryj wskazówkę',
+  },
   info: {
     howTo: 'Technika',
     muscles: 'Mięśnie',

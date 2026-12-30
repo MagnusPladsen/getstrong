@@ -16,3 +16,8 @@ export function readHowToContent(exercise: Exercise): HowToContent {
   const steps = exercise.instructions
   return { hasFigure, advice, steps, isEmpty: !hasFigure && advice === undefined && steps.length === 0 }
 }
+
+/** Whether the how-to sheet has anything to show for the exercise: a drawing, advice or steps. */
+export function hasHowToContent(exercise: Exercise): boolean {
+  return !readHowToContent(exercise).isEmpty
+}

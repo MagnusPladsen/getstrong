@@ -27,6 +27,16 @@ function renderPicker(onPick = vi.fn(), onClose = vi.fn()) {
   return { onPick, onClose }
 }
 
+function renderPickerIn() {
+  const onPick = vi.fn()
+  const view = render(
+    <MemoryRouter>
+      <ExercisePicker onPick={onPick} onClose={() => {}} />
+    </MemoryRouter>,
+  )
+  return { ...view, onPick }
+}
+
 function stubPointer(isFine: boolean) {
   vi.stubGlobal('matchMedia', (query: string) => ({ matches: isFine && query === '(pointer: fine)', media: query, addEventListener: () => {}, removeEventListener: () => {} }))
 }
@@ -48,6 +58,7 @@ test('should not focus the search on a touch screen, so the keyboard stays down'
 describe('info button', () => {
   beforeEach(async () => {
     stubPointer(false)
+    localStorage.clear()
     await db.exercises.clear()
     await db.exercises.add(gobletSquat)
   })
@@ -73,6 +84,75 @@ describe('info button', () => {
     const { onPick } = renderPicker()
     await user.click(await screen.findByRole('button', { name: /^Goblet Squat/ }))
     expect(onPick).toHaveBeenCalledWith(expect.objectContaining({ id: 'goblet-squat' }))
+  })
+
+  test('should never pick when the picture is tapped, and never open how-to when the rest of the row is tapped', async () => {
+    const user = userEvent.setup()
+    const { onPick } = renderPicker()
+    const picture = await screen.findByRole('button', { name: 'How to do Goblet Squat' })
+    const row = screen.getByRole('button', { name: /^Goblet Squat/ })
+    const add = screen.getByRole('button', { name: 'Add Goblet Squat' })
+    const star = screen.getByRole('button', { name: /favourite/i })
+    for (const [first, second] of [[picture, row], [picture, add], [picture, star], [row, add], [row, star]]) {
+      expect(first).not.toContainElement(second)
+      expect(second).not.toContainElement(first)
+    }
+    await user.click(picture)
+    expect(onPick).not.toHaveBeenCalled()
+    await user.keyboard('{Escape}')
+    await user.click(row)
+    expect(screen.queryByRole('dialog', { name: 'Goblet Squat' })).not.toBeInTheDocument()
+    expect(onPick).toHaveBeenCalledTimes(1)
+  })
+
+  test('should add from the plus at the end of the row, like a tap on the row', async () => {
+    const user = userEvent.setup()
+    const { onPick } = renderPicker()
+    await user.click(await screen.findByRole('button', { name: 'Add Goblet Squat' }))
+    expect(onPick).toHaveBeenCalledWith(expect.objectContaining({ id: 'goblet-squat' }))
+    expect(screen.queryByRole('dialog', { name: 'Goblet Squat' })).not.toBeInTheDocument()
+  })
+
+  test('should name the button at the end of the row after what a pick does when replacing', async () => {
+    render(
+      <MemoryRouter>
+        <ExercisePicker onPick={() => {}} onClose={() => {}} pickAction="replace" />
+      </MemoryRouter>,
+    )
+    expect(await screen.findByRole('button', { name: 'Replace with Goblet Squat' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Add Goblet Squat' })).not.toBeInTheDocument()
+  })
+
+  test('should show a plain picture inside the row, with no how-to button, when there is nothing to show', async () => {
+    const user = userEvent.setup()
+    await db.exercises.add({ ...gobletSquat, id: 'my-sled', name: 'Sled Drag', instructions: [], isCustom: true })
+    const { onPick, container } = renderPickerIn()
+    const row = await screen.findByRole('button', { name: /^Sled Drag/ })
+    expect(screen.queryByRole('button', { name: 'How to do Sled Drag' })).not.toBeInTheDocument()
+    expect(row.closest('li')?.querySelector('[data-how-to]')).not.toBeInTheDocument()
+    expect(container.querySelectorAll('[data-how-to]')).toHaveLength(1)
+    await user.click(row)
+    expect(onPick).toHaveBeenCalledWith(expect.objectContaining({ id: 'my-sled' }))
+  })
+
+  test('should say once that a picture opens how-to, until it is dismissed', async () => {
+    const user = userEvent.setup()
+    const { unmount } = renderPickerIn()
+    await screen.findByRole('button', { name: /^Goblet Squat/ })
+    await user.click(screen.getByRole('button', { name: 'Tap a picture to see how it is done. Hide this tip' }))
+    expect(screen.queryByRole('button', { name: /Tap a picture/ })).not.toBeInTheDocument()
+    expect(localStorage.getItem('gs-picture-how-to-seen')).toBe('1')
+    unmount()
+    renderPickerIn()
+    await screen.findByRole('button', { name: /^Goblet Squat/ })
+    expect(screen.queryByRole('button', { name: /Tap a picture/ })).not.toBeInTheDocument()
+  })
+
+  test('should drop the hint once a picture has been tapped', async () => {
+    const user = userEvent.setup()
+    renderPickerIn()
+    await user.click(await screen.findByRole('button', { name: 'How to do Goblet Squat' }))
+    expect(screen.queryByRole('button', { name: /Tap a picture/ })).not.toBeInTheDocument()
   })
 
   test('should close only the info sheet on Escape, then the picker on the next Escape', async () => {
@@ -215,7 +295,7 @@ describe('suggested exercises', () => {
     renderSuggesting({ kind: 'workout', exerciseIds: ['goblet-squat'] })
     const section = await screen.findByRole('region', { name: 'Suggested' })
     expect(within(section).getByRole('heading', { name: 'Suggested' })).toBeInTheDocument()
-    const first = within(section).getAllByRole('button')[0]
+    const first = within(section).getAllByRole('button', { name: /\. / })[0]
     expect(first).toHaveAccessibleName('Leg Curl. Often after Goblet Squat')
     const listRow = screen.getAllByRole('button', { name: /^Leg Press/ }).at(-1)!
     expect(section.compareDocumentPosition(listRow) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()

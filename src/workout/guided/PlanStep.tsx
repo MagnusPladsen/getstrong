@@ -1,9 +1,9 @@
 import { formatSets } from './format-sets'
-import { ArrowLeftRight, Ellipsis, Play, Plus, Shuffle, SlidersHorizontal } from 'lucide-react'
+import { ArrowLeftRight, Ellipsis, Plus, Shuffle, SlidersHorizontal } from 'lucide-react'
 import { useState } from 'react'
 import { ActionSheet } from '@/components/ActionSheet'
 import type { Exercise } from '@/db/types'
-import { ExerciseThumb } from '@/exercises/ExerciseThumb'
+import { HowToThumb } from '@/exercises/HowToThumb'
 import { SwipeToDelete } from '@/gestures/SwipeToDelete'
 import { t } from '@/i18n/translate'
 import { cn } from '@/lib/utils'
@@ -81,19 +81,7 @@ function PlanRowView({ row, exercise, onSwap, onHowTo, onRemove, onMore }: PlanR
   return (
     <SwipeToDelete as="li" label={t('workout.guided.plan.remove')} onDelete={() => onRemove(key)} className="rounded-xl border border-border bg-card">
       <div data-plan-row className="flex items-center gap-1 py-0.5 pl-2 pr-1 [@media(max-height:619px)]:py-0">
-        <button
-          type="button"
-          data-how-to
-          aria-haspopup="dialog"
-          aria-label={t('exercises.info.howToLabel', { name: exercise.name })}
-          onClick={() => onHowTo(exercise)}
-          className="relative flex min-h-12 shrink-0 items-center pr-1.5"
-        >
-          <ExerciseThumb exerciseId={exercise.id} name={exercise.name} muscles={exercise.primaryMuscles} />
-          <span aria-hidden="true" className="absolute right-0 bottom-0.5 flex size-5 items-center justify-center rounded-full bg-primary text-primary-foreground ring-2 ring-card">
-            <Play className="size-2.5 translate-x-px fill-current" />
-          </span>
-        </button>
+        <HowToThumb exercise={exercise} onOpen={onHowTo} badgeRingClassName="ring-card" className="min-h-12 pr-1.5" />
         <div className="flex min-w-0 flex-1 flex-col py-0.5 pl-1">
           <span title={exercise.name} className={NAME_CLASS}>
             {exercise.name}

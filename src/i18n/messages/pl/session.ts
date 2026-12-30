@@ -31,7 +31,7 @@ export const session: Widen<Messages['session']> = {
     mute: 'Wycisz',
     done: 'Gotowe',
   },
-  picker: { backToSearch: 'Wróć do wyszukiwania', createAndAdd: 'Utwórz i dodaj', addTitle: 'Dodaj ćwiczenie', close: 'Zamknij', search: 'Szukaj ćwiczeń', replaceTitle: 'Zamień: {name}' },
+  picker: { addLabel: 'Dodaj: {name}', replaceLabel: 'Zamień na: {name}', backToSearch: 'Wróć do wyszukiwania', createAndAdd: 'Utwórz i dodaj', addTitle: 'Dodaj ćwiczenie', close: 'Zamknij', search: 'Szukaj ćwiczeń', replaceTitle: 'Zamień: {name}' },
   suggest: {
     heading: 'Propozycje',
     headingReplace: 'Podobne ćwiczenia',

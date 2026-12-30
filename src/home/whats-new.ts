@@ -19,6 +19,7 @@ export interface WhatsNewItem {
  * A device remembers the newest `since` it has seen, so an entry added later under an old date is never announced.
  */
 export const WHATS_NEW: WhatsNewItem[] = [
+  { id: 'picture-how-to', since: '2026-12-31', textKey: 'home.whatsNew.items.pictureHowTo', to: '/exercises' },
   { id: 'start-with-help', since: '2026-12-31', textKey: 'home.whatsNew.items.startWithHelp', to: '/workout' },
   { id: 'built-in-warm-up', since: '2026-12-31', textKey: 'home.whatsNew.items.builtInWarmUp', to: '/workout' },
   { id: 'bodyweight-exercises', since: '2026-12-31', textKey: 'home.whatsNew.items.bodyweightExercises', to: '/exercises' },

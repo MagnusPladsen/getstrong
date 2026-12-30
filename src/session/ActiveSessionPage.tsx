@@ -332,6 +332,7 @@ function WorkoutBody({ workout, onFinish, onSetCompleted }: WorkoutBodyProps) {
           title={t('session.picker.replaceTitle', { name: replacing.exercise.name })}
           initialGroup={replacing.exercise.group}
           excludeExerciseId={replacing.exercise.id}
+          pickAction="replace"
           suggest={{ kind: 'replace', replaceExerciseId: replacing.exercise.id, exerciseIds: currentExerciseIds, name: session.name, templateId: session.templateId }}
           onPick={handleReplacePick}
           onClose={() => setReplacing(undefined)}

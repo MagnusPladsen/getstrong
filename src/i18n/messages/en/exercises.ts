@@ -54,6 +54,10 @@ export const exercises = {
     primaryMuscles: 'Primary muscles',
     secondaryMuscles: 'Secondary muscles',
   },
+  pictureHint: {
+    text: 'Tap a picture to see how it is done',
+    dismiss: '{hint}. Hide this tip',
+  },
   info: {
     howTo: 'How to',
     muscles: 'Muscles',

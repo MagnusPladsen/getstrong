@@ -28,7 +28,7 @@ function stopBubbling(event: { stopPropagation: () => void }) {
   event.stopPropagation()
 }
 
-/** "How to do it" first and strongest, then "Muscles": both open the exercise info sheet without leaving the screen. */
+/** "How to" first and strongest, then "Muscles": both open the exercise info sheet without leaving the screen. */
 export function ExerciseInfoButtons({ exercise, className, size = 'sm', children, openTab: controlledTab, onOpenTabChange }: ExerciseInfoButtonsProps) {
   const [ownTab, setOwnTab] = useState<ExerciseInfoTab | undefined>()
   const openTab = onOpenTabChange ? controlledTab : ownTab

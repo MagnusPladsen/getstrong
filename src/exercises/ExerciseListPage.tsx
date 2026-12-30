@@ -7,6 +7,9 @@ import { PopularExercises } from '@/community/PopularExercises'
 import { useCommunityStats } from '@/community/use-community-stats'
 import { db } from '@/db/db'
 import { ExerciseSummary } from './ExerciseSummary'
+import { hasHowToContent } from './how-to-content'
+import { HowToThumb } from './HowToThumb'
+import { PictureHowToHint } from './PictureHowToHint'
 import GroupChips from './GroupChips'
 import { useGroupFilter } from './use-group-filter'
 import { ExerciseSectionList, ExerciseSortSelect } from './ExerciseSectionList'
@@ -124,6 +127,7 @@ export default function ExerciseListPage() {
         </select>
         {arranged && <ExerciseSortSelect sort={arranged.sort} hasPopularSort={arranged.hasPopularSort} />}
       </div>
+      {arranged && arranged.sections.length > 0 && <PictureHowToHint />}
       {community && isUnfiltered && <PopularExercises items={community.exercises} />}
       {arranged && (
         <ExerciseSectionList
@@ -131,11 +135,18 @@ export default function ExerciseListPage() {
           listClassName="lg:grid lg:grid-cols-2 lg:gap-x-8"
           swipeToArchive={{ label: t('exercises.list.archive'), onArchive: archiveWithUndo }}
           emptyState={<NoMatches query={query} onClear={clearFilters} onSearchAll={isNarrowed ? searchEverywhere : undefined} createTo={(name) => `/exercises/new?name=${encodeURIComponent(name)}`} />}
-          renderExercise={(exercise) => (
-            <Link to={`/exercises/${exercise.id}`} className="flex min-h-16 items-center gap-3 py-2 active:opacity-70">
-              <ExerciseSummary exercise={exercise} />
-            </Link>
-          )}
+          renderExercise={(exercise) => {
+            // The picture opens the how-to sheet, the rest of the row opens the exercise page.
+            const hasHowTo = hasHowToContent(exercise)
+            return (
+              <div className="flex items-stretch">
+                {hasHowTo && <HowToThumb exercise={exercise} />}
+                <Link to={`/exercises/${exercise.id}`} className="flex min-h-16 min-w-0 flex-1 items-center gap-3 py-2 active:opacity-70">
+                  <ExerciseSummary exercise={exercise} hasThumb={!hasHowTo} />
+                </Link>
+              </div>
+            )
+          }}
         />
       )}
       {isUnfiltered && <ArchivedExercises />}
