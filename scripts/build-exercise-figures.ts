@@ -1,7 +1,7 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import seed from '../src/exercises/exercise-seed.json'
-import { drawFigure, type Figure, type Limbs, type Point, type Pose } from './exercise-figures/figure'
+import { MUSCLE_IDS, drawFigure, type Figure, type Limbs, type MuscleId, type MuscleLevels, type Point, type Pose } from './exercise-figures/figure'
 
 const POSES_DIR = new URL('./exercise-figures/poses/', import.meta.url).pathname
 const OUTPUT_DIR = new URL('../public/exercise-figures/', import.meta.url).pathname
@@ -12,6 +12,17 @@ const INDEX_PATH = new URL('../src/exercises/exercise-figures.json', import.meta
 const MAX_LENGTH_CHANGE = 0.35
 
 const names = new Map(seed.map((exercise) => [exercise.id, exercise.name]))
+const exercises = new Map(seed.map((exercise) => [exercise.id, exercise]))
+const isMuscle = (value: string): value is MuscleId => (MUSCLE_IDS as readonly string[]).includes(value)
+
+/** The muscles the exercise works, from the seed: these are filled in on its figure. A primary muscle stays primary when it is listed as both. */
+function workedMuscles(id: string): MuscleLevels {
+  const exercise = exercises.get(id)
+  const levels: MuscleLevels = {}
+  for (const muscle of exercise?.secondaryMuscles ?? []) if (isMuscle(muscle)) levels[muscle] = 'secondary'
+  for (const muscle of exercise?.primaryMuscles ?? []) if (isMuscle(muscle)) levels[muscle] = 'primary'
+  return levels
+}
 const args = process.argv.slice(2)
 const pngDir = args.includes('--png') ? args[args.indexOf('--png') + 1] : undefined
 const sheetPath = args.includes('--sheet') ? args[args.indexOf('--sheet') + 1] : undefined
@@ -34,6 +45,8 @@ function bones(pose: Pose, side: 'near' | 'far'): Record<string, number | undefi
 function checkFigure(figure: Figure): string[] {
   const problems: string[] = []
   if (!names.has(figure.id)) problems.push('id is not in the exercise seed')
+  const exercise = exercises.get(figure.id)
+  for (const muscle of [...(exercise?.primaryMuscles ?? []), ...(exercise?.secondaryMuscles ?? [])]) if (!isMuscle(muscle)) problems.push(`muscle "${muscle}" has no shape on the figure`)
   for (const pose of figure.poses) {
     const { head, neck, hip, near, far } = pose.body
     const points = [head, neck, hip, ...[near, far].flatMap((limbs) => (limbs ? [limbs.shoulder, limbs.elbow, limbs.hand, limbs.fist, limbs.hip, limbs.knee, limbs.ankle] : []))]
@@ -82,8 +95,9 @@ for (const file of files) {
     console.warn(`${figure.id}: ${problem}`)
   }
   const svgPath = join(OUTPUT_DIR, `${figure.id}.svg`)
-  writeFileSync(svgPath, drawFigure(figure, 'dark'))
-  writeFileSync(join(LIGHT_DIR, `${figure.id}.svg`), drawFigure(figure, 'light'))
+  const muscles = workedMuscles(figure.id)
+  writeFileSync(svgPath, drawFigure(figure, 'dark', muscles))
+  writeFileSync(join(LIGHT_DIR, `${figure.id}.svg`), drawFigure(figure, 'light', muscles))
   renderPng(svgPath, figure.id)
   built.push(figure.id)
 }

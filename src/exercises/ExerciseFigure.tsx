@@ -1,7 +1,7 @@
 import { t } from '@/i18n/translate'
 import { figureUrl } from './figure-url'
 
-/** The drawn start and end positions of an exercise, side by side. */
+/** The drawn start and end positions of an exercise, side by side, with a line that explains the two greens on the body. */
 export function ExerciseFigure({ exerciseId, name }: { exerciseId: string; name: string }) {
   return (
     <figure className="flex w-full max-w-md flex-col gap-1.5 self-center">
@@ -17,6 +17,7 @@ export function ExerciseFigure({ exerciseId, name }: { exerciseId: string; name:
         <span>{t('exercises.figure.start')}</span>
         <span>{t('exercises.figure.end')}</span>
       </figcaption>
+      <p className="text-center text-xs text-pretty text-muted-foreground">{t('exercises.figure.muscles')}</p>
     </figure>
   )
 }

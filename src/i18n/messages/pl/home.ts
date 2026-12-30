@@ -62,7 +62,7 @@ export const home: Widen<Messages['home']> = {
       saveAsTemplate: 'Zapisz ukończony trening jako szablon, po zakończeniu albo z Historii.',
       exerciseInfo: 'Jak wykonać to teraz pierwszy przycisk przy każdym ćwiczeniu, z małym rysunkiem przy tym, które właśnie robisz.',
       friendSearch: 'Znajdź znajomych bez dokładnej nazwy. Wyszukiwarka znajduje podobną pisownię wśród osób z profilem publicznym.',
-      newFigures: 'Nowe rysunki ćwiczeń, czytelne także w jasnych motywach, i wyraźniejsza mapa mięśni.',
+      newFigures: 'Rysunki ćwiczeń pokazują teraz, które mięśnie pracują, w tym samym stylu co mapa mięśni.',
       progressFirst: 'Postępy zaczynają się od tego tygodnia, porównania z poprzednim okresem i twoich głównych ćwiczeń.',
       pinkThemes: 'Dwa nowe motywy: Słodki róż i Róż Barbie. Wybierz w Ustawieniach.',
       languages: 'GetStrong działa teraz też po polsku i norwesku. Język jest taki jak w telefonie, a zmienisz go w Ustawieniach.',

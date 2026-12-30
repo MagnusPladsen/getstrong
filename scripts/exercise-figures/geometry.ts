@@ -61,6 +61,22 @@ export function cubicStart([p0, p1, p2, p3]: Cubic, amount: number): Cubic {
 
 export const reversed = ([p0, p1, p2, p3]: Cubic): Cubic => [p3, p2, p1, p0]
 
+/** The piece of a cubic between curve parameters `from` and `to`. */
+export function cubicSlice(curve: Cubic, from: number, to: number): Cubic {
+  if (to <= 0) return [curve[0], curve[0], curve[0], curve[0]]
+  const head = cubicStart(curve, to)
+  return reversed(cubicStart(reversed(head), 1 - from / to))
+}
+
+/** An open smooth curve through `points`, as one cubic per gap. Its two ends are free, so it can meet another line at a corner. */
+export function smoothPath(points: Point[]): Cubic[] {
+  const at = (index: number) => points[Math.max(0, Math.min(points.length - 1, index))]
+  return points.slice(0, -1).map((point, index) => {
+    const next = at(index + 1)
+    return [point, add(point, times(sub(next, at(index - 1)), SMOOTHING)), sub(next, times(sub(at(index + 2), point), SMOOTHING)), next]
+  })
+}
+
 const tenth = (value: number) => Math.round(value * 10) / 10
 
 function text(value: number): string {
@@ -169,6 +185,12 @@ export function loopData(cubics: Cubic[]): string {
   const pen = new Pen().move(cubics[0][0])
   for (const cubic of cubics) pen.cubic(cubic)
   return pen.close().toString()
+}
+
+/** An open line through three points, bent at the middle one: for a thin line drawn on the body. */
+export function bentLineData(from: Point, bend: Point, to: Point): string {
+  const pair = (point: Point) => numbers([tenth(point[0]), tenth(point[1])])
+  return `M${pair(from)}Q${pair(bend)} ${pair(to)}`
 }
 
 /** A full circle as path data. */

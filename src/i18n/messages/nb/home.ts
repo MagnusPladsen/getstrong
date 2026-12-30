@@ -52,7 +52,7 @@ export const home: Widen<Messages['home']> = {
       saveAsTemplate: 'Lagre en fullført økt som mal, når du er ferdig eller fra Historikk.',
       exerciseInfo: 'Slik gjør du er nå den første knappen på hver øvelse, med en liten tegning på den du holder på med.',
       friendSearch: 'Finn venner uten det nøyaktige brukernavnet. Søket finner navn som ligner, blant dem med offentlig profil.',
-      newFigures: 'Nye tegninger av øvelsene som også ser riktige ut i lyse temaer, og et tydeligere muskelkart.',
+      newFigures: 'Tegningene av øvelsene viser nå hvilke muskler som jobber, i samme stil som muskelkartet.',
       progressFirst: 'Fremgang starter med denne uka, hvordan perioden er mot den forrige, og de viktigste løftene dine.',
       pinkThemes: 'To nye temaer: Søt rosa og Barbie-rosa. Velg i Innstillinger.',
       languages: 'GetStrong finnes nå på norsk og polsk. Appen følger språket på telefonen, eller du kan velge i Innstillinger.',

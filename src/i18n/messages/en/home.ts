@@ -49,7 +49,7 @@ export const home = {
       saveAsTemplate: 'Save a finished workout as a template, when you finish or from History.',
       exerciseInfo: 'How to do it is now the first button on every exercise, with a small drawing on the one you are doing.',
       friendSearch: 'Find friends without the exact username. Search finds close spellings of people with a public profile.',
-      newFigures: 'Redrawn exercise figures that also look right on light themes, and a clearer muscle diagram.',
+      newFigures: 'Exercise figures now show which muscles work, drawn in the same style as the muscle map.',
       progressFirst: 'Progress leads with this week, how the period compares with the one before, and your top lifts.',
       pinkThemes: 'Two new themes: Cute pink and Barbie pink. Pick one in Settings.',
       languages: 'GetStrong now speaks Norwegian and Polish too. It follows your phone, or pick a language in Settings.',

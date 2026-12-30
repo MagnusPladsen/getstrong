@@ -1,10 +1,11 @@
 /**
  * Builds GetStrong's exercise figures: the colours, the equipment and the layering of one pose, start
- * and end side by side. The person is drawn by body.ts from the joints of the pose.
+ * and end side by side. The person is drawn by body.ts from the joints of the pose, with the muscles
+ * the exercise works filled in.
  * Poses live in scripts/exercise-figures/poses/<exerciseId>.json; see docs/exercise-figures.md.
  */
 
-import { drawFrontBody, drawSideBody, frontGrips, kneeTurn } from './body'
+import { drawFrontBody, drawSideBody, frontGrips } from './body'
 import type { Point } from './geometry'
 
 export type { Point }
@@ -69,44 +70,48 @@ export interface Figure {
   poses: [Pose, Pose]
 }
 
+/** The muscle ids of the exercise seed (`MUSCLES` in src/db/types.ts). */
+export const MUSCLE_IDS = ['abdominals', 'abductors', 'adductors', 'biceps', 'calves', 'chest', 'forearms', 'glutes', 'hamstrings', 'lats', 'lower_back', 'middle_back', 'neck', 'quadriceps', 'shoulders', 'traps', 'triceps'] as const
+export type MuscleId = (typeof MUSCLE_IDS)[number]
+/** How hard an exercise works a muscle: `primary` is filled bright, `secondary` in a darker green. */
+export type MuscleLevel = 'primary' | 'secondary'
+/** The muscles to fill in on a figure. A muscle that is left out stays in the body grey. */
+export type MuscleLevels = Partial<Record<MuscleId, MuscleLevel>>
+
 export type Variant = 'dark' | 'light'
 
-export type ColorKey = 'card' | 'cardEdge' | 'floor' | 'shadow' | 'body' | 'arm' | 'shorts' | 'farLeg' | 'farArm' | 'farShorts' | 'metal' | 'iron' | 'ironDark' | 'equipment' | 'equipmentEdge' | 'accent'
+export type ColorKey = 'card' | 'cardEdge' | 'floor' | 'shadow' | 'body' | 'far' | MuscleLevel | 'metal' | 'iron' | 'ironDark' | 'equipment' | 'equipmentEdge' | 'accent'
 
 /**
  * Fixed colours, one set per variant. A figure is loaded as an image, so the app's theme colours cannot
  * reach inside it: each file brings its own tile, dark for dark themes and light for light themes.
  */
-const PALETTES: Record<Variant, Record<ColorKey, string>> = {
+export const PALETTES: Record<Variant, Record<ColorKey, string>> = {
   dark: {
     card: '#161618',
     cardEdge: '#26262b',
     floor: '#2a2a2e',
     shadow: '#0b0b0c',
-    body: '#d4d4d8',
-    arm: '#c0c0c7',
-    shorts: '#8a8a94',
-    farLeg: '#71717a',
-    farArm: '#5f5f67',
-    farShorts: '#4b4b53',
+    body: '#72727b',
+    far: '#46464c',
+    primary: '#a3e635',
+    secondary: '#4a6614',
     metal: '#a1a1aa',
     iron: '#71717a',
     ironDark: '#27272a',
     equipment: '#3f3f46',
     equipmentEdge: '#52525b',
-    accent: '#b6f23f',
+    accent: '#a3e635',
   },
   light: {
     card: '#f4f4f5',
     cardEdge: '#e0e0e4',
     floor: '#cfcfd5',
     shadow: '#e2e2e6',
-    body: '#3f3f46',
-    arm: '#5a5a63',
-    shorts: '#7b7b85',
-    farLeg: '#a1a1aa',
-    farArm: '#b1b1b9',
-    farShorts: '#c4c4cb',
+    body: '#52525b',
+    far: '#b2b2ba',
+    primary: '#8fd62a',
+    secondary: '#3f7d14',
     metal: '#71717a',
     iron: '#8e8e98',
     ironDark: '#dcdce0',
@@ -123,11 +128,9 @@ const CLASS_NAMES: Record<ColorKey, string> = {
   floor: 'fl',
   shadow: 'sh',
   body: 'b',
-  arm: 'a',
-  shorts: 's',
-  farLeg: 'l2',
-  farArm: 'a2',
-  farShorts: 's2',
+  far: 'f',
+  primary: 'p',
+  secondary: 's',
   metal: 'm',
   iron: 'i',
   ironDark: 'id',
@@ -138,7 +141,10 @@ const CLASS_NAMES: Record<ColorKey, string> = {
 
 /** Class for a shape with the dark edge around it: the tile colour as a stroke, painted under the fill. */
 const OUTLINE_CLASS = 'o'
-const EDGE = 3.4
+const EDGE = 2.6
+/** Class for a thin line in the tile colour drawn on the body: the gap between two muscles. */
+const SEAM_CLASS = 'q'
+const SEAM = 1.3
 
 /** The rules a drawing really uses, so no file carries colours it never shows. */
 function styleSheet(variant: Variant, drawing: string): string {
@@ -148,12 +154,13 @@ function styleSheet(variant: Variant, drawing: string): string {
     return [used.has(name) ? `.${name}{fill:${PALETTES[variant][key]}}` : '', used.has(`s-${name}`) ? `.s-${name}{stroke:${PALETTES[variant][key]}}` : '']
   })
   const outline = used.has(OUTLINE_CLASS) ? `.${OUTLINE_CLASS}{stroke:${PALETTES[variant].card};stroke-width:${EDGE};stroke-linejoin:round;paint-order:stroke}` : ''
-  return `<style>${rules.join('')}${outline}</style>`
+  const seam = used.has(SEAM_CLASS) ? `.${SEAM_CLASS}{fill:none;stroke:${PALETTES[variant].card};stroke-width:${SEAM};stroke-linecap:round}` : ''
+  return `<style>${rules.join('')}${outline}${seam}</style>`
 }
 
 /** Swaps the readable colour keys the drawing code writes in `class` for their short names. */
 function shortenClasses(svg: string): string {
-  const short = (token: string) => (token === 'outline' ? OUTLINE_CLASS : token.startsWith('s-') ? `s-${CLASS_NAMES[token.slice(2) as ColorKey]}` : CLASS_NAMES[token as ColorKey])
+  const short = (token: string) => (token === 'outline' ? OUTLINE_CLASS : token === 'seam' ? SEAM_CLASS : token.startsWith('s-') ? `s-${CLASS_NAMES[token.slice(2) as ColorKey]}` : CLASS_NAMES[token as ColorKey])
   return svg.replace(/class="([^"]+)"/g, (_match, tokens: string) => `class="${tokens.split(' ').map(short).join(' ')}"`)
 }
 
@@ -307,23 +314,23 @@ function layerDrawer(pose: Pose): (layer: Layer) => string {
   return (layer) => equipment.filter((item) => layerOf(item) === layer).map(drawEquipment).join('')
 }
 
-function drawFrontPose(pose: Pose): string {
+function drawFrontPose(pose: Pose, muscles: MuscleLevels): string {
   const inLayer = layerDrawer(pose)
-  return [pose.ground === undefined ? '' : ground(pose.ground, pose.body), inLayer('back'), inLayer('middle'), drawFrontBody(pose), inLayer('front'), frontGrips(pose)].join('')
+  return [pose.ground === undefined ? '' : ground(pose.ground, pose.body), inLayer('back'), inLayer('middle'), drawFrontBody(pose, muscles), inLayer('front'), frontGrips(pose)].join('')
 }
 
-function drawSidePose(pose: Pose, otherTurn: number): string {
+function drawSidePose(pose: Pose, other: Pose | undefined, muscles: MuscleLevels): string {
   const inLayer = layerDrawer(pose)
-  const person = drawSideBody(pose, otherTurn)
+  const person = drawSideBody(pose, other, muscles)
   return [pose.ground === undefined ? '' : ground(pose.ground, pose.body), inLayer('back'), person.behind, person.trunk, inLayer('middle'), person.front, person.top, inLayer('front'), person.grip].join('')
 }
 
 /**
  * One pose drawn in a 200×200 box, back to front. `other` is the figure's other pose: it settles which
- * way the person faces when this pose's own legs are straight.
+ * way the person faces, and which side of a limb a muscle is on, when this pose's own limbs are straight.
  */
-export function drawPose(pose: Pose, other?: Pose): string {
-  const parts = pose.view === 'front' ? drawFrontPose(pose) : drawSidePose(pose, other ? kneeTurn(other) : 0)
+export function drawPose(pose: Pose, other?: Pose, muscles: MuscleLevels = {}): string {
+  const parts = pose.view === 'front' ? drawFrontPose(pose, muscles) : drawSidePose(pose, other, muscles)
   if (!pose.scale || pose.scale === 1) return parts
   const [cx, cy] = [100, pose.ground ?? 100]
   return `<g transform="translate(${cx} ${cy}) scale(${pose.scale}) translate(${-cx} ${-cy})">${parts}</g>`
@@ -354,10 +361,13 @@ function shareRepeats(svg: string): string {
 
 const frame = () => `<rect x="4.5" y="4.5" width="191" height="191" rx="16" class="card s-cardEdge"/>`
 
-/** Start and end side by side, 400×200, as a standalone SVG file in the dark or the light colours. */
-export function drawFigure(figure: Figure, variant: Variant = 'dark'): string {
+/**
+ * Start and end side by side, 400×200, as a standalone SVG file in the dark or the light colours.
+ * `muscles` are the muscles the exercise works: they are filled in on the person in both poses.
+ */
+export function drawFigure(figure: Figure, variant: Variant = 'dark', muscles: MuscleLevels = {}): string {
   const [start, end] = figure.poses
-  const drawing = `<g>${frame()}${drawPose(start, end)}</g><g transform="translate(200 0)">${frame()}${drawPose(end, start)}</g>`
+  const drawing = `<g>${frame()}${drawPose(start, end, muscles)}</g><g transform="translate(200 0)">${frame()}${drawPose(end, start, muscles)}</g>`
   const body = shareRepeats(shortenClasses(drawing))
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 200">${styleSheet(variant, body)}${body}</svg>\n`
 }
