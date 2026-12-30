@@ -185,3 +185,110 @@ describe('search that finds nothing', () => {
     expect(await db.exercises.count()).toBe(1)
   })
 })
+
+describe('suggested exercises', () => {
+  const legPress: Exercise = { ...gobletSquat, id: 'leg-press', name: 'Leg Press', equipment: 'machine' }
+  const legCurl: Exercise = { ...gobletSquat, id: 'leg-curl', name: 'Leg Curl', equipment: 'machine', primaryMuscles: ['hamstrings'], secondaryMuscles: [] }
+  const benchPress: Exercise = { ...gobletSquat, id: 'bench', name: 'Bench Press', group: 'chest', equipment: 'barbell', primaryMuscles: ['chest'], secondaryMuscles: ['triceps', 'shoulders'] }
+
+  beforeEach(async () => {
+    stubPointer(false)
+    await Promise.all([db.exercises.clear(), db.sessions.clear(), db.sessionExercises.clear(), db.settings.clear()])
+    await db.exercises.bulkAdd([gobletSquat, legPress, legCurl, benchPress])
+    for (const [index, id] of ['one', 'two'].entries()) {
+      await db.sessions.add({ id, name: 'Leg day', startedAt: 1000 + index, endedAt: 2000 + index, comment: '' })
+      await db.sessionExercises.bulkAdd([gobletSquat, legCurl].map((exercise, order) => ({ id: `${id}-${order}`, sessionId: id, exerciseId: exercise.id, order, note: '' })))
+    }
+  })
+
+  function renderSuggesting(suggest: Parameters<typeof ExercisePicker>[0]['suggest'], props: Partial<Parameters<typeof ExercisePicker>[0]> = {}) {
+    const onPick = vi.fn()
+    render(
+      <MemoryRouter>
+        <ExercisePicker onPick={onPick} onClose={() => {}} suggest={suggest} {...props} />
+      </MemoryRouter>,
+    )
+    return { onPick }
+  }
+
+  test('should offer what the person usually does with the exercise that is there, before the list', async () => {
+    renderSuggesting({ kind: 'workout', exerciseIds: ['goblet-squat'] })
+    const section = await screen.findByRole('region', { name: 'Suggested' })
+    expect(within(section).getByRole('heading', { name: 'Suggested' })).toBeInTheDocument()
+    const first = within(section).getAllByRole('button')[0]
+    expect(first).toHaveAccessibleName('Leg Curl. Often after Goblet Squat')
+    const listRow = screen.getAllByRole('button', { name: /^Leg Press/ }).at(-1)!
+    expect(section.compareDocumentPosition(listRow) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  })
+
+  test('should not offer an exercise that is already there', async () => {
+    renderSuggesting({ kind: 'workout', exerciseIds: ['goblet-squat'] })
+    const section = await screen.findByRole('region', { name: 'Suggested' })
+    expect(within(section).queryByRole('button', { name: /^Goblet Squat\./ })).not.toBeInTheDocument()
+  })
+
+  test('should pick a suggestion like a row in the list', async () => {
+    const user = userEvent.setup()
+    const { onPick } = renderSuggesting({ kind: 'workout', exerciseIds: ['goblet-squat'] })
+    await user.click(await screen.findByRole('button', { name: 'Leg Curl. Often after Goblet Squat' }))
+    expect(onPick).toHaveBeenCalledWith(expect.objectContaining({ id: 'leg-curl' }))
+  })
+
+  test('should show how to do a suggestion without picking it', async () => {
+    const user = userEvent.setup()
+    const { onPick } = renderSuggesting({ kind: 'workout', exerciseIds: ['goblet-squat'] })
+    const section = await screen.findByRole('region', { name: 'Suggested' })
+    await user.click(within(section).getByRole('button', { name: 'How to do Leg Curl' }))
+    expect(screen.getByRole('dialog', { name: 'Leg Curl' })).toBeInTheDocument()
+    expect(onPick).not.toHaveBeenCalled()
+  })
+
+  test('should hide the suggestions while searching and bring them back after', async () => {
+    const user = userEvent.setup()
+    renderSuggesting({ kind: 'workout', exerciseIds: ['goblet-squat'] })
+    await screen.findByRole('region', { name: 'Suggested' })
+    const search = screen.getByRole('searchbox', { name: 'Search exercises' })
+    await user.type(search, 'leg')
+    expect(screen.queryByRole('region', { name: 'Suggested' })).not.toBeInTheDocument()
+    await user.clear(search)
+    expect(await screen.findByRole('region', { name: 'Suggested' })).toBeInTheDocument()
+  })
+
+  test('should hide the suggestions when a muscle group is chosen', async () => {
+    const user = userEvent.setup()
+    renderSuggesting({ kind: 'workout', exerciseIds: ['goblet-squat'] })
+    await screen.findByRole('region', { name: 'Suggested' })
+    await user.click(screen.getByRole('button', { name: 'Chest' }))
+    expect(screen.queryByRole('region', { name: 'Suggested' })).not.toBeInTheDocument()
+  })
+
+  test('should say what is missing from a template in template words', async () => {
+    renderSuggesting({ kind: 'template', exerciseIds: ['bench'], name: 'Mixed' })
+    const section = await screen.findByRole('region', { name: 'Suggested' })
+    expect(within(section).getAllByRole('button').map((button) => button.getAttribute('aria-label')).join(' | ')).toMatch(/not in this template yet|a common choice|You do this often/)
+  })
+
+  test('should offer alternatives under their own heading when replacing, with the group filter left on', async () => {
+    renderSuggesting({ kind: 'replace', replaceExerciseId: 'goblet-squat', exerciseIds: ['goblet-squat'] }, { initialGroup: 'legs', excludeExerciseId: 'goblet-squat' })
+    const section = await screen.findByRole('region', { name: 'Similar exercises' })
+    const names = within(section).getAllByRole('button').map((button) => button.getAttribute('aria-label'))
+    expect(names).toContain('Leg Press. Same muscles · Legs')
+    expect(names.join(' ')).not.toMatch(/Bench Press|Goblet Squat\./)
+  })
+
+  test('should show no section when the picker is opened without a purpose', async () => {
+    renderPicker()
+    expect(await screen.findByRole('button', { name: /^Leg Press/ })).toBeInTheDocument()
+    expect(screen.queryByRole('region', { name: 'Suggested' })).not.toBeInTheDocument()
+  })
+
+  test('should still show the list when the suggestions cannot be read', async () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {})
+    const read = vi.spyOn(db.sessionExercises, 'toArray').mockRejectedValueOnce(new Error('broken'))
+    renderSuggesting({ kind: 'workout', exerciseIds: ['goblet-squat'] })
+    expect(await screen.findByRole('button', { name: /^Leg Press/ })).toBeInTheDocument()
+    expect(screen.queryByRole('region', { name: 'Suggested' })).not.toBeInTheDocument()
+    read.mockRestore()
+    error.mockRestore()
+  })
+})

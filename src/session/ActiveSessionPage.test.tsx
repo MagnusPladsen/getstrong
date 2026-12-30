@@ -420,6 +420,41 @@ test('should swap the exercise when another is picked from Replace exercise', as
   expect(screen.queryByRole('region', { name: 'Bench Press' })).not.toBeInTheDocument()
 })
 
+test('should suggest what the person usually does with the exercises in the workout, and add it with one tap', async () => {
+  const fly: Exercise = { ...bench, id: 'fly', name: 'Cable Fly', equipment: 'cable', secondaryMuscles: [] }
+  await db.exercises.add(fly)
+  for (const [index, id] of ['first', 'second'].entries()) {
+    await db.sessions.add({ id, name: 'Chest', startedAt: 1000 + index, endedAt: 2000 + index, comment: '' })
+    await db.sessionExercises.bulkAdd([bench, fly].map((exercise, order) => ({ id: `${id}-${order}`, sessionId: id, exerciseId: exercise.id, order, note: '' })))
+  }
+  const { session } = await startWithBench()
+  renderWorkout()
+  const user = userEvent.setup()
+
+  await user.click(await screen.findByRole('button', { name: 'Add exercise' }))
+  const suggested = await screen.findByRole('region', { name: 'Suggested' })
+  await user.click(within(suggested).getByRole('button', { name: 'Cable Fly. Often after Bench Press' }))
+
+  expect(await screen.findByRole('region', { name: 'Cable Fly' })).toBeInTheDocument()
+  expect((await db.sessionExercises.where('sessionId').equals(session.id).sortBy('order')).map((row) => row.exerciseId)).toEqual(['bench', 'fly'])
+})
+
+test('should suggest similar exercises when one is replaced', async () => {
+  const dumbbell: Exercise = { ...bench, id: 'dumbbell-press', name: 'Dumbbell Press', equipment: 'dumbbell' }
+  const squat: Exercise = { ...bench, id: 'squat', name: 'Squat', group: 'legs', primaryMuscles: ['quadriceps'], secondaryMuscles: [] }
+  await db.exercises.bulkAdd([dumbbell, squat])
+  await startWithBench()
+  renderWorkout()
+  const user = userEvent.setup()
+
+  await user.click(await screen.findByRole('button', { name: 'Bench Press options' }))
+  await user.click(screen.getByRole('menuitem', { name: 'Replace exercise' }))
+  const similar = await screen.findByRole('region', { name: 'Similar exercises' })
+  expect(within(similar).getAllByRole('button').map((button) => button.getAttribute('aria-label'))).toEqual(['Dumbbell Press. Same muscles · Chest', 'How to do Dumbbell Press'])
+  await user.click(within(similar).getByRole('button', { name: /^Dumbbell Press\./ }))
+  expect(await screen.findByRole('region', { name: 'Dumbbell Press' })).toBeInTheDocument()
+})
+
 test('should offer labelled how-to and muscles buttons on the exercise card', async () => {
   await startWithBench()
   renderWorkout()

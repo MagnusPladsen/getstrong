@@ -244,7 +244,13 @@ function TemplateEditor({ template }: EditorProps) {
         </button>
       </section>
       <MuscleSummarySection counts={countPlannedMuscleSets(entries, exercises.byId)} />
-      {isPickerOpen && <ExercisePicker onPick={addExercise} onClose={() => setIsPickerOpen(false)} />}
+      {isPickerOpen && (
+        <ExercisePicker
+          suggest={{ kind: 'template', exerciseIds: entries.map((entry) => entry.exerciseId), name: shownName, templateId: template.id }}
+          onPick={addExercise}
+          onClose={() => setIsPickerOpen(false)}
+        />
+      )}
       {isMenuOpen && (
         <ActionSheet
           title={shownName}

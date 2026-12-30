@@ -216,6 +216,7 @@ function WorkoutBody({ workout, onFinish, onSetCompleted }: WorkoutBodyProps) {
 
   const sessionExercises = detail.exercises.map((entry) => entry.sessionExercise)
   const supersetLabels = buildSupersetLabels(sessionExercises)
+  const currentExerciseIds = sessionExercises.map((row) => row.exerciseId)
 
   /** A warm-up jog or other timed warm-up needs no rest countdown after it; warm-up sets of a lift still get one. */
   function isCardioWarmup(set: SetEntry): boolean {
@@ -318,13 +319,20 @@ function WorkoutBody({ workout, onFinish, onSetCompleted }: WorkoutBodyProps) {
       <button type="button" onClick={() => void handleDiscard()} className="min-h-11 self-center px-3 text-sm text-muted-foreground underline underline-offset-4">
         {t('session.page.discard')}
       </button>
-      {isPickerOpen && <ExercisePicker onPick={handlePick} onClose={() => setIsPickerOpen(false)} />}
+      {isPickerOpen && (
+        <ExercisePicker
+          suggest={{ kind: 'workout', exerciseIds: currentExerciseIds, name: session.name, templateId: session.templateId }}
+          onPick={handlePick}
+          onClose={() => setIsPickerOpen(false)}
+        />
+      )}
       {isReordering && <ReorderExercisesSheet sessionId={session.id} entries={detail.exercises} onClose={() => setIsReordering(false)} />}
       {replacing && (
         <ExercisePicker
           title={t('session.picker.replaceTitle', { name: replacing.exercise.name })}
           initialGroup={replacing.exercise.group}
           excludeExerciseId={replacing.exercise.id}
+          suggest={{ kind: 'replace', replaceExerciseId: replacing.exercise.id, exerciseIds: currentExerciseIds, name: session.name, templateId: session.templateId }}
           onPick={handleReplacePick}
           onClose={() => setReplacing(undefined)}
         />

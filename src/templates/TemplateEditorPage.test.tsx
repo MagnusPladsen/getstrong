@@ -45,6 +45,20 @@ test('should show the muscles a template trains', async () => {
   expect(await screen.findByRole('region', { name: 'Muscles worked' })).toHaveTextContent('Shoulders · 3 sets')
 })
 
+test('suggests an exercise that fits the template and adds it with one tap', async () => {
+  const user = userEvent.setup()
+  renderEditor()
+  expect(await screen.findByText('Push Press')).toBeInTheDocument()
+
+  await user.click(screen.getByRole('button', { name: 'Add exercise' }))
+  const suggested = await screen.findByRole('region', { name: 'Suggested' })
+  expect(within(suggested).queryByRole('button', { name: /^Push Press\./ })).not.toBeInTheDocument()
+  await user.click(within(suggested).getByRole('button', { name: /^Back Squat\./ }))
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  expect(await screen.findByText('Added Back Squat')).toBeInTheDocument()
+  await waitFor(async () => expect((await db.templates.get('upper'))?.exercises.map((entry) => entry.exerciseId)).toEqual(['press', 'squat']))
+})
+
 test('adds an exercise through the picker, changes sets and reorders with the keyboard', async () => {
   const user = userEvent.setup()
   renderEditor()

@@ -15,6 +15,8 @@ import GroupChips from '@/exercises/GroupChips'
 import { t } from '@/i18n/translate'
 import { useGroupFilter } from '@/exercises/use-group-filter'
 import { useArrangedExercises, type ArrangedExercises } from '@/exercises/use-arranged-exercises'
+import { SuggestedExercises } from '@/exercises/suggest/SuggestedExercises'
+import { useSuggestions, type PickerSuggest } from '@/exercises/suggest/use-suggestions'
 
 interface ExercisePickerProps {
   onPick: (exercise: Exercise) => void
@@ -23,6 +25,8 @@ interface ExercisePickerProps {
   initialGroup?: MuscleGroup
   /** Left out of the list: the exercise that is being replaced. */
   excludeExerciseId?: string
+  /** What the picker is opened for. When given, a few exercises that fit are offered above the list. */
+  suggest?: PickerSuggest
 }
 
 function withoutExercise(arranged: ArrangedExercises, exerciseId: string): ArrangedExercises {
@@ -61,12 +65,16 @@ function NewExerciseStep({ name, onBack, onCreated }: NewExerciseStepProps) {
 }
 
 /** Full-screen list for adding or swapping an exercise. A row picks it; the info button shows what it is first. */
-export default function ExercisePicker({ onPick, onClose, title = t('session.picker.addTitle'), initialGroup, excludeExerciseId }: ExercisePickerProps) {
+export default function ExercisePicker({ onPick, onClose, title = t('session.picker.addTitle'), initialGroup, excludeExerciseId, suggest }: ExercisePickerProps) {
   const [query, setQuery] = useState('')
   const [hasMouse] = useState(() => window.matchMedia?.('(pointer: fine)').matches ?? false)
   const groupFilter = useGroupFilter(initialGroup)
   const allArranged = useArrangedExercises(query, { group: groupFilter.group, muscle: groupFilter.muscle })
   const arranged = allArranged && excludeExerciseId ? withoutExercise(allArranged, excludeExerciseId) : allArranged
+
+  const suggestions = useSuggestions(suggest)
+  // Suggestions are for the picker as it opened: a search or another muscle filter is the person looking for something else.
+  const isBrowsing = query.trim() === '' && groupFilter.group === initialGroup && groupFilter.muscle === undefined
 
   /** Set while the person makes a new exercise from a search that found nothing. */
   const [newExerciseName, setNewExerciseName] = useState<string>()
@@ -122,7 +130,11 @@ export default function ExercisePicker({ onPick, onClose, title = t('session.pic
         />
         <GroupChips filter={groupFilter} />
         {arranged && <ExerciseSortSelect sort={arranged.sort} hasPopularSort={arranged.hasPopularSort} />}
-        {arranged && (
+        {/* The suggestions and the list wait for each other, so both appear in one go and nothing moves under a thumb. */}
+        {suggest && suggestions && arranged && isBrowsing && (
+          <SuggestedExercises suggestions={suggestions} context={suggest.kind} onPick={onPick} onShowHowTo={setInfoExercise} />
+        )}
+        {arranged && suggestions && (
           <ExerciseSectionList
             arranged={arranged}
             emptyState={<NoMatches query={query} onClear={clearFilters} onSearchAll={groupFilter.group ? () => groupFilter.selectGroup(undefined) : undefined} onCreate={setNewExerciseName} />}
