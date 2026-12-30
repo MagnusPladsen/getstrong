@@ -7,8 +7,8 @@
       "ground": 184,
       "body": {
         "head": [100, 48], "neck": [100, 66], "hip": [100, 118],
-        "near": { "shoulder": [117, 75], "elbow": [127, 103], "hand": [140, 124], "hip": [109, 118], "knee": [104, 138], "ankle": [106, 174] },
-        "far": { "shoulder": [83, 75], "elbow": [73, 103], "hand": [60, 124], "hip": [91, 118], "knee": [96, 138], "ankle": [94, 174] }
+        "near": { "shoulder": [117, 75], "elbow": [127, 103], "hand": [140, 124], "hip": [109, 118], "knee": [106, 147], "ankle": [107, 176] },
+        "far": { "shoulder": [83, 75], "elbow": [73, 103], "hand": [60, 124], "hip": [91, 118], "knee": [94, 147], "ankle": [93, 176] }
       },
       "equipment": [
         { "type": "pad", "at": [70, 50], "width": 60, "height": 70 },
@@ -17,8 +17,8 @@
         { "type": "frame", "points": [[78, 182], [122, 182]] },
         { "type": "bar", "from": [134, 126], "to": [148, 126] },
         { "type": "bar", "from": [52, 126], "to": [66, 126] },
-        { "type": "pad", "at": [113, 127], "width": 8, "height": 22, "layer": "front" },
-        { "type": "pad", "at": [79, 127], "width": 8, "height": 22, "layer": "front" }
+        { "type": "pad", "at": [113, 131], "width": 8, "height": 22, "layer": "front" },
+        { "type": "pad", "at": [79, 131], "width": 8, "height": 22, "layer": "front" }
       ]
     },
     {
@@ -27,8 +27,8 @@
       "ground": 184,
       "body": {
         "head": [100, 48], "neck": [100, 66], "hip": [100, 118],
-        "near": { "shoulder": [117, 75], "elbow": [127, 103], "hand": [140, 124], "hip": [109, 118], "knee": [132, 136], "ankle": [126, 172] },
-        "far": { "shoulder": [83, 75], "elbow": [73, 103], "hand": [60, 124], "hip": [91, 118], "knee": [68, 136], "ankle": [74, 172] }
+        "near": { "shoulder": [117, 75], "elbow": [127, 103], "hand": [140, 124], "hip": [109, 118], "knee": [137, 141], "ankle": [131, 175] },
+        "far": { "shoulder": [83, 75], "elbow": [73, 103], "hand": [60, 124], "hip": [91, 118], "knee": [63, 141], "ankle": [69, 175] }
       },
       "equipment": [
         { "type": "pad", "at": [70, 50], "width": 60, "height": 70 },
@@ -37,8 +37,8 @@
         { "type": "frame", "points": [[78, 182], [122, 182]] },
         { "type": "bar", "from": [134, 126], "to": [148, 126] },
         { "type": "bar", "from": [52, 126], "to": [66, 126] },
-        { "type": "pad", "at": [141, 125], "width": 8, "height": 22, "layer": "front" },
-        { "type": "pad", "at": [51, 125], "width": 8, "height": 22, "layer": "front" },
+        { "type": "pad", "at": [143, 131], "width": 8, "height": 22, "layer": "front" },
+        { "type": "pad", "at": [49, 131], "width": 8, "height": 22, "layer": "front" },
         { "type": "motion", "d": "M138 160 L166 160 M160.0 165.0 L166 160 L160.0 155.0" },
         { "type": "motion", "d": "M62 160 L34 160 M40.0 155.0 L34 160 L40.0 165.0" }
       ]

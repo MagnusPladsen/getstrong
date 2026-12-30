@@ -61,6 +61,8 @@ export interface Pose {
   scale?: number
   /** Side view only: the way the chest points on the page, for the rare pose where the knees do not show it. */
   chest?: 'right' | 'left' | 'up' | 'down'
+  /** Side view only: draw the near arm `over` or `under` the head, for a pose where the default (under when the arm is raised beside the head) reads badly. */
+  nearArm?: 'over' | 'under'
   body: Body
   equipment?: Equipment[]
 }
@@ -80,7 +82,7 @@ export type MuscleLevels = Partial<Record<MuscleId, MuscleLevel>>
 
 export type Variant = 'dark' | 'light'
 
-export type ColorKey = 'card' | 'cardEdge' | 'floor' | 'shadow' | 'body' | 'far' | MuscleLevel | 'metal' | 'iron' | 'ironDark' | 'equipment' | 'equipmentEdge' | 'accent'
+export type ColorKey = 'card' | 'cardEdge' | 'floor' | 'shadow' | 'body' | 'edge' | 'far' | 'farEdge' | MuscleLevel | 'metal' | 'iron' | 'ironDark' | 'equipment' | 'equipmentEdge' | 'accent'
 
 /**
  * Fixed colours, one set per variant. A figure is loaded as an image, so the app's theme colours cannot
@@ -92,15 +94,17 @@ export const PALETTES: Record<Variant, Record<ColorKey, string>> = {
     cardEdge: '#26262b',
     floor: '#2a2a2e',
     shadow: '#0b0b0c',
-    body: '#72727b',
-    far: '#46464c',
+    body: '#3d3d43',
+    edge: '#7c7c86',
+    far: '#27272b',
+    farEdge: '#4b4b53',
     primary: '#a3e635',
     secondary: '#4a6614',
     metal: '#a1a1aa',
     iron: '#71717a',
     ironDark: '#27272a',
-    equipment: '#3f3f46',
-    equipmentEdge: '#52525b',
+    equipment: '#2d2d32',
+    equipmentEdge: '#4d4d55',
     accent: '#a3e635',
   },
   light: {
@@ -108,15 +112,17 @@ export const PALETTES: Record<Variant, Record<ColorKey, string>> = {
     cardEdge: '#e0e0e4',
     floor: '#cfcfd5',
     shadow: '#e2e2e6',
-    body: '#52525b',
-    far: '#b2b2ba',
-    primary: '#8fd62a',
-    secondary: '#3f7d14',
+    body: '#d9d9de',
+    edge: '#83838d',
+    far: '#e7e7eb',
+    farEdge: '#b4b4bc',
+    primary: '#15803d',
+    secondary: '#82c796',
     metal: '#71717a',
     iron: '#8e8e98',
     ironDark: '#dcdce0',
-    equipment: '#c3c3ca',
-    equipmentEdge: '#a8a8b1',
+    equipment: '#bdbdc6',
+    equipmentEdge: '#9d9da7',
     accent: '#3f8f0b',
   },
 }
@@ -128,7 +134,9 @@ const CLASS_NAMES: Record<ColorKey, string> = {
   floor: 'fl',
   shadow: 'sh',
   body: 'b',
+  edge: 'g',
   far: 'f',
+  farEdge: 'fg',
   primary: 'p',
   secondary: 's',
   metal: 'm',
@@ -139,12 +147,16 @@ const CLASS_NAMES: Record<ColorKey, string> = {
   accent: 'x',
 }
 
-/** Class for a shape with the dark edge around it: the tile colour as a stroke, painted under the fill. */
+/**
+ * Class for a shape with an outline around it, as on the app's muscle map: a stroke in the edge colour,
+ * painted under the fill, so only its outer half shows. Far-side limbs get a dimmer one.
+ */
 const OUTLINE_CLASS = 'o'
-const EDGE = 2.6
-/** Class for a thin line in the tile colour drawn on the body: the gap between two muscles. */
+const FAR_OUTLINE_CLASS = 'of'
+const EDGE = 2.4
+/** Class for a thin line in the edge colour drawn on the body: the border between two muscles. */
 const SEAM_CLASS = 'q'
-const SEAM = 1.3
+const SEAM = 1
 
 /** The rules a drawing really uses, so no file carries colours it never shows. */
 function styleSheet(variant: Variant, drawing: string): string {
@@ -153,14 +165,14 @@ function styleSheet(variant: Variant, drawing: string): string {
     const name = CLASS_NAMES[key]
     return [used.has(name) ? `.${name}{fill:${PALETTES[variant][key]}}` : '', used.has(`s-${name}`) ? `.s-${name}{stroke:${PALETTES[variant][key]}}` : '']
   })
-  const outline = used.has(OUTLINE_CLASS) ? `.${OUTLINE_CLASS}{stroke:${PALETTES[variant].card};stroke-width:${EDGE};stroke-linejoin:round;paint-order:stroke}` : ''
-  const seam = used.has(SEAM_CLASS) ? `.${SEAM_CLASS}{fill:none;stroke:${PALETTES[variant].card};stroke-width:${SEAM};stroke-linecap:round}` : ''
-  return `<style>${rules.join('')}${outline}${seam}</style>`
+  const edged = (name: string, key: ColorKey) => (used.has(name) ? `.${name}{stroke:${PALETTES[variant][key]};stroke-width:${EDGE};stroke-linejoin:round;paint-order:stroke}` : '')
+  const seam = used.has(SEAM_CLASS) ? `.${SEAM_CLASS}{fill:none;stroke:${PALETTES[variant].edge};stroke-width:${SEAM};stroke-linecap:round}` : ''
+  return `<style>${rules.join('')}${edged(OUTLINE_CLASS, 'edge')}${edged(FAR_OUTLINE_CLASS, 'farEdge')}${seam}</style>`
 }
 
 /** Swaps the readable colour keys the drawing code writes in `class` for their short names. */
 function shortenClasses(svg: string): string {
-  const short = (token: string) => (token === 'outline' ? OUTLINE_CLASS : token === 'seam' ? SEAM_CLASS : token.startsWith('s-') ? `s-${CLASS_NAMES[token.slice(2) as ColorKey]}` : CLASS_NAMES[token as ColorKey])
+  const short = (token: string) => (token === 'outline' ? OUTLINE_CLASS : token === 'farOutline' ? FAR_OUTLINE_CLASS : token === 'seam' ? SEAM_CLASS : token.startsWith('s-') ? `s-${CLASS_NAMES[token.slice(2) as ColorKey]}` : CLASS_NAMES[token as ColorKey])
   return svg.replace(/class="([^"]+)"/g, (_match, tokens: string) => `class="${tokens.split(' ').map(short).join(' ')}"`)
 }
 

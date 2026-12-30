@@ -1,6 +1,7 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import seed from '../src/exercises/exercise-seed.json'
+import { MIN_PRIMARY_AREA, litAreas } from './exercise-figures/visibility'
 import { MUSCLE_IDS, drawFigure, type Figure, type Limbs, type MuscleId, type MuscleLevels, type Point, type Pose } from './exercise-figures/figure'
 
 const POSES_DIR = new URL('./exercise-figures/poses/', import.meta.url).pathname
@@ -63,6 +64,15 @@ function checkFigure(figure: Figure): string[] {
   return problems
 }
 
+/** Poses in which the primary muscles are hidden or too small to see, as "label: N px²" notes. */
+function hiddenPrimaries(figure: Figure, muscles: MuscleLevels): string[] {
+  if (!Object.values(muscles).includes('primary')) return []
+  return figure.poses.flatMap((pose, index) => {
+    const area = litAreas(pose, figure.poses[1 - index], muscles).primary
+    return area < MIN_PRIMARY_AREA ? [`primary muscle hard to see (${Math.round(area)} px² lit) in "${pose.label}"`] : []
+  })
+}
+
 let hasWarnedNoConverter = false
 
 function renderPng(svgPath: string, id: string): void {
@@ -87,6 +97,7 @@ mkdirSync(LIGHT_DIR, { recursive: true })
 const files = readdirSync(POSES_DIR).filter((file) => file.endsWith('.json'))
 const built: string[] = []
 let problemCount = 0
+const hidden: string[] = []
 for (const file of files) {
   const figure = JSON.parse(readFileSync(join(POSES_DIR, file), 'utf8')) as Figure
   if (only.length > 0 && !only.includes(figure.id)) continue
@@ -96,6 +107,7 @@ for (const file of files) {
   }
   const svgPath = join(OUTPUT_DIR, `${figure.id}.svg`)
   const muscles = workedMuscles(figure.id)
+  for (const note of hiddenPrimaries(figure, muscles)) hidden.push(`${figure.id}: ${note}`)
   writeFileSync(svgPath, drawFigure(figure, 'dark', muscles))
   writeFileSync(join(LIGHT_DIR, `${figure.id}.svg`), drawFigure(figure, 'light', muscles))
   renderPng(svgPath, figure.id)
@@ -104,4 +116,5 @@ for (const file of files) {
 const allIds = readdirSync(OUTPUT_DIR).filter((file) => file.endsWith('.svg')).map((file) => file.replace(/\.svg$/, '')).filter((id) => existsSync(join(POSES_DIR, `${id}.json`))).sort()
 writeFileSync(INDEX_PATH, `${JSON.stringify(allIds, null, 2)}\n`)
 writeSheet(only.length > 0 ? built : allIds)
-console.log(`Built ${built.length} figures, ${problemCount} warnings. ${allIds.length} of ${seed.length} exercises have a figure.`)
+for (const note of hidden) console.warn(note)
+console.log(`Built ${built.length} figures, ${problemCount} warnings, ${hidden.length} poses with a primary muscle that is hard to see. ${allIds.length} of ${seed.length} exercises have a figure.`)

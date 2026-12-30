@@ -78,7 +78,7 @@ export const exercises = {
     alt: '{name}: start and end position',
     start: 'Start',
     end: 'End',
-    muscles: 'Bright: primary muscles. Dark: secondary.',
+    muscles: 'Strong colour: primary muscles. Faint: secondary.',
   },
   diagram: {
     worked: 'Worked muscles: {muscles}',

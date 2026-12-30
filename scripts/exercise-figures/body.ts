@@ -1,6 +1,6 @@
 /**
  * Draws the person in an exercise figure from the pose's joints, in the style of the app's muscle map:
- * a flat grey athletic body with thin dark gaps between its parts, no face and no clothes, and the
+ * a flat grey athletic body with an outline around each of its parts, no face and no clothes, and the
  * muscles the exercise works filled in.
  * Everything here is worked out from the joint positions, so a pose never describes the body itself.
  *
@@ -16,12 +16,15 @@ import type { Cubic, Point } from './geometry'
 type Side = 1 | -1
 
 /**
- * Shapes of one colour with a dark edge so overlapping parts stay readable. They share one element, so
+ * Shapes of one colour with an outline so overlapping parts stay readable. They share one element, so
  * all the edges are painted before any fill: where two of them meet there is no line between them.
  */
+/** The outline class for a shape of this colour: far-side parts get the dimmer one. */
+const outlineOf = (color: ColorKey) => (color === 'far' ? 'farOutline' : 'outline')
+
 export function outlined(shapes: string[], color: ColorKey): string {
   const data = shapes.join('')
-  return data ? `<path d="${data}" class="${color} outline"/>` : ''
+  return data ? `<path d="${data}" class="${color} ${outlineOf(color)}"/>` : ''
 }
 
 /** One muscle on the figure: its id and the path data of its shape (empty when it cannot be drawn). */
@@ -41,7 +44,7 @@ function filled(patches: MusclePatch[], muscles: MuscleLevels): string {
     .join('')
 }
 
-/** Thin lines in the tile colour, drawn on the body where two muscles meet. */
+/** Thin lines in the outline colour, drawn on the body where two muscles meet. */
 function seams(lines: string[]): string {
   const data = lines.join('')
   return data ? `<path d="${data}" class="seam"/>` : ''
@@ -68,9 +71,10 @@ interface Profile {
 const UPPER_ARM: Profile = { rootRadius: 6.6, tipRadius: 4.8, flex: [0.35, 6.2, 0.6, 7.9], extend: [0.3, 8.2, 0.7, 5] }
 /**
  * The deltoid: a rounded cap centred on the shoulder joint that tapers to a point down the upper arm.
- * It is drawn over the arm with its own dark edge, so the arm grows out of it and it turns with the arm.
+ * It is drawn over the arm with its own outline, so the arm grows out of it and it turns with the arm.
  */
 const SHOULDER_CAP: Profile = { rootRadius: 8.3, tipRadius: 2, flex: [0.45, 8.1, 0.85, 2.8], extend: [0.5, 9.4, 0.85, 3] }
+const SMALL_CAP_SCALE = 0.86
 /** How far down the upper arm the cap reaches. */
 const CAP_LENGTH = 0.46
 /** Thick below the elbow, thin at the wrist. */
@@ -309,12 +313,12 @@ function shoe(ankle: Point, toes: Toes, color: ColorKey, footAngle = 0): string 
   if (toes === 'none') return ''
   const [x, y] = ankle
   if (toes === 'front') {
-    return `<path d="M${x - 6.5} ${y + 6.5}v-6q0-4.5 4.5-4.5h4q4.5 0 4.5 4.5v6z" class="${color} outline"/><rect x="${x - 7.5}" y="${y + 6}" width="15" height="2.8" rx="1.4" class="${color}"/>`
+    return `<path d="M${x - 6.5} ${y + 6.5}v-6q0-4.5 4.5-4.5h4q4.5 0 4.5 4.5v6z" class="${color} ${outlineOf(color)}"/><rect x="${x - 7.5}" y="${y + 6}" width="15" height="2.8" rx="1.4" class="${color}"/>`
   }
   const k = toes === 'left' ? -1 : 1
   const upper = `M${x - 6.6 * k} ${y + 6.4}c${-0.6 * k}-5 ${0.4 * k}-9.6 ${4.4 * k}-10.4h${5.4 * k}c${3 * k} 2.6 ${6.6 * k} 4.3 ${10.6 * k} 5.3c${4.6 * k} 1.1 ${7.2 * k} 2.5 ${7.6 * k} 5.1z`
   const sole = `M${x - 7.2 * k} ${y + 6}h${28.4 * k}q${1.6 * k} 0 ${1.6 * k} 1.4t${-1.6 * k} 1.4h${-28.4 * k}q${-1.2 * k} 0 ${-1.2 * k}-1.4t${1.2 * k}-1.4z`
-  const shapes = `<path d="${tidy(upper)}" class="${color} outline"/><path d="${tidy(sole)}" class="${color}"/>`
+  const shapes = `<path d="${tidy(upper)}" class="${color} ${outlineOf(color)}"/><path d="${tidy(sole)}" class="${color}"/>`
   const turn = toes === 'up' ? -90 : footAngle * k
   return turn ? `<g transform="rotate(${turn} ${x} ${y})">${shapes}</g>` : shapes
 }
@@ -330,6 +334,8 @@ function tidy(data: string): string {
 
 /** An elbow folded tighter than this (degrees) hides the line between shoulder cap and upper arm. */
 const TIGHT_FOLD = 64
+/** An elbow folded tighter than this (degrees) lays the forearm against the upper arm. */
+const FOLDED_OVER = 100
 /** Upper arm lengths on the page (px): full size, and the length at which it is drawn smallest. */
 const FULL_UPPER_ARM = 26
 const SHORT_UPPER_ARM = 14
@@ -348,13 +354,17 @@ interface ArmPaint {
   upper: string
   fore: string
   cap?: MuscleLevel
+  /** Biceps or triceps is a primary muscle of the exercise: its belly goes over a shoulder cap that is only secondary. */
+  isArmPrimary?: boolean
+  /** Draw the upper arm over a folded forearm (a worked biceps must not hide behind it). */
+  isUpperOnTop?: boolean
 }
 
 /** Works out the muscles of an arm from its two parts; `flexSide` is the side the biceps is on. */
 type ArmPainter = (upper: Part, fore: Part, flexSide: Side) => ArmPaint
 
 /** `painter` is left out for a far-side arm, which is never filled in. */
-function arm(limbs: Limbs | undefined, color: ColorKey, straightFlexSide: Side, profiles: [Profile, Profile, Profile?], context: HandContext, painter?: ArmPainter): ArmDrawing {
+function arm(limbs: Limbs | undefined, color: ColorKey, straightFlexSide: Side, profiles: [Profile, Profile, Profile?], context: HandContext, painter?: ArmPainter, overUpper = ''): ArmDrawing {
   if (!limbs?.shoulder || !limbs.elbow || !limbs.hand) return { arm: '', grip: '' }
   const flexSide = foldSide(limbs.shoulder, limbs.elbow, limbs.hand, straightFlexSide)
   const fold = jointAngle(limbs.shoulder, limbs.elbow, limbs.hand)
@@ -370,13 +380,19 @@ function arm(limbs: Limbs | undefined, color: ColorKey, straightFlexSide: Side, 
   // A worked shoulder is still drawn, or the figure would not show it.
   const isOneShape = fold < TIGHT_FOLD || shortness > 0.5
   const { data: handData, isOver } = hand(limbs, context)
+  // A lit cap stays whole on top, except over a primary biceps or triceps when the shoulder itself is only secondary.
+  const isCapLit = paint?.cap !== undefined && !(paint.isArmPrimary === true && paint.cap === 'secondary')
+  const capShape = isOneShape && !isCapLit ? '' : outlined([cap], paint?.cap ?? color)
+  // `overUpper` (the front of a worked chest) lies over the root of the upper arm and under the shoulder cap.
+  const upperShape = outlined([partData(upper), isOneShape ? cap : ''], color) + overUpper
+  const foreShape = outlined([partData(fore), handData], color) + (paint?.fore ?? '')
+  // A worked shoulder stays whole on top (see above). Otherwise the arm muscles go over the lower part of the cap:
+  // biceps and triceps come out from under the deltoid, and a belly that starts high reads at phone size.
+  const upperArm = isCapLit ? upperShape + (paint?.upper ?? '') + capShape : upperShape + capShape + (paint?.upper ?? '')
+  // In a tight curl the biceps bunches up over the forearm: the forearm goes underneath, so it cannot hide the muscle.
+  const isUpperOnTop = paint?.isUpperOnTop === true && fold < FOLDED_OVER
   return {
-    arm:
-      outlined([partData(upper), isOneShape ? cap : ''], color) +
-      (paint?.upper ?? '') +
-      outlined([partData(fore), handData], color) +
-      (paint?.fore ?? '') +
-      (isOneShape && !paint?.cap ? '' : outlined([cap], paint?.cap ?? color)),
+    arm: isUpperOnTop ? foreShape + upperArm : isCapLit ? upperShape + (paint?.upper ?? '') + foreShape + capShape : upperShape + foreShape + capShape + (paint?.upper ?? ''),
     grip: isOver ? outlined([handData], color) : '',
   }
 }
@@ -391,7 +407,7 @@ interface LegPaint {
 type LegPainter = (thigh: Part, shin: Part, flexSide: Side) => LegPaint
 
 /**
- * Thigh, lower leg and foot. Each part has its own dark edge, so there is a thin gap at the knee as
+ * Thigh, lower leg and foot. Each part has its own outline, so there is a thin line at the knee as
  * there is between the parts of the muscle map. `painter` is left out for a far-side leg.
  */
 function leg(hip: Point, limbs: Limbs | undefined, color: ColorKey, straightFlexSide: Side, profiles: [Profile, Profile], defaultToes: Toes, painter?: LegPainter): string {
@@ -446,17 +462,27 @@ interface TrunkMuscle {
 }
 
 /** The pectoral: from the collarbone down the front of the chest, rounded underneath. */
-const CHEST: TrunkMuscle = { edge: [0.85, 3], inner: [[0.61, 9], [0.7, 4.6], [0.87, 4.2]] }
+const CHEST: TrunkMuscle = { edge: [0.7, 3.25], inner: [[0.53, 8], [0.56, 0.5], [0.72, -1.5], [0.9, 1.5]] }
+/**
+ * The front of the pectoral again, painted over the root of the near upper arm when the chest is the
+ * primary muscle: the pectoral inserts on the arm, and under a pressing arm the chest would otherwise
+ * be a sliver.
+ */
+const CHEST_FRONT: TrunkMuscle = { edge: [0.7, 3.25], inner: [[0.53, 9], [0.62, 4.4], [0.76, 3.6], [0.9, 4.6]] }
+/** How far (px) the inner points of `CHEST_FRONT` move back when the upper arm points straight out of the chest (a push-up, a bench press). */
+const CHEST_FRONT_REACH: number[] = [0, 4.6, 5.2, 3.4]
+/** The share of an upper arm's direction that points out of the chest: below `from` the arm lies along the trunk, above `to` it presses forward. */
+const PRESSING_ARM = { from: 0.15, to: 0.75 }
 /** Abdominals and obliques: the front half of the waist, from under the chest to the lower belly. */
-const ABDOMINALS: TrunkMuscle = { edge: [3.08, 5.9], inner: [[0.05, 6.4], [0.3, 5.2], [0.5, 6.6]] }
+const ABDOMINALS: TrunkMuscle = { edge: [3.08, 5.9], inner: [[0.04, 4.4], [0.3, 3], [0.52, 5]] }
 /** The spinal erectors: a strip along the back of the waist. */
-const LOWER_BACK: TrunkMuscle = { edge: [10.1, 11.86], inner: [[0.43, -6.2], [0.25, -4.8], [0.06, -5.4]] }
-/** The lat: a fan from the armpit down to a point low on the back. */
-const LATS: TrunkMuscle = { edge: [11.98, 12.5], inner: [[0.68, -9], [0.8, -5.4], [0.79, 1.2], [0.62, 2.4], [0.5, -3]] }
+const LOWER_BACK: TrunkMuscle = { edge: [10.1, 11.86], inner: [[0.44, -4], [0.25, -2.6], [0.05, -3.6]] }
+/** The lat: a fan from the armpit down to a point low on the back, so part of it shows under an arm that is pulled back. */
+const LATS: TrunkMuscle = { edge: [11.4, 12.5], inner: [[0.68, -9], [0.8, -5.4], [0.79, 1.2], [0.62, 2.4], [0.46, -2.4], [0.34, -7.4]] }
 /** Rhomboids and the middle of the trapezius: the upper back around the shoulder blade. */
-const MIDDLE_BACK: TrunkMuscle = { edge: [12.56, 13.62], inner: [[0.87, -7.4], [0.79, -7.2], [0.68, -10.6]] }
+const MIDDLE_BACK: TrunkMuscle = { edge: [12.2, 13.62], inner: [[0.88, -4.6], [0.79, -4], [0.67, -5.6], [0.61, -10]] }
 /** The top of the trapezius, from the shoulder blade up to the nape. */
-const TRAPS: TrunkMuscle = { edge: [13.74, 15], inner: [[1, -2.4], [0.92, -5]] }
+const TRAPS: TrunkMuscle = { edge: [13.25, 15], inner: [[1.02, 0.6], [0.93, -1.6], [0.87, -5], [0.82, -9.6]] }
 
 /** The pieces of a closed curve between two places on it, counted in points with fractions. */
 function loopSlice(loop: Cubic[], from: number, to: number): Cubic[] {
@@ -481,7 +507,7 @@ const GLUTE_RADIUS = 10.8
 const GLUTE_OFFSET = 2.4
 /**
  * The glute muscle is drawn as its own disc over pelvis and thigh, so it reads in a stand and in a
- * squat alike. With its dark edge it stays just inside the body's glute disc.
+ * squat alike. With its outline it stays just inside the body's glute disc.
  */
 const GLUTE_MUSCLE_RADIUS = 9.4
 /** The hip abductors seen from the side: a small patch on the side of the pelvis, above the hip joint. [px up the trunk, px toward the chest] */
@@ -518,6 +544,9 @@ function taper(from: Point, to: Point, startWidth: number, endWidth: number): Pa
 /** The neck muscles: both sides of the neck, between the trunk and the jaw. */
 const NECK: Belly = { origin: [0.1, 0], edge: [0.2, 0.5], insertion: [0.62, 0], inset: 0 }
 
+/** The top of the trapezius runs up the back of the neck to the skull: it still shows when a shrugged shoulder covers the rest. */
+const NECK_TRAPS: Belly = { origin: [-0.1, 1], edge: [0.04, 0.66], insertion: [0.8, 1], inset: 0.4 }
+
 function neckMuscle(neck: Part): string {
   return bellyData(neck, 1, NECK) + bellyData(neck, -1, NECK)
 }
@@ -525,6 +554,8 @@ function neckMuscle(neck: Part): string {
 interface TrunkDrawing {
   /** Path data of trunk, glutes and neck: one shape. */
   shape: string
+  /** The front of a primary chest, to paint over the root of the near arm. */
+  chestFront: string
   /** The worked muscles of the trunk and the lines between its parts. */
   paint: string
 }
@@ -543,12 +574,18 @@ function sideTrunk(body: Body, chest: Side, muscles: MuscleLevels): TrunkDrawing
     ['lower_back', patch(LOWER_BACK)],
     ['lats', patch(LATS)],
     ['middle_back', patch(MIDDLE_BACK)],
-    ['traps', patch(TRAPS)],
+    ['traps', patch(TRAPS) + bellyData(neck, chest === 1 ? -1 : 1, NECK_TRAPS)],
     ['neck', neckMuscle(neck)],
   ]
   // Two short lines, under the chest and above the lower back, split the trunk as the muscle map does.
   const lines = [bentLineData(at([0.58, 4.4]), at([0.6, 10]), at([0.58, 15.4])), bentLineData(at([0.46, -3.6]), at([0.45, -8]), at([0.48, -11.6]))]
-  return { shape: loopData(loop) + circleData(gluteCenter(body, chest), GLUTE_RADIUS) + partData(neck), paint: filled(patches, muscles) + seams(lines) }
+  // The more the near arm points out of the chest, the more of the pectoral shows over its root.
+  const { shoulder, elbow } = body.near
+  const forward = shoulder && elbow ? dot(unit(sub(elbow, shoulder)), front) : 0
+  const pressing = Math.max(0, Math.min(1, (forward - PRESSING_ARM.from) / (PRESSING_ARM.to - PRESSING_ARM.from)))
+  const overArm: TrunkMuscle = { edge: CHEST_FRONT.edge, inner: CHEST_FRONT.inner.map(([share, out], index): [number, number] => [share, out - pressing * CHEST_FRONT_REACH[index]]) }
+  const chestFront = muscles.chest === 'primary' ? filled([['chest', patch(overArm)]], muscles) : ''
+  return { shape: loopData(loop) + circleData(gluteCenter(body, chest), GLUTE_RADIUS) + partData(neck), chestFront, paint: filled(patches, muscles) + seams(lines) }
 }
 
 /** The head in profile, without a face: [px toward the face, px toward the crown] from the head point. The chin and the flat front show which way the person looks. */
@@ -624,9 +661,22 @@ function isArmRaised(body: Body): boolean {
 }
 
 /** Biceps: the front of the upper arm, from under the shoulder cap to the fold of the elbow. */
-const BICEPS: Belly = { origin: [0.1, 1.2], edge: [0.24, 0.86], insertion: [1, 1.6], inset: 0.6 }
+const BICEPS: Belly = { origin: [0.14, 1.2], edge: [0.3, 0.86], insertion: [1, 1.6], inset: 0.6 }
 /** Triceps: the back of the upper arm, down to the point of the elbow. */
-const TRICEPS: Belly = { origin: [0.08, 1.2], edge: [0.2, 0.9], insertion: [1.03, 3.4], inset: 0.6 }
+const TRICEPS: Belly = { origin: [0.12, 1.2], edge: [0.27, 0.9], insertion: [1.03, 3.4], inset: 0.6 }
+/**
+ * When one of the two is primary and the other is not worked, its belly reaches past the bone and takes most of the upper arm:
+ * half an upper arm is a strip about 6 px wide on a phone, too thin to tell biceps from triceps.
+ */
+const WIDE_BELLY_INSET = -3
+/** A primary biceps or triceps is drawn pumped: its side of the upper arm bulges this much more (px). */
+const PUMP = 1.3
+
+/** The upper arm with the worked side bulging a little more. */
+function pumpedUpperArm(muscles: MuscleLevels): Profile {
+  const pump = ([along1, out1, along2, out2]: Profile['flex'], isPumped: boolean): Profile['flex'] => (isPumped ? [along1, out1 + PUMP, along2, out2 + PUMP] : [along1, out1, along2, out2])
+  return { ...UPPER_ARM, flex: pump(UPPER_ARM.flex, muscles.biceps === 'primary'), extend: pump(UPPER_ARM.extend, muscles.triceps === 'primary') }
+}
 /** One half of the forearm. The two halves meet on the bone, so together they are one spindle from elbow to wrist. */
 const FOREARM_HALF: Belly = { origin: [-0.02, 0], edge: [0.1, 0.66], insertion: [0.88, 0], inset: 0 }
 /** Quadriceps: the front of the thigh, from the hip bone to the knee. */
@@ -644,13 +694,15 @@ function sideArmPainter(muscles: MuscleLevels): ArmPainter {
   return (upper, fore, flexSide) => ({
     upper: filled(
       [
-        ['biceps', bellyData(upper, flexSide, BICEPS)],
-        ['triceps', bellyData(upper, flexSide === 1 ? -1 : 1, TRICEPS)],
+        ['biceps', bellyData(upper, flexSide, muscles.biceps === 'primary' && !muscles.triceps ? { ...BICEPS, inset: WIDE_BELLY_INSET } : BICEPS)],
+        ['triceps', bellyData(upper, flexSide === 1 ? -1 : 1, muscles.triceps === 'primary' && !muscles.biceps ? { ...TRICEPS, inset: WIDE_BELLY_INSET } : TRICEPS)],
       ],
       muscles,
     ),
     fore: filled([['forearms', bellyData(fore, 1, FOREARM_HALF) + bellyData(fore, -1, FOREARM_HALF)]], muscles),
     cap: muscles.shoulders,
+    isArmPrimary: muscles.biceps === 'primary' || muscles.triceps === 'primary',
+    isUpperOnTop: muscles.biceps !== undefined,
   })
 }
 
@@ -697,19 +749,25 @@ export function drawSideBody(pose: Pose, other: Pose | undefined, muscles: Muscl
   // A straight arm hanging down has the biceps in front; a straight leg has the hamstring behind.
   const armSide = (side: 'near' | 'far'): Side => knownFold(other?.body[side]?.shoulder, other?.body[side]?.elbow, other?.body[side]?.hand) ?? (chest === 1 ? -1 : 1)
   const legSide = (side: 'near' | 'far'): Side => knownFold(other?.body[side]?.hip ?? other?.body.hip, other?.body[side]?.knee, other?.body[side]?.ankle) ?? chest
-  const farArm = arm(body.far, 'far', armSide('far'), [UPPER_ARM, FOREARM, SHOULDER_CAP], context)
-  const nearArm = arm(body.near, 'body', armSide('near'), [UPPER_ARM, FOREARM, SHOULDER_CAP], context, sideArmPainter(muscles))
+  const upperArm = pumpedUpperArm(muscles)
+  // Under a primary chest a shoulder that is not primary itself is drawn smaller, so the chest is what the eye finds first.
+  const shoulderCap = muscles.chest === 'primary' && muscles.shoulders !== 'primary' ? scaled(SHOULDER_CAP, SMALL_CAP_SCALE) : SHOULDER_CAP
+  const farArm = arm(body.far, 'far', armSide('far'), [upperArm, FOREARM, shoulderCap], context)
+  const trunk = sideTrunk(body, chest, muscles)
+  const nearArm = arm(body.near, 'body', armSide('near'), [upperArm, FOREARM, shoulderCap], context, sideArmPainter(muscles), trunk.chestFront)
   const farLeg = leg(body.hip, body.far, 'far', legSide('far'), [THIGH, SHIN], 'right')
   const nearLeg = leg(body.hip, body.near, 'body', legSide('near'), [THIGH, SHIN], 'right', sideLegPainter(muscles))
-  const trunk = sideTrunk(body, chest, muscles)
   const head = sideHead(body, chest)
+  // A raised arm goes behind the head, unless the exercise is about that arm's biceps or triceps (or the pose says so).
+  const isArmWork = muscles.biceps === 'primary' || muscles.triceps === 'primary'
+  const isHeadOverArm = pose.nearArm ? pose.nearArm === 'under' : isArmRaised(body) && !isArmWork
   const abductors = loopData(smoothLoop(SIDE_ABDUCTORS.map(([above, forward]) => add(add(body.hip, times(up, above)), times(front, forward)))))
   const glute = outlined([circleData(gluteCenter(body, chest), GLUTE_MUSCLE_RADIUS)], muscles.glutes ?? 'body')
   return {
     behind: farArm.arm + farLeg,
     trunk: outlined([trunk.shape], 'body') + trunk.paint,
     front: nearLeg + filled([['abductors', abductors]], muscles) + glute,
-    top: isArmRaised(body) ? nearArm.arm + head : head + nearArm.arm,
+    top: isHeadOverArm ? nearArm.arm + head : head + nearArm.arm,
     grip: nearArm.grip,
   }
 }
@@ -808,9 +866,9 @@ const FRONT_BICEPS = { from: 0.5, to: 0.98, width: 7.6 }
 /** Quadriceps from the front: most of the thigh, from its outer edge across the bone. */
 const FRONT_QUADRICEPS: Belly = { origin: [0.05, -1], edge: [0.14, 0.88], insertion: [0.98, 0], inset: -4.2 }
 /** Adductors: a long wedge down the inside of the thigh. */
-const FRONT_ADDUCTORS: Belly = { origin: [0.03, 3], edge: [0.1, 0.62], insertion: [0.9, 4.4], inset: 4.2 }
+const FRONT_ADDUCTORS: Belly = { origin: [0.02, 2.4], edge: [0.08, 0.74], insertion: [0.95, 3.4], inset: 1.6 }
 /** Hip abductors: the outside of the hip and of the thigh. A seated thigh is short on the page, so the patch runs most of its length. */
-const FRONT_ABDUCTORS: Belly = { origin: [-0.12, 3], edge: [0, 0.6], insertion: [0.86, 5], inset: 3.4 }
+const FRONT_ABDUCTORS: Belly = { origin: [-0.14, 2.4], edge: [-0.02, 0.7], insertion: [0.92, 4], inset: 1.6 }
 /** The calf shows on both sides of the shin bone. */
 const FRONT_CALF: Belly = { origin: [0.01, 2.2], edge: [0.08, 0.5], insertion: [0.68, 1.8], inset: 2.4 }
 

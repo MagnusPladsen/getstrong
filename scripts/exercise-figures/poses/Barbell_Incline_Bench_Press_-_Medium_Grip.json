@@ -5,202 +5,31 @@
       "label": "reclined on the incline bench, arms straight with the bar over the shoulders",
       "ground": 186,
       "body": {
-        "head": [
-          55,
-          100
-        ],
-        "neck": [
-          69,
-          110
-        ],
-        "hip": [
-          112,
-          140
-        ],
-        "near": {
-          "shoulder": [
-            77,
-            115
-          ],
-          "elbow": [
-            72,
-            86
-          ],
-          "hand": [
-            79,
-            57
-          ],
-          "knee": [
-            153,
-            140
-          ],
-          "ankle": [
-            152,
-            176
-          ],
-          "toes": "right"
-        },
-        "far": {
-          "hip": [
-            116,
-            137
-          ],
-          "knee": [
-            157,
-            137
-          ],
-          "ankle": [
-            156,
-            173
-          ],
-          "toes": "right"
-        }
+        "head": [55, 100], "neck": [69, 110], "hip": [112, 140],
+        "near": { "shoulder": [77, 115], "elbow": [72, 86], "hand": [79, 57], "knee": [153, 140], "ankle": [152, 176], "toes": "right" },
+        "far": { "hip": [116, 137], "knee": [157, 137], "ankle": [156, 173], "toes": "right" }
       },
       "equipment": [
-        {
-          "type": "pad",
-          "at": [
-            59,
-            116
-          ],
-          "width": 78,
-          "height": 10,
-          "angle": 35
-        },
-        {
-          "type": "bench",
-          "at": [
-            96,
-            161
-          ],
-          "width": 40,
-          "height": 25
-        },
-        {
-          "type": "frame",
-          "points": [
-            [
-              100,
-              160
-            ],
-            [
-              96,
-              140
-            ]
-          ]
-        },
-        {
-          "type": "plate",
-          "at": [
-            79,
-            57
-          ]
-        }
+        { "type": "pad", "at": [59, 116], "width": 78, "height": 10, "angle": 35 },
+        { "type": "bench", "at": [96, 161], "width": 40, "height": 25 },
+        { "type": "frame", "points": [[100, 160], [96, 140]] },
+        { "type": "plate", "at": [79, 57] }
       ]
     },
     {
       "label": "bar lowered to the upper chest, elbows below the bar",
       "ground": 186,
       "body": {
-        "head": [
-          55,
-          100
-        ],
-        "neck": [
-          69,
-          110
-        ],
-        "hip": [
-          112,
-          140
-        ],
-        "near": {
-          "shoulder": [
-            77,
-            115
-          ],
-          "elbow": [
-            102,
-            131
-          ],
-          "hand": [
-            86,
-            107
-          ],
-          "knee": [
-            153,
-            140
-          ],
-          "ankle": [
-            152,
-            176
-          ],
-          "toes": "right"
-        },
-        "far": {
-          "hip": [
-            116,
-            137
-          ],
-          "knee": [
-            157,
-            137
-          ],
-          "ankle": [
-            156,
-            173
-          ],
-          "toes": "right"
-        }
+        "head": [55, 100], "neck": [69, 110], "hip": [112, 140],
+        "near": { "shoulder": [77, 115], "elbow": [95, 139], "hand": [88, 110], "knee": [153, 140], "ankle": [152, 176], "toes": "right" },
+        "far": { "hip": [116, 137], "knee": [157, 137], "ankle": [156, 173], "toes": "right" }
       },
       "equipment": [
-        {
-          "type": "pad",
-          "at": [
-            59,
-            116
-          ],
-          "width": 78,
-          "height": 10,
-          "angle": 35
-        },
-        {
-          "type": "bench",
-          "at": [
-            96,
-            161
-          ],
-          "width": 40,
-          "height": 25
-        },
-        {
-          "type": "frame",
-          "points": [
-            [
-              100,
-              160
-            ],
-            [
-              96,
-              140
-            ]
-          ]
-        },
-        {
-          "type": "plate",
-          "at": [
-            79,
-            57
-          ],
-          "ghost": true
-        },
-        {
-          "type": "plate",
-          "at": [
-            86,
-            107
-          ]
-        }
+        { "type": "pad", "at": [59, 116], "width": 78, "height": 10, "angle": 35 },
+        { "type": "bench", "at": [96, 161], "width": 40, "height": 25 },
+        { "type": "frame", "points": [[100, 160], [96, 140]] },
+        { "type": "plate", "at": [79, 57], "ghost": true },
+        { "type": "plate", "at": [88, 110] }
       ]
     }
   ]

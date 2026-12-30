@@ -108,7 +108,7 @@ describe('exercise figure file', () => {
 })
 
 describe.each(['dark', 'light'] as Variant[])('%s exercise figure colours', (variant) => {
-  const { card, body, far, primary, secondary } = PALETTES[variant]
+  const { card, body, edge, far, farEdge, primary, secondary } = PALETTES[variant]
 
   test('should make a primary muscle stand out from the plain body', () => {
     expect(contrastRatio(primary, body)).toBeGreaterThanOrEqual(3)
@@ -119,14 +119,22 @@ describe.each(['dark', 'light'] as Variant[])('%s exercise figure colours', (var
     expect(contrastRatio(secondary, body)).toBeGreaterThanOrEqual(1.3)
   })
 
-  test('should lift body, far limbs and muscles off the tile', () => {
-    for (const color of [body, far, primary, secondary]) expect(contrastRatio(color, card)).toBeGreaterThanOrEqual(1.5)
+  test('should draw a silhouette that reads: the outline clear of the tile and of the body it surrounds', () => {
+    expect(contrastRatio(edge, card)).toBeGreaterThanOrEqual(3)
+    expect(contrastRatio(edge, body)).toBeGreaterThanOrEqual(2)
   })
 
-  test('should keep the far limbs between the body and the tile', () => {
+  test('should lift the body and both muscle levels off the tile', () => {
+    expect(contrastRatio(body, card)).toBeGreaterThanOrEqual(1.25)
+    for (const color of [primary, secondary]) expect(contrastRatio(color, card)).toBeGreaterThanOrEqual(1.5)
+  })
+
+  test('should keep the far limbs between the body and the tile, with an outline that is dimmer but still visible', () => {
     const [low, high] = [relativeLuminance(card), relativeLuminance(body)].sort((a, b) => a - b)
 
     expect(relativeLuminance(far)).toBeGreaterThan(low)
     expect(relativeLuminance(far)).toBeLessThan(high)
+    expect(contrastRatio(farEdge, card)).toBeGreaterThanOrEqual(1.5)
+    expect(contrastRatio(edge, card)).toBeGreaterThan(contrastRatio(farEdge, card))
   })
 })

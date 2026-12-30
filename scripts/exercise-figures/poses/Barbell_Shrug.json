@@ -6,11 +6,11 @@
       "ground": 190,
       "body": {
         "head": [100, 34], "neck": [100, 52], "hip": [100, 104],
-        "near": { "shoulder": [100, 61], "elbow": [98, 91], "hand": [103, 120], "knee": [106, 145], "ankle": [100, 180], "toes": "right" },
+        "near": { "shoulder": [102, 61], "elbow": [100, 91], "hand": [104, 120], "knee": [106, 145], "ankle": [100, 180], "toes": "right" },
         "far": { "shoulder": [95, 61], "elbow": [93, 91], "hand": [98, 120], "hip": [95, 104], "knee": [101, 145], "ankle": [95, 180], "toes": "right" }
       },
       "equipment": [
-        { "type": "plate", "at": [103, 120] }
+        { "type": "plate", "at": [104, 120] }
       ]
     },
     {
@@ -18,11 +18,11 @@
       "ground": 190,
       "body": {
         "head": [100, 34], "neck": [100, 52], "hip": [100, 104],
-        "near": { "shoulder": [100, 53], "elbow": [98, 83], "hand": [103, 112], "knee": [106, 145], "ankle": [100, 180], "toes": "right" },
+        "near": { "shoulder": [102, 53], "elbow": [100, 83], "hand": [104, 112], "knee": [106, 145], "ankle": [100, 180], "toes": "right" },
         "far": { "shoulder": [95, 53], "elbow": [93, 83], "hand": [98, 112], "hip": [95, 104], "knee": [101, 145], "ankle": [95, 180], "toes": "right" }
       },
       "equipment": [
-        { "type": "plate", "at": [103, 112] },
+        { "type": "plate", "at": [104, 112] },
         { "type": "motion", "d": "M134 86 L134 52 M139.0 58.0 L134 52 L129.0 58.0" }
       ]
     }

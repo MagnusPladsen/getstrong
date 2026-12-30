@@ -1,0 +1,262 @@
+/**
+ * Measures how much of a pose's lit muscles can really be seen. It paints the pose's own drawing,
+ * element by element and back to front, onto a small grid that only remembers what kind of thing is
+ * on top of each cell: a primary muscle, a secondary muscle or anything else. A muscle that ends up
+ * under an arm, a thigh or a dumbbell counts as hidden, exactly as it is in the picture.
+ */
+
+import { drawPose } from './figure'
+import type { MuscleLevel, MuscleLevels, Pose } from './figure'
+import type { Point } from './geometry'
+
+/** Grid cells per px of the 200×200 pose box, each way. */
+const CELLS_PER_PX = 2
+const BOX = 200
+const SIZE = BOX * CELLS_PER_PX
+/** Stroke widths of the two classes whose width lives in the style sheet (`EDGE` and `SEAM` in figure.ts). */
+const OUTLINE_WIDTH = 2.4
+const SEAM_WIDTH = 1
+/** Straight pieces per curve: plenty at this grid size. */
+const CURVE_STEPS = 8
+
+/**
+ * The least lit area (px² of the 200×200 pose box) of primary muscle that must be visible in each pose.
+ * About a 7×7 px patch: on a phone, where a pose is about 170 px wide, that is the smallest lit shape the eye still finds.
+ */
+export const MIN_PRIMARY_AREA = 50
+
+const OTHER = 0
+const CELL_OF: Record<MuscleLevel, number> = { secondary: 1, primary: 2 }
+
+/** A 2×3 matrix: [a, b, c, d, e, f] maps (x, y) to (a·x + c·y + e, b·x + d·y + f). */
+type Matrix = [number, number, number, number, number, number]
+const IDENTITY: Matrix = [1, 0, 0, 1, 0, 0]
+
+function multiply(m: Matrix, n: Matrix): Matrix {
+  return [m[0] * n[0] + m[2] * n[1], m[1] * n[0] + m[3] * n[1], m[0] * n[2] + m[2] * n[3], m[1] * n[2] + m[3] * n[3], m[0] * n[4] + m[2] * n[5] + m[4], m[1] * n[4] + m[3] * n[5] + m[5]]
+}
+
+const apply = (m: Matrix, [x, y]: Point): Point => [m[0] * x + m[2] * y + m[4], m[1] * x + m[3] * y + m[5]]
+/** How much a matrix scales lengths (the figures only use even scaling). */
+const scaleOf = (m: Matrix) => Math.sqrt(Math.abs(m[0] * m[3] - m[1] * m[2]))
+
+/** The matrix of a `transform` attribute made of translate, scale and rotate. */
+function parseTransform(text: string): Matrix {
+  let matrix = IDENTITY
+  for (const [, name, list] of text.matchAll(/(translate|scale|rotate)\(([^)]*)\)/g)) {
+    const values = list.split(/[\s,]+/).filter(Boolean).map(Number)
+    if (name === 'translate') matrix = multiply(matrix, [1, 0, 0, 1, values[0], values[1] ?? 0])
+    if (name === 'scale') matrix = multiply(matrix, [values[0], 0, 0, values[1] ?? values[0], 0, 0])
+    if (name === 'rotate') {
+      const angle = (values[0] * Math.PI) / 180
+      const [cx, cy] = [values[1] ?? 0, values[2] ?? 0]
+      const turn: Matrix = [Math.cos(angle), Math.sin(angle), -Math.sin(angle), Math.cos(angle), 0, 0]
+      matrix = multiply(multiply(multiply(matrix, [1, 0, 0, 1, cx, cy]), turn), [1, 0, 0, 1, -cx, -cy])
+    }
+  }
+  return matrix
+}
+
+/** Points along an SVG elliptical arc from `from` to `to` (end point included, start point not). */
+function arcPoints(from: Point, rx: number, ry: number, rotation: number, isLarge: boolean, isSweep: boolean, to: Point): Point[] {
+  if (rx === 0 || ry === 0 || (from[0] === to[0] && from[1] === to[1])) return [to]
+  const phi = (rotation * Math.PI) / 180
+  const [cos, sin] = [Math.cos(phi), Math.sin(phi)]
+  const [dx, dy] = [(from[0] - to[0]) / 2, (from[1] - to[1]) / 2]
+  const [x1, y1] = [cos * dx + sin * dy, -sin * dx + cos * dy]
+  const stretch = Math.sqrt(Math.max(1, (x1 * x1) / (rx * rx) + (y1 * y1) / (ry * ry)))
+  const [a, b] = [Math.abs(rx) * stretch, Math.abs(ry) * stretch]
+  const under = a * a * y1 * y1 + b * b * x1 * x1
+  const factor = (isLarge === isSweep ? -1 : 1) * Math.sqrt(Math.max(0, (a * a * b * b - under) / under))
+  const [cx1, cy1] = [(factor * a * y1) / b, (-factor * b * x1) / a]
+  const center: Point = [cos * cx1 - sin * cy1 + (from[0] + to[0]) / 2, sin * cx1 + cos * cy1 + (from[1] + to[1]) / 2]
+  const start = Math.atan2((y1 - cy1) / b, (x1 - cx1) / a)
+  let sweep = Math.atan2((-y1 - cy1) / b, (-x1 - cx1) / a) - start
+  if (isSweep && sweep < 0) sweep += 2 * Math.PI
+  if (!isSweep && sweep > 0) sweep -= 2 * Math.PI
+  const steps = Math.max(2, Math.ceil(Math.abs(sweep) / (Math.PI / 8)))
+  const points: Point[] = []
+  for (let step = 1; step <= steps; step += 1) {
+    const angle = start + (sweep * step) / steps
+    points.push([center[0] + a * Math.cos(angle) * cos - b * Math.sin(angle) * sin, center[1] + a * Math.cos(angle) * sin + b * Math.sin(angle) * cos])
+  }
+  points[points.length - 1] = to
+  return points
+}
+
+interface Outline {
+  points: Point[]
+  isClosed: boolean
+}
+
+const ARGUMENT_COUNT: Record<string, number> = { m: 2, l: 2, h: 1, v: 1, c: 6, s: 4, q: 4, t: 2, a: 7, z: 0 }
+
+/** Path data as straight-sided outlines, one per sub-path. */
+export function flattenPath(data: string): Outline[] {
+  const outlines: Outline[] = []
+  let current: Point = [0, 0]
+  let start: Point = [0, 0]
+  let lastControl: Point | undefined
+  let open: Outline | undefined
+  const lineTo = (point: Point) => {
+    if (!open) {
+      open = { points: [current], isClosed: false }
+      outlines.push(open)
+    }
+    open.points.push(point)
+    current = point
+  }
+  const curveTo = (control1: Point, control2: Point, end: Point) => {
+    const from = current
+    for (let step = 1; step <= CURVE_STEPS; step += 1) {
+      const t = step / CURVE_STEPS
+      const u = 1 - t
+      lineTo([u * u * u * from[0] + 3 * u * u * t * control1[0] + 3 * u * t * t * control2[0] + t * t * t * end[0], u * u * u * from[1] + 3 * u * u * t * control1[1] + 3 * u * t * t * control2[1] + t * t * t * end[1]])
+    }
+  }
+  for (const [, letter, list] of data.matchAll(/([a-zA-Z])([^a-zA-Z]*)/g)) {
+    const kind = letter.toLowerCase()
+    const isRelative = letter === kind
+    const values = (list.match(/-?(?:\d+\.?\d*|\.\d+)(?:e-?\d+)?/g) ?? []).map(Number)
+    const size = ARGUMENT_COUNT[kind]
+    if (kind === 'z') {
+      if (open) open.isClosed = true
+      current = start
+      open = undefined
+      lastControl = undefined
+      continue
+    }
+    for (let index = 0; index + size <= values.length; index += size) {
+      const args = values.slice(index, index + size)
+      const point = (x: number, y: number): Point => (isRelative ? [current[0] + x, current[1] + y] : [x, y])
+      if (kind === 'm' && index === 0) {
+        current = point(args[0], args[1])
+        start = current
+        open = undefined
+        lastControl = undefined
+        continue
+      }
+      if (kind === 'm' || kind === 'l') lineTo(point(args[0], args[1]))
+      if (kind === 'h') lineTo([isRelative ? current[0] + args[0] : args[0], current[1]])
+      if (kind === 'v') lineTo([current[0], isRelative ? current[1] + args[0] : args[0]])
+      if (kind === 'c') {
+        const control2 = point(args[2], args[3])
+        curveTo(point(args[0], args[1]), control2, point(args[4], args[5]))
+        lastControl = control2
+        continue
+      }
+      if (kind === 'q' || kind === 't') {
+        const control: Point = kind === 'q' ? point(args[0], args[1]) : lastControl ? [2 * current[0] - lastControl[0], 2 * current[1] - lastControl[1]] : current
+        const end = kind === 'q' ? point(args[2], args[3]) : point(args[0], args[1])
+        const from = current
+        curveTo([from[0] + ((control[0] - from[0]) * 2) / 3, from[1] + ((control[1] - from[1]) * 2) / 3], [end[0] + ((control[0] - end[0]) * 2) / 3, end[1] + ((control[1] - end[1]) * 2) / 3], end)
+        lastControl = control
+        continue
+      }
+      if (kind === 'a') for (const next of arcPoints(current, args[0], args[1], args[2], args[3] === 1, args[4] === 1, point(args[5], args[6]))) lineTo(next)
+      lastControl = undefined
+    }
+  }
+  return outlines
+}
+
+const attribute = (tag: string, name: string): string | undefined => tag.match(new RegExp(`\\s${name}="([^"]*)"`))?.[1]
+const numberOf = (tag: string, name: string, fallback = 0) => Number(attribute(tag, name) ?? fallback)
+
+function ellipse(cx: number, cy: number, rx: number, ry: number): Outline {
+  const points: Point[] = []
+  for (let step = 0; step < 24; step += 1) points.push([cx + rx * Math.cos((step * Math.PI) / 12), cy + ry * Math.sin((step * Math.PI) / 12)])
+  return { points, isClosed: true }
+}
+
+/** The outlines of one shape element, in its own coordinates. */
+function outlinesOf(name: string, tag: string): Outline[] {
+  if (name === 'path') return flattenPath(attribute(tag, 'd') ?? '')
+  if (name === 'circle') return [ellipse(numberOf(tag, 'cx'), numberOf(tag, 'cy'), numberOf(tag, 'r'), numberOf(tag, 'r'))]
+  if (name === 'ellipse') return [ellipse(numberOf(tag, 'cx'), numberOf(tag, 'cy'), numberOf(tag, 'rx'), numberOf(tag, 'ry'))]
+  if (name === 'line') return [{ points: [[numberOf(tag, 'x1'), numberOf(tag, 'y1')], [numberOf(tag, 'x2'), numberOf(tag, 'y2')]], isClosed: false }]
+  if (name === 'rect') {
+    const [x, y, width, height] = [numberOf(tag, 'x'), numberOf(tag, 'y'), numberOf(tag, 'width'), numberOf(tag, 'height')]
+    return [{ points: [[x, y], [x + width, y], [x + width, y + height], [x, y + height]], isClosed: true }]
+  }
+  const numbers = (attribute(tag, 'points') ?? '').split(/[\s,]+/).filter(Boolean).map(Number)
+  const points: Point[] = []
+  for (let index = 0; index + 1 < numbers.length; index += 2) points.push([numbers[index], numbers[index + 1]])
+  return [{ points, isClosed: name === 'polygon' }]
+}
+
+/** Fills the outlines (non-zero rule, as SVG does) with `value`. */
+function fill(grid: Uint8Array, outlines: Outline[], value: number): void {
+  const edges: [Point, Point][] = []
+  for (const { points } of outlines) for (let index = 0; index < points.length; index += 1) edges.push([points[index], points[(index + 1) % points.length]])
+  const ys = edges.flatMap(([from, to]) => [from[1], to[1]])
+  const [top, bottom] = [Math.max(0, Math.floor(Math.min(...ys))), Math.min(SIZE - 1, Math.ceil(Math.max(...ys)))]
+  for (let row = top; row <= bottom; row += 1) {
+    const y = row + 0.5
+    const crossings: [number, number][] = []
+    for (const [from, to] of edges) {
+      if (from[1] <= y === to[1] <= y) continue
+      crossings.push([from[0] + ((y - from[1]) / (to[1] - from[1])) * (to[0] - from[0]), to[1] > from[1] ? 1 : -1])
+    }
+    crossings.sort((a, b) => a[0] - b[0])
+    let winding = 0
+    for (let index = 0; index + 1 < crossings.length; index += 1) {
+      winding += crossings[index][1]
+      if (winding === 0) continue
+      const [left, right] = [Math.max(0, Math.ceil(crossings[index][0] - 0.5)), Math.min(SIZE - 1, Math.floor(crossings[index + 1][0] - 0.5))]
+      for (let column = left; column <= right; column += 1) grid[row * SIZE + column] = value
+    }
+  }
+}
+
+/** Paints a line of the given width along the outlines with `value`. */
+function stroke(grid: Uint8Array, outlines: Outline[], width: number, value: number): void {
+  const half = width / 2
+  for (const { points, isClosed } of outlines) {
+    const count = isClosed ? points.length : points.length - 1
+    for (let index = 0; index < count; index += 1) {
+      const [from, to] = [points[index], points[(index + 1) % points.length]]
+      const [dx, dy] = [to[0] - from[0], to[1] - from[1]]
+      const squared = dx * dx + dy * dy || 1
+      const [left, right] = [Math.max(0, Math.floor(Math.min(from[0], to[0]) - half)), Math.min(SIZE - 1, Math.ceil(Math.max(from[0], to[0]) + half))]
+      const [top, bottom] = [Math.max(0, Math.floor(Math.min(from[1], to[1]) - half)), Math.min(SIZE - 1, Math.ceil(Math.max(from[1], to[1]) + half))]
+      for (let row = top; row <= bottom; row += 1) {
+        for (let column = left; column <= right; column += 1) {
+          const [px, py] = [column + 0.5 - from[0], row + 0.5 - from[1]]
+          const along = Math.max(0, Math.min(1, (px * dx + py * dy) / squared))
+          if (Math.hypot(px - along * dx, py - along * dy) <= half) grid[row * SIZE + column] = value
+        }
+      }
+    }
+  }
+}
+
+/** Visible area, in px² of the 200×200 pose box, of the primary and of the secondary muscles of a pose. */
+export function litAreas(pose: Pose, other: Pose | undefined, muscles: MuscleLevels): Record<MuscleLevel, number> {
+  const grid = new Uint8Array(SIZE * SIZE)
+  const stack: Matrix[] = [[CELLS_PER_PX, 0, 0, CELLS_PER_PX, 0, 0]]
+  for (const [tag, closing, name] of drawPose(pose, other, muscles).matchAll(/<(\/?)(\w+)\b[^<>]*>/g)) {
+    if (name === 'g') {
+      if (closing) stack.pop()
+      else stack.push(multiply(stack[stack.length - 1], parseTransform(attribute(tag, 'transform') ?? '')))
+      continue
+    }
+    // A dashed line (motion arrow, ghost plate) is mostly gaps: it hides nothing.
+    if (attribute(tag, 'stroke-dasharray')) continue
+    const matrix = stack[stack.length - 1]
+    const outlines = outlinesOf(name, tag).map((outline) => ({ ...outline, points: outline.points.map((point) => apply(matrix, point)) }))
+    const classes = (attribute(tag, 'class') ?? '').split(' ')
+    const fillColor = classes.find((token) => token !== 'outline' && token !== 'farOutline' && token !== 'seam' && !token.startsWith('s-'))
+    const hasFill = fillColor !== undefined && attribute(tag, 'fill') !== 'none' && name !== 'line' && name !== 'polyline'
+    const width = classes.includes('outline') || classes.includes('farOutline') ? OUTLINE_WIDTH : classes.includes('seam') ? SEAM_WIDTH : classes.some((token) => token.startsWith('s-')) ? numberOf(tag, 'stroke-width', 1) : 0
+    // The stroke goes first: an outline is painted under its fill, and for the others the order makes no difference here.
+    if (width > 0) stroke(grid, outlines, width * scaleOf(matrix), OTHER)
+    if (hasFill) fill(grid, outlines, fillColor === 'primary' || fillColor === 'secondary' ? CELL_OF[fillColor] : OTHER)
+  }
+  const areas: Record<MuscleLevel, number> = { primary: 0, secondary: 0 }
+  for (const cell of grid) {
+    if (cell === CELL_OF.primary) areas.primary += 1
+    if (cell === CELL_OF.secondary) areas.secondary += 1
+  }
+  return { primary: areas.primary / CELLS_PER_PX ** 2, secondary: areas.secondary / CELLS_PER_PX ** 2 }
+}
