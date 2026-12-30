@@ -1,19 +1,17 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { ChevronRight, Play } from 'lucide-react'
+import { ChevronRight } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
-import { PopularBadge } from '@/community/PopularBadge'
 import { BottomSheet } from '@/components/BottomSheet'
 import { db } from '@/db/db'
 import type { Template } from '@/db/types'
 import { intlLocale, t } from '@/i18n/translate'
 import { templateDisplayName } from '@/templates/template-display-name'
 import { loadStartTemplates } from './start-choices'
+import { TemplateStartRow } from './StartRows'
 
 /** With this many templates or more, the drawer gets a search field. */
 const SEARCH_FROM_COUNT = 8
-export const DRAWER_ROW_CLASS = 'flex min-h-14 w-full items-center gap-3 rounded-xl border border-border bg-card py-2 pl-4 pr-3 text-left active:bg-secondary'
-export const DRAWER_ROW_ICON_CLASS = 'flex size-9 shrink-0 items-center justify-center rounded-full bg-primary/15 text-primary'
 export const DRAWER_LINK_CLASS = 'flex min-h-11 items-center justify-center gap-0.5 text-sm font-medium text-primary'
 export const DRAWER_CLASS = 'min-h-[50dvh]'
 
@@ -35,25 +33,11 @@ function TemplateSection({ title, templates, hasHeading, popularTemplateIds, onS
     <section aria-label={title} className="flex flex-col gap-2">
       {hasHeading && <h3 className="text-sm font-medium text-muted-foreground">{title}</h3>}
       <ul className="flex flex-col gap-2">
-        {templates.map((template) => {
-          const name = templateDisplayName(template)
-          return (
-            <li key={template.id}>
-              <button type="button" aria-label={t('workout.start.startNamed', { name })} onClick={() => onStart(template.id)} className={DRAWER_ROW_CLASS}>
-                <span className="flex min-w-0 flex-1 flex-col">
-                  <span className="flex flex-wrap items-center gap-x-2 font-medium leading-snug">
-                    {name}
-                    {popularTemplateIds?.has(template.id) && <PopularBadge />}
-                  </span>
-                  <span className="text-sm text-muted-foreground">{t('templates.exerciseCount', { count: template.exercises.length })}</span>
-                </span>
-                <span aria-hidden="true" className={DRAWER_ROW_ICON_CLASS}>
-                  <Play className="size-4 translate-x-px fill-current" />
-                </span>
-              </button>
-            </li>
-          )
-        })}
+        {templates.map((template) => (
+          <li key={template.id}>
+            <TemplateStartRow template={template} isPopular={popularTemplateIds?.has(template.id) ?? false} onStart={onStart} />
+          </li>
+        ))}
       </ul>
     </section>
   )

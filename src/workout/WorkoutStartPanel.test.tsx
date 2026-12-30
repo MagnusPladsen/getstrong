@@ -67,7 +67,6 @@ test('should show the running workout on the start tab', async () => {
 
 test('should order the ways to start: empty, with help, then a template or a repeat', async () => {
   localStorage.setItem('getstrong.howItWorksDismissed', '1')
-  await seedTemplate()
   renderWorkoutTab()
   await screen.findByRole('button', { name: 'Empty workout' })
   const names = within(screen.getByRole('main')).getAllByRole('button').map((button) => button.getAttribute('aria-label'))
@@ -79,13 +78,6 @@ test('should say how much is behind each drawer button', async () => {
   renderWorkoutTab()
   expect(await screen.findByRole('button', { name: 'From a template' })).toHaveTextContent('1 template')
   expect(screen.getByRole('button', { name: 'Repeat a past workout' })).toHaveTextContent('None yet')
-})
-
-test('should keep the lists off the start view until a drawer is opened', async () => {
-  await seedTemplate()
-  renderWorkoutTab()
-  await screen.findByRole('button', { name: 'From a template' })
-  expect(screen.queryByRole('button', { name: 'Start Push Day' })).not.toBeInTheDocument()
 })
 
 test('should start the template workout when its row in the drawer is tapped', async () => {
@@ -233,4 +225,103 @@ test('should start a copy of a past workout when its row is tapped', async () =>
   const open = (await db.sessions.toArray()).filter((session) => session.endedAt === undefined)
   expect(open.map((session) => session.name)).toEqual(['Morning Run'])
   expect(await db.sessionExercises.where('sessionId').equals(open[0].id).count()).toBe(1)
+})
+
+function addTemplates(templates: { id: string; name: string; isDefault?: boolean }[]) {
+  return db.templates.bulkAdd(templates.map(({ id, name, isDefault = false }) => ({ id, name, isDefault, archived: false, exercises: [], updatedAt: 1 })))
+}
+
+function rowLabels(section: HTMLElement) {
+  return within(section).getAllByRole('listitem').map((row) => within(row).getByRole('button').getAttribute('aria-label'))
+}
+
+test('should list templates and recent workouts under the four ways to start', async () => {
+  await seedTemplate()
+  await seedFinishedWorkout(1, 'Latest')
+  renderWorkoutTab()
+  const templates = await screen.findByRole('region', { name: 'Templates' })
+  const recent = screen.getByRole('region', { name: 'Recent workouts' })
+  const lastChoice = screen.getByRole('button', { name: 'Repeat a past workout' })
+  expect(lastChoice.compareDocumentPosition(templates) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  expect(templates.compareDocumentPosition(recent) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  expect(within(templates).getByRole('button', { name: 'Start Push Day' })).toHaveTextContent('Push Day1 exercise')
+  expect(within(recent).getByRole('button', { name: 'Repeat Latest' })).toHaveTextContent('LatestYesterday · 1 exercise')
+})
+
+test('should list three templates: your own by last use, then built-in ones to fill', async () => {
+  await seedTemplate()
+  await addTemplates([
+    { id: 'pull', name: 'Pull Day' },
+    { id: 'built-in-a', name: 'Built-in A', isDefault: true },
+    { id: 'built-in-b', name: 'Built-in B', isDefault: true },
+  ])
+  await finishSession(db, (await startSession(db, { templateId: 'pull', now: Date.now() - DAY_MS })).id)
+  renderWorkoutTab()
+  expect(rowLabels(await screen.findByRole('region', { name: 'Templates' }))).toEqual(['Start Pull Day', 'Start Push Day', 'Start Built-in A'])
+})
+
+test('should fill the template list with popular built-in templates first', async () => {
+  await addTemplates(['a', 'b', 'c', 'default-leg-day'].map((id) => ({ id, name: `Built-in ${id}`, isDefault: true })))
+  await db.settings.put({ key: 'communityStats', value: { fetchedAt: Date.now(), exercises: [], templates: [{ id: 'default-leg-day', rank: 1 }] } })
+  renderWorkoutTab()
+  const templates = await screen.findByRole('region', { name: 'Templates' })
+  expect(rowLabels(templates)).toEqual(['Start Built-in default-leg-day', 'Start Built-in a', 'Start Built-in b'])
+  expect(within(within(templates).getAllByRole('listitem')[0]).getByText('Popular')).toBeInTheDocument()
+})
+
+test('should list the three latest workouts, newest first', async () => {
+  await seedTemplate()
+  await seedFinishedWorkout(20, 'Oldest')
+  await seedFinishedWorkout(9, 'Third')
+  await seedFinishedWorkout(3, 'Second')
+  await seedFinishedWorkout(1, 'Latest')
+  renderWorkoutTab()
+  expect(rowLabels(await screen.findByRole('region', { name: 'Recent workouts' }))).toEqual(['Repeat Latest', 'Repeat Second', 'Repeat Third'])
+})
+
+test('should start the template workout when its row on the page is tapped, with no warm-up question', async () => {
+  await seedTemplate()
+  renderWorkoutTab()
+  await userEvent.click(within(await screen.findByRole('region', { name: 'Templates' })).getByRole('button', { name: 'Start Push Day' }))
+  expect(await screen.findByRole('button', { name: 'Finish' })).toBeInTheDocument()
+  expect((await db.sessions.toArray()).map((session) => session.name)).toEqual(['Push Day'])
+  expect(screen.queryByRole('heading', { name: 'How do you want to warm up?' })).not.toBeInTheDocument()
+})
+
+test('should start a copy of a past workout when its row on the page is tapped', async () => {
+  await seedTemplate()
+  await seedFinishedWorkout(1, 'Morning Run')
+  renderWorkoutTab()
+  await userEvent.click(within(await screen.findByRole('region', { name: 'Recent workouts' })).getByRole('button', { name: 'Repeat Morning Run' }))
+  expect(await screen.findByRole('button', { name: 'Finish' })).toBeInTheDocument()
+  const open = (await db.sessions.toArray()).filter((session) => session.endedAt === undefined)
+  expect(open.map((session) => session.name)).toEqual(['Morning Run'])
+})
+
+test('should open the matching drawer from See all', async () => {
+  await seedTemplate()
+  await seedFinishedWorkout(1, 'Latest')
+  renderWorkoutTab()
+  await userEvent.click(await screen.findByRole('button', { name: 'See all templates' }))
+  expect(await screen.findByRole('dialog', { name: 'From a template' })).toBeInTheDocument()
+  await userEvent.keyboard('{Escape}')
+  await userEvent.click(screen.getByRole('button', { name: 'See all past workouts' }))
+  expect(await screen.findByRole('dialog', { name: 'Repeat a past workout' })).toBeInTheDocument()
+})
+
+test('should leave out a list with nothing in it', async () => {
+  await seedTemplate()
+  renderWorkoutTab()
+  expect(await screen.findByRole('region', { name: 'Templates' })).toBeInTheDocument()
+  expect(screen.queryByRole('region', { name: 'Recent workouts' })).not.toBeInTheDocument()
+  expect(screen.queryByRole('button', { name: 'See all past workouts' })).not.toBeInTheDocument()
+})
+
+test('should slide to Templates when a row in a list is swiped left', async () => {
+  await seedTemplate()
+  renderWorkoutTab()
+  const row = await screen.findByRole('button', { name: 'Start Push Day' })
+  touchDrag(row, { x: 300, y: 500 }, { x: 120, y: 504 })
+  expect(await screen.findByRole('button', { name: 'New template' })).toBeInTheDocument()
+  expect(await db.sessions.count()).toBe(0)
 })

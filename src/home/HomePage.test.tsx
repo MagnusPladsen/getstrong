@@ -181,6 +181,16 @@ test('should ask how to start: empty, with help, from a template, or as a repeat
   expect(within(sheet).getByRole('button', { name: 'Repeat a past workout' })).toHaveTextContent('1 workout')
 })
 
+test('should keep the start sheet compact: no lists until a drawer is opened', async () => {
+  await db.templates.add({ id: 'push', name: 'Push Day', isDefault: false, archived: false, exercises: [{ exerciseId: 'bench', sets: 3 }], updatedAt: 1 })
+  await seedFinishedWorkout('Old Legs', 2)
+  renderHome()
+  const sheet = await openStartSheet()
+  expect(within(sheet).queryByRole('button', { name: 'Start Push Day' })).not.toBeInTheDocument()
+  expect(within(sheet).queryByRole('button', { name: 'Repeat Old Legs' })).not.toBeInTheDocument()
+  expect(within(sheet).queryByRole('button', { name: 'See all templates' })).not.toBeInTheDocument()
+})
+
 test('should list the templates in a drawer opened from the start sheet', async () => {
   await db.templates.add({ id: 'push', name: 'Push Day', isDefault: false, archived: false, exercises: [{ exerciseId: 'bench', sets: 3 }], updatedAt: 1 })
   renderHome()

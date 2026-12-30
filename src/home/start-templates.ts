@@ -21,3 +21,19 @@ export function orderStartTemplates(templates: Template[], sessions: Session[]):
   const builtIn = active.filter((template) => template.isDefault).sort(byLastUse)
   return [...own, ...builtIn]
 }
+
+/**
+ * The few templates the Workout page lists: the person's own, most recently used first, then built-in ones to
+ * fill the list. Among the built-in ones, those the person has used come first, then the popular ones.
+ */
+export function pickStartTemplates(templates: Template[], sessions: Session[], popularIds: ReadonlySet<string>, limit: number): Template[] {
+  const lastUsed = lastUsedByTemplate(sessions)
+  const ordered = orderStartTemplates(templates, sessions)
+  const own = ordered.filter((template) => !template.isDefault)
+  const builtIn = ordered.filter((template) => template.isDefault)
+  const usedBuiltIn = builtIn.filter((template) => lastUsed.has(template.id))
+  const neverUsed = builtIn.filter((template) => !lastUsed.has(template.id))
+  const popular = neverUsed.filter((template) => popularIds.has(template.id))
+  const rest = neverUsed.filter((template) => !popularIds.has(template.id))
+  return [...own, ...usedBuiltIn, ...popular, ...rest].slice(0, limit)
+}
