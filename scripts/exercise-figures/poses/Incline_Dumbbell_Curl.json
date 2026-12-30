@@ -31,7 +31,7 @@
         { "type": "bench", "at": [94, 159], "width": 42, "height": 29 },
         { "type": "dumbbell", "at": [94, 106], "far": true, "layer": "back" },
         { "type": "dumbbell", "at": [97, 108] },
-        { "type": "motion", "d": "M137 128 Q137 105 120 100 M126.9 97.9 L120 100 L124.6 105.5" }
+        { "type": "motion", "d": "M139 122 Q139 99 122 94 M128.9 91.9 L122 94 L126.6 99.5" }
       ]
     }
   ]

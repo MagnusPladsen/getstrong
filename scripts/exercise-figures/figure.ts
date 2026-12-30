@@ -66,6 +66,8 @@ export interface Pose {
   chest?: 'right' | 'left' | 'up' | 'down'
   /** `under` paints the head over the near arm (both arms in a front view). The default is `over`: the arm is closer to the viewer. The build fails when head and arm then overlap. */
   nearArm?: 'over' | 'under'
+  /** Front view only: `over` draws the thighs over the trunk and over the shins, for a seated person whose knees are closer to the viewer than the hips. */
+  legs?: 'over'
   /** Bones that are drawn short in this pose because they point at the viewer. The build then accepts that they are shorter here than in the other pose. */
   foreshortened?: Bone[]
   body: Body
@@ -355,10 +357,11 @@ function drawSidePose(pose: Pose, other: Pose | undefined, muscles: MuscleLevels
  * One pose drawn in a 200×200 box, back to front. `other` is the figure's other pose: it settles which
  * way the person faces, and which side of a limb a muscle is on, when this pose's own limbs are straight.
  */
-export function drawPose(pose: Pose, other?: Pose, muscles: MuscleLevels = {}): string {
+export function drawPose(pose: Pose, other?: Pose, muscles: MuscleLevels = {}, scaleFloor = pose.ground): string {
   const parts = pose.view === 'front' ? drawFrontPose(pose, muscles) : drawSidePose(pose, other, muscles)
   if (!pose.scale || pose.scale === 1) return parts
-  const [cx, cy] = [100, pose.ground ?? 100]
+  // `scaleFloor` is the floor a scaled pose shrinks toward: the pose's own, unless a part of it is drawn without its floor.
+  const [cx, cy] = [100, scaleFloor ?? 100]
   return `<g transform="translate(${cx} ${cy}) scale(${pose.scale}) translate(${-cx} ${-cy})">${parts}</g>`
 }
 

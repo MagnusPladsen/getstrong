@@ -2,7 +2,7 @@ import { readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import seed from '../../src/exercises/exercise-seed.json'
 import { MUSCLE_IDS, type Figure, type MuscleId, type MuscleLevels, type Pose } from './figure'
-import { MIN_PRIMARY_AREA, flattenPath, headArmReport, litAreas } from './visibility'
+import { MIN_ARROW_HEAD_GAP, MIN_ARROW_LINE_GAP, MIN_PRIMARY_AREA, arrowGaps, flattenPath, headArmReport, litAreas } from './visibility'
 import curlPoses from './poses/Dumbbell_Bicep_Curl.json'
 import squatPoses from './poses/Barbell_Squat.json'
 
@@ -104,6 +104,34 @@ describe('headArmReport', () => {
   })
 })
 
+describe('arrowGaps', () => {
+  const [standing, curled] = curl.poses
+  const hand = standing.body.near.hand ?? standing.body.hip
+  /** The curl's standing pose with one arrow pointing up, ending `away` px to the right of the hand. */
+  const withArrow = (away: number): Pose => {
+    const [x, y] = [hand[0] + away, hand[1]]
+    return { ...standing, equipment: [{ type: 'motion', d: `M${x} ${y + 34} L${x} ${y} M${x - 5} ${y + 6} L${x} ${y} L${x + 5} ${y + 6}` }] }
+  }
+
+  test('should give nothing for a pose without an arrow', () => {
+    expect(arrowGaps({ ...standing, equipment: [] }, curled, {})).toBeUndefined()
+  })
+
+  test('should measure a wide gap around an arrow that is out in the open', () => {
+    const gaps = arrowGaps(withArrow(60), curled, {})
+
+    expect(gaps?.head).toBeGreaterThan(MIN_ARROW_HEAD_GAP)
+    expect(gaps?.line).toBeGreaterThan(MIN_ARROW_LINE_GAP)
+  })
+
+  test('should find an arrow that is drawn on the hand', () => {
+    const gaps = arrowGaps(withArrow(0), curled, {})
+
+    expect(gaps?.head).toBeLessThan(1)
+    expect(gaps?.line).toBeLessThan(1)
+  })
+})
+
 describe('every exercise figure', () => {
   const figures = readdirSync(POSES_DIR).filter((file) => file.endsWith('.json')).map((file) => JSON.parse(readFileSync(join(POSES_DIR, file), 'utf8')) as Figure)
 
@@ -129,5 +157,17 @@ describe('every exercise figure', () => {
 
   test('should keep the head readable behind the arms', () => {
     expect(headNotes('warnings')).toEqual([])
+  })
+
+  test('should keep every motion arrow clear of the person and the equipment', () => {
+    const crowded = figures.flatMap((figure) => {
+      const muscles = workedMuscles(figure.id)
+      return figure.poses.flatMap((pose, index) => {
+        const gaps = arrowGaps(pose, figure.poses[1 - index], muscles)
+        return gaps && (gaps.head < MIN_ARROW_HEAD_GAP || gaps.line < MIN_ARROW_LINE_GAP) ? [`${figure.id}: head ${gaps.head.toFixed(1)}, line ${gaps.line.toFixed(1)}`] : []
+      })
+    })
+
+    expect(crowded).toEqual([])
   })
 })

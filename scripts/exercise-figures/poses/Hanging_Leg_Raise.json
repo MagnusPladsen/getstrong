@@ -5,25 +5,25 @@
       "label": "hanging from the bar, arms straight, legs straight down",
       "scale": 0.82,
       "body": {
-        "head": [80.8, 47.3], "neck": [84, 64], "hip": [84, 116],
-        "near": { "shoulder": [84, 74], "elbow": [95, 46.1], "hand": [95.5, 17.1], "knee": [88.3, 156.8], "ankle": [90.8, 192.7], "toes": "right" },
-        "far": { "shoulder": [79, 74], "elbow": [90, 46.1], "hand": [90.5, 17.1], "hip": [79, 116], "knee": [81.9, 156.9], "ankle": [83.1, 192.9], "toes": "right" }
+        "head": [66.8, 47.3], "neck": [70, 64], "hip": [70, 116],
+        "near": { "shoulder": [70, 74], "elbow": [81, 46.1], "hand": [81.5, 17.1], "knee": [74.3, 156.8], "ankle": [76.8, 192.7], "toes": "right" },
+        "far": { "shoulder": [65, 74], "elbow": [76, 46.1], "hand": [76.5, 17.1], "hip": [65, 116], "knee": [67.9, 156.9], "ankle": [69.1, 192.9], "toes": "right" }
       },
       "equipment": [
-        { "type": "bar", "from": [44, 14], "to": [130, 14], "layer": "back" }
+        { "type": "bar", "from": [26, 14], "to": [134, 14], "layer": "back" }
       ]
     },
     {
-      "label": "straight legs raised until they are level with the hips",
+      "label": "straight legs raised until they are a little above the hips, toes pointing away",
       "scale": 0.82,
       "body": {
-        "head": [82.6, 45.5], "neck": [86.4, 62.1], "hip": [90, 114],
-        "near": { "shoulder": [87.1, 72.1], "elbow": [101.1, 45.6], "hand": [95.5, 17.1], "knee": [131, 114], "ankle": [167, 114], "toes": "up" },
-        "far": { "shoulder": [82.1, 72.1], "elbow": [96.1, 45.6], "hand": [90.5, 17.1], "hip": [85, 114], "knee": [126, 115.4], "ankle": [162, 116.7], "toes": "up" }
+        "head": [68.6, 45.5], "neck": [72.4, 62.1], "hip": [76, 114],
+        "near": { "shoulder": [73.1, 72.1], "elbow": [87.1, 45.6], "hand": [81.5, 17.1], "knee": [116.5, 108], "ankle": [152, 102], "toes": "right", "footAngle": -62 },
+        "far": { "shoulder": [68.1, 72.1], "elbow": [82.1, 45.6], "hand": [76.5, 17.1], "hip": [71, 114], "knee": [111.6, 110.5], "ankle": [147.3, 106], "toes": "right", "footAngle": -62 }
       },
       "equipment": [
-        { "type": "bar", "from": [44, 14], "to": [130, 14], "layer": "back" },
-        { "type": "motion", "d": "M112 192 Q160 186 168 140 M163.5 145.4 L168 140 L170.4 146.6" }
+        { "type": "bar", "from": [26, 14], "to": [134, 14], "layer": "back" },
+        { "type": "motion", "d": "M96 186 Q146 180 158 146 M152 150 L158 146 L160 153" }
       ]
     }
   ]

@@ -25,7 +25,7 @@
       },
       "equipment": [
         { "type": "ball", "at": [190, 170], "radius": 10, "layer": "middle" },
-        { "type": "motion", "d": "M112 187 L182 187 m-6 -5 l6 5 l-6 5" }
+        { "type": "motion", "d": "M100 108 L158 108 M152 113 L158 108 L152 103" }
       ]
     }
   ]

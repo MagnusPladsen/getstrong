@@ -1,7 +1,7 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import seed from '../src/exercises/exercise-seed.json'
-import { MIN_PRIMARY_AREA, headArmReport, litAreas } from './exercise-figures/visibility'
+import { MIN_ARROW_HEAD_GAP, MIN_ARROW_LINE_GAP, MIN_PRIMARY_AREA, arrowGaps, headArmReport, litAreas } from './exercise-figures/visibility'
 import { MUSCLE_IDS, drawFigure, isForeshortened, type Figure, type Limbs, type MuscleId, type MuscleLevels, type Point, type Pose } from './exercise-figures/figure'
 
 const POSES_DIR = new URL('./exercise-figures/poses/', import.meta.url).pathname
@@ -85,6 +85,18 @@ function headArmNotes(figure: Figure, muscles: MuscleLevels): { errors: string[]
   return notes
 }
 
+/** Motion arrows that touch or crowd the person, the equipment or the floor line, as "label: gap" notes. */
+function crowdedArrows(figure: Figure, muscles: MuscleLevels): string[] {
+  return figure.poses.flatMap((pose, index) => {
+    const gaps = arrowGaps(pose, figure.poses[1 - index], muscles)
+    if (!gaps) return []
+    const notes: string[] = []
+    if (gaps.head < MIN_ARROW_HEAD_GAP) notes.push(`arrow head is ${gaps.head.toFixed(1)} px from the person or the equipment in "${pose.label}"`)
+    if (gaps.line < MIN_ARROW_LINE_GAP) notes.push(`arrow line is ${gaps.line.toFixed(1)} px from the person or the equipment in "${pose.label}"`)
+    return notes
+  })
+}
+
 let hasWarnedNoConverter = false
 
 function renderPng(svgPath: string, id: string): void {
@@ -112,6 +124,7 @@ let problemCount = 0
 const hidden: string[] = []
 const headErrors: string[] = []
 const headWarnings: string[] = []
+const arrowWarnings: string[] = []
 for (const file of files) {
   const figure = JSON.parse(readFileSync(join(POSES_DIR, file), 'utf8')) as Figure
   if (only.length > 0 && !only.includes(figure.id)) continue
@@ -125,6 +138,7 @@ for (const file of files) {
   const headNotes = headArmNotes(figure, muscles)
   headErrors.push(...headNotes.errors)
   headWarnings.push(...headNotes.warnings)
+  for (const note of crowdedArrows(figure, muscles)) arrowWarnings.push(`${figure.id}: ${note}`)
   writeFileSync(svgPath, drawFigure(figure, 'dark', muscles))
   writeFileSync(join(LIGHT_DIR, `${figure.id}.svg`), drawFigure(figure, 'light', muscles))
   renderPng(svgPath, figure.id)
@@ -133,7 +147,7 @@ for (const file of files) {
 const allIds = readdirSync(OUTPUT_DIR).filter((file) => file.endsWith('.svg')).map((file) => file.replace(/\.svg$/, '')).filter((id) => existsSync(join(POSES_DIR, `${id}.json`))).sort()
 writeFileSync(INDEX_PATH, `${JSON.stringify(allIds, null, 2)}\n`)
 writeSheet(only.length > 0 ? built : allIds)
-for (const note of [...hidden, ...headWarnings]) console.warn(note)
+for (const note of [...hidden, ...headWarnings, ...arrowWarnings]) console.warn(note)
 for (const note of headErrors) console.error(note)
-console.log(`Built ${built.length} figures, ${problemCount} warnings, ${hidden.length} poses with a primary muscle that is hard to see, ${headErrors.length} poses with the head over the near arm, ${headWarnings.length} arm-and-head warnings. ${allIds.length} of ${seed.length} exercises have a figure.`)
+console.log(`Built ${built.length} figures, ${problemCount} warnings, ${hidden.length} poses with a primary muscle that is hard to see, ${headErrors.length} poses with the head over the near arm, ${headWarnings.length} arm-and-head warnings, ${arrowWarnings.length} crowded arrows. ${allIds.length} of ${seed.length} exercises have a figure.`)
 if (headErrors.length > 0) process.exitCode = 1

@@ -413,14 +413,17 @@ type LegPainter = (thigh: Part, shin: Part, flexSide: Side) => LegPaint
  * Thigh, lower leg and foot. Each part has its own outline, so there is a thin line at the knee as
  * there is between the parts of the muscle map. `painter` is left out for a far-side leg.
  */
-function leg(hip: Point, limbs: Limbs | undefined, color: ColorKey, straightFlexSide: Side, profiles: [Profile, Profile], defaultToes: Toes, painter?: LegPainter): string {
+function leg(hip: Point, limbs: Limbs | undefined, color: ColorKey, straightFlexSide: Side, profiles: [Profile, Profile], defaultToes: Toes, painter?: LegPainter, isThighOnTop = false): string {
   if (!limbs?.knee || !limbs.ankle) return ''
   const root = limbs.hip ?? hip
   const flexSide = foldSide(root, limbs.knee, limbs.ankle, straightFlexSide)
   const thigh = part(root, limbs.knee, profiles[0], flexSide)
   const shin = part(limbs.knee, limbs.ankle, profiles[1], flexSide)
   const paint = painter?.(thigh, shin, flexSide)
-  return outlined([partData(thigh)], color) + (paint?.thigh ?? '') + outlined([partData(shin)], color) + (paint?.shin ?? '') + shoe(limbs.ankle, limbs.toes ?? defaultToes, color, limbs.footAngle)
+  const upper = outlined([partData(thigh)], color) + (paint?.thigh ?? '')
+  const lower = outlined([partData(shin)], color) + (paint?.shin ?? '') + shoe(limbs.ankle, limbs.toes ?? defaultToes, color, limbs.footAngle)
+  // A knee that points at the viewer is closer than the shin below it.
+  return isThighOnTop ? lower + upper : upper + lower
 }
 
 // ---------------------------------------------------------------------------------------------------
@@ -476,10 +479,10 @@ const CHEST_FRONT: TrunkMuscle = { edge: [0.7, 3.25], inner: [[0.53, 9], [0.62, 
 const CHEST_FRONT_REACH: number[] = [0, 4.6, 5.2, 3.4]
 /** The share of an upper arm's direction that points out of the chest: below `from` the arm lies along the trunk, above `to` it presses forward. */
 const PRESSING_ARM = { from: 0.15, to: 0.75 }
-/** Abdominals and obliques: the front half of the waist, from under the chest to the lower belly. */
-const ABDOMINALS: TrunkMuscle = { edge: [3.08, 5.9], inner: [[0.04, 4.4], [0.3, 3], [0.52, 5]] }
-/** The spinal erectors: a strip along the back of the waist. */
-const LOWER_BACK: TrunkMuscle = { edge: [10.1, 11.86], inner: [[0.44, -4], [0.25, -2.6], [0.05, -3.6]] }
+/** Abdominals and obliques: the front of the waist back to the middle of the side, from under the chest to the lower belly. */
+const ABDOMINALS: TrunkMuscle = { edge: [3.08, 5.9], inner: [[0.04, 1.8], [0.3, 0.8], [0.52, 2.4]] }
+/** The spinal erectors: the back of the waist, in to just short of the middle of the side. */
+const LOWER_BACK: TrunkMuscle = { edge: [10.1, 11.86], inner: [[0.52, -2.6], [0.3, -0.4], [0.04, -2]] }
 /** The lat: a fan from the armpit down to a point low on the back, so part of it shows under an arm that is pulled back. */
 const LATS: TrunkMuscle = { edge: [11.4, 12.5], inner: [[0.68, -9], [0.8, -5.4], [0.79, 1.2], [0.62, 2.4], [0.46, -2.4], [0.34, -7.4]] }
 /** Rhomboids and the middle of the trapezius: the upper back around the shoulder blade. */
@@ -828,20 +831,26 @@ const FRONT_CHEST: Point[] = [
 /** One half of the rectus abdominis; the two halves leave a thin line down the middle. */
 const FRONT_ABS: Point[] = [
   [0.05, 0.4],
-  [0.24, 0.39],
-  [0.42, 0.42],
-  [0.44, 0.7],
-  [0.34, 0.95],
+  [0.26, 0.38],
+  [0.47, 0.41],
+  [0.5, 0.7],
+  [0.4, 0.96],
   [0.05, 1.1],
   [0.05, 0.75],
 ]
+/** The obliques: a slanted patch on the flank, high at the ribs and low toward the groin. */
 const FRONT_OBLIQUES: Point[] = [
-  [0.52, 0.42],
-  [0.9, 0.4],
-  [0.92, 0.7],
-  [0.72, 0.94],
-  [0.52, 0.74],
+  [0.6, 0.45],
+  [0.95, 0.37],
+  [0.97, 0.66],
+  [0.84, 0.9],
+  [0.55, 1.02],
+  [0.58, 0.72],
 ]
+/** The lines across a worked rectus abdominis, as shares of the way from the shoulder line down to the hip line. */
+const FRONT_ABS_LINES = [0.56, 0.72, 0.88]
+/** How far out from the middle (share of the half width) those lines reach. */
+const FRONT_ABS_LINE_REACH = 0.44
 /** The lat shows as a wedge under the armpit. */
 const FRONT_LATS: Point[] = [
   [1, 0.16],
@@ -865,10 +874,10 @@ const FRONT_SHOULDER = { edgeTo: 0.3, point: 0.54 }
 const FRONT_BICEPS = { from: 0.5, to: 0.98, width: 7.6 }
 /** Quadriceps from the front: most of the thigh, from its outer edge across the bone. */
 const FRONT_QUADRICEPS: Belly = { origin: [0.05, -1], edge: [0.14, 0.88], insertion: [0.98, 0], inset: -4.2 }
-/** Adductors: a long wedge down the inside of the thigh. */
-const FRONT_ADDUCTORS: Belly = { origin: [0.02, 2.4], edge: [0.08, 0.74], insertion: [0.95, 3.4], inset: 1.6 }
-/** Hip abductors: the outside of the hip and of the thigh. A seated thigh is short on the page, so the patch runs most of its length. */
-const FRONT_ABDUCTORS: Belly = { origin: [-0.14, 2.4], edge: [-0.02, 0.7], insertion: [0.92, 4], inset: 1.6 }
+/** Adductors: the inside of the thigh, from the groin to the knee. Only the thigh machines show them, so the patch is broad: it reaches past the bone. */
+const FRONT_ADDUCTORS: Belly = { origin: [0.0, 1], edge: [0.08, 0.84], insertion: [0.98, 1.6], inset: -2.6 }
+/** Hip abductors: the outside of the hip and of the thigh, as broad as the adductors on the other side. A seated thigh is short on the page, so the patch runs its whole length. */
+const FRONT_ABDUCTORS: Belly = { origin: [-0.14, 2.4], edge: [-0.02, 0.84], insertion: [0.98, 1.6], inset: -2.2 }
 /** The calf shows on both sides of the shin bone. */
 const FRONT_CALF: Belly = { origin: [0.01, 2.2], edge: [0.08, 0.5], insertion: [0.68, 1.8], inset: 2.4 }
 
@@ -956,17 +965,23 @@ export function frontBodyLayers(pose: Pose, muscles: MuscleLevels): FrontBodyLay
     ['neck', neckMuscle(neck)],
   ]
 
+  const trunkPoint = (across: number, down: number) => add(mix(shoulderMiddle, hipMiddle, down), times(out, across * (halfTop + (halfBottom - halfTop) * down)))
+  const absLines = muscles.abdominals ? seams(FRONT_ABS_LINES.map((down) => bentLineData(trunkPoint(-FRONT_ABS_LINE_REACH, down), trunkPoint(0, down + 0.012), trunkPoint(FRONT_ABS_LINE_REACH, down)))) : ''
+
   const context: HandContext = { equipment, floor: undefined, direction: 1, head: body.head }
-  const nearLeg = leg(body.hip, { ...body.near, hip: nearHip }, 'body', -1, [FRONT_THIGH, FRONT_SHIN], 'front', frontLegPainter(muscles, farHip))
-  const farLeg = leg(body.hip, { ...body.far, hip: farHip }, 'body', 1, [FRONT_THIGH, FRONT_SHIN], 'front', frontLegPainter(muscles, nearHip))
+  // Seated, the knees are closer to the viewer than the hips: the thighs lie over the trunk and over the shins.
+  const isSeated = pose.legs === 'over'
+  const nearLeg = leg(body.hip, { ...body.near, hip: nearHip }, 'body', -1, [FRONT_THIGH, FRONT_SHIN], 'front', frontLegPainter(muscles, farHip), isSeated)
+  const farLeg = leg(body.hip, { ...body.far, hip: farHip }, 'body', 1, [FRONT_THIGH, FRONT_SHIN], 'front', frontLegPainter(muscles, nearHip), isSeated)
   const nearArm = arm(body.near, 'body', 1, [FRONT_UPPER_ARM, FOREARM], context, frontArmPainter(muscles))
   const farArm = arm(body.far, 'body', -1, [FRONT_UPPER_ARM, FOREARM], context, frontArmPainter(muscles))
   const headUp = unit(sub(body.head, body.neck))
   const headOut = normal(headUp)
   const face = outlined([loopData(smoothLoop(FRONT_HEAD.map(([across, above]) => add(add(body.head, times(headOut, across)), times(headUp, above)))))], 'body')
+  const trunk = outlined([loopData(loop) + partData(neck)], 'body') + filled(patches, muscles) + absLines
   // Arms lifted in front of the head are closer to the viewer than the head: they are drawn over it, and the pose keeps them off its middle.
   return {
-    under: farLeg + nearLeg + outlined([loopData(loop) + partData(neck)], 'body') + filled(patches, muscles),
+    under: isSeated ? trunk + farLeg + nearLeg : farLeg + nearLeg + trunk,
     head: face,
     arms: farArm.arm + nearArm.arm,
     isHeadOverArm: pose.nearArm === 'under',

@@ -4,28 +4,28 @@
     {
       "label": "standing, elbows pointing up, dumbbell held with both hands behind the head",
       "ground": 190,
-      "scale": 0.8,
+      "scale": 0.85,
       "body": {
-        "head": [108, 36], "neck": [100, 52], "hip": [100, 104],
-        "near": { "shoulder": [101, 61], "elbow": [89.5, 33.3], "hand": [76, 59], "knee": [106, 145], "ankle": [100, 180], "toes": "right" },
-        "far": { "shoulder": [96, 61], "elbow": [84.5, 33.3], "hand": [71, 59], "hip": [95, 104], "knee": [101, 145], "ankle": [95, 180], "toes": "right" }
+        "head": [110, 38.5], "neck": [101, 52.5], "hip": [100, 104],
+        "near": { "shoulder": [99, 60], "elbow": [83.5, 34.3], "hand": [68, 58.8], "knee": [106, 145], "ankle": [100, 180], "toes": "right" },
+        "far": { "shoulder": [94, 60], "elbow": [78.5, 34.3], "hand": [63, 58.8], "hip": [95, 104], "knee": [101, 145], "ankle": [95, 180], "toes": "right" }
       },
       "equipment": [
-        { "type": "dumbbell", "at": [73.5, 62], "angle": 90 }
+        { "type": "dumbbell", "at": [65.5, 62], "angle": 90 }
       ]
     },
     {
       "label": "arms straightened, dumbbell pressed up overhead",
       "ground": 190,
-      "scale": 0.8,
+      "scale": 0.85,
       "body": {
-        "head": [108, 36], "neck": [100, 52], "hip": [100, 104],
-        "near": { "shoulder": [101, 61], "elbow": [92.5, 32.2], "hand": [88.5, 3.5], "knee": [106, 145], "ankle": [100, 180], "toes": "right" },
-        "far": { "shoulder": [96, 61], "elbow": [87.5, 32.2], "hand": [83.5, 3.5], "hip": [95, 104], "knee": [101, 145], "ankle": [95, 180], "toes": "right" }
+        "head": [110, 38.5], "neck": [101, 52.5], "hip": [100, 104],
+        "near": { "shoulder": [99, 60], "elbow": [86, 33], "hand": [80, 4.6], "knee": [106, 145], "ankle": [100, 180], "toes": "right" },
+        "far": { "shoulder": [94, 60], "elbow": [81, 33], "hand": [75, 4.6], "hip": [95, 104], "knee": [101, 145], "ankle": [95, 180], "toes": "right" }
       },
       "equipment": [
-        { "type": "dumbbell", "at": [86, 0], "angle": 90 },
-        { "type": "motion", "d": "M60 52 Q54 22 68 2 M62.5 5 L68 2 L68.5 9" }
+        { "type": "dumbbell", "at": [77.5, 1], "angle": 90 },
+        { "type": "motion", "d": "M50 54 Q44 24 58 4 M52.5 7 L58 4 L58.5 11" }
       ]
     }
   ]

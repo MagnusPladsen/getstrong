@@ -35,8 +35,8 @@
         { "type": "pulley", "at": [178, 24], "layer": "back" },
         { "type": "cable", "from": [105, 108], "to": [178, 24], "layer": "back" },
         { "type": "cable", "from": [95, 108], "to": [22, 24], "layer": "back" },
-        { "type": "motion", "d": "M152 62 q16 36 -26 52 m7 2 l-7 -2 l3 -7" },
-        { "type": "motion", "d": "M48 62 q-16 36 26 52 m-7 2 l7 -2 l-3 -7" }
+        { "type": "motion", "d": "M156 62 q16 36 -26 52 m7 2 l-7 -2 l3 -7" },
+        { "type": "motion", "d": "M44 62 q-16 36 26 52 m-7 2 l7 -2 l-3 -7" }
       ]
     }
   ]

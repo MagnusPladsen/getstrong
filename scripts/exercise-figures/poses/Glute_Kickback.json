@@ -15,7 +15,7 @@
       "ground": 186,
       "body": {
         "head": [156.5, 112.6], "neck": [140.1, 117], "hip": [93, 139],
-        "near": { "shoulder": [131.1, 121.3], "elbow": [131.1, 151.3], "hand": [131.1, 180.3], "knee": [53.6, 127.7], "ankle": [54.8, 91.7], "toes": "right", "footAngle": 180 },
+        "near": { "shoulder": [131.1, 121.3], "elbow": [131.1, 151.3], "hand": [131.1, 180.3], "knee": [53.6, 127.7], "ankle": [54.8, 91.7], "toes": "right", "footAngle": -125 },
         "far": { "shoulder": [126.1, 121.3], "elbow": [126.1, 151.3], "hand": [126.1, 180.3], "hip": [88, 139], "knee": [85, 179.9], "ankle": [49, 178], "toes": "left" }
       },
       "equipment": [

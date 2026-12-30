@@ -2,61 +2,28 @@
   "id": "Russian_Twist",
   "poses": [
     {
-      "label": "sitting leaned back in a V, knees bent, arms straight out in front",
+      "label": "seen from the front, sitting on the floor leaning back, knees bent and apart, shoulders turned and straight arms held out to one side at chest height",
+      "view": "front",
+      "foreshortened": ["upper arm", "forearm"],
       "ground": 186,
       "body": {
-        "head": [56.4, 115.4],
-        "neck": [62.2, 131.4],
-        "hip": [92, 174],
-        "near": {
-          "shoulder": [67.9, 139.6],
-          "elbow": [92.5, 122.4],
-          "hand": [116.2, 105.8],
-          "knee": [126, 151.1],
-          "ankle": [152, 176],
-          "toes": "right"
-        },
-        "far": {
-          "shoulder": [63.9, 139.6],
-          "elbow": [87.9, 121.5],
-          "hand": [111, 104.1],
-          "hip": [88, 174],
-          "knee": [121.6, 150.5],
-          "ankle": [147, 176],
-          "toes": "right"
-        }
+        "head": [99, 98], "neck": [100, 116], "hip": [100, 166],
+        "near": { "shoulder": [113, 124], "elbow": [82, 122], "hand": [50, 124], "hip": [109, 166], "knee": [127, 148], "ankle": [133, 177] },
+        "far": { "shoulder": [87, 126], "elbow": [68, 130], "hand": [50, 131], "hip": [91, 166], "knee": [73, 148], "ankle": [67, 177] }
       }
     },
     {
-      "label": "torso twisted to one side, hands brought down beside the hip",
+      "label": "trunk twisted the other way, arms swung across to the other side, hips and legs still",
+      "view": "front",
+      "foreshortened": ["upper arm", "forearm"],
       "ground": 186,
       "body": {
-        "head": [56.4, 115.4],
-        "neck": [62.2, 131.4],
-        "hip": [92, 174],
-        "near": {
-          "shoulder": [67.9, 139.6],
-          "elbow": [96.7, 147.9],
-          "hand": [104, 176],
-          "knee": [126, 151.1],
-          "ankle": [152, 176],
-          "toes": "right"
-        },
-        "far": {
-          "shoulder": [63.9, 139.6],
-          "elbow": [93.3, 145.4],
-          "hand": [98, 174],
-          "hip": [88, 174],
-          "knee": [121.6, 150.5],
-          "ankle": [147, 176],
-          "toes": "right"
-        }
+        "head": [101, 98], "neck": [100, 116], "hip": [100, 166],
+        "near": { "shoulder": [113, 126], "elbow": [132, 130], "hand": [150, 132], "hip": [109, 166], "knee": [127, 148], "ankle": [133, 177] },
+        "far": { "shoulder": [87, 124], "elbow": [118, 122], "hand": [150, 123], "hip": [91, 166], "knee": [73, 148], "ankle": [67, 177] }
       },
       "equipment": [
-        {
-          "type": "motion",
-          "d": "M128 104 Q140 150 114 172 M120.9 170.8 L114 172 L116.4 165.4"
-        }
+        { "type": "motion", "d": "M54 100 Q100 40 146 100 M139.2 97.7 L146 100 L145.5 92.8" }
       ]
     }
   ]

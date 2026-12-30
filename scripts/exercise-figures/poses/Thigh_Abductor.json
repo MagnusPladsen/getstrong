@@ -2,45 +2,47 @@
   "id": "Thigh_Abductor",
   "poses": [
     {
-      "label": "seen from the front, seated, knees together with the pads on the outside of the knees",
+      "label": "seen from the front, seated, knees close together with the pads on the outside of the knees",
       "view": "front",
-      "ground": 184,
+      "legs": "over",
+      "ground": 186,
       "body": {
         "head": [100, 48], "neck": [100, 66], "hip": [100, 118],
-        "near": { "shoulder": [117, 75], "elbow": [127, 103], "hand": [140, 124], "hip": [109, 118], "knee": [106, 147], "ankle": [107, 176] },
-        "far": { "shoulder": [83, 75], "elbow": [73, 103], "hand": [60, 124], "hip": [91, 118], "knee": [94, 147], "ankle": [93, 176] }
+        "near": { "shoulder": [117, 75], "elbow": [127, 103], "hand": [140, 124], "hip": [109, 118], "knee": [112, 150], "ankle": [112, 178] },
+        "far": { "shoulder": [83, 75], "elbow": [73, 103], "hand": [60, 124], "hip": [91, 118], "knee": [88, 150], "ankle": [88, 178] }
       },
       "equipment": [
         { "type": "pad", "at": [70, 50], "width": 60, "height": 70 },
         { "type": "pad", "at": [66, 116], "width": 68, "height": 12 },
-        { "type": "frame", "points": [[100, 128], [100, 182]] },
-        { "type": "frame", "points": [[78, 182], [122, 182]] },
+        { "type": "frame", "points": [[100, 128], [100, 184]] },
+        { "type": "frame", "points": [[78, 184], [122, 184]] },
         { "type": "bar", "from": [134, 126], "to": [148, 126] },
         { "type": "bar", "from": [52, 126], "to": [66, 126] },
-        { "type": "pad", "at": [113, 131], "width": 8, "height": 22, "layer": "front" },
-        { "type": "pad", "at": [79, 131], "width": 8, "height": 22, "layer": "front" }
+        { "type": "pad", "at": [120, 139], "width": 8, "height": 22, "layer": "back" },
+        { "type": "pad", "at": [72, 139], "width": 8, "height": 22, "layer": "back" }
       ]
     },
     {
       "label": "knees pushed apart against the pads, upper body still",
       "view": "front",
-      "ground": 184,
+      "legs": "over",
+      "ground": 186,
       "body": {
         "head": [100, 48], "neck": [100, 66], "hip": [100, 118],
-        "near": { "shoulder": [117, 75], "elbow": [127, 103], "hand": [140, 124], "hip": [109, 118], "knee": [137, 141], "ankle": [131, 175] },
-        "far": { "shoulder": [83, 75], "elbow": [73, 103], "hand": [60, 124], "hip": [91, 118], "knee": [63, 141], "ankle": [69, 175] }
+        "near": { "shoulder": [117, 75], "elbow": [127, 103], "hand": [140, 124], "hip": [109, 118], "knee": [141, 146], "ankle": [135, 178] },
+        "far": { "shoulder": [83, 75], "elbow": [73, 103], "hand": [60, 124], "hip": [91, 118], "knee": [59, 146], "ankle": [65, 178] }
       },
       "equipment": [
         { "type": "pad", "at": [70, 50], "width": 60, "height": 70 },
         { "type": "pad", "at": [66, 116], "width": 68, "height": 12 },
-        { "type": "frame", "points": [[100, 128], [100, 182]] },
-        { "type": "frame", "points": [[78, 182], [122, 182]] },
+        { "type": "frame", "points": [[100, 128], [100, 184]] },
+        { "type": "frame", "points": [[78, 184], [122, 184]] },
         { "type": "bar", "from": [134, 126], "to": [148, 126] },
         { "type": "bar", "from": [52, 126], "to": [66, 126] },
-        { "type": "pad", "at": [143, 131], "width": 8, "height": 22, "layer": "front" },
-        { "type": "pad", "at": [49, 131], "width": 8, "height": 22, "layer": "front" },
-        { "type": "motion", "d": "M138 160 L166 160 M160.0 165.0 L166 160 L160.0 155.0" },
-        { "type": "motion", "d": "M62 160 L34 160 M40.0 155.0 L34 160 L40.0 165.0" }
+        { "type": "pad", "at": [149.5, 135], "width": 8, "height": 22, "layer": "back" },
+        { "type": "pad", "at": [42.5, 135], "width": 8, "height": 22, "layer": "back" },
+        { "type": "motion", "d": "M153 168 L181 168 M175 163 L181 168 L175 173" },
+        { "type": "motion", "d": "M47 168 L19 168 M25 163 L19 168 L25 173" }
       ]
     }
   ]

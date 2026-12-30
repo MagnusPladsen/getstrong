@@ -7,7 +7,7 @@
 
 import { drawSideBody, frontBodyLayers } from './body'
 import { drawPose } from './figure'
-import type { MuscleLevel, MuscleLevels, Pose } from './figure'
+import type { Equipment, MuscleLevel, MuscleLevels, Pose } from './figure'
 import type { Point } from './geometry'
 
 /** Grid cells per px of the 200×200 pose box, each way. */
@@ -232,8 +232,18 @@ function stroke(grid: Uint8Array, outlines: Outline[], width: number, value: num
   }
 }
 
-/** Paints a drawing onto the grid, element by element and back to front; `valueOf` gives the cell value for a fill colour. */
-function paint(grid: Uint8Array, drawing: string, valueOf: (fillColor: string) => number, strokeValue: number): void {
+/** One shape element of a drawing, with its outlines in grid cells. */
+interface Shape {
+  tag: string
+  name: string
+  outlines: Outline[]
+  /** How much the groups around the element scale lengths, grid cells per unit. */
+  scale: number
+}
+
+/** The shape elements of a drawing in the order they are painted, each with the transforms of its groups applied. */
+function shapesOf(drawing: string): Shape[] {
+  const shapes: Shape[] = []
   const stack: Matrix[] = [[CELLS_PER_PX, 0, 0, CELLS_PER_PX, 0, 0]]
   for (const [tag, closing, name] of drawing.matchAll(/<(\/?)(\w+)\b[^<>]*>/g)) {
     if (name === 'g') {
@@ -241,16 +251,23 @@ function paint(grid: Uint8Array, drawing: string, valueOf: (fillColor: string) =
       else stack.push(multiply(stack[stack.length - 1], parseTransform(attribute(tag, 'transform') ?? '')))
       continue
     }
+    const matrix = stack[stack.length - 1]
+    shapes.push({ tag, name, outlines: outlinesOf(name, tag).map((outline) => ({ ...outline, points: outline.points.map((point) => apply(matrix, point)) })), scale: scaleOf(matrix) })
+  }
+  return shapes
+}
+
+/** Paints a drawing onto the grid, element by element and back to front; `valueOf` gives the cell value for a fill colour. */
+function paint(grid: Uint8Array, drawing: string, valueOf: (fillColor: string) => number, strokeValue: number): void {
+  for (const { tag, name, outlines, scale } of shapesOf(drawing)) {
     // A dashed line (motion arrow, ghost plate) is mostly gaps: it hides nothing.
     if (attribute(tag, 'stroke-dasharray')) continue
-    const matrix = stack[stack.length - 1]
-    const outlines = outlinesOf(name, tag).map((outline) => ({ ...outline, points: outline.points.map((point) => apply(matrix, point)) }))
     const classes = (attribute(tag, 'class') ?? '').split(' ')
     const fillColor = classes.find((token) => token !== 'outline' && token !== 'farOutline' && token !== 'seam' && !token.startsWith('s-'))
     const hasFill = fillColor !== undefined && attribute(tag, 'fill') !== 'none' && name !== 'line' && name !== 'polyline'
     const width = classes.includes('outline') || classes.includes('farOutline') ? OUTLINE_WIDTH : classes.includes('seam') ? SEAM_WIDTH : classes.some((token) => token.startsWith('s-')) ? numberOf(tag, 'stroke-width', 1) : 0
     // The stroke goes first: an outline is painted under its fill, and for the others the order makes no difference here.
-    if (width > 0) stroke(grid, outlines, width * scaleOf(matrix), strokeValue)
+    if (width > 0) stroke(grid, outlines, width * scale, strokeValue)
     if (hasFill) fill(grid, outlines, valueOf(fillColor))
   }
 }
@@ -340,4 +357,91 @@ export function headArmReport(pose: Pose, other: Pose | undefined, muscles: Musc
     report.warnings.push(`far hand is half hidden by the head (${Math.round((100 * hiddenHand) / handArea)} % behind it)`)
   }
   return report
+}
+
+// ---------------------------------------------------------------------------------------------------
+// Motion arrows
+// ---------------------------------------------------------------------------------------------------
+
+/** An arrow head closer than this (px on the page) to the person or the equipment reads as touching it. */
+export const MIN_ARROW_HEAD_GAP = 5
+/** The dashed line of an arrow may pass a little closer than its head. */
+export const MIN_ARROW_LINE_GAP = 3
+/** Gaps are only measured up to this far (px). */
+const ARROW_SEARCH = 12
+const MOTION_LINE_WIDTH = 2.5
+
+export interface ArrowGaps {
+  /** The smallest gap (px on the page) from an arrow head to anything else drawn in the pose. */
+  head: number
+  /** The same for the dashed lines. */
+  line: number
+  /** The box around the arrows on the page: left, top, right, bottom. */
+  box: [number, number, number, number]
+}
+
+/**
+ * Measures the motion arrows of a pose against everything else in it (the person, the equipment and the
+ * floor line). The pose is painted once; the function it returns measures any set of arrows against it,
+ * so many places for an arrow can be tried cheaply. It gives `undefined` when there is no arrow.
+ */
+export function arrowGapMeter(pose: Pose, other: Pose | undefined, muscles: MuscleLevels): (arrows: Equipment[]) => ArrowGaps | undefined {
+  const things = new Uint8Array(SIZE * SIZE)
+  const scene = drawPose({ ...pose, equipment: (pose.equipment ?? []).filter((item) => item.type !== 'motion' && item.type !== 'path') }, other, muscles)
+  // The shadow under the person is not a thing an arrow can run into.
+  paint(things, scene.replace(/<ellipse[^<>]*class="shadow"\/>/g, ''), () => 1, 1)
+  const reach = ARROW_SEARCH * CELLS_PER_PX
+  /** Distance in cells from a point to the nearest painted cell, at most `reach`. */
+  const gapAt = ([x, y]: Point): number => {
+    let best = reach
+    const [left, right] = [Math.max(0, Math.floor(x - reach)), Math.min(SIZE - 1, Math.ceil(x + reach))]
+    const [top, bottom] = [Math.max(0, Math.floor(y - reach)), Math.min(SIZE - 1, Math.ceil(y + reach))]
+    for (let row = top; row <= bottom; row += 1) {
+      const dy = row + 0.5 - y
+      if (Math.abs(dy) >= best) continue
+      for (let column = left; column <= right; column += 1) {
+        if (things[row * SIZE + column]) best = Math.min(best, Math.hypot(column + 0.5 - x, dy))
+      }
+    }
+    return best
+  }
+  /** The smallest gap along the sides of an outline. */
+  const gapAlong = ({ points, isClosed }: Outline): number => {
+    let best = reach
+    const count = isClosed ? points.length : points.length - 1
+    for (let index = 0; index < count; index += 1) {
+      const [from, to] = [points[index], points[(index + 1) % points.length]]
+      const steps = Math.max(1, Math.ceil(Math.hypot(to[0] - from[0], to[1] - from[1]) / 2))
+      for (let step = 0; step <= steps; step += 1) best = Math.min(best, gapAt([from[0] + ((to[0] - from[0]) * step) / steps, from[1] + ((to[1] - from[1]) * step) / steps]))
+    }
+    return best
+  }
+  return (arrows) => {
+    const motions = arrows.filter((item) => item.type === 'motion')
+    if (motions.length === 0) return undefined
+    let [head, line] = [reach, reach]
+    const box: ArrowGaps['box'] = [Infinity, Infinity, -Infinity, -Infinity]
+    for (const { tag, name, outlines, scale } of shapesOf(drawPose({ ...pose, ground: undefined, equipment: motions }, other, muscles, pose.ground))) {
+      const classes = (attribute(tag, 'class') ?? '').split(' ')
+      const isHead = name === 'polygon' && classes.includes('accent')
+      if (!isHead && !(name === 'path' && classes.includes('s-accent'))) continue
+      for (const outline of outlines) {
+        if (isHead) head = Math.min(head, gapAlong(outline))
+        else line = Math.min(line, gapAlong(outline) - (MOTION_LINE_WIDTH * scale) / 2)
+        for (const [x, y] of outline.points) {
+          box[0] = Math.min(box[0], x / CELLS_PER_PX)
+          box[1] = Math.min(box[1], y / CELLS_PER_PX)
+          box[2] = Math.max(box[2], x / CELLS_PER_PX)
+          box[3] = Math.max(box[3], y / CELLS_PER_PX)
+        }
+      }
+    }
+    return { head: head / CELLS_PER_PX, line: Math.max(0, line) / CELLS_PER_PX, box }
+  }
+}
+
+/** The gaps around the motion arrows of a pose as it is; `undefined` without an arrow. */
+export function arrowGaps(pose: Pose, other: Pose | undefined, muscles: MuscleLevels): ArrowGaps | undefined {
+  const arrows = (pose.equipment ?? []).filter((item) => item.type === 'motion')
+  return arrows.length > 0 ? arrowGapMeter(pose, other, muscles)(arrows) : undefined
 }

@@ -25,7 +25,7 @@
       "equipment": [
         { "type": "bench", "at": [38, 158], "width": 120, "height": 30 },
         { "type": "dumbbell", "at": [91, 120.5] },
-        { "type": "motion", "d": "M161 155 L161 102 M165 107 L161 102 L158 107" }
+        { "type": "motion", "d": "M167 155 L167 102 M171 107 L167 102 L164 107" }
       ]
     }
   ]

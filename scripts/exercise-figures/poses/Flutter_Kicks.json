@@ -6,12 +6,12 @@
       "chest": "up",
       "ground": 162,
       "body": {
-        "head": [168.7, 112.2], "neck": [152, 115.2], "hip": [100, 117],
-        "near": { "shoulder": [142, 115.5], "elbow": [146.7, 145.2], "hand": [172, 131], "knee": [59, 117], "ankle": [23, 117], "toes": "up" },
-        "far": { "shoulder": [146, 112.5], "elbow": [149.3, 142.4], "hand": [175, 129], "hip": [104, 114], "knee": [63, 114], "ankle": [27, 114], "toes": "up" }
+        "head": [168.7, 102.2], "neck": [152, 105.2], "hip": [100, 107],
+        "near": { "shoulder": [142, 105.5], "elbow": [146.7, 135.2], "hand": [172, 121], "knee": [59, 107], "ankle": [23, 107], "toes": "right", "footAngle": 122 },
+        "far": { "shoulder": [146, 102.5], "elbow": [149.3, 132.4], "hand": [175, 119], "hip": [104, 104], "knee": [63, 104], "ankle": [27, 104], "toes": "right", "footAngle": 122 }
       },
       "equipment": [
-        { "type": "bench", "at": [90, 138], "width": 84, "height": 24 }
+        { "type": "bench", "at": [90, 128], "width": 84, "height": 34 }
       ]
     },
     {
@@ -19,14 +19,14 @@
       "chest": "up",
       "ground": 162,
       "body": {
-        "head": [168.7, 112.2], "neck": [152, 115.2], "hip": [100, 117],
-        "near": { "shoulder": [142, 115.5], "elbow": [146.7, 145.2], "hand": [172, 131], "knee": [60.6, 105.7], "ankle": [26, 95.8], "toes": "up" },
-        "far": { "shoulder": [146, 112.5], "elbow": [149.3, 142.4], "hand": [175, 129], "hip": [104, 114], "knee": [64.6, 125.3], "ankle": [30, 135.2], "toes": "up" }
+        "head": [168.7, 102.2], "neck": [152, 105.2], "hip": [100, 107],
+        "near": { "shoulder": [142, 105.5], "elbow": [146.7, 135.2], "hand": [172, 121], "knee": [60.6, 95.7], "ankle": [26, 85.8], "toes": "right", "footAngle": 122 },
+        "far": { "shoulder": [146, 102.5], "elbow": [149.3, 132.4], "hand": [175, 119], "hip": [104, 104], "knee": [64.6, 115.3], "ankle": [30, 125.2], "toes": "right", "footAngle": 122 }
       },
       "equipment": [
-        { "type": "bench", "at": [90, 138], "width": 84, "height": 24 },
-        { "type": "motion", "d": "M46 104 Q43 90 46 74 M49.8 80.8 L46 74 L40.0 79.0" },
-        { "type": "motion", "d": "M46 132 Q43 146 46 162 M40.0 157.0 L46 162 L49.8 155.2" }
+        { "type": "bench", "at": [90, 128], "width": 84, "height": 34 },
+        { "type": "motion", "d": "M46 78 L46 52 M51 58 L46 52 L41 58" },
+        { "type": "motion", "d": "M52 134 L52 150 M47 144 L52 150 L57 144" }
       ]
     }
   ]
