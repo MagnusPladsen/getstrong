@@ -1,5 +1,6 @@
 import { X } from 'lucide-react'
-import { figureUrl } from '@/exercises/figure-url'
+import { FigureImage } from '@/exercises/FigureImage'
+import { figureLayout } from '@/exercises/figure-url'
 import { setFigurePreviewHidden } from '@/exercises/figure-preview-setting'
 import { t } from '@/i18n/translate'
 
@@ -11,14 +12,17 @@ interface FigurePreviewProps {
 
 /**
  * The start and end drawing, small, on the exercise you are on. Tap it for the full how-to; the cross hides it for good.
+ * A wide figure (a person lying or stretched out) shows its end pose alone: one wide tile is the size of the
+ * two square ones, so the card keeps its height and the person is twice as large as it would be in a pair.
  * A phone narrower than 360px is also short, so there the sets keep the room and the chip leads to the drawing.
  */
 export function FigurePreview({ exerciseId, exerciseName, onOpen }: FigurePreviewProps) {
+  const { isWide, tiles } = figureLayout(exerciseId)
   return (
     <div className="relative flex justify-center max-[359px]:hidden">
       {/* Pointer shortcut only: the "How to do it" chip above opens the same sheet for keyboards and screen readers. */}
       <button type="button" data-figure-preview tabIndex={-1} aria-hidden="true" onClick={onOpen} className="overflow-hidden rounded-xl active:opacity-80">
-        <img src={figureUrl(exerciseId)} alt="" width={192} height={96} decoding="async" className="h-24 w-48" />
+        <FigureImage exerciseId={exerciseId} crop={isWide ? tiles[1] : undefined} className="w-48" />
       </button>
       <button
         type="button"

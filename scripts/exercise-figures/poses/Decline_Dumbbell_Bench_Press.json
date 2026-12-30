@@ -7,13 +7,13 @@
       "body": {
         "head": [43, 126], "neck": [56, 125], "hip": [106.5, 111.5],
         "near": { "shoulder": [65.5, 122.5], "elbow": [54, 95], "hand": [50.5, 66], "knee": [144, 95.5], "ankle": [151.5, 130.5], "toes": "none" },
-        "far": { "shoulder": [69.5, 119.5], "elbow": [58, 92], "hand": [54.5, 63], "hip": [110.5, 108.5], "knee": [148, 92.5], "ankle": [155.5, 127.5], "toes": "none" }
+        "far": { "shoulder": [69.5, 119.5], "elbow": [62, 92], "hand": [62.5, 63], "hip": [110.5, 108.5], "knee": [148, 92.5], "ankle": [155.5, 127.5], "toes": "none" }
       },
       "equipment": [
         { "type": "bench", "at": [40, 150], "width": 108, "angle": -15, "height": 30 },
         { "type": "frame", "points": [[132, 152], [140, 128], [160.5, 134.7]] },
         { "type": "pad", "at": [153.5, 126.7], "width": 14, "height": 12 },
-        { "type": "dumbbell", "at": [54.5, 60], "far": true, "layer": "back" },
+        { "type": "dumbbell", "at": [63, 60], "far": true, "layer": "back" },
         { "type": "dumbbell", "at": [50.5, 63] }
       ]
     },
@@ -24,13 +24,13 @@
       "body": {
         "head": [43, 126], "neck": [56, 125], "hip": [106.5, 111.5],
         "near": { "shoulder": [65.5, 122.5], "elbow": [57.5, 133], "hand": [63.5, 104], "knee": [144, 95.5], "ankle": [151.5, 130.5], "toes": "none" },
-        "far": { "shoulder": [69.5, 119.5], "elbow": [61.5, 130], "hand": [67.5, 101], "hip": [110.5, 108.5], "knee": [148, 92.5], "ankle": [155.5, 127.5], "toes": "none" }
+        "far": { "shoulder": [69.5, 119.5], "elbow": [67, 130], "hand": [76, 102.5], "hip": [110.5, 108.5], "knee": [148, 92.5], "ankle": [155.5, 127.5], "toes": "none" }
       },
       "equipment": [
         { "type": "bench", "at": [40, 150], "width": 108, "angle": -15, "height": 30 },
         { "type": "frame", "points": [[132, 152], [140, 128], [160.5, 134.7]] },
         { "type": "pad", "at": [153.5, 126.7], "width": 14, "height": 12 },
-        { "type": "dumbbell", "at": [67.5, 98], "far": true, "layer": "back" },
+        { "type": "dumbbell", "at": [76.5, 99.5], "far": true, "layer": "back" },
         { "type": "dumbbell", "at": [63.5, 101] },
         { "type": "motion", "d": "M84 46 Q96 60 100 78 M94.8 73 L100 78 L102.6 71.3" }
       ]

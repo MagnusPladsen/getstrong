@@ -100,7 +100,7 @@ export function cueOf(figure: Figure): Cue {
   const segments = movingSegments(figure)
   const [start, end] = figure.poses
   const share = segments.size === 0 ? 0 : (movingShare(segments, start) + movingShare(segments, end)) / 2
-  const level = levelOf(share)
+  const level = figure.cue ?? levelOf(share)
   const none = new Set<number>()
   const poseCue = (pose: Pose, other: Pose): PoseCue => ({ segments, level, equipment: segments.size === 0 ? none : movingEquipment(pose, other) })
   return { segments, level, share, poses: [poseCue(start, end), poseCue(end, start)] }

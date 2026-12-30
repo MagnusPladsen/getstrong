@@ -284,6 +284,26 @@ export function litAreas(pose: Pose, other: Pose | undefined, muscles: MuscleLev
   return { primary: areas.primary / CELLS_PER_PX ** 2, secondary: areas.secondary / CELLS_PER_PX ** 2 }
 }
 
+/**
+ * The middle of the lit muscles in view in a pose, in px of the pose box: of the primary ones, or of the
+ * secondary ones when no primary muscle shows. `undefined` when nothing is lit.
+ */
+export function litCentre(pose: Pose, other: Pose | undefined, muscles: MuscleLevels): Point | undefined {
+  const grid = new Uint8Array(SIZE * SIZE)
+  paint(grid, drawPose(pose, other, muscles), (fillColor) => (fillColor === 'primary' || fillColor === 'secondary' ? CELL_OF[fillColor] : OTHER), OTHER)
+  for (const level of [CELL_OF.primary, CELL_OF.secondary]) {
+    let [count, sumX, sumY] = [0, 0, 0]
+    for (let cell = 0; cell < grid.length; cell += 1) {
+      if (grid[cell] !== level) continue
+      count += 1
+      sumX += cell % SIZE
+      sumY += Math.floor(cell / SIZE)
+    }
+    if (count > 0) return [(sumX / count + 0.5) / CELLS_PER_PX, (sumY / count + 0.5) / CELLS_PER_PX]
+  }
+  return undefined
+}
+
 // ---------------------------------------------------------------------------------------------------
 // Arms and the head
 // ---------------------------------------------------------------------------------------------------
@@ -588,4 +608,21 @@ export function tightSides(pose: Pose, other: Pose | undefined): string[] {
   if (top < MIN_TILE_MARGIN) notes.push(`${Math.round(top)} px from the top edge`)
   if (right > BOX - MIN_TILE_MARGIN) notes.push(`${Math.round(BOX - right)} px from the right edge`)
   return notes
+}
+
+/**
+ * In a side view the far hand's weight is drawn behind the near one. Their middles have to be this far
+ * apart (px), or the two arms and the two weights read as one arm with one weight.
+ */
+export const MIN_WEIGHT_PAIR_GAP = 7
+
+const isHandWeight = (item: Equipment): item is Extract<Equipment, { type: 'dumbbell' }> => item.type === 'dumbbell'
+
+/** How far apart (px) the near and the far hand weight of a side-view pose are; `undefined` when it does not hold one in each hand. */
+export function weightPairGap(pose: Pose): number | undefined {
+  if (pose.view === 'front') return undefined
+  const weights = (pose.equipment ?? []).filter(isHandWeight)
+  const [far, near] = [weights.filter((item) => item.far), weights.filter((item) => !item.far)]
+  if (far.length === 0 || near.length === 0) return undefined
+  return Math.min(...far.flatMap((behind) => near.map((front) => Math.hypot(behind.at[0] - front.at[0], behind.at[1] - front.at[1]))))
 }

@@ -143,7 +143,7 @@ describe('every exercise figure', () => {
     })
 
     expect(hidden).toEqual([])
-  })
+  }, 30_000)
 
   const headNotes = (kind: 'errors' | 'warnings') =>
     figures.flatMap((figure) => {

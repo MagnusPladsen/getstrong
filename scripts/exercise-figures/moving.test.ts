@@ -66,8 +66,12 @@ describe('moving parts of an exercise figure', () => {
     expect(moving('Standing_Calf_Raises')).toEqual(sorted(['near foot', 'far foot']))
   })
 
-  test('should pick out the whole arm in a shrug, where only the shoulder travels', () => {
-    expect(moving('Dumbbell_Shrug')).toEqual(sorted(['near upper arm', 'near forearm', 'far upper arm', 'far forearm']))
+  test('should find the whole arm moving in a shrug, where only the shoulder travels', () => {
+    expect([...detectMoving(figureOf('Dumbbell_Shrug').poses)].sort()).toEqual(sorted(['near upper arm', 'near forearm', 'far upper arm', 'far forearm']))
+  })
+
+  test('should pick out only the shoulders in a shrug, as its pose asks: a whole arm in a bold outline hides the small trapezius', () => {
+    for (const id of ['Dumbbell_Shrug', 'Barbell_Shrug']) expect(moving(id), id).toEqual(sorted(['near upper arm', 'far upper arm']))
   })
 
   test('should tell the two sides apart when they do different things', () => {

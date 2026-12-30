@@ -1,8 +1,13 @@
 import { useState } from 'react'
 import { cn } from '@/lib/utils'
 import type { Muscle } from '@/db/types'
+import { readStoredTheme } from '@/theme/use-theme'
 import { BodySvg } from './BodyFigure'
+import { hasExerciseFigure } from './exercise-figures'
 import thumbIds from './exercise-thumbs.json'
+import { FigureImage } from './FigureImage'
+import { FIGURE_GREYS } from './figure-colors'
+import { figureLayout, figureSetOf } from './figure-url'
 import { DIAGRAM_COLORS, MUSCLE_TO_DIAGRAM } from './muscles'
 
 const THUMB_IDS = new Set<string>(thumbIds)
@@ -18,10 +23,19 @@ function MuscleThumb({ muscles, frame }: { muscles: Muscle[]; frame: string }) {
   )
 }
 
+/** The exercise's own how-to figure, cropped to the person in the end pose, on the figure's tile colour. */
+function FigureThumb({ exerciseId, frame }: { exerciseId: string; frame: string }) {
+  return (
+    <span aria-hidden="true" className={cn(frame, 'block')} style={{ backgroundColor: FIGURE_GREYS[figureSetOf(readStoredTheme())].tile }}>
+      <FigureImage exerciseId={exerciseId} crop={figureLayout(exerciseId).thumb} isLazy className="size-full" />
+    </span>
+  )
+}
+
 interface ExerciseThumbProps {
   exerciseId: string
   name: string
-  /** Primary muscles; drawn on a small body figure when there is no photo. */
+  /** Primary muscles; drawn on a small body figure when there is neither a photo nor a how-to figure. */
   muscles?: Muscle[]
   className?: string
 }
@@ -41,6 +55,7 @@ export function ExerciseThumb({ exerciseId, name, muscles = [], className }: Exe
       />
     )
   }
+  if (hasExerciseFigure(exerciseId)) return <FigureThumb exerciseId={exerciseId} frame={frame} />
   if (muscles.length > 0) return <MuscleThumb muscles={muscles} frame={frame} />
   return (
     <span aria-hidden="true" className={cn(frame, 'flex items-center justify-center bg-muted font-display text-lg font-bold text-primary')}>

@@ -90,7 +90,8 @@ export default defineConfig({
           {
             urlPattern: ({ url }) => url.pathname.startsWith('/exercise-figures/'),
             handler: 'StaleWhileRevalidate',
-            options: { cacheName: 'gs-figures', expiration: { maxEntries: 400 } },
+            // Two sets of about 170; room for the old drawings too until the warm-up has dropped them after an update.
+            options: { cacheName: 'gs-figures', expiration: { maxEntries: 800 } },
           },
         ],
         cleanupOutdatedCaches: true,

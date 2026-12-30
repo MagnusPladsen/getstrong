@@ -8,11 +8,11 @@
       "body": {
         "head": [108, 36], "neck": [108, 54], "hip": [108, 106],
         "near": { "shoulder": [110, 63], "elbow": [105, 92.5], "hand": [100, 121], "knee": [122, 145], "ankle": [134, 180], "toes": "right" },
-        "far": { "shoulder": [105, 63], "elbow": [100, 92.5], "hand": [95, 121], "hip": [103, 106], "knee": [88, 144], "ankle": [52, 140], "toes": "left" }
+        "far": { "shoulder": [105, 63], "elbow": [95, 91.2], "hand": [85.1, 118.4], "hip": [103, 106], "knee": [88, 144], "ankle": [52, 140], "toes": "left" }
       },
       "equipment": [
         { "type": "bench", "at": [26, 158], "width": 44, "height": 32 },
-        { "type": "dumbbell", "at": [94, 125], "far": true, "layer": "back" },
+        { "type": "dumbbell", "at": [84.1, 122.4], "far": true, "layer": "back" },
         { "type": "dumbbell", "at": [99, 125] }
       ]
     },
@@ -22,11 +22,11 @@
       "body": {
         "head": [105, 70], "neck": [104, 88], "hip": [100, 140],
         "near": { "shoulder": [105, 97], "elbow": [104, 127], "hand": [104, 156], "knee": [141, 145], "ankle": [134, 180], "toes": "right" },
-        "far": { "shoulder": [100, 97], "elbow": [98, 127], "hand": [98, 156], "hip": [95, 140], "knee": [69, 172], "ankle": [52, 140], "toes": "left" }
+        "far": { "shoulder": [100, 97], "elbow": [92.8, 126.2], "hand": [87.8, 154.8], "hip": [95, 140], "knee": [69, 172], "ankle": [52, 140], "toes": "left" }
       },
       "equipment": [
         { "type": "bench", "at": [26, 158], "width": 44, "height": 32 },
-        { "type": "dumbbell", "at": [98, 160], "far": true, "layer": "back" },
+        { "type": "dumbbell", "at": [87.8, 158.8], "far": true, "layer": "back" },
         { "type": "dumbbell", "at": [104, 160] },
         { "type": "motion", "d": "M160 104 L160 136 M157 131 L160 136 L163 131" }
       ]

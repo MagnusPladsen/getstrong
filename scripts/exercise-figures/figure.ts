@@ -5,11 +5,12 @@
  * Poses live in scripts/exercise-figures/poses/<exerciseId>.json; see docs/exercise-figures.md.
  */
 
-import { drawFrontBody, drawSideBody, frontGrips } from './body'
+import { LIT_CARRIER, drawFrontBody, drawSideBody, frontGrips } from './body'
 import { cueOf, gearToneOf, type CueLevel, type GearTone, type PoseCue } from './cue'
-import { CUE_EDGE_WIDTH, EDGE, HALO, TONES, TONE_EDGE, isMovingTone, tonesOf, type Tone, type Tones } from './tones'
+import { CUE_EDGE_WIDTH, EDGE, HALO, LIT_EDGE_WIDTH, TONES, TONE_EDGE, isMovingTone, tonesOf, type Tone, type Tones } from './tones'
 import type { Point } from './geometry'
 import type { MovingName } from './moving'
+import type { WideFit } from './layout'
 
 export type { Point }
 export type Toes = 'right' | 'left' | 'up' | 'front' | 'none'
@@ -81,6 +82,10 @@ export interface Figure {
   id: string
   /** The parts that move, only when the build works them out wrongly from the two poses (see moving.ts). An empty list: nothing is picked out. */
   moving?: MovingName[]
+  /** The strength of the cue, only when the level worked out from the share of the person that moves is too loud or too quiet for the exercise (see cue.ts). */
+  cue?: CueLevel
+  /** `wide` or `pair`, only when the build picks the wrong layout by itself (see layout.ts). */
+  layout?: 'pair' | 'wide'
   poses: [Pose, Pose]
 }
 
@@ -112,6 +117,9 @@ export type ColorKey = 'card' | 'cardEdge' | 'floor' | 'shadow' | 'body' | 'edge
 /**
  * Fixed colours, one set per variant. A figure is loaded as an image, so the app's theme colours cannot
  * reach inside it: each file brings its own tile, dark for dark themes and light for light themes.
+ * `primary`, `secondary` and `accent` are the muscle colours of the default dark theme and of the light
+ * sage theme (`muscleColors` in src/exercises/figure-colors.ts; a test keeps them equal). In any other
+ * theme the app repaints those three in the theme's accent, see "Theme colours" in docs/exercise-figures.md.
  */
 export const PALETTES: Record<Variant, Record<ColorKey, string>> = {
   dark: {
@@ -133,7 +141,7 @@ export const PALETTES: Record<Variant, Record<ColorKey, string>> = {
     farMoveEdge: '#a1a1aa',
     halo: '#ffffff',
     primary: '#a3e635',
-    secondary: '#4a6614',
+    secondary: '#476517',
     metal: '#a1a1aa',
     metalMove: '#d8d8dc',
     metalStill: '#85858f',
@@ -168,7 +176,7 @@ export const PALETTES: Record<Variant, Record<ColorKey, string>> = {
     farMoveEdge: '#6b6b75',
     halo: '#18181b',
     primary: '#15803d',
-    secondary: '#82c796',
+    secondary: '#91c3a4',
     metal: '#71717a',
     metalMove: '#3f3f48',
     metalStill: '#8e8e98',
@@ -182,25 +190,26 @@ export const PALETTES: Record<Variant, Record<ColorKey, string>> = {
     equipmentEdge: '#9d9da7',
     equipmentEdgeMove: '#55555e',
     equipmentEdgeStill: '#a3a3ad',
-    accent: '#3f8f0b',
+    accent: '#15803d',
   },
 }
 
 /**
  * The colours of the parts that move when little of the person moves: the smaller the moving part,
  * the stronger its outline, so the eye still finds it in the small preview. The fill stays the same:
- * a lighter one would swallow a secondary muscle.
+ * a lighter one would swallow a secondary muscle. None of them is pure white or black: on the dark tile
+ * the lit muscle has to stay the first thing the eye finds.
  */
 export const CUE_PALETTES: Record<Variant, Record<CueLevel, Partial<Record<ColorKey, string>>>> = {
   dark: {
     broad: {},
-    small: { moveEdge: '#f4f4f5', farMoveEdge: '#a8a8b1' },
-    spot: { moveEdge: '#ffffff', farMoveEdge: '#b4b4bd' },
+    small: { moveEdge: '#d8d8de', farMoveEdge: '#a8a8b1' },
+    spot: { moveEdge: '#e4e4e8', farMoveEdge: '#b4b4bd' },
   },
   light: {
     broad: {},
-    small: { moveEdge: '#18181b', farMoveEdge: '#66666f' },
-    spot: { moveEdge: '#09090b', farMoveEdge: '#5f5f69' },
+    small: { moveEdge: '#232326', farMoveEdge: '#66666f' },
+    spot: { moveEdge: '#1c1c1f', farMoveEdge: '#5f5f69' },
   },
 }
 
@@ -267,14 +276,15 @@ function styleSheet(variant: Variant, drawing: string, level: CueLevel): string 
   const widthOf = (tone: Tone) => (isMovingTone(tone) ? CUE_EDGE_WIDTH[level] : EDGE)
   const edged = TONES.map((tone) => (used.has(outlineClass(tone)) ? `.${outlineClass(tone)}{stroke:${colorOf(variant, TONE_EDGE[tone], level)};stroke-width:${widthOf(tone)};stroke-linejoin:round;paint-order:stroke}` : ''))
   const seams = TONES.map((tone) => (used.has(seamClass(tone)) ? `.${seamClass(tone)}{fill:none;stroke:${colorOf(variant, TONE_EDGE[tone], level)};stroke-width:${SEAM};stroke-linecap:round}` : ''))
+  const litEdge = level === 'broad' && used.has(LIT_CLASS) ? `.${LIT_CLASS}{stroke-width:${LIT_EDGE_WIDTH}}` : ''
   const halo = HALO[level]
   const glow = halo && used.has(HALO_CLASS) ? `.${HALO_CLASS}{fill:none;stroke:${colorOf(variant, 'halo', level)};stroke-width:${halo.width};stroke-linejoin:round;opacity:${halo.opacity[variant]}}` : ''
-  return `<style>${rules.join('')}${edged.join('')}${seams.join('')}${glow}</style>`
+  return `<style>${rules.join('')}${edged.join('')}${litEdge}${seams.join('')}${glow}</style>`
 }
 
 /** Swaps the readable colour keys the drawing code writes in `class` for their short names. */
 function shortenClasses(svg: string): string {
-  const short = (token: string) => (token === HALO_CLASS ? token : token.startsWith('o-') ? outlineClass(token.slice(2) as Tone) : token.startsWith('q-') ? seamClass(token.slice(2) as Tone) : token.startsWith('s-') ? `s-${CLASS_NAMES[token.slice(2) as ColorKey]}` : CLASS_NAMES[token as ColorKey])
+  const short = (token: string) => (token === HALO_CLASS ? token : token === LIT_CARRIER ? LIT_CLASS : token.startsWith('o-') ? outlineClass(token.slice(2) as Tone) : token.startsWith('q-') ? seamClass(token.slice(2) as Tone) : token.startsWith('s-') ? `s-${CLASS_NAMES[token.slice(2) as ColorKey]}` : CLASS_NAMES[token as ColorKey])
   return svg.replace(/class="([^"]+)"/g, (_match, tokens: string) => `class="${tokens.split(' ').map(short).join(' ')}"`)
 }
 
@@ -282,6 +292,8 @@ const round = (value: number) => Math.round(value * 10) / 10
 
 /** Class of the soft halo behind a small part that moves. */
 const HALO_CLASS = 'hl'
+/** Class of the outline of a moving part that carries a lit muscle. */
+const LIT_CLASS = 'k'
 
 /**
  * Puts a soft halo behind every near part that moves, when the cue of the figure has one: a second
@@ -289,7 +301,7 @@ const HALO_CLASS = 'hl'
  */
 function haloed(drawing: string, level: CueLevel): string {
   if (!HALO[level]) return drawing
-  return drawing.replace(/<path d="([^"]+)" class="\w+ o-move"\/>/g, (part, data: string) => `<path d="${data}" class="${HALO_CLASS}"/>${part}`)
+  return drawing.replace(/<path d="([^"]+)" class="\w+ o-move(?: lit)?"\/>/g, (part, data: string) => `<path d="${data}" class="${HALO_CLASS}"/>${part}`)
 }
 
 function rotated(at: Point, angle: number | undefined, inner: string): string {
@@ -453,13 +465,27 @@ const SHADOW_HEIGHT = 3
 const SHADOW_MIN_RADIUS = 34
 const SHADOW_MAX_RADIUS = 66
 
-/** The floor line and a soft shadow under the person, as wide as the pose. */
-function ground(y: number, body: Body): string {
+/** The floor line runs from here to here in a square tile. */
+const FLOOR: [number, number] = [24, 176]
+/** In a wide tile the floor line ends this far (tile px) inside the tile's sides, and the shadow may be as long as the person. */
+const WIDE_FLOOR_INSET = 16
+const WIDE_SHADOW_MAX_RADIUS = 110
+
+/** The floor line and a soft shadow under the person, as wide as the pose. `floor` is where the line starts and ends. */
+function ground(y: number, body: Body, floor: [number, number] = FLOOR, maxRadius = SHADOW_MAX_RADIUS): string {
   const xs = bodyPoints(body).map(([x]) => x)
   const [left, right] = [Math.min(...xs), Math.max(...xs)]
-  const radius = Math.max(SHADOW_MIN_RADIUS, Math.min(SHADOW_MAX_RADIUS, (right - left) / 2 + 14))
-  const center = Math.max(24 + radius, Math.min(176 - radius, (left + right) / 2))
-  return `<ellipse cx="${round(center)}" cy="${y + SHADOW_DROP}" rx="${round(radius)}" ry="${SHADOW_HEIGHT}" class="shadow"/><line x1="24" y1="${y}" x2="176" y2="${y}" class="s-floor" stroke-width="2" stroke-linecap="round"/>`
+  const radius = Math.max(SHADOW_MIN_RADIUS, Math.min(maxRadius, (floor[1] - floor[0]) / 2, (right - left) / 2 + 14))
+  const center = Math.max(floor[0] + radius, Math.min(floor[1] - radius, (left + right) / 2))
+  return `<ellipse cx="${round(center)}" cy="${y + SHADOW_DROP}" rx="${round(radius)}" ry="${SHADOW_HEIGHT}" class="shadow"/><line x1="${round(floor[0])}" y1="${y}" x2="${round(floor[1])}" y2="${y}" class="s-floor" stroke-width="2" stroke-linecap="round"/>`
+}
+
+/** The floor of a pose: the usual one, or the one that spans a wide tile once the pose is fitted to it. */
+function floorOf(pose: Pose, fit?: WideFit): string {
+  if (pose.ground === undefined) return ''
+  if (!fit) return ground(pose.ground, pose.body)
+  const inTile = (x: number) => (x - fit.dx) / fit.scale
+  return ground(pose.ground, pose.body, [inTile(WIDE_FLOOR_INSET), inTile(WIDE_WIDTH - WIDE_FLOOR_INSET)], WIDE_SHADOW_MAX_RADIUS)
 }
 
 function layerDrawer(pose: Pose, cue?: PoseCue): (layer: Layer) => string {
@@ -467,29 +493,31 @@ function layerDrawer(pose: Pose, cue?: PoseCue): (layer: Layer) => string {
   return (layer) => equipment.map((item, index) => (layerOf(item) === layer ? drawEquipment(item, gearToneOf(cue, index), cue?.level) : '')).join('')
 }
 
-function drawFrontPose(pose: Pose, muscles: MuscleLevels, tones: Tones, cue?: PoseCue): string {
+function drawFrontPose(pose: Pose, muscles: MuscleLevels, tones: Tones, cue?: PoseCue, fit?: WideFit): string {
   const inLayer = layerDrawer(pose, cue)
   const glow = (drawing: string) => haloed(drawing, cue?.level ?? 'broad')
   // The hands that are drawn again over a handle get no second halo.
-  return [pose.ground === undefined ? '' : ground(pose.ground, pose.body), inLayer('back'), inLayer('middle'), glow(drawFrontBody(pose, muscles, tones)), inLayer('front'), frontGrips(pose, tones)].join('')
+  return [floorOf(pose, fit), inLayer('back'), inLayer('middle'), glow(drawFrontBody(pose, muscles, tones)), inLayer('front'), frontGrips(pose, tones)].join('')
 }
 
-function drawSidePose(pose: Pose, other: Pose | undefined, muscles: MuscleLevels, tones: Tones, cue?: PoseCue): string {
+function drawSidePose(pose: Pose, other: Pose | undefined, muscles: MuscleLevels, tones: Tones, cue?: PoseCue, fit?: WideFit): string {
   const inLayer = layerDrawer(pose, cue)
   const glow = (drawing: string) => haloed(drawing, cue?.level ?? 'broad')
   const person = drawSideBody(pose, other, muscles, tones)
-  return [pose.ground === undefined ? '' : ground(pose.ground, pose.body), inLayer('back'), glow(person.behind), glow(person.trunk), inLayer('middle'), glow(person.front), glow(person.top), inLayer('front'), person.grip].join('')
+  return [floorOf(pose, fit), inLayer('back'), glow(person.behind), glow(person.trunk), inLayer('middle'), glow(person.front), glow(person.top), inLayer('front'), person.grip].join('')
 }
 
 /**
  * One pose drawn in a 200×200 box, back to front. `other` is the figure's other pose: it settles which
  * way the person faces, and which side of a limb a muscle is on, when this pose's own limbs are straight.
  * `cue` says what moves in the exercise: those parts and pieces of equipment are picked out and the rest is drawn weaker.
+ * `fit` places the pose in a wide tile (see layout.ts): the pose's own `scale`, which fits it to a square tile, is then left out.
  */
-export function drawPose(pose: Pose, other?: Pose, muscles: MuscleLevels = {}, scaleFloor = pose.ground, cue?: PoseCue): string {
+export function drawPose(pose: Pose, other?: Pose, muscles: MuscleLevels = {}, scaleFloor = pose.ground, cue?: PoseCue, fit?: WideFit): string {
   const isFront = pose.view === 'front'
   const tones = tonesOf(cue?.segments, isFront)
-  const parts = isFront ? drawFrontPose(pose, muscles, tones, cue) : drawSidePose(pose, other, muscles, tones, cue)
+  const parts = isFront ? drawFrontPose(pose, muscles, tones, cue, fit) : drawSidePose(pose, other, muscles, tones, cue, fit)
+  if (fit) return `<g transform="translate(${round(fit.dx)} ${round(fit.dy)}) scale(${Math.round(fit.scale * 1000) / 1000})">${parts}</g>`
   if (!pose.scale || pose.scale === 1) return parts
   // `scaleFloor` is the floor a scaled pose shrinks toward: the pose's own, unless a part of it is drawn without its floor.
   const [cx, cy] = [100, scaleFloor ?? 100]
@@ -519,16 +547,21 @@ function shareRepeats(svg: string): string {
   })
 }
 
-const frame = () => `<rect x="4.5" y="4.5" width="191" height="191" rx="16" class="card s-cardEdge"/>`
+/** A tile of a figure: 200 px wide, and as high in a pair, half as high in a wide figure. */
+export const WIDE_TILE = { width: 200, height: 100 }
+const { width: WIDE_WIDTH, height: WIDE_HEIGHT } = WIDE_TILE
+const frame = (height = 200) => `<rect x="4.5" y="4.5" width="191" height="${height - 9}" rx="16" class="card s-cardEdge"/>`
 
 /**
  * Start and end side by side, 400×200, as a standalone SVG file in the dark or the light colours.
  * `muscles` are the muscles the exercise works: they are filled in on the person in both poses.
+ * With `fit` (from `wideFitOf` in layout.ts) the figure is wide: 200×200, two tiles of 200×100, the start above the end.
  */
-export function drawFigure(figure: Figure, variant: Variant = 'dark', muscles: MuscleLevels = {}): string {
+export function drawFigure(figure: Figure, variant: Variant = 'dark', muscles: MuscleLevels = {}, fit?: WideFit): string {
   const [start, end] = figure.poses
   const cue = cueOf(figure)
-  const drawing = `<g>${frame()}${drawPose(start, end, muscles, start.ground, cue.poses[0])}</g><g transform="translate(200 0)">${frame()}${drawPose(end, start, muscles, end.ground, cue.poses[1])}</g>`
+  const tile = fit ? frame(WIDE_HEIGHT) : frame()
+  const drawing = `<g>${tile}${drawPose(start, end, muscles, start.ground, cue.poses[0], fit)}</g><g transform="translate(${fit ? `0 ${WIDE_HEIGHT}` : '200 0'})">${tile}${drawPose(end, start, muscles, end.ground, cue.poses[1], fit)}</g>`
   const body = shareRepeats(shortenClasses(drawing))
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 200">${styleSheet(variant, body, cue.level)}${body}</svg>\n`
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${fit ? `${WIDE_WIDTH} ${2 * WIDE_HEIGHT}` : '400 200'}">${styleSheet(variant, body, cue.level)}${body}</svg>\n`
 }

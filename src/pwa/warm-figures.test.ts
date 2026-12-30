@@ -1,17 +1,26 @@
 import figureIds from '@/exercises/exercise-figures.json'
+import { figureUrl } from '@/exercises/figure-url'
 import { THEME_STORAGE_KEY } from '@/theme/apply-theme'
-import { warmFigures, WARMED_VERSION_KEY_PREFIX } from './warm-figures'
+import { warmFigures } from './warm-figures'
 
 const LIGHT_THEME = 'sage-light'
-const firstDark = `/exercise-figures/${figureIds[0]}.svg`
-const firstLight = `/exercise-figures/light/${figureIds[0]}.svg`
+const PINK_DARK_THEME = 'barbie'
+const darkUrls = figureIds.map((id) => figureUrl(id, 'dark'))
+const lightUrls = figureIds.map((id) => figureUrl(id, 'light'))
 
 let cachedPaths: string[]
 let fetchMock: ReturnType<typeof vi.fn>
 
 function stubBrowser({ saveData = false, onLine = true }: { saveData?: boolean; onLine?: boolean } = {}) {
   vi.stubGlobal('caches', {
-    open: () => Promise.resolve({ keys: () => Promise.resolve(cachedPaths.map((path) => ({ url: `https://app.test${path}` }))) }),
+    open: () =>
+      Promise.resolve({
+        keys: () => Promise.resolve(cachedPaths.map((path) => ({ url: `https://app.test${path}` }))),
+        delete: (request: { url: string }) => {
+          cachedPaths = cachedPaths.filter((path) => `https://app.test${path}` !== request.url)
+          return Promise.resolve(true)
+        },
+      }),
   })
   vi.stubGlobal('navigator', { serviceWorker: { controller: {} }, onLine, connection: { saveData } })
   fetchMock = vi.fn(() => Promise.resolve(new Response('')))
@@ -30,13 +39,11 @@ beforeEach(() => {
 
 afterEach(() => vi.unstubAllGlobals())
 
-test('should fetch every figure of the dark set on a first launch and remember the version', async () => {
+test('should fetch every figure of the dark set on a first launch, each at the address of its drawing', async () => {
   await expect(warmFigures()).resolves.toBe(figureIds.length)
 
-  expect(fetchedUrls()).toContain(firstDark)
-  expect(fetchedUrls().every((url) => !url.includes('/light/'))).toBe(true)
-  expect(localStorage.getItem(`${WARMED_VERSION_KEY_PREFIX}dark`)).toBe(__APP_VERSION__)
-  expect(localStorage.getItem(`${WARMED_VERSION_KEY_PREFIX}light`)).toBeNull()
+  expect(fetchedUrls().sort()).toEqual([...darkUrls].sort())
+  expect(darkUrls[0]).toMatch(/^\/exercise-figures\/[^/]+\.svg\?v=[0-9a-f]{8}$/)
 })
 
 test('should fetch only the light set when a light theme is in use', async () => {
@@ -44,49 +51,66 @@ test('should fetch only the light set when a light theme is in use', async () =>
 
   await warmFigures()
 
-  expect(fetchedUrls()).toContain(firstLight)
-  expect(fetchedUrls().every((url) => url.includes('/light/'))).toBe(true)
-  expect(localStorage.getItem(`${WARMED_VERSION_KEY_PREFIX}light`)).toBe(__APP_VERSION__)
+  expect(fetchedUrls().sort()).toEqual([...lightUrls].sort())
 })
 
-test('should fetch only the missing figures when this version has already warmed the set', async () => {
-  localStorage.setItem(`${WARMED_VERSION_KEY_PREFIX}dark`, __APP_VERSION__)
-  cachedPaths = figureIds.slice(1).map((id) => `/exercise-figures/${id}.svg`)
+test('should fetch the same dark set for a dark theme with another accent: the app repaints it', async () => {
+  localStorage.setItem(THEME_STORAGE_KEY, PINK_DARK_THEME)
+
+  await warmFigures()
+
+  expect(fetchedUrls().sort()).toEqual([...darkUrls].sort())
+})
+
+test('should fetch only the missing figures', async () => {
+  cachedPaths = darkUrls.slice(1)
 
   await expect(warmFigures()).resolves.toBe(1)
 
-  expect(fetchedUrls()).toEqual([firstDark])
+  expect(fetchedUrls()).toEqual([darkUrls[0]])
 })
 
-test('should fetch nothing when the set is complete for this version', async () => {
-  localStorage.setItem(`${WARMED_VERSION_KEY_PREFIX}dark`, __APP_VERSION__)
-  cachedPaths = figureIds.map((id) => `/exercise-figures/${id}.svg`)
+test('should fetch nothing when the set is complete', async () => {
+  cachedPaths = [...darkUrls]
 
   await expect(warmFigures()).resolves.toBe(0)
 
   expect(fetchMock).not.toHaveBeenCalled()
 })
 
-test('should refresh already cached figures once after an app update, past the HTTP cache', async () => {
-  localStorage.setItem(`${WARMED_VERSION_KEY_PREFIX}dark`, 'an older version')
-  cachedPaths = figureIds.map((id) => `/exercise-figures/${id}.svg`)
+test('should fetch a figure again after it was redrawn, and only that one', async () => {
+  const [first, ...rest] = darkUrls
+  const oldDrawing = first.replace(/\?v=.*/, '?v=0ld0ld00')
+  cachedPaths = [oldDrawing, ...rest]
 
-  await expect(warmFigures()).resolves.toBe(figureIds.length)
+  await expect(warmFigures()).resolves.toBe(1)
 
-  expect(fetchMock).toHaveBeenCalledWith(firstDark, expect.objectContaining({ cache: 'no-cache', priority: 'low' }))
-  expect(localStorage.getItem(`${WARMED_VERSION_KEY_PREFIX}dark`)).toBe(__APP_VERSION__)
-  fetchMock.mockClear()
-  await expect(warmFigures()).resolves.toBe(0)
-  expect(fetchMock).not.toHaveBeenCalled()
+  expect(fetchedUrls()).toEqual([first])
 })
 
-test('should try the refresh again next launch when the network gives up part way', async () => {
-  localStorage.setItem(`${WARMED_VERSION_KEY_PREFIX}dark`, 'an older version')
+test('should drop drawings no set shows any more, and keep the other set', async () => {
+  const unversioned = `/exercise-figures/${figureIds[0]}.svg`
+  const oldDrawing = darkUrls[1].replace(/\?v=.*/, '?v=0ld0ld00')
+  cachedPaths = [...darkUrls, unversioned, oldDrawing, lightUrls[0]]
+  localStorage.setItem('gs-figures-warmed:dark', 'an older version')
+
+  await warmFigures()
+
+  expect(cachedPaths).not.toContain(unversioned)
+  expect(cachedPaths).not.toContain(oldDrawing)
+  expect(cachedPaths).toContain(lightUrls[0])
+  expect(cachedPaths).toContain(darkUrls[0])
+  expect(localStorage.getItem('gs-figures-warmed:dark')).toBeNull()
+})
+
+test('should keep old drawings while the new ones could not all be fetched', async () => {
+  const unversioned = `/exercise-figures/${figureIds[0]}.svg`
+  cachedPaths = [unversioned]
   fetchMock.mockRejectedValue(new TypeError('offline'))
 
   await warmFigures()
 
-  expect(localStorage.getItem(`${WARMED_VERSION_KEY_PREFIX}dark`)).toBe('an older version')
+  expect(cachedPaths).toContain(unversioned)
 })
 
 test('should fetch nothing in data saver mode or offline', async () => {

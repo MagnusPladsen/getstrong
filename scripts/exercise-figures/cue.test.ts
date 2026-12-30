@@ -4,7 +4,7 @@ import seed from '../../src/exercises/exercise-seed.json'
 import { MIN_CUE_CONTRAST, MIN_LIMB_CONTRAST, contrast, contrastProblems, paletteProblems, tonesIn } from './contrast'
 import { CUE_LEVELS, SMALL_SHARE, SPOT_SHARE, cueOf, gearToneOf, levelOf, movingEquipment, movingShare } from './cue'
 import { MUSCLE_IDS, PALETTES, colorOf, drawFigure, type Figure, type MuscleId, type MuscleLevels, type Variant } from './figure'
-import { CUE_EDGE_WIDTH, HALO, TONE_EDGE } from './tones'
+import { CUE_EDGE_WIDTH, HALO, LIT_EDGE_WIDTH, TONE_EDGE } from './tones'
 import { LIT_GAP } from './body'
 import { MAX_LIT_CONTACT, MIN_GEAR_MARGIN, MIN_MOVING_AREA, MIN_MOVING_OUTLINE, MIN_TILE_MARGIN, gearBox, movingAreas, movingOutline, personBox, tightGear, tightSides } from './visibility'
 
@@ -32,6 +32,9 @@ function workedMuscles(id: string): MuscleLevels {
   return levels
 }
 
+/** Drawing every figure onto a grid takes seconds, more when the machine is busy with other test files. */
+const SLOW_TEST_MS = 30_000
+
 /** No figure is drawn smaller than this: a body stretched out on the floor is the longest thing a tile has to hold. */
 const MIN_SCALE = 0.85
 
@@ -48,8 +51,13 @@ describe('how strong the cue is', () => {
     for (const id of ['Dumbbell_Bicep_Curl', 'Standing_Calf_Raises', 'gs_Bodyweight_Calf_Raise', 'Palms-Up_Barbell_Wrist_Curl_Over_A_Bench', 'Triceps_Pushdown']) expect(cueOf(figureOf(id)).level, id).toBe('spot')
   })
 
-  test('should give the arms of a press, a pulldown and a shrug the middle cue', () => {
-    for (const id of ['Barbell_Bench_Press_-_Medium_Grip', 'Wide-Grip_Lat_Pulldown', 'Barbell_Shrug', 'Dumbbell_Shrug', 'Side_Lateral_Raise']) expect(cueOf(figureOf(id)).level, id).toBe('small')
+  test('should give the arms of a press, a pulldown and a raise the middle cue', () => {
+    for (const id of ['Barbell_Bench_Press_-_Medium_Grip', 'Wide-Grip_Lat_Pulldown', 'Side_Lateral_Raise']) expect(cueOf(figureOf(id)).level, id).toBe('small')
+  })
+
+  test('should take the level a pose asks for: a shrug keeps the quiet cue, so its small trapezius is found first', () => {
+    for (const id of ['Barbell_Shrug', 'Dumbbell_Shrug']) expect(cueOf(figureOf(id)).level, id).toBe('broad')
+    expect(cueOf({ ...figureOf('Barbell_Squat'), cue: 'spot' }).level).toBe('spot')
   })
 
   test('should give a squat and a deadlift the plain cue', () => {
@@ -82,8 +90,27 @@ describe('how strong the cue is', () => {
 
     expect(curl).toMatch(/class="hl"\/><path d="[^"]+" class="v ov"/)
     expect(curl).toMatch(/\.hl\{fill:none;stroke:#ffffff/)
-    expect(curl).toContain(`.ov{stroke:#ffffff;stroke-width:${CUE_EDGE_WIDTH.spot}`)
+    expect(curl).toContain(`.ov{stroke:${colorOf('dark', 'moveEdge', 'spot')};stroke-width:${CUE_EDGE_WIDTH.spot}`)
     expect(drawFigure(figureOf('Barbell_Squat'), 'dark')).not.toContain('class="hl"')
+  })
+
+  test('should stop short of pure white and black, so a lit muscle is still what the eye finds first', () => {
+    for (const level of CUE_LEVELS) {
+      expect(contrast(colorOf('dark', 'moveEdge', level), '#ffffff'), level).toBeGreaterThan(1.2)
+      expect(contrast(colorOf('light', 'moveEdge', level), '#000000'), level).toBeGreaterThan(1.1)
+    }
+  })
+
+  test('should draw the outline of a moving part that carries a lit muscle thicker where much of the person moves, and nowhere else', () => {
+    const lunge = drawFigure(figureOf('Dumbbell_Lunges'), 'dark', { quadriceps: 'primary' })
+    const curl = drawFigure(figureOf('Dumbbell_Bicep_Curl'), 'dark', { forearms: 'primary' })
+
+    expect(cueOf(figureOf('Dumbbell_Lunges')).level).toBe('broad')
+    expect(lunge).toContain(`.k{stroke-width:${LIT_EDGE_WIDTH}}`)
+    expect(lunge).toMatch(/class="v ov k"/)
+    expect(drawFigure(figureOf('Dumbbell_Lunges'), 'dark')).not.toContain('.k{')
+    expect(curl).not.toContain('.k{')
+    expect(LIT_EDGE_WIDTH).toBeGreaterThan(CUE_EDGE_WIDTH.broad)
   })
 
   test('should keep the primary green brighter than the outline wherever a large part of the person moves', () => {
@@ -196,7 +223,7 @@ describe('every figure', () => {
     }
 
     expect(weak).toEqual([])
-  })
+  }, SLOW_TEST_MS)
 
   test('should show the bold outline of the parts that move in both poses, clear of the lit muscles', () => {
     const weak: string[] = []

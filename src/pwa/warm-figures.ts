@@ -1,33 +1,21 @@
 import figureIds from '@/exercises/exercise-figures.json'
-import { figureUrl } from '@/exercises/figure-url'
+import type { FigureSet } from '@/exercises/figure-colors'
+import { figureSetOf, figureUrl } from '@/exercises/figure-url'
+import { readStoredTheme } from '@/theme/use-theme'
 
 export const FIGURE_CACHE = 'gs-figures'
-/** Remembers, per figure set, which app version last fetched every figure. */
-export const WARMED_VERSION_KEY_PREFIX = 'gs-figures-warmed:'
+/** Older versions remembered here which app version had fetched each set; the address of a figure now says which drawing it is. */
+const OLD_WARMED_KEYS = ['gs-figures-warmed:dark', 'gs-figures-warmed:light']
 const START_DELAY_MS = 8000
 const THEME_SWITCH_DELAY_MS = 1500
 const PARALLEL = 4
+const FIGURE_SETS: FigureSet[] = ['dark', 'light']
 
-type FigureSet = 'dark' | 'light'
-
-/** Which of the two figure sets the theme in use shows. */
-function currentFigureSet(): FigureSet {
-  return figureUrl('x').includes('/light/') ? 'light' : 'dark'
-}
-
-function readWarmedVersion(set: FigureSet): string | null {
+function forgetOldKeys(): void {
   try {
-    return localStorage.getItem(WARMED_VERSION_KEY_PREFIX + set)
+    for (const key of OLD_WARMED_KEYS) localStorage.removeItem(key)
   } catch {
-    return null
-  }
-}
-
-function storeWarmedVersion(set: FigureSet): void {
-  try {
-    localStorage.setItem(WARMED_VERSION_KEY_PREFIX + set, __APP_VERSION__)
-  } catch {
-    // Storage unavailable: the next launch fetches the set once more.
+    // Storage unavailable: nothing to tidy.
   }
 }
 
@@ -55,20 +43,25 @@ async function fetchAll(urls: string[], init: RequestInit): Promise<boolean> {
 
 const running = new Map<FigureSet, Promise<number>>()
 
+const addressOf = (url: string) => {
+  const { pathname, search } = new URL(url, location.origin)
+  return pathname + search
+}
+
 async function warmSet(set: FigureSet): Promise<number> {
   const cache = await caches.open(FIGURE_CACHE)
-  const cached = new Set((await cache.keys()).map((request) => new URL(request.url).pathname))
-  const urls = figureIds.map((id) => figureUrl(id))
-  // A new app version may carry redrawn figures. The service worker only refreshes a figure when it is next
-  // looked at, so after an update every figure of the set is asked for once and the cache swaps them all.
-  const isNewVersion = readWarmedVersion(set) !== __APP_VERSION__
-  const wanted = isNewVersion ? urls : urls.filter((url) => !cached.has(url))
-  if (wanted.length === 0) return 0
-  // Past the browser's own HTTP cache when refreshing, or it could hand back the old drawing for hours.
-  const init: RequestInit = { priority: 'low', ...(isNewVersion ? { cache: 'no-cache' } : {}) }
-  const isComplete = await fetchAll(wanted, init)
-  // The set may have changed under a slow run (theme switched): only a full pass counts as warmed.
-  if (isComplete) storeWarmedVersion(set)
+  const requests = await cache.keys()
+  const cached = new Set(requests.map((request) => addressOf(request.url)))
+  // A figure's address carries the name of its drawing, so a figure that was redrawn is simply one that is
+  // missing: only those are fetched after an update, not the whole set.
+  const wanted = figureIds.map((id) => figureUrl(id, set)).filter((url) => !cached.has(url))
+  const isComplete = wanted.length === 0 || (await fetchAll(wanted, { priority: 'low' }))
+  // Old drawings would fill the cache until its newest entries were pushed out: drop what no set shows any more.
+  if (isComplete) {
+    const current = new Set(FIGURE_SETS.flatMap((each) => figureIds.map((id) => figureUrl(id, each))))
+    await Promise.all(requests.filter((request) => !current.has(addressOf(request.url))).map((request) => cache.delete(request)))
+    forgetOldKeys()
+  }
   return wanted.length
 }
 
@@ -76,11 +69,12 @@ async function warmSet(set: FigureSet): Promise<number> {
  * The how-to figures are not part of the app download any more: 300 files made every update slow enough that
  * phones stayed on an old version. They are fetched here instead, quietly after launch, so they still work in
  * a gym without signal. Only the set the theme shows (dark or light) is fetched; the other one follows when
- * the theme changes. The service worker keeps whatever passes through it.
+ * the theme changes; every theme of a kind shares one set, which the app repaints in the theme's accent.
+ * The service worker keeps whatever passes through it.
  */
 export async function warmFigures(): Promise<number> {
   if (!('caches' in window) || !navigator.serviceWorker?.controller || !navigator.onLine || isSavingData()) return 0
-  const set = currentFigureSet()
+  const set = figureSetOf(readStoredTheme())
   const inFlight = running.get(set)
   if (inFlight) return inFlight
   const run = warmSet(set).finally(() => running.delete(set))

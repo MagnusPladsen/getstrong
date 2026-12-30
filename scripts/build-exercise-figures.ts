@@ -1,17 +1,31 @@
+import { createHash } from 'node:crypto'
 import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import seed from '../src/exercises/exercise-seed.json'
-import { MIN_ARROW_HEAD_GAP, MIN_ARROW_LINE_GAP, MAX_LIT_CONTACT, MIN_MOVING_AREA, MIN_MOVING_OUTLINE, MIN_PRIMARY_AREA, arrowGaps, headArmReport, litAreas, movingAreas, movingOutline, tightGear, tightSides } from './exercise-figures/visibility'
+import { MIN_ARROW_HEAD_GAP, MIN_ARROW_LINE_GAP, MIN_TILE_MARGIN, MAX_LIT_CONTACT, MIN_MOVING_AREA, MIN_MOVING_OUTLINE, MIN_PRIMARY_AREA, arrowGaps, headArmReport, litAreas, movingAreas, movingOutline, tightGear, tightSides, weightPairGap, MIN_WEIGHT_PAIR_GAP } from './exercise-figures/visibility'
 import { contrastProblems } from './exercise-figures/contrast'
 import { cueOf } from './exercise-figures/cue'
+import { drawnPersonBox, thumbOf, wideFitOf, type WideFit } from './exercise-figures/layout'
 import { isMovingName, movingSegments } from './exercise-figures/moving'
-import { MUSCLE_IDS, drawFigure, isForeshortened, type Figure, type Limbs, type MuscleId, type MuscleLevels, type Point, type Pose } from './exercise-figures/figure'
+import { MUSCLE_IDS, WIDE_TILE, drawFigure, isForeshortened, type Figure, type Limbs, type MuscleId, type MuscleLevels, type Point, type Pose } from './exercise-figures/figure'
 
 const POSES_DIR = new URL('./exercise-figures/poses/', import.meta.url).pathname
 const PUBLIC_DIR = new URL('../public/exercise-figures/', import.meta.url).pathname
 const INDEX_PATH = new URL('../src/exercises/exercise-figures.json', import.meta.url).pathname
 /** The figures on which no part is picked out as moving (holds, whole-body moves): the app leaves the line about the bold outline out for them. */
 const PLAIN_INDEX_PATH = new URL('../src/exercises/exercise-figures-plain.json', import.meta.url).pathname
+/**
+ * What the app has to know about each figure before it loads: `v` names the drawing (it changes when the
+ * file does, so a new drawing is fetched again and an old one is never shown in a new layout), `wide`
+ * marks a figure of two wide tiles, one above the other, and `thumb` is the square of the file, [x, y, size],
+ * that a thumbnail shows.
+ */
+const DATA_PATH = new URL('../src/exercises/exercise-figures-data.json', import.meta.url).pathname
+interface FigureData {
+  v: string
+  wide?: true
+  thumb: [number, number, number]
+}
 /** Each set of figures is fetched by the app after launch: keep it under this many bytes. */
 const MAX_SET_BYTES = 1_500_000
 /** Bone lengths may change this much between the two poses (foreshortening) before the check warns. */
@@ -128,6 +142,24 @@ function weakCues(figure: Figure, muscles: MuscleLevels): string[] {
   return notes
 }
 
+/** Poses of a wide figure in which the fitted person comes too close to a side of its wide tile. */
+function clippedWidePoses(figure: Figure, fit: WideFit): string[] {
+  return figure.poses.flatMap((pose, index) => {
+    const [left, top, right, bottom] = drawnPersonBox(pose, figure.poses[1 - index], fit)
+    const margin = MIN_TILE_MARGIN * fit.scale - 0.5
+    const isInside = left >= margin && top >= margin && right <= WIDE_TILE.width - margin && bottom <= WIDE_TILE.height - 3
+    return isInside ? [] : [`the person does not fit the wide tile in "${pose.label}"`]
+  })
+}
+
+/** Side-view poses in which the far hand's weight hides behind the near one. */
+function hiddenWeights(figure: Figure): string[] {
+  return figure.poses.flatMap((pose) => {
+    const gap = weightPairGap(pose)
+    return gap === undefined || gap >= MIN_WEIGHT_PAIR_GAP ? [] : [`the far weight is ${gap.toFixed(1)} px from the near one in "${pose.label}": move the far arm so both show`]
+  })
+}
+
 /** Poses in which the person, or something loose such as a plate or an arrow, touches or nearly touches the edge of the tile. */
 function clippedPoses(figure: Figure): string[] {
   return figure.poses.flatMap((pose, index) => [
@@ -166,6 +198,9 @@ const headWarnings: string[] = []
 const arrowWarnings: string[] = []
 const cueWarnings: string[] = []
 const edgeWarnings: string[] = []
+const pairWarnings: string[] = []
+const data: Record<string, FigureData> = {}
+const shortHash = (text: string) => createHash('sha256').update(text).digest('hex').slice(0, 8)
 for (const file of files) {
   const figure = JSON.parse(readFileSync(join(POSES_DIR, file), 'utf8')) as Figure
   if (only.length > 0 && !only.includes(figure.id)) continue
@@ -180,10 +215,14 @@ for (const file of files) {
   headErrors.push(...headNotes.errors)
   headWarnings.push(...headNotes.warnings)
   for (const note of crowdedArrows(figure, muscles)) arrowWarnings.push(`${figure.id}: ${note}`)
-  for (const note of clippedPoses(figure)) edgeWarnings.push(`${figure.id}: ${note}`)
+  const fit = wideFitOf(figure)
+  for (const note of [...clippedPoses(figure), ...(fit ? clippedWidePoses(figure, fit) : [])]) edgeWarnings.push(`${figure.id}: ${note}`)
+  for (const note of hiddenWeights(figure)) pairWarnings.push(`${figure.id}: ${note}`)
   for (const note of weakCues(figure, muscles)) cueWarnings.push(`${figure.id}: ${note}`)
-  writeFileSync(svgPath, drawFigure(figure, 'dark', muscles))
-  writeFileSync(join(LIGHT_DIR, `${figure.id}.svg`), drawFigure(figure, 'light', muscles))
+  const [dark, light] = [drawFigure(figure, 'dark', muscles, fit), drawFigure(figure, 'light', muscles, fit)]
+  writeFileSync(svgPath, dark)
+  writeFileSync(join(LIGHT_DIR, `${figure.id}.svg`), light)
+  data[figure.id] = { v: shortHash(dark + light), ...(fit ? { wide: true as const } : {}), thumb: thumbOf(figure, fit, muscles) }
   renderPng(svgPath, figure.id)
   built.push(figure.id)
 }
@@ -192,6 +231,10 @@ if (!outDir) {
   writeFileSync(INDEX_PATH, `${JSON.stringify(allIds, null, 2)}\n`)
   const isPlain = (id: string) => movingSegments(JSON.parse(readFileSync(join(POSES_DIR, `${id}.json`), 'utf8')) as Figure).size === 0
   writeFileSync(PLAIN_INDEX_PATH, `${JSON.stringify(allIds.filter(isPlain), null, 2)}\n`)
+  // A build of a few figures keeps what is known about the others.
+  const known = existsSync(DATA_PATH) ? (JSON.parse(readFileSync(DATA_PATH, 'utf8')) as Record<string, FigureData>) : {}
+  const lines = allIds.map((id) => `  ${JSON.stringify(id)}: ${JSON.stringify(data[id] ?? known[id])}`)
+  writeFileSync(DATA_PATH, `{\n${lines.join(',\n')}\n}\n`)
 }
 const setBytes = (dir: string) => allIds.reduce((total, id) => total + (existsSync(join(dir, `${id}.svg`)) ? statSync(join(dir, `${id}.svg`)).size : 0), 0)
 const sizes = { dark: setBytes(OUTPUT_DIR), light: setBytes(LIGHT_DIR) }
@@ -201,7 +244,8 @@ for (const [set, bytes] of Object.entries(sizes)) {
   console.warn(`the ${set} set is ${(bytes / 1e6).toFixed(2)} MB, over the ${MAX_SET_BYTES / 1e6} MB a set may weigh`)
 }
 writeSheet(only.length > 0 ? built : allIds)
-for (const note of [...hidden, ...headWarnings, ...arrowWarnings, ...cueWarnings, ...edgeWarnings]) console.warn(note)
+for (const note of [...hidden, ...headWarnings, ...arrowWarnings, ...cueWarnings, ...edgeWarnings, ...pairWarnings]) console.warn(note)
 for (const note of headErrors) console.error(note)
-console.log(`Built ${built.length} figures, ${problemCount} warnings, ${hidden.length} poses with a primary muscle that is hard to see, ${headErrors.length} poses with the head over the near arm, ${headWarnings.length} arm-and-head warnings, ${arrowWarnings.length} crowded arrows, ${cueWarnings.length} weak cues, ${edgeWarnings.length} poses too close to the tile edge. ${allIds.length} of ${seed.length} exercises have a figure. Dark set ${(sizes.dark / 1e6).toFixed(2)} MB, light set ${(sizes.light / 1e6).toFixed(2)} MB.`)
+const wideCount = Object.values(data).filter((entry) => entry.wide).length
+console.log(`Built ${built.length} figures (${wideCount} wide), ${problemCount} warnings, ${hidden.length} poses with a primary muscle that is hard to see, ${headErrors.length} poses with the head over the near arm, ${headWarnings.length} arm-and-head warnings, ${arrowWarnings.length} crowded arrows, ${cueWarnings.length} weak cues, ${edgeWarnings.length} poses too close to the tile edge, ${pairWarnings.length} hidden far weights. ${allIds.length} of ${seed.length} exercises have a figure. Dark set ${(sizes.dark / 1e6).toFixed(2)} MB, light set ${(sizes.light / 1e6).toFixed(2)} MB.`)
 if (headErrors.length > 0) process.exitCode = 1

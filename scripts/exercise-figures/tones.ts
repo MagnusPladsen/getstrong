@@ -28,9 +28,14 @@ export const EDGE = 2.4
  * The outline of a part that moves is thicker, and thicker still the less of the person moves, so it
  * reads at the size of the small preview (a pose is 96 px wide there).
  */
-export const CUE_EDGE_WIDTH: Record<CueLevel, number> = { broad: 3.3, small: 3.6, spot: 4 }
+export const CUE_EDGE_WIDTH: Record<CueLevel, number> = { broad: 3.3, small: 3.4, spot: 3.6 }
+/**
+ * Where much of the person moves (`broad`), the outline of a moving part that carries a lit muscle is
+ * drawn this wide: a bright thigh takes the eye off a thin line around it (lunges, split squats).
+ */
+export const LIT_EDGE_WIDTH = 5.2
 /** The widest outline a part can get: what the grid in visibility.ts paints for a part that moves. */
-export const MOVING_EDGE = CUE_EDGE_WIDTH.spot
+export const MOVING_EDGE = Math.max(CUE_EDGE_WIDTH.spot, LIT_EDGE_WIDTH)
 export const TONE_EDGE_WIDTH: Record<Tone, number> = { body: EDGE, far: EDGE, still: EDGE, farStill: EDGE, move: MOVING_EDGE, farMove: MOVING_EDGE }
 export const isMovingTone = (tone: Tone) => tone === 'move' || tone === 'farMove'
 
@@ -38,7 +43,7 @@ export const isMovingTone = (tone: Tone) => tone === 'move' || tone === 'farMove
 export const HALO: Record<CueLevel, { width: number; opacity: Record<Variant, number> } | undefined> = {
   broad: undefined,
   small: undefined,
-  spot: { width: 9, opacity: { dark: 0.22, light: 0.16 } },
+  spot: { width: 9, opacity: { dark: 0.12, light: 0.1 } },
 }
 
 /** The tone of each part of one arm and one leg. */

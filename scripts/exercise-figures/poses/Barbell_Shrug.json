@@ -1,5 +1,7 @@
 {
   "id": "Barbell_Shrug",
+  "cue": "broad",
+  "moving": ["upper arm"],
   "poses": [
     {
       "label": "standing tall, arms straight holding the bar at the thighs",

@@ -27,7 +27,7 @@ export const MIN_LIMB_CONTRAST = 2.2
 /** The fill of a near part against the tile: the far side is carried by its outline alone. */
 export const MIN_NEAR_FILL_CONTRAST = 1.12
 /** The outline of a near part that moves against the outline of a near part that stays put, per cue level: the less moves, the higher. */
-export const MIN_CUE_CONTRAST: Record<CueLevel, number> = { broad: 4.2, small: 5, spot: 5.6 }
+export const MIN_CUE_CONTRAST: Record<CueLevel, number> = { broad: 4.2, small: 4.6, spot: 5.1 }
 /** The same on the far side, where both outlines are dimmer. */
 export const MIN_FAR_CUE_CONTRAST = 1.6
 /** The fill of a near part that moves against the fill of one that stays put. It cannot be much more: the secondary green has to show on both. */

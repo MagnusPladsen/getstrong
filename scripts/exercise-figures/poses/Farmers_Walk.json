@@ -19,8 +19,8 @@
         },
         "far": {
           "shoulder": [95, 63],
-          "elbow": [92, 93],
-          "hand": [97, 121],
+          "elbow": [86.8, 92],
+          "hand": [86.9, 120.5],
           "hip": [95, 106],
           "knee": [100, 147],
           "ankle": [81, 177],
@@ -30,7 +30,7 @@
       "equipment": [
         {
           "type": "dumbbell",
-          "at": [97, 125],
+          "at": [86.9, 124.5],
           "far": true,
           "layer": "back"
         },
@@ -57,8 +57,8 @@
         },
         "far": {
           "shoulder": [95, 63],
-          "elbow": [92, 93],
-          "hand": [97, 121],
+          "elbow": [86.8, 92],
+          "hand": [86.9, 120.5],
           "hip": [95, 106],
           "knee": [110, 144],
           "ankle": [113, 180],
@@ -68,7 +68,7 @@
       "equipment": [
         {
           "type": "dumbbell",
-          "at": [97, 125],
+          "at": [86.9, 124.5],
           "far": true,
           "layer": "back"
         },

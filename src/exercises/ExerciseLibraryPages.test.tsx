@@ -114,7 +114,7 @@ test('should mark a custom exercise as Custom on its detail page', async () => {
 test('should show the start and end figure straight away, without a button to reveal it', async () => {
   await db.exercises.add({ ...pushPress, id: 'Barbell_Squat', name: 'Barbell Squat' })
   renderAt('/exercises/Barbell_Squat')
-  expect(await screen.findByRole('img', { name: 'Barbell Squat: start and end position' })).toHaveAttribute('src', '/exercise-figures/Barbell_Squat.svg')
+  expect(await screen.findByRole('img', { name: 'Barbell Squat: start and end position' })).toHaveAttribute('src', expect.stringMatching(/^\/exercise-figures\/Barbell_Squat\.svg\?v=[0-9a-f]{8}$/))
 })
 
 test('should recommend a spotter for the barbell bench press', async () => {
