@@ -123,6 +123,12 @@ export const workout: Widen<Messages['workout']> = {
       beginnerTip: 'Start lett og lær bevegelsen først.',
       howHint: 'Trykk på et bilde for å se hvordan du gjør øvelsen.',
       uncovered: 'Ingenting passer for {muscles} med dette utstyret.',
+      warmupLabel: 'Oppvarming',
+      warmupTime: '{count} min rolig',
+      pullKitTip: {
+        any: 'Uten utstyr får rygg og biceps lite eller ingenting å gjøre. Med en pull-up-stang eller en treningsstrikk kan du trene dem skikkelig.',
+        band: 'Pull-ups kommer senere. Fram til da kan du trene rygg og biceps skikkelig med en treningsstrikk.',
+      },
       empty: 'Ingen øvelser passer til disse valgene. Prøv annet utstyr.',
       short: 'Få øvelser passer til dette utstyret, så planen er kort.',
       changeFit: 'Endre nivå eller utstyr',

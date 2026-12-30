@@ -378,7 +378,7 @@ export const TRAINING_ARTICLES: HelpArticle[] = [
         paragraphs: [
           'Nybegynner gir deg enkle øvelser som er lette å lære, som apparater og øvelser med kroppsvekt. Middels legger til frivekter. Erfaren legger til tunge løft med stang.',
           'Trykk Treningssenter hvis du trener på senter. Hjemme krysser du av for det du har: manualer, benk, treningsstrikk eller pull-up-stang. Øvelser med kroppsvekt er alltid med. Planen bruker bare det du har krysset av.',
-          'Helt uten utstyr er noen muskler vanskelige å trene. Biceps er en av dem. Appen sier fra når ingenting passer en muskel.',
+          'Helt uten utstyr er rygg og biceps vanskelige å trene: de trenger noe å dra i. Planen sier fra og nevner det som løser det: en pull-up-stang eller en treningsstrikk. Med en pull-up-stang får du pull-ups og chins, og chins trener biceps også.',
         ],
       },
       {
@@ -387,6 +387,15 @@ export const TRAINING_ARTICLES: HelpArticle[] = [
           'Store øvelser som bruker flere muskler kommer først, mens du er uthvilt. Mindre øvelser kommer til slutt. Press og trekk balanseres, så skuldrene får jevn belastning.',
           'De fleste øvelsene får 2 til 4 sett med 8 til 12 reps. Det bygger både styrke og muskler, og er lett å lære med. Tiden du velger bestemmer hvor mange øvelser du får.',
           'Velg en vekt du klarer alle repsene med i god teknikk, med et par reps igjen. Trykk på et bilde for å se hvordan øvelsen gjøres.',
+        ],
+      },
+      {
+        heading: 'Oppvarmingen er en del av planen',
+        paragraphs: [
+          'Hver plan starter med en kort oppvarming: omtrent 5 rolige minutter på tredemølle, sykkel eller romaskin på et treningssenter, eller sprellemann hjemme. Den er første rad, merket «Oppvarming», og den teller med i tiden.',
+          'Du kan bytte den mot annen kondisjon eller fjerne den, som alle andre rader. Når du lagrer planen som mal, lagres oppvarmingen sammen med den.',
+          'Det første tunge løftet får også et lett oppvarmingssett. En nybegynner får ett på det første løftet med vekter, for å øve på bevegelsen før de ordentlige settene.',
+          'Når du starter fra en mal eller gjentar en tidligere økt, spør ikke appen om oppvarming: malen har sin egen. Bare en tom økt spør hvordan du vil varme opp.',
         ],
       },
       {

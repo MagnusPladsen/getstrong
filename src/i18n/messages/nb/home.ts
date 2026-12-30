@@ -47,6 +47,7 @@ export const home: Widen<Messages['home']> = {
   whatsNew: {
     items: {
       startWithHelp: 'Start med hjelp: si hva du vil trene, eller trykk «Jeg er ikke sikker», og så nivået ditt og utstyret du har. Du får en ferdig økt du kan endre.',
+      builtInWarmUp: 'Oppvarming: en plan fra Start med hjelp begynner nå med en kort oppvarming. En mal starter med en gang og har sin egen oppvarming. Bare en tom økt spør hvordan du vil varme opp.',
       bodyweightExercises: '19 nye øvelser for trening hjemme: øvelser med kroppsvekt som utfall, glute bridge og armhevinger på knærne, og fem med treningsstrikk.',
       suggestedExercises: 'Forslag til øvelser: når du legger til en øvelse i en økt eller en mal, viser toppen av lista noen som passer til det som alt er der og det du pleier å gjøre.',
       startChooser: 'Start økt spør nå hvordan: tom økt, med hjelp, fra en mal eller gjenta en tidligere økt.',

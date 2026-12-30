@@ -84,17 +84,26 @@ test('Workout tab starts an empty workout', async () => {
   expect(await db.sessions.count()).toBe(1)
 })
 
-test('should add a 10 minute jog when that warm-up is chosen', async () => {
+test('should add a 10 minute jog to an empty workout when that warm-up is chosen', async () => {
   const user = userEvent.setup()
   await db.exercises.add({ ...bench, id: 'Running_Treadmill', name: 'Treadmill Jog / Run', group: 'cardio', setType: 'distance_time' })
-  await db.templates.add({ id: 'push', name: 'Push Day', isDefault: false, archived: false, exercises: [{ exerciseId: bench.id, sets: 2, warmupSets: 1 }], updatedAt: 1 })
   renderWorkout()
-  await user.click(await screen.findByRole('button', { name: 'From a template' }))
-  await user.click(await screen.findByRole('button', { name: 'Start Push Day' }))
+  await user.click(await screen.findByRole('button', { name: 'Empty workout' }))
   await user.click(await screen.findByRole('button', { name: /min jog/ }))
   expect(await screen.findByRole('region', { name: 'Treadmill Jog / Run' })).toBeInTheDocument()
   const jogSet = (await db.sets.toArray()).find((set) => set.exerciseId === 'Running_Treadmill')
   expect([jogSet?.kind, jogSet?.durationSec]).toEqual(['warmup', 600])
+})
+
+test('should start a template at once, without the warm-up question, even when it has no warm-up', async () => {
+  const user = userEvent.setup()
+  await db.templates.add({ id: 'push', name: 'Push Day', isDefault: false, archived: false, exercises: [{ exerciseId: bench.id, sets: 2, warmupSets: 1 }], updatedAt: 1 })
+  renderWorkout()
+  await user.click(await screen.findByRole('button', { name: 'From a template' }))
+  await user.click(await screen.findByRole('button', { name: 'Start Push Day' }))
+  expect(await screen.findByRole('button', { name: 'Finish' })).toBeInTheDocument()
+  expect(screen.queryByRole('heading', { name: 'How do you want to warm up?' })).not.toBeInTheDocument()
+  expect((await db.sessionExercises.toArray()).map((row) => row.exerciseId)).toEqual([bench.id])
 })
 
 test('should not start a rest after the warm-up jog, but should after a warm-up set of a lift', async () => {

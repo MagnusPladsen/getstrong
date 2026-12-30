@@ -18,9 +18,11 @@ import { defaultSetPlan } from '@/session/prefill'
 import { labelSupersets, leaveEntrySuperset, linkEntryWithNext } from '@/session/superset'
 import { useStartWorkout } from '@/session/use-start-workout'
 import { useWorkoutStatus } from '@/session/use-workout-status'
+import { WARMUP_SECONDS } from '@/workout/guided/warmup'
 import { templateDisplayName } from './template-display-name'
 import { TemplateEntryCard } from './TemplateEntryCard'
 import { archiveWithUndo } from './archive-with-undo'
+import { isHomeTemplate, startsWithWarmup, suggestTemplateWarmup } from './template-warmup'
 import { discardUntouchedTemplate, duplicateTemplate, newTemplateName, updateTemplate, withTargetReps } from './template-repo'
 import { useTemplateRows, type TemplateEntry, type TemplateRow, type TemplateRows } from './use-template-rows'
 
@@ -177,6 +179,27 @@ function EntryList({ list, exercises }: EntryListProps) {
   )
 }
 
+interface WarmupSuggestionProps {
+  isHome: boolean
+  onAdd: () => void
+}
+
+/** A quiet line above the list of a template that does not start with a warm-up. One tap adds one first. */
+function WarmupSuggestion({ isHome, onAdd }: WarmupSuggestionProps) {
+  return (
+    <div data-warmup-suggestion className="flex flex-wrap items-center justify-end gap-x-3 rounded-xl bg-secondary/50 py-1 pl-3 pr-1">
+      {/* On a narrow phone the button drops under the words instead of squeezing them into a thin column. */}
+      <p className="min-w-44 flex-1 py-1 text-sm text-muted-foreground">
+        {isHome ? t('templates.editor.addWarmupHintHome') : t('templates.editor.addWarmupHint', { minutes: WARMUP_SECONDS / 60 })}
+      </p>
+      <button type="button" onClick={onAdd} className="flex min-h-11 shrink-0 items-center gap-1 rounded-full px-3 text-sm font-semibold text-primary active:bg-secondary">
+        <Plus aria-hidden="true" className="size-4" />
+        {t('templates.editor.addWarmup')}
+      </button>
+    </div>
+  )
+}
+
 interface EditorProps {
   template: Template
 }
@@ -190,6 +213,18 @@ function TemplateEditor({ template }: EditorProps) {
   const entries = list.rows.map((row) => row.entry)
   const exercises = useKnownExercises(entries)
   const hasExercises = entries.length > 0
+  const known = entries.flatMap((entry) => exercises.byId.get(entry.exerciseId) ?? [])
+  // Only once the exercises are known: the line must not flash on a template that starts with a jog.
+  const lacksWarmup = hasExercises && exercises.isLoaded && known.length > 0 && !startsWithWarmup(exercises.byId.get(entries[0].exerciseId))
+
+  async function addWarmup() {
+    const warmup = await suggestTemplateWarmup(db, known)
+    if (!warmup) return
+    const row = { key: newId(), entry: warmup.entry }
+    exercises.remember(warmup.exercise)
+    list.restore({ row, index: 0, supersetPartnerKeys: [] })
+    showToast({ message: t('templates.editor.warmupAdded'), action: { label: t('common.undo'), onSelect: () => void list.remove(row.key) } })
+  }
 
   function addExercise(exercise: Exercise) {
     exercises.remember(exercise)
@@ -230,6 +265,7 @@ function TemplateEditor({ template }: EditorProps) {
           <h2 className="text-lg font-semibold">{hasExercises ? t('templates.exerciseCount', { count: entries.length }) : t('templates.sheet.exercises')}</h2>
           <p className="text-sm text-muted-foreground">{hasExercises ? t('templates.editor.gestureHint') : t('templates.editor.empty')}</p>
         </div>
+        {lacksWarmup && <WarmupSuggestion isHome={isHomeTemplate(known)} onAdd={() => void addWarmup()} />}
         <EntryList list={list} exercises={exercises} />
         <button
           type="button"

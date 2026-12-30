@@ -70,7 +70,7 @@ const TRICEPS_SECOND: Slot = {
 }
 const VERTICAL_PULL: Slot = {
   id: 'vertical-pull',
-  patterns: ['pulldown', 'pullup', 'prone-pull'],
+  patterns: ['pulldown', 'pullup', 'chinup', 'prone-pull'],
   label: 'back',
   side: 'pull',
   preferred: ['Wide-Grip_Lat_Pulldown', 'Pullups', 'gs_Assisted_Pull_Up_Machine', 'gs_Superman_Pull'],
@@ -86,7 +86,7 @@ const ROW: Slot = {
 }
 const BACK_SECOND: Slot = {
   id: 'back-second',
-  patterns: ['pulldown', 'row-machine', 'row-free', 'pullup', 'row-body'],
+  patterns: ['pulldown', 'row-machine', 'row-free', 'pullup', 'chinup', 'row-body'],
   label: 'back',
   side: 'pull',
   preferred: ['Wide-Grip_Lat_Pulldown', 'Seated_Cable_Rows', 'One-Arm_Dumbbell_Row', 'V-Bar_Pulldown'],

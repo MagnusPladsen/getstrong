@@ -378,7 +378,7 @@ export const TRAINING_ARTICLES: HelpArticle[] = [
         paragraphs: [
           'Początkujący dostaje proste ćwiczenia, których łatwo się nauczyć, na przykład na maszynach i z masą ciała. Średni dodaje wolne ciężary. Zaawansowany dodaje ciężkie ćwiczenia ze sztangą.',
           'Dotknij Siłownia, jeśli trenujesz na siłowni. W domu zaznacz to, co masz: hantle, ławkę, gumy oporowe albo drążek. Ćwiczenia z masą ciała są zawsze w planie. Plan używa tylko tego, co zaznaczysz.',
-          'Bez żadnego sprzętu niektóre mięśnie trudno trenować. Biceps jest jednym z nich. Aplikacja powie, gdy nic nie pasuje do mięśnia.',
+          'Bez żadnego sprzętu trudno trenować plecy i biceps: potrzebują czegoś, co można ciągnąć. Plan to mówi i podaje, co pomoże: drążek albo guma oporowa. Z drążkiem dostajesz podciąganie nachwytem i podchwytem, a podchwyt trenuje też biceps.',
         ],
       },
       {
@@ -387,6 +387,15 @@ export const TRAINING_ARTICLES: HelpArticle[] = [
           'Duże ćwiczenia, które angażują kilka mięśni, są na początku, gdy masz najwięcej sił. Mniejsze są na końcu. Pchanie i ciągnięcie są wyrównane, żeby barki pracowały równo.',
           'Większość ćwiczeń ma 2 do 4 serii po 8 do 12 powtórzeń. Taki zakres buduje siłę i mięśnie i łatwo się na nim uczyć. Czas, który wybierzesz, decyduje o liczbie ćwiczeń.',
           'Wybierz ciężar, z którym zrobisz wszystkie powtórzenia z dobrą techniką i zostanie ci zapas paru powtórzeń. Dotknij obrazka, żeby zobaczyć, jak wykonać ćwiczenie.',
+        ],
+      },
+      {
+        heading: 'Rozgrzewka jest częścią planu',
+        paragraphs: [
+          'Każdy plan zaczyna się krótką rozgrzewką: około 5 spokojnych minut na bieżni, rowerze albo wioślarzu na siłowni, a w domu pajacyki. To pierwszy wiersz, oznaczony „Rozgrzewka”, i liczy się do czasu.',
+          'Możesz zamienić ją na inne cardio albo usunąć, jak każdy wiersz. Gdy zapisujesz plan jako szablon, rozgrzewka zapisuje się razem z nim.',
+          'Pierwsze ciężkie ćwiczenie dostaje też lekką serię rozgrzewkową. Początkujący dostaje jedną przy pierwszym ćwiczeniu z ciężarem, żeby przećwiczyć ruch przed właściwymi seriami.',
+          'Gdy zaczynasz z szablonu albo powtarzasz trening, aplikacja nie pyta o rozgrzewkę: szablon ma własną. Tylko pusty trening pyta, jak chcesz się rozgrzać.',
         ],
       },
       {

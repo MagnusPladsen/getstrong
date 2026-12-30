@@ -246,14 +246,17 @@ describe('updateTemplateFromSession', () => {
     ])
   })
 
-  it('should leave out the warm-up that was added when the workout started', async () => {
+  it('should keep a warm-up that was done first, so the template holds its own warm-up', async () => {
     const templateId = await seedTemplate([{ exerciseId: 'bench', sets: 2 }])
     await seedFinishedSession([
       { exerciseId: 'treadmill', kinds: ['warmup'] },
       { exerciseId: 'bench', kinds: ['normal', 'normal', 'normal'] },
     ])
     await updateTemplateFromSession(db, templateId, 'session')
-    expect((await db.templates.get(templateId))?.exercises).toEqual([{ exerciseId: 'bench', sets: 3 }])
+    expect((await db.templates.get(templateId))?.exercises).toEqual([
+      { exerciseId: 'treadmill', sets: 1, warmupSets: 1 },
+      { exerciseId: 'bench', sets: 3 },
+    ])
   })
 
   it('should cap set counts at the template limit', async () => {

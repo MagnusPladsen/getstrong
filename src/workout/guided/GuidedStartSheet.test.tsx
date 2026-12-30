@@ -193,9 +193,10 @@ describe('step 3, the plan', () => {
     const user = renderSheet()
     await goToPlan(user)
     expect(screen.getByRole('heading', { name: 'Full body' })).toBeInTheDocument()
-    expect(planSummary()).toHaveTextContent(/^Recommended plan · 5 exercises · about \d+ min$/)
-    expect(planRows()).toHaveLength(5)
-    expect(planRows()[0]).toHaveTextContent(/3 × \d+ to \d+ · Legs/)
+    expect(planSummary()).toHaveTextContent(/^Recommended plan · 6 exercises · about \d+ min$/)
+    expect(planRows()).toHaveLength(6)
+    expect(planRows()[0]).toHaveTextContent('Treadmill Jog / RunWarm-up · 5 min easy')
+    expect(planRows()[1]).toHaveTextContent(/3 × \d+ to \d+ · Legs\+ 1 warm-up set/)
     expect(screen.getByText(/Start light and learn the movement first\./)).toBeInTheDocument()
   })
 
@@ -210,11 +211,11 @@ describe('step 3, the plan', () => {
     const user = renderSheet()
     await goToPlan(user, 'Push')
     const before = rowNames()
-    await user.click(button(`Swap ${before[0]}`))
+    await user.click(button(`Swap ${before[1]}`))
     const after = rowNames()
-    expect(after[0]).not.toBe(before[0])
-    expect(after.slice(1)).toEqual(before.slice(1))
-    expect(planRows()[0]).toHaveTextContent('Chest')
+    expect(after[1]).not.toBe(before[1])
+    expect([after[0], ...after.slice(2)]).toEqual([before[0], ...before.slice(2)])
+    expect(planRows()[1]).toHaveTextContent('Chest')
   })
 
   it('should give a new exercise on every tap of swap', async () => {
@@ -270,7 +271,7 @@ describe('step 3, the plan', () => {
     await waitFor(() => expect(button('Show my plan')).toBeEnabled())
     await user.click(button('Show my plan'))
     expect(screen.getByRole('heading', { name: 'Full body' })).toBeInTheDocument()
-    expect(rowNames()).toEqual(['Leg Press', 'Lat Pulldown', 'Machine Bench Press', 'Machine Shoulder (Military) Press', 'Ab Crunch Machine'])
+    expect(rowNames()).toEqual(['Treadmill Jog / Run', 'Leg Press', 'Lat Pulldown', 'Machine Bench Press', 'Machine Shoulder (Military) Press', 'Ab Crunch Machine'])
   })
 
   it('should remove a row from its menu and bring it back with Undo', async () => {
@@ -315,6 +316,44 @@ describe('step 3, the plan', () => {
     expect(await db.sets.where('sessionId').equals(session.id).count()).toBeGreaterThanOrEqual(10)
   })
 
+  it('should put a general warm-up first and start the workout with it', async () => {
+    const user = renderSheet()
+    await goToPlan(user)
+    expect(planRows()[0]).toHaveTextContent('Treadmill Jog / RunWarm-up · 5 min easy')
+    await user.click(button('Start workout'))
+    await waitFor(() => expect(onStarted).toHaveBeenCalledTimes(1))
+    const [first] = (await db.sessionExercises.toArray()).sort((one, other) => one.order - other.order)
+    const sets = await db.sets.where('sessionExerciseId').equals(first.id).toArray()
+    expect(first.exerciseId).toBe('Running_Treadmill')
+    expect(sets.map((set) => [set.kind, set.durationSec])).toEqual([['warmup', 300]])
+  })
+
+  it('should warm up with jumping jacks when there is no gym', async () => {
+    await saveGuidedFit(db, { level: 'beginner', minutes: 30, equipment: [] })
+    const user = renderSheet()
+    await goToPlan(user)
+    expect(planRows()[0]).toHaveTextContent('Jumping JacksWarm-up · 3 × 20 to 30')
+  })
+
+  it('should let the warm-up be swapped, replaced from the cardio list and removed like any row', async () => {
+    const user = renderSheet()
+    await goToPlan(user)
+    await user.click(button('Swap Treadmill Jog / Run'))
+    expect(planRows()[0]).toHaveTextContent('Bicycling, StationaryWarm-up · 5 min easy')
+
+    await user.click(button('More for Bicycling, Stationary'))
+    await user.click(within(screen.getByRole('dialog', { name: 'Bicycling, Stationary' })).getByRole('button', { name: 'Choose from all exercises' }))
+    const picker = await screen.findByRole('dialog', { name: 'Pick a warm-up' })
+    await user.click(await within(picker).findByRole('button', { name: /^Rowing, Stationary/ }))
+    expect(planRows()[0]).toHaveTextContent('Rowing, StationaryWarm-up · 5 min easy')
+
+    const count = planRows().length
+    await user.click(button('More for Rowing, Stationary'))
+    await user.click(within(screen.getByRole('dialog', { name: 'Rowing, Stationary' })).getByRole('button', { name: 'Remove' }))
+    expect(planRows()).toHaveLength(count - 1)
+    expect(screen.queryByText(/Warm-up ·/)).not.toBeInTheDocument()
+  })
+
   it('should take four taps from the open flow to a started workout with "I am not sure" and the defaults', async () => {
     const user = renderSheet()
     await user.click(await screen.findByRole('button', { name: /^I am not sure/ }))
@@ -337,7 +376,9 @@ describe('step 3, the plan', () => {
     expect(await screen.findByText('Saved as a template')).toBeInTheDocument()
     expect(button('View')).toBeInTheDocument()
     const [template] = await db.templates.toArray()
-    expect([template.name, template.isDefault, template.exercises.length]).toEqual(['Monday legs', false, 5])
+    expect([template.name, template.isDefault, template.exercises.length]).toEqual(['Monday legs', false, 6])
+    // The warm-up is saved first, the way the built-in templates store their jog.
+    expect(template.exercises[0]).toEqual({ exerciseId: 'Bicycling_Stationary', sets: 1, warmupSets: 1, durationSec: 300 })
     expect(await db.sessions.count()).toBe(0)
     expect(screen.getByRole('list', { name: 'Exercises in the plan' })).toBeInTheDocument()
   })
@@ -379,7 +420,8 @@ describe('step 3, the plan', () => {
     await saveGuidedFit(db, { level: 'beginner', minutes: 45, equipment: [] })
     const user = renderSheet()
     await goToPlan(user, 'Pull')
-    expect(screen.getByText('Nothing fits biceps with this equipment.')).toBeInTheDocument()
+    expect(screen.getByText('With no equipment, back and biceps get little or no work. A pull-up bar or a resistance band lets you train them properly.')).toBeInTheDocument()
+    expect(screen.queryByText(/Nothing fits/)).not.toBeInTheDocument()
     expect(planRows().length).toBeGreaterThanOrEqual(3)
   })
 

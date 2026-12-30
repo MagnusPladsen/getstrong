@@ -18,7 +18,7 @@ export interface SourceTemplate {
   template: Template
   name: string
   size: PlanSize
-  /** The workout's size as the template would store it, without a warm-up added at the start. */
+  /** The workout's size as the template would store it. */
   workoutSize: PlanSize
   /**
    * True when the workout added to or rearranged the template: new or swapped exercises, another order, more sets

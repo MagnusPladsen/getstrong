@@ -155,6 +155,11 @@ describe('formatPrevious', () => {
 })
 
 describe('planSets with suggested reps', () => {
+  it('should fill the reps into an exercise that is all warm-up, such as jumping jacks before lifting', () => {
+    const planned = planSets({ sets: 3, warmupSets: 3, reps: 20 }, [])
+    expect(planned.map((set) => [set.kind, set.values.reps])).toEqual([['warmup', 20], ['warmup', 20], ['warmup', 20]])
+  })
+
   it('fills the suggested reps into working sets of an exercise never done before', () => {
     const planned = planSets({ sets: 3, warmupSets: 1, reps: 8 }, [])
     expect(planned.map((set) => [set.kind, set.values.reps])).toEqual([['warmup', undefined], [undefined, 8], [undefined, 8]])

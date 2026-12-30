@@ -1,5 +1,6 @@
 import type { Exercise } from '@/db/types'
-import { fitsEquipment, GUIDED_TARGETS, traitsOf, type ExerciseTraits, type GuidedEquipment, type GuidedLevel, type GuidedTarget } from './exercise-traits'
+import { buildWarmupItem, isWarmupExercise, pickWarmup, warmupOptions } from './warmup'
+import { fitsEquipment, GUIDED_TARGETS, traitsOf, type ExerciseTraits, type GuidedEquipment, type Kit, type GuidedLevel, type GuidedTarget } from './exercise-traits'
 
 /*
  * HOW START WITH HELP BUILDS A WORKOUT
@@ -36,11 +37,18 @@ import { fitsEquipment, GUIDED_TARGETS, traitsOf, type ExerciseTraits, type Guid
  *  9. Sets, reps and rest by type and level: heavy compounds 5 to 10 reps with 2 to 3 minutes of rest, other
  *     compounds 8 to 12, isolation 10 to 15 with about a minute, core 10 to 20 reps or a timed hold.
  *     Air squats and glute bridges get 12 to 15 reps: without a load, fewer do little.
- *     Beginners do 2 to 3 sets, intermediate 3, advanced 3 to 4. The first heavy lift gets a warm-up set.
- * 10. The plan must fit the time. What goes first matters least: sets from the end, then extra exercises no
+ *     Beginners do 2 to 3 sets, intermediate 3, advanced 3 to 4. The first heavy lift gets a warm-up set
+ *     (two for advanced). A beginner gets one light warm-up set on the first loaded compound lift instead:
+ *     it is a rehearsal of the movement, and the habit is worth learning early.
+ * 10. The plan must fit the time, general warm-up included. What goes first matters least: sets from the end, then extra exercises no
  *     chosen area depends on, then rest gets shorter, then compounds drop to 2 sets. A 30 minute plan keeps at
  *     least 4 exercises, 45 minutes 5, 60 minutes 6, when the chosen areas have that many.
  *     An area nothing fits (biceps with no equipment and no pull-up) is reported, never silently dropped.
+ * 11. Every plan starts with a general warm-up (`warmup.ts`): about 5 minutes of easy cardio that fits the
+ *     equipment. It is a row like any other, so it can be swapped or removed, and it counts in the time.
+ * 12. Home plans say what they cannot do. With nothing to pull on (no bar, band or weights) the back only gets
+ *     floor work and biceps nothing, so the plan names the one piece of kit that fixes it. With only a bar,
+ *     chin-ups stand in for curls. With bands or a bar and no weights, the exercise that uses them wins over the plain floor one.
  */
 
 export type GuidedMinutes = 30 | 45 | 60
@@ -77,13 +85,20 @@ export interface PlanItem {
   /** For timed holds such as the plank. */
   durationSec?: number
   restSec: number
+  /** The general warm-up at the start of the plan: all of its sets are warm-up sets and it trains no chosen area. */
+  isWarmup?: boolean
 }
+
+/** What to tell a person whose kit has nothing to pull on: `any` when they have none, `band` when pull-ups are still too hard. */
+export type PullKitTip = 'any' | 'band'
 
 export interface GuidedPlan {
   items: PlanItem[]
   /** Chosen areas that no fitting exercise trains, not even as a helping muscle. */
   uncovered: GuidedTarget[]
   estimatedMinutes: number
+  /** Set when back or biceps were asked for and no real pulling exercise fits the equipment. */
+  pullKitTip?: PullKitTip
 }
 
 const LEVEL_RANK: Readonly<Record<GuidedLevel, number>> = { beginner: 1, intermediate: 2, advanced: 3 }
@@ -116,7 +131,7 @@ const PATTERN_ORDER: Readonly<Record<GuidedTarget, readonly (readonly string[])[
   chest: [['press-flat', 'pushup'], ['press-incline', 'pushup-decline', 'pushup-incline', 'pushup-wide'], ['fly'], ['press-decline', 'pushup-incline', 'pushup-decline', 'pushup-wide', 'pushup-knee']],
   back: [
     ['row-machine', 'row-free', 'row-body', 'pulldown', 'pullup', 'prone-pull'],
-    ['pulldown', 'pullup', 'row-machine', 'row-free', 'row-body', 'prone-pull'],
+    ['pulldown', 'pullup', 'chinup', 'row-machine', 'row-free', 'row-body'],
     ['back-extension', 'pulldown-straight', 'hinge', 'prone-raise'],
     ['shrug', 'pulldown-straight', 'row-machine', 'row-free', 'prone-raise', 'back-extension'],
     ['bird-dog'],
@@ -152,6 +167,12 @@ const TECHNICAL_COMPOUND_SCORE = 1.5
 /** With weights at hand, a plain push-up, air squat or band curl is a weaker pick than its loaded version. */
 const BODYWEIGHT_WITH_KIT_SCORE = -4
 const ADVANCED_HEAVY_SCORE = 1
+/** Bands or a bar ticked and no weights: the band row, band press or pull-up is the loaded version, so it beats the plain floor move. */
+const HOME_KIT_SCORE = 3
+const HOME_KIT: readonly Kit[] = ['bands', 'pullup-bar']
+
+/** With no curl at hand, these train an area hard enough to take its place: a chin-up is the biceps lift on a bar. */
+const STAND_INS: Readonly<Partial<Record<GuidedTarget, readonly string[]>>> = { biceps: ['Chin-Up'] }
 
 type ByLevel<Value> = Readonly<Record<GuidedLevel, Value>>
 
@@ -206,7 +227,7 @@ const SETUP_SEC_PER_EXERCISE = 60
 /** A plan may run this much over the asked time before sets are taken off. */
 const TIME_SLACK = 1.04
 const ESTIMATE_STEP_MIN = 5
-const WARMUP_SETS: ByLevel<number> = { beginner: 0, intermediate: 1, advanced: 2 }
+const WARMUP_SETS: ByLevel<number> = { beginner: 1, intermediate: 1, advanced: 2 }
 
 interface Candidate {
   exercise: Exercise
@@ -252,7 +273,8 @@ function hasWeights(equipment: readonly GuidedEquipment[]): boolean {
 function tasteScore(candidate: Candidate, input: GuidedPlanInput): number {
   const { exercise, traits } = candidate
   const isPlainBodyweight = traits.needs.every((kit) => kit === 'bench' || kit === 'bands') && traits.kind !== 'core'
-  const kit = isPlainBodyweight && hasWeights(input.equipment) ? BODYWEIGHT_WITH_KIT_SCORE : 0
+  const usesHomeKit = !hasWeights(input.equipment) && HOME_KIT.some((kit) => traits.needs.includes(kit))
+  const kit = (isPlainBodyweight && hasWeights(input.equipment) ? BODYWEIGHT_WITH_KIT_SCORE : 0) + (usesHomeKit ? HOME_KIT_SCORE : 0)
   if (input.level === 'beginner') return kit + (BEGINNER_KIT_SCORE[exercise.equipment] ?? 0)
   if (traits.kind !== 'compound') return kit
   return kit + practisedScore(traits, input.level)
@@ -340,6 +362,8 @@ function pickFor(target: GuidedTarget, pool: Candidate[], state: PickState, inpu
     if (fitting.length > 0) return best(fitting)
   }
   if (direct.length > 0) return best(direct)
+  const standIns = pool.filter((candidate) => STAND_INS[target]?.includes(candidate.exercise.id) && isFree(candidate))
+  if (place === 0 && standIns.length > 0) return best(standIns)
   // Nothing trains this area directly with the chosen kit: unless a picked lift works it already, take one that does as a helping muscle.
   if (place > 0 || isCovered(target, state.picked)) return undefined
   const helping = pool.filter((candidate) => candidate.traits.kind === 'compound' && candidate.traits.secondaryTargets.includes(target) && isFree(candidate))
@@ -447,14 +471,15 @@ const KEPT_EXERCISES: Readonly<Record<GuidedMinutes, number>> = { 30: 4, 45: 5, 
 const SHORT_REST_SEC = { heavy: 120, compound: 90, isolation: 45, core: 30 }
 const SHORT_ON_TIME_COMPOUND_SETS = 2
 
-function isOverTime(items: readonly PlanItem[], minutes: number): boolean {
-  return totalSeconds(items) > minutes * 60 * TIME_SLACK
+/** `budgetSec` is the time left for lifting once the general warm-up is taken off. */
+function isOverTime(items: readonly PlanItem[], budgetSec: number): boolean {
+  return totalSeconds(items) > budgetSec * TIME_SLACK
 }
 
 /** Takes one set at a time off the last exercise that still has more than its floor, until the plan fits or none has. */
-function trimSets(items: PlanItem[], minutes: number, floor: (item: PlanItem) => number): PlanItem[] {
+function trimSets(items: PlanItem[], budgetSec: number, floor: (item: PlanItem) => number): PlanItem[] {
   const trimmed = items.map((item) => ({ ...item }))
-  while (isOverTime(trimmed, minutes)) {
+  while (isOverTime(trimmed, budgetSec)) {
     const trimmable = [...trimmed].reverse().find((item) => item.sets > floor(item))
     if (!trimmable) break
     trimmable.sets -= 1
@@ -463,10 +488,10 @@ function trimSets(items: PlanItem[], minutes: number, floor: (item: PlanItem) =>
 }
 
 /** Drops the exercises picked last, one at a time, while the plan is too long and `canDrop` allows it. */
-function dropExercises(items: PlanItem[], picked: Picked[], minutes: number, canDrop: (remaining: Picked[]) => boolean): PlanItem[] {
+function dropExercises(items: PlanItem[], picked: Picked[], budgetSec: number, canDrop: (remaining: Picked[]) => boolean): PlanItem[] {
   let kept = items
   for (const entry of [...picked].reverse()) {
-    if (!isOverTime(kept, minutes) || kept.length <= 1) break
+    if (!isOverTime(kept, budgetSec) || kept.length <= 1) break
     const remaining = picked.filter((other) => other !== entry && kept.some((item) => item.exerciseId === other.exercise.id))
     if (canDrop(remaining)) kept = kept.filter((item) => item.exerciseId !== entry.exercise.id)
   }
@@ -483,28 +508,42 @@ function shortRest(item: PlanItem, entry: Picked | undefined): number {
  * extra exercises that no chosen area depends on, then rest gets shorter, then compound lifts go down to 2 sets,
  * and only then does an exercise go that leaves an area without one.
  */
-function fitToTime(items: PlanItem[], picked: Picked[], targets: readonly GuidedTarget[], level: GuidedLevel, minutes: GuidedMinutes): PlanItem[] {
+function fitToTime(items: PlanItem[], picked: Picked[], targets: readonly GuidedTarget[], level: GuidedLevel, minutes: GuidedMinutes, budgetSec: number): PlanItem[] {
   const byExercise = new Map(picked.map((entry) => [entry.exercise.id, entry]))
   const keepsCoverage = (remaining: Picked[]) => remaining.length >= KEPT_EXERCISES[minutes] && targets.every((target) => !isCovered(target, picked) || isCovered(target, remaining))
-  let fitted = trimSets(items, minutes, (item) => MIN_SETS[item.kind][level])
-  fitted = dropExercises(fitted, picked, minutes, keepsCoverage)
-  if (!isOverTime(fitted, minutes)) return fitted
+  let fitted = trimSets(items, budgetSec, (item) => MIN_SETS[item.kind][level])
+  fitted = dropExercises(fitted, picked, budgetSec, keepsCoverage)
+  if (!isOverTime(fitted, budgetSec)) return fitted
   fitted = fitted.map((item) => ({ ...item, restSec: shortRest(item, byExercise.get(item.exerciseId)) }))
-  fitted = trimSets(fitted, minutes, (item) => (item.kind === 'compound' ? SHORT_ON_TIME_COMPOUND_SETS : MIN_SETS[item.kind][level]))
-  return dropExercises(fitted, picked, minutes, () => true)
+  fitted = trimSets(fitted, budgetSec, (item) => (item.kind === 'compound' ? SHORT_ON_TIME_COMPOUND_SETS : MIN_SETS[item.kind][level]))
+  return dropExercises(fitted, picked, budgetSec, () => true)
 }
 
 /** A short plan (one small area, a long session) gets one more set per exercise while the time allows. */
-function spendSpareTime(items: PlanItem[], wantedCount: number, level: GuidedLevel, minutes: number): PlanItem[] {
+function spendSpareTime(items: PlanItem[], wantedCount: number, level: GuidedLevel, budgetSec: number): PlanItem[] {
   if (items.length >= wantedCount) return items
   const longer = items.map((item) => (item.durationSec === undefined && item.sets < MAX_SETS[level] ? { ...item, sets: item.sets + 1 } : item))
-  return totalSeconds(longer) <= minutes * 60 ? longer : items
+  return totalSeconds(longer) <= budgetSec ? longer : items
 }
 
-function withWarmup(items: PlanItem[], picked: Picked[], level: GuidedLevel): PlanItem[] {
+/** A lift with a load on it, where a lighter first set is a real rehearsal. Push-ups and pull-ups have none to take off. */
+function isLoadedCompound(exercise: Exercise, traits: ExerciseTraits | undefined): boolean {
+  return traits?.kind === 'compound' && exercise.setType === 'weight_reps'
+}
+
+/** Rule 9, last part: ramp-up sets on the first heavy lift, or for a beginner one light set on the first loaded compound. */
+function withWarmupSets(items: PlanItem[], picked: Picked[], level: GuidedLevel): PlanItem[] {
   const firstHeavy = picked.find((entry) => entry.traits.isHeavy)
-  if (!firstHeavy || WARMUP_SETS[level] === 0) return items
-  return items.map((item) => (item.exerciseId === firstHeavy.exercise.id ? { ...item, warmupSets: WARMUP_SETS[level] } : item))
+  const first = firstHeavy ?? (level === 'beginner' ? picked.find((entry) => isLoadedCompound(entry.exercise, entry.traits)) : undefined)
+  if (!first) return items
+  return items.map((item) => (item.exerciseId === first.exercise.id ? { ...item, warmupSets: WARMUP_SETS[level] } : item))
+}
+
+/** Rule 12: back or biceps were asked for, and nothing in the pool is a real pull (a row, a pull-up, a pull-down). */
+function pullKitTipFor(input: GuidedPlanInput, pool: Candidate[]): PullKitTip | undefined {
+  if (input.equipment.includes('gym') || (!input.targets.includes('back') && !input.targets.includes('biceps'))) return undefined
+  if (pool.some((candidate) => candidate.traits.kind === 'compound' && candidate.traits.target === 'back')) return undefined
+  return input.equipment.includes('pullup-bar') ? 'band' : 'any'
 }
 
 /** Builds a workout for the chosen areas, level, time and equipment. Pure: the same input gives the same plan. */
@@ -514,10 +553,16 @@ export function generatePlan(input: GuidedPlanInput): GuidedPlan {
   const wantedCount = EXERCISE_COUNTS[input.minutes][input.level]
   const picked = spareLowerBack(pickExercises({ ...input, targets }, pool, wantedCount), pool, input)
   const ordered = inTrainingOrder(picked)
-  const drafted = withWarmup(ordered.map((entry) => buildPlanItem(entry.exercise, input.level)), ordered, input.level)
-  const items = spendSpareTime(fitToTime(drafted, picked, targets, input.level, input.minutes), wantedCount, input.level, input.minutes)
-  const kept = picked.filter((entry) => items.some((item) => item.exerciseId === entry.exercise.id))
-  return { items, uncovered: targets.filter((target) => !isCovered(target, kept)), estimatedMinutes: estimateMinutes(items) }
+  const drafted = withWarmupSets(ordered.map((entry) => buildPlanItem(entry.exercise, input.level)), ordered, input.level)
+  const warmup = pickWarmup({ ...input, targets })
+  const budgetSec = input.minutes * 60 - (warmup ? itemSeconds(warmup) : 0)
+  const lifts = spendSpareTime(fitToTime(drafted, picked, targets, input.level, input.minutes, budgetSec), wantedCount, input.level, budgetSec)
+  const kept = picked.filter((entry) => lifts.some((item) => item.exerciseId === entry.exercise.id))
+  // A plan with nothing to lift is no plan: the warm-up only goes in front of real work.
+  const items = warmup && lifts.length > 0 ? [warmup, ...lifts] : lifts
+  const plan: GuidedPlan = { items, uncovered: targets.filter((target) => !isCovered(target, kept)), estimatedMinutes: estimateMinutes(items) }
+  const pullKitTip = pullKitTipFor({ ...input, targets }, pool)
+  return pullKitTip ? { ...plan, pullKitTip } : plan
 }
 
 function planKey(plan: GuidedPlan): string {
@@ -543,6 +588,7 @@ export function shufflePlan(input: GuidedPlanInput, current: GuidedPlan): { plan
  */
 export function swapOptions(input: GuidedPlanInput, items: readonly PlanItem[], index: number): Exercise[] {
   const current = items[index]
+  if (current?.isWarmup) return warmupOptions(input).filter((exercise) => !items.some((item) => item.exerciseId === exercise.id))
   if (!current?.target) return []
   const byId = new Map(input.exercises.map((exercise) => [exercise.id, exercise]))
   const currentExercise = byId.get(current.exerciseId)
@@ -570,11 +616,14 @@ export function swapOptions(input: GuidedPlanInput, items: readonly PlanItem[], 
 
 /**
  * The row that takes another row's place: sets, reps and rest for the new exercise at this level. The set count
- * the plan settled on is kept when both are the same kind of exercise, and a warm-up only stays on a heavy lift.
+ * the plan settled on is kept when both are the same kind of exercise, and warm-up sets only stay on a heavy lift
+ * (for a beginner, on any loaded compound). The general warm-up row stays a warm-up when cardio takes its place.
  */
 export function replacePlanItem(current: PlanItem, exercise: Exercise, level: GuidedLevel): PlanItem {
+  if (current.isWarmup && isWarmupExercise(exercise)) return buildWarmupItem(exercise)
   const traits = traitsOf(exercise)
   const next = { ...buildPlanItem(exercise, level), target: traits?.target ?? current.target }
   const isSameKind = next.kind === current.kind && next.durationSec === undefined && current.durationSec === undefined
-  return { ...next, sets: isSameKind ? current.sets : next.sets, warmupSets: traits?.isHeavy ? current.warmupSets : 0 }
+  const keepsWarmupSets = traits?.isHeavy || (level === 'beginner' && isLoadedCompound(exercise, traits))
+  return { ...next, sets: isSameKind ? current.sets : next.sets, warmupSets: keepsWarmupSets ? current.warmupSets : 0 }
 }

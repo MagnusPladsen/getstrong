@@ -133,6 +133,12 @@ export const workout: Widen<Messages['workout']> = {
       beginnerTip: 'Zacznij lekko i najpierw naucz się ruchu.',
       howHint: 'Dotknij obrazka, aby zobaczyć, jak wykonać ćwiczenie.',
       uncovered: 'Z tym sprzętem nic nie pasuje: {muscles}.',
+      warmupLabel: 'Rozgrzewka',
+      warmupTime: '{count} min lekko',
+      pullKitTip: {
+        any: 'Bez sprzętu plecy i biceps pracują mało albo wcale. Drążek albo guma oporowa pozwolą trenować je porządnie.',
+        band: 'Na podciąganie przyjdzie czas. Do tego czasu guma oporowa pozwoli porządnie trenować plecy i biceps.',
+      },
       empty: 'Żadne ćwiczenie nie pasuje do tych wyborów. Spróbuj innego sprzętu.',
       short: 'Do tego sprzętu pasuje niewiele ćwiczeń, więc plan jest krótki.',
       changeFit: 'Zmień poziom lub sprzęt',

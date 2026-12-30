@@ -20,6 +20,7 @@ export interface WhatsNewItem {
  */
 export const WHATS_NEW: WhatsNewItem[] = [
   { id: 'start-with-help', since: '2026-12-31', textKey: 'home.whatsNew.items.startWithHelp', to: '/workout' },
+  { id: 'built-in-warm-up', since: '2026-12-31', textKey: 'home.whatsNew.items.builtInWarmUp', to: '/workout' },
   { id: 'bodyweight-exercises', since: '2026-12-31', textKey: 'home.whatsNew.items.bodyweightExercises', to: '/exercises' },
   { id: 'suggested-exercises', since: '2026-12-31', textKey: 'home.whatsNew.items.suggestedExercises', to: '/workout' },
   { id: 'start-chooser', since: '2026-12-31', textKey: 'home.whatsNew.items.startChooser', to: '/' },

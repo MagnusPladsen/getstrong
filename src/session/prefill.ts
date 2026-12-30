@@ -105,7 +105,9 @@ export function planSets(plan: SetPlan, previous: SetEntry[], isAssisted = false
   if (previous.length > 0) return planned
   if (plan.durationSec !== undefined) return planned.map((set) => ({ ...set, values: { ...set.values, durationSec: plan.durationSec } }))
   if (plan.reps === undefined) return planned
-  return planned.map((set) => (set.kind === 'warmup' ? set : { ...set, values: { ...set.values, reps: plan.reps } }))
+  // Target reps are for the working sets. An exercise that is all warm-up (jumping jacks before lifting) has no others, so they go there.
+  const isAllWarmup = warmupCount === plan.sets
+  return planned.map((set) => (set.kind === 'warmup' && !isAllWarmup ? set : { ...set, values: { ...set.values, reps: plan.reps } }))
 }
 
 function formatNumber(value: number): string {

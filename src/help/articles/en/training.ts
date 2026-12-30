@@ -378,7 +378,7 @@ export const TRAINING_ARTICLES: HelpArticle[] = [
         paragraphs: [
           'Beginner gives you simple exercises that are easy to learn, such as machines and bodyweight moves. Intermediate adds free weights. Advanced adds heavy barbell lifts.',
           'Tap Gym if you train at a gym. At home, tick what you have: dumbbells, a bench, resistance bands or a pull-up bar. Bodyweight exercises are always included. The plan only uses things you ticked.',
-          'With no equipment at all, a few muscles are hard to train. Biceps is one. The app tells you when nothing fits a muscle.',
+          'With no equipment at all, back and biceps are hard to train: they need something to pull on. The plan says so, and names what fixes it: a pull-up bar or a resistance band. With a pull-up bar you get pull-ups and chin-ups, and chin-ups train your biceps too.',
         ],
       },
       {
@@ -387,6 +387,15 @@ export const TRAINING_ARTICLES: HelpArticle[] = [
           'Big exercises that use several muscles come first, while you are fresh. Smaller exercises come last. Pushing and pulling are balanced, so your shoulders get even work.',
           'Most exercises get 2 to 4 sets of 8 to 12 reps. That range builds both strength and muscle and is easy to learn with. The time you pick sets how many exercises you get.',
           'Pick a weight you can lift for all the reps with good form, with a couple of reps to spare. Tap a picture to see how the exercise is done.',
+        ],
+      },
+      {
+        heading: 'The warm-up is part of the plan',
+        paragraphs: [
+          'Every plan starts with a short warm-up: about 5 easy minutes on a treadmill, bike or rower in a gym, or jumping jacks at home. It is the first row, marked "Warm-up", and it counts in the time.',
+          'You can swap it for other cardio or remove it, like any row. When you save the plan as a template, the warm-up is saved with it.',
+          'Your first heavy lift also gets a light warm-up set. A beginner gets one on the first lift with weights, to practise the movement before the real sets.',
+          'Starting from a template or repeating a past workout does not ask about a warm-up: the template holds its own. Only an empty workout asks how you want to warm up.',
         ],
       },
       {

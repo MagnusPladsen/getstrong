@@ -120,6 +120,12 @@ export const workout = {
       beginnerTip: 'Start light and learn the movement first.',
       howHint: 'Tap a picture to see how it is done.',
       uncovered: 'Nothing fits {muscles} with this equipment.',
+      warmupLabel: 'Warm-up',
+      warmupTime: '{count} min easy',
+      pullKitTip: {
+        any: 'With no equipment, back and biceps get little or no work. A pull-up bar or a resistance band lets you train them properly.',
+        band: 'Pull-ups come later. Until then, a resistance band lets you train your back and biceps properly.',
+      },
       empty: 'No exercise fits these choices. Try other equipment.',
       short: 'Only a few exercises fit this equipment, so the plan is short.',
       changeFit: 'Change level or equipment',

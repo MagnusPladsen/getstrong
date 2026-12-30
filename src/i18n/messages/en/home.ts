@@ -44,6 +44,7 @@ export const home = {
   whatsNew: {
     items: {
       startWithHelp: 'Start with help: say what you want to train, or tap "I am not sure", then your level and what equipment you have. You get a ready workout you can change.',
+      builtInWarmUp: 'Warm-up: a plan from Start with help now begins with a short warm-up. A template starts at once and keeps its own warm-up. Only an empty workout asks how you want to warm up.',
       bodyweightExercises: '19 new exercises for training at home: bodyweight moves such as lunges, glute bridges and knee push-ups, and five with a resistance band.',
       suggestedExercises: 'Suggested exercises: when you add an exercise to a workout or a template, the top of the list shows a few that fit what is already there and what you usually do.',
       startChooser: 'Start workout now asks how: empty, with help, from a template, or repeat a past workout.',

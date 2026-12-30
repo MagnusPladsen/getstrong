@@ -58,7 +58,6 @@ test('should start a template straight from the list', async () => {
   const sheet = await screen.findByRole('dialog', { name: 'Legs' })
   expect(within(sheet).getByRole('list', { name: 'Exercises' })).toHaveTextContent('Back Squat3 sets')
   await user.click(within(sheet).getByRole('button', { name: 'Start workout' }))
-  await user.click(await screen.findByRole('button', { name: 'Skip warm-up' }))
 
   expect(await screen.findByRole('button', { name: 'Finish' })).toBeInTheDocument()
   expect((await db.sessions.toArray()).map((session) => session.templateId)).toEqual(['legs'])

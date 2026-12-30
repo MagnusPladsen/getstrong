@@ -17,7 +17,7 @@ import ExercisePicker from '@/session/ExercisePicker'
 import { getActiveSession } from '@/session/session-repo'
 import { GUIDED_TARGETS, type GuidedTarget } from './exercise-traits'
 import { FitStep } from './FitStep'
-import { buildPlanItem, estimateMinutes, generatePlan, replacePlanItem, shufflePlan, swapOptions, type GuidedPlan, type GuidedPlanInput, type PlanItem } from './generator'
+import { buildPlanItem, estimateMinutes, generatePlan, replacePlanItem, shufflePlan, swapOptions, type GuidedPlan, type GuidedPlanInput, type PlanItem, type PullKitTip } from './generator'
 import { loadGuidedData } from './guided-data'
 import { DEFAULT_GUIDED_FIT, loadGuidedFit, saveGuidedFit, type GuidedFit } from './guided-settings'
 import { MuscleStep } from './MuscleStep'
@@ -77,6 +77,7 @@ export function GuidedStartSheet({ onClose, onStarted }: GuidedStartSheetProps) 
   const [seed, setSeed] = useState(FIRST_SEED)
   const [rows, setRows] = useState<PlanRow[]>([])
   const [uncovered, setUncovered] = useState<GuidedTarget[]>([])
+  const [pullKitTip, setPullKitTip] = useState<PullKitTip>()
   const [isShortPlan, setIsShortPlan] = useState(false)
   const [pickedExercises, setPickedExercises] = useState<Exercise[]>([])
   const [overlay, setOverlay] = useState<Overlay>()
@@ -116,6 +117,7 @@ export function GuidedStartSheet({ onClose, onStarted }: GuidedStartSheetProps) 
     setSeed(seedValue)
     setRows(toRows(plan.items))
     setUncovered(plan.uncovered)
+    setPullKitTip(plan.pullKitTip)
     setIsShortPlan(!fit.equipment.includes('gym') && plan.items.length > 0 && plan.estimatedMinutes <= fit.minutes * SHORT_PLAN_SHARE)
   }
 
@@ -275,6 +277,7 @@ export function GuidedStartSheet({ onClose, onStarted }: GuidedStartSheetProps) 
     }
   }, [step])
 
+  const pickedRow = overlay?.kind === 'pick' && overlay.key !== undefined ? rows.find((row) => row.key === overlay.key) : undefined
   const titleId = 'guided-step-title'
   return (
     <BottomSheet labelledBy={titleId} onClose={() => void requestClose()} onEscape={() => void requestClose()} isDismissable={false} className={SHEET_CLASS}>
@@ -306,6 +309,7 @@ export function GuidedStartSheet({ onClose, onStarted }: GuidedStartSheetProps) 
             exerciseById={exerciseById}
             estimatedMinutes={estimateMinutes(items)}
             uncovered={uncovered}
+            pullKitTip={pullKitTip}
             isShort={isShortPlan}
             isBeginner={fit.level === 'beginner'}
             isRecommended={seed === FIRST_SEED}
@@ -357,7 +361,9 @@ export function GuidedStartSheet({ onClose, onStarted }: GuidedStartSheetProps) 
           <ExercisePicker
             onPick={handlePicked}
             onClose={() => setOverlay(undefined)}
-            excludeExerciseId={overlay.key === undefined ? undefined : rows.find((row) => row.key === overlay.key)?.item.exerciseId}
+            title={pickedRow?.item.isWarmup ? t('session.warmup.pickTitle') : undefined}
+            initialGroup={pickedRow?.item.isWarmup ? 'cardio' : undefined}
+            excludeExerciseId={pickedRow?.item.exerciseId}
           />,
           document.body,
         )}

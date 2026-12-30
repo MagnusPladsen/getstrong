@@ -194,12 +194,6 @@ async function insertWarmupExercise(db: GetStrongDb, sessionId: string, exercise
   await db.sets.bulkAdd(createPlannedSets(sessionExercise, WARMUP_PLAN, previous))
 }
 
-export async function templateStartsWithCardio(db: GetStrongDb, templateId: string): Promise<boolean> {
-  const firstExerciseId = (await db.templates.get(templateId))?.exercises[0]?.exerciseId
-  const firstExercise = firstExerciseId ? await db.exercises.get(firstExerciseId) : undefined
-  return firstExercise?.group === 'cardio'
-}
-
 interface StartSessionOptions {
   templateId?: string
   repeatSessionId?: string

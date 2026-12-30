@@ -158,10 +158,64 @@ test('should start a workout from the template', async () => {
   renderEditor()
 
   await user.click(await screen.findByRole('button', { name: 'Start workout' }))
-  await user.click(await screen.findByRole('button', { name: 'Skip warm-up' }))
 
+  // A template holds its own warm-up, so nothing is asked.
   expect(await screen.findByRole('button', { name: 'Finish' })).toBeInTheDocument()
+  expect(screen.queryByRole('heading', { name: 'How do you want to warm up?' })).not.toBeInTheDocument()
   expect((await db.sessions.toArray()).map((session) => session.templateId)).toEqual(['upper'])
+})
+
+describe('a template without a warm-up', () => {
+  const treadmill: Exercise = { ...squat, id: 'Running_Treadmill', name: 'Treadmill Jog / Run', group: 'cardio', equipment: 'machine', primaryMuscles: ['quadriceps'], setType: 'distance_time' }
+  const jacks: Exercise = { ...squat, id: 'Jumping_Jacks', name: 'Jumping Jacks', group: 'cardio', equipment: 'body only', setType: 'bodyweight_reps' }
+  const pushup: Exercise = { ...squat, id: 'pushup', name: 'Push-Up', group: 'chest', equipment: 'body only', primaryMuscles: ['chest'], setType: 'bodyweight_reps' }
+  const entryIds = async () => (await db.templates.get('upper'))?.exercises.map((entry) => entry.exerciseId)
+
+  beforeEach(async () => {
+    await db.exercises.bulkAdd([treadmill, jacks, pushup])
+  })
+
+  it('should offer to add one, put five easy minutes first and take it back with Undo', async () => {
+    const user = userEvent.setup()
+    renderEditor()
+    expect(await screen.findByText('This template has no warm-up. Add 5 easy minutes first.')).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Add a warm-up' }))
+    expect(await screen.findByText('Warm-up added')).toBeInTheDocument()
+    await waitFor(async () =>
+      expect((await db.templates.get('upper'))?.exercises).toEqual([
+        { exerciseId: 'Running_Treadmill', sets: 1, warmupSets: 1, durationSec: 300 },
+        { exerciseId: 'press', sets: 3 },
+      ]),
+    )
+    expect(screen.queryByRole('button', { name: 'Add a warm-up' })).not.toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Undo' }))
+    await waitFor(async () => expect(await entryIds()).toEqual(['press']))
+    expect(await screen.findByRole('button', { name: 'Add a warm-up' })).toBeInTheDocument()
+  })
+
+  it('should suggest jumping jacks when every exercise can be done at home', async () => {
+    const user = userEvent.setup()
+    await db.templates.update('upper', { exercises: [{ exerciseId: 'pushup', sets: 3 }] })
+    renderEditor()
+    expect(await screen.findByText('This template has no warm-up. Add jumping jacks first.')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Add a warm-up' }))
+    await waitFor(async () => expect((await db.templates.get('upper'))?.exercises[0]).toEqual({ exerciseId: 'Jumping_Jacks', sets: 3, warmupSets: 3, reps: 20, repsTo: 30 }))
+  })
+
+  it('should say nothing when the template already starts with cardio, or is still empty', async () => {
+    await db.templates.update('upper', { exercises: [{ exerciseId: 'Running_Treadmill', sets: 1, warmupSets: 1 }, { exerciseId: 'press', sets: 3 }] })
+    const { unmount } = renderEditor()
+    expect(await screen.findByText('Push Press')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Add a warm-up' })).not.toBeInTheDocument()
+    unmount()
+
+    await db.templates.update('upper', { exercises: [] })
+    renderEditor()
+    expect(await screen.findByRole('button', { name: 'Add exercise' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Add a warm-up' })).not.toBeInTheDocument()
+  })
 })
 
 test('should not offer to start while another workout is running', async () => {

@@ -106,12 +106,21 @@ describe('loadSessionTemplateDraft', () => {
     expect(draft?.source).toMatchObject({ name: 'Push Day', hasChanged: false })
   })
 
-  it('should ignore the warm-up added at the start when comparing with the template', async () => {
+  it('should count a warm-up done before the template as a change, so it can be saved into the template', async () => {
     const templateId = await seedTemplate('Push Day', [{ exerciseId: 'bench', sets: 3 }])
     const sessionId = await finishWorkout({ templateId, warmupExerciseId: 'treadmill' })
     const draft = await loadSessionTemplateDraft(db, sessionId)
     expect(draft?.size).toEqual({ exerciseCount: 2, setCount: 4 })
-    expect(draft?.source).toMatchObject({ hasChanged: false, workoutSize: { exerciseCount: 1, setCount: 3 } })
+    expect(draft?.source).toMatchObject({ hasChanged: true, workoutSize: { exerciseCount: 2, setCount: 4 } })
+  })
+
+  it('should save the warm-up chosen for an empty workout with the template', async () => {
+    const sessionId = await finishWorkout({ warmupExerciseId: 'treadmill', extra: [['bench', 3]] })
+    const template = await createTemplateFromSession(db, sessionId, 'Chest')
+    expect(template.exercises).toEqual([
+      { exerciseId: 'treadmill', sets: 1, warmupSets: 1 },
+      { exerciseId: 'bench', sets: 3 },
+    ])
   })
 
   it('should report a change when an exercise was added to a workout from a template', async () => {
@@ -147,7 +156,7 @@ describe('loadSessionTemplateDraft', () => {
   it('should count an unchanged workout as saved in the template it came from', async () => {
     const templateId = await seedTemplate('Push Day', [{ exerciseId: 'bench', sets: 3 }])
     await seedTemplate('Push Day copy', [{ exerciseId: 'bench', sets: 3 }])
-    const sessionId = await finishWorkout({ templateId, warmupExerciseId: 'treadmill' })
+    const sessionId = await finishWorkout({ templateId })
     expect((await loadSessionTemplateDraft(db, sessionId))?.savedAs?.id).toBe(templateId)
   })
 

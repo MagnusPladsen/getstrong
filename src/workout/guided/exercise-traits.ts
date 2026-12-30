@@ -79,6 +79,8 @@ const PATTERNS = {
   'row-body': { kind: 'compound', family: 'row' },
   pulldown: { kind: 'compound', family: 'vertical-pull' },
   pullup: { kind: 'compound', family: 'vertical-pull' },
+  /** Palms towards you: the same pull with far more work for the biceps, so a plan with only a bar can hold both. */
+  chinup: { kind: 'compound', family: 'vertical-pull' },
   'pulldown-straight': { kind: 'isolation' },
   'prone-pull': { kind: 'isolation', family: 'vertical-pull' },
   'prone-raise': { kind: 'isolation' },
@@ -157,7 +159,7 @@ const BUILT_IN_PATTERNS: Readonly<Record<string, Pattern>> = {
   Cable_Russian_Twists: 'rotation',
   Cable_Seated_Lateral_Raise: 'lateral-raise',
   Calf_Press_On_The_Leg_Press_Machine: 'calf',
-  'Chin-Up': 'pullup',
+  'Chin-Up': 'chinup',
   'Close-Grip_Barbell_Bench_Press': 'triceps-press',
   Concentration_Curls: 'curl-supported',
   Crunches: 'crunch',

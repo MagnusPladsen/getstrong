@@ -57,6 +57,7 @@ export const home: Widen<Messages['home']> = {
   whatsNew: {
     items: {
       startWithHelp: 'Zacznij z pomocą: powiedz, co chcesz trenować, albo dotknij „Nie wiem, co wybrać”, potem podaj poziom i sprzęt. Dostaniesz gotowy trening, który możesz zmienić.',
+      builtInWarmUp: 'Rozgrzewka: plan z „Zacznij z pomocą” zaczyna się teraz krótką rozgrzewką. Szablon startuje od razu i ma własną rozgrzewkę. Tylko pusty trening pyta, jak chcesz się rozgrzać.',
       bodyweightExercises: '19 nowych ćwiczeń do treningu w domu: ćwiczenia z masą ciała, takie jak wykroki, glute bridge i pompki na kolanach, oraz pięć z gumą oporową.',
       suggestedExercises: 'Propozycje ćwiczeń: gdy dodajesz ćwiczenie do treningu lub szablonu, na górze listy widzisz kilka, które pasują do tego, co już tam jest, i do tego, co zwykle robisz.',
       startChooser: 'Zaczynając trening, wybierasz: pusty, z pomocą, z szablonu albo powtórka wcześniejszego.',

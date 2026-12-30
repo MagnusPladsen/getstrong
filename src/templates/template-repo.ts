@@ -148,20 +148,14 @@ export function createTemplateFromSession(db: GetStrongDb, sessionId: string, na
   })
 }
 
-/** True for the warm-up the app puts first in a workout when you pick one at the start: it is not part of the template. */
-function isAddedWarmup(first: Template['exercises'][number] | undefined, template: Pick<Template, 'exercises'>): boolean {
-  if (!first || first.sets !== (first.warmupSets ?? 0)) return false
-  return template.exercises[0]?.exerciseId !== first.exerciseId
-}
-
 /**
- * A workout's entries as `template` would store them: without the warm-up added at the start,
- * with set counts inside the limits, and with the planned duration and target reps each exercise already had.
+ * A workout's entries as `template` would store them: with set counts inside the limits, and with the planned
+ * duration and target reps each exercise already had. A warm-up done first is kept like any other exercise:
+ * a template holds its own warm-up, so one added during the workout is a change worth saving.
  */
 export function sessionEntriesForTemplate(entries: Template['exercises'], template: Pick<Template, 'exercises'>): Template['exercises'] {
-  const kept = isAddedWarmup(entries[0], template) ? entries.slice(1) : entries
   const planned = new Map(template.exercises.map((entry) => [entry.exerciseId, entry]))
-  return dropLoneSupersets(withTemplateSetLimits(kept)).map((entry) => {
+  return dropLoneSupersets(withTemplateSetLimits(entries)).map((entry) => {
     const before = planned.get(entry.exerciseId)
     const durationSec = entry.durationSec ?? before?.durationSec
     const next = withTargetReps(entry, entry.reps ?? before?.reps, entry.reps === undefined ? before?.repsTo : entry.repsTo)

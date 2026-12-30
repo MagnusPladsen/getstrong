@@ -5,21 +5,25 @@ import { startSession, type PlanEntry } from '@/session/session-repo'
 import { createTemplate, updateTemplate } from '@/templates/template-repo'
 import type { PlanItem } from './generator'
 
-/** A plan row as the entry a workout or a template is built from: warm-up sets count as sets, as in templates. */
+/**
+ * A plan row as the entry a workout or a template is built from: warm-up sets count as sets, as in templates.
+ * Every set of the general warm-up is a warm-up set, the way the built-in templates store their jog.
+ */
 export function toPlanEntry(item: PlanItem): PlanEntry {
-  const entry: PlanEntry = { exerciseId: item.exerciseId, sets: item.sets + item.warmupSets }
-  if (item.warmupSets > 0) entry.warmupSets = item.warmupSets
+  const warmupSets = item.isWarmup ? item.sets : item.warmupSets
+  const entry: PlanEntry = { exerciseId: item.exerciseId, sets: item.isWarmup ? item.sets : item.sets + item.warmupSets }
+  if (warmupSets > 0) entry.warmupSets = warmupSets
   if (item.durationSec !== undefined) entry.durationSec = item.durationSec
   if (item.repsLow !== undefined) entry.reps = item.repsLow
   if (item.repsLow !== undefined && item.repsHigh !== undefined && item.repsHigh > item.repsLow) entry.repsTo = item.repsHigh
   return entry
 }
 
-/** Gives each planned exercise its suggested rest, unless the person already chose a rest time for it. */
+/** Gives each planned exercise its suggested rest, unless the person already chose a rest time for it. Five minutes on a treadmill has none. */
 async function applySuggestedRests(db: GetStrongDb, items: readonly PlanItem[]): Promise<void> {
   const chosen = await getExerciseRests(db)
   for (const item of items) {
-    if (!chosen.has(item.exerciseId)) await setExerciseRest(db, item.exerciseId, item.restSec)
+    if (!chosen.has(item.exerciseId) && item.restSec > 0) await setExerciseRest(db, item.exerciseId, item.restSec)
   }
 }
 

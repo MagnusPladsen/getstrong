@@ -8,7 +8,7 @@ import { SwipeToDelete } from '@/gestures/SwipeToDelete'
 import { t } from '@/i18n/translate'
 import { cn } from '@/lib/utils'
 import type { GuidedTarget } from './exercise-traits'
-import type { PlanItem } from './generator'
+import type { PlanItem, PullKitTip } from './generator'
 import { listTargets } from './presets'
 
 /** A plan row with a key that stays the same when its exercise is swapped. */
@@ -22,6 +22,8 @@ interface PlanStepProps {
   exerciseById: ReadonlyMap<string, Exercise>
   estimatedMinutes: number
   uncovered: readonly GuidedTarget[]
+  /** Back or biceps were asked for and the equipment has nothing to pull on. */
+  pullKitTip?: PullKitTip
   /** The plan came out much shorter than the time asked for, because little fits the equipment. */
   isShort: boolean
   isBeginner: boolean
@@ -48,6 +50,22 @@ const ICON_BUTTON_CLASS = 'flex size-11 shrink-0 items-center justify-center rou
 const SWAP_BUTTON_CLASS = '[@media(max-width:359px)]:hidden'
 
 const NBSP = '\u00a0'
+const SECONDS_PER_MINUTE = 60
+/** The pull tip already says why back and biceps come up short, so they are not named a second time. */
+const PULL_TARGETS: ReadonlySet<GuidedTarget> = new Set(['back', 'biceps'])
+
+/**
+ * A name takes two lines at most. On a short phone the row's text is one size smaller, so four rows with long
+ * Polish names still fit above the buttons and two bench presses do not end in the same "…".
+ */
+const NAME_CLASS = 'line-clamp-2 font-semibold leading-tight [@media(max-height:619px)]:text-sm [@media(max-height:619px)]:leading-tight'
+const DETAIL_CLASS = 'text-sm text-muted-foreground [@media(max-height:619px)]:text-xs'
+
+/** "5 min easy" for a timed warm-up, the usual "3 × 20 to 30" for one counted in reps. */
+function warmupDetail(item: PlanItem): string {
+  if (item.durationSec === undefined) return formatSets(item)
+  return t('workout.guided.plan.warmupTime', { count: Math.round(item.durationSec / SECONDS_PER_MINUTE) })
+}
 
 interface PlanRowViewProps extends Pick<PlanStepProps, 'onSwap' | 'onHowTo' | 'onRemove'> {
   row: PlanRow
@@ -58,11 +76,11 @@ interface PlanRowViewProps extends Pick<PlanStepProps, 'onSwap' | 'onHowTo' | 'o
 function PlanRowView({ row, exercise, onSwap, onHowTo, onRemove, onMore }: PlanRowViewProps) {
   const { item, key } = row
   // Non-breaking spaces keep "3 × 8 to 10" whole on a narrow phone; the line may only break before the dot.
-  const sets = formatSets(item).replaceAll(' ', NBSP)
-  const detail = item.target ? `${sets} ·${NBSP}${t(`workout.guided.targets.${item.target}`)}` : sets
+  const sets = (item.isWarmup ? warmupDetail(item) : formatSets(item)).replaceAll(' ', NBSP)
+  const detail = item.target && !item.isWarmup ? `${sets} ·${NBSP}${t(`workout.guided.targets.${item.target}`)}` : sets
   return (
     <SwipeToDelete as="li" label={t('workout.guided.plan.remove')} onDelete={() => onRemove(key)} className="rounded-xl border border-border bg-card">
-      <div className="flex items-center gap-1 py-0.5 pl-2 pr-1">
+      <div data-plan-row className="flex items-center gap-1 py-0.5 pl-2 pr-1 [@media(max-height:619px)]:py-0">
         <button
           type="button"
           data-how-to
@@ -77,9 +95,15 @@ function PlanRowView({ row, exercise, onSwap, onHowTo, onRemove, onMore }: PlanR
           </span>
         </button>
         <div className="flex min-w-0 flex-1 flex-col py-0.5 pl-1">
-          <span className="font-semibold leading-tight">{exercise.name}</span>
-          <span className="text-sm text-muted-foreground tabular-nums">{detail}</span>
-          {item.warmupSets > 0 && <span className="text-sm text-muted-foreground">{t('workout.guided.plan.warmup', { count: item.warmupSets })}</span>}
+          <span title={exercise.name} className={NAME_CLASS}>
+            {exercise.name}
+          </span>
+          <span className={cn(DETAIL_CLASS, 'tabular-nums')}>
+            {/* The line may only break after the dot, never before it. */}
+            {item.isWarmup && <span className="font-semibold text-primary">{`${t('workout.guided.plan.warmupLabel')}${NBSP}· `}</span>}
+            {detail}
+          </span>
+          {item.warmupSets > 0 && <span className={DETAIL_CLASS}>{t('workout.guided.plan.warmup', { count: item.warmupSets })}</span>}
         </div>
         <button type="button" aria-label={t('workout.guided.plan.swap', { name: exercise.name })} onClick={() => onSwap(key)} className={cn(ICON_BUTTON_CLASS, SWAP_BUTTON_CLASS)}>
           <ArrowLeftRight aria-hidden="true" className="size-5" />
@@ -93,10 +117,11 @@ function PlanRowView({ row, exercise, onSwap, onHowTo, onRemove, onMore }: PlanR
 }
 
 /** Step 3: the suggested workout. Every row can be swapped, moved or removed before the workout starts. */
-export function PlanStep({ rows, exerciseById, estimatedMinutes, uncovered, isShort, isBeginner, isRecommended, onRecommended, onShuffle, onSwap, onPickOther, onHowTo, onMove, onRemove, onAdd, onChangeFit }: PlanStepProps) {
+export function PlanStep({ rows, exerciseById, estimatedMinutes, uncovered, pullKitTip, isShort, isBeginner, isRecommended, onRecommended, onShuffle, onSwap, onPickOther, onHowTo, onMove, onRemove, onAdd, onChangeFit }: PlanStepProps) {
   const [menuKey, setMenuKey] = useState<number>()
   const menuIndex = rows.findIndex((row) => row.key === menuKey)
   const menuExercise = menuIndex === -1 ? undefined : exerciseById.get(rows[menuIndex].item.exerciseId)
+  const otherUncovered = pullKitTip ? uncovered.filter((target) => !PULL_TARGETS.has(target)) : uncovered
 
   return (
     <div className="flex flex-col gap-2">
@@ -121,9 +146,14 @@ export function PlanStep({ rows, exerciseById, estimatedMinutes, uncovered, isSh
         )}
       </div>
       {rows.length === 0 && <p className="rounded-xl border border-dashed border-border px-4 py-6 text-center text-muted-foreground">{t('workout.guided.plan.empty')}</p>}
-      {rows.length > 0 && uncovered.length > 0 && <p className="text-sm text-muted-foreground">{t('workout.guided.plan.uncovered', { muscles: listTargets(uncovered) })}</p>}
-      {rows.length > 0 && uncovered.length === 0 && isShort && <p className="text-sm text-muted-foreground">{t('workout.guided.plan.short')}</p>}
-      <ol aria-label={t('workout.guided.plan.list')} className="flex flex-col gap-1.5">
+      {rows.length > 0 && otherUncovered.length > 0 && <p className="text-sm text-muted-foreground">{t('workout.guided.plan.uncovered', { muscles: listTargets(otherUncovered) })}</p>}
+      {pullKitTip && (
+        <p data-pull-kit-tip className="rounded-xl border border-border bg-secondary/50 px-3 py-2 text-sm [@media(max-height:619px)]:px-2.5 [@media(max-height:619px)]:py-1.5 [@media(max-height:619px)]:text-xs">
+          {t(`workout.guided.plan.pullKitTip.${pullKitTip}`)}
+        </p>
+      )}
+      {rows.length > 0 && uncovered.length === 0 && !pullKitTip && isShort && <p className="text-sm text-muted-foreground">{t('workout.guided.plan.short')}</p>}
+      <ol aria-label={t('workout.guided.plan.list')} className="flex flex-col gap-1.5 [@media(max-height:619px)]:gap-1">
         {rows.map((row) => {
           const exercise = exerciseById.get(row.item.exerciseId)
           if (!exercise) return null
