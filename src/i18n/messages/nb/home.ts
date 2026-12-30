@@ -55,7 +55,7 @@ export const home: Widen<Messages['home']> = {
       centreButton: 'Den store knappen i midten starter en økt eller tar deg tilbake til den. Forrige økt ligger øverst på Hjem.',
       saveAsTemplate: 'Lagre en fullført økt som mal, når du er ferdig eller fra Historikk.',
       exerciseInfo: 'Knappene Teknikk og Muskler på alle øvelser, også midt i en økt.',
-      exerciseSearch: 'Søket etter øvelser tåler små skrivefeil.',
+      newFigures: 'Nye tegninger av øvelsene som også ser riktige ut i lyse temaer, og et tydeligere muskelkart.',
       pinkThemes: 'To nye temaer: Søt rosa og Barbie-rosa. Velg i Innstillinger.',
       languages: 'GetStrong finnes nå på norsk og polsk. Appen følger språket på telefonen, eller du kan velge i Innstillinger.',
       tidierTabs: 'Roligere oppsett: totalene og ukegrafen ligger nå under Fremgang, og dagbok og protein under Fremgang › Kropp og mat.',

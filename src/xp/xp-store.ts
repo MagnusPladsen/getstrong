@@ -63,16 +63,24 @@ export function createXpStore(db: GetStrongDb, source: XpSource): XpStore {
     return { data: { workouts: from.workouts, profile }, day: dayNumber(now), locale: getLocale() }
   }
 
+  function notify(): void {
+    listeners.forEach((listener) => listener())
+  }
+
   function getData(): XpData | undefined {
     const isOutdated = computed !== undefined && (computed.day !== dayNumber(Date.now()) || computed.locale !== getLocale())
-    if (isOutdated && input) computed = compute(input)
+    if (isOutdated && input) {
+      computed = compute(input)
+      // The screen asking gets the new data now; the others hear about it once this render is over.
+      queueMicrotask(notify)
+    }
     return computed?.data
   }
 
   function publish(next: XpInput): void {
     input = next
     computed = compute(next)
-    listeners.forEach((listener) => listener())
+    notify()
   }
 
   async function loadStaleParts(): Promise<void> {

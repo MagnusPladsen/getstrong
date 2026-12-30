@@ -65,7 +65,7 @@ export const home: Widen<Messages['home']> = {
       centreButton: 'Duży przycisk na środku zaczyna trening albo wraca do trwającego. Ostatni trening jest na górze karty Główna.',
       saveAsTemplate: 'Zapisz ukończony trening jako szablon, po zakończeniu albo z Historii.',
       exerciseInfo: 'Przyciski Technika i Mięśnie przy każdym ćwiczeniu, także w trakcie treningu.',
-      exerciseSearch: 'Wyszukiwarka ćwiczeń wybacza drobne literówki.',
+      newFigures: 'Nowe rysunki ćwiczeń, czytelne także w jasnych motywach, i wyraźniejsza mapa mięśni.',
       pinkThemes: 'Dwa nowe motywy: Słodki róż i Róż Barbie. Wybierz w Ustawieniach.',
       languages: 'GetStrong działa teraz też po polsku i norwesku. Język jest taki jak w telefonie, a zmienisz go w Ustawieniach.',
       tidierTabs: 'Spokojniejszy układ: podsumowania i wykres tygodnia są teraz w Postępach, a dziennik i białko w Postępy › Ciało i dieta.',

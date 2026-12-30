@@ -22,13 +22,23 @@ export const MUSCLE_TO_DIAGRAM: Record<Muscle, string[]> = {
   triceps: ['triceps'],
 }
 
+/**
+ * How much of the text or accent colour each diagram shade mixes over the card behind it.
+ * Kept as numbers so the contrast test can work out the real colours per theme.
+ */
+export const DIAGRAM_SHARES = { body: 0.15, hair: 0.28, outline: 0.3, light: 0.42, medium: 0.68, hatchBase: 0.2 }
+
+const mixOver = (color: string, share: number) => `color-mix(in srgb, ${color} ${Math.round(share * 100)}%, transparent)`
+
 export const DIAGRAM_COLORS = {
-  body: 'color-mix(in srgb, var(--foreground) 14%, transparent)',
-  hair: 'color-mix(in srgb, var(--foreground) 26%, transparent)',
-  outline: 'color-mix(in srgb, var(--foreground) 22%, transparent)',
-  light: 'color-mix(in srgb, var(--gs-accent) 30%, transparent)',
-  medium: 'color-mix(in srgb, var(--gs-accent) 55%, transparent)',
+  body: mixOver('var(--foreground)', DIAGRAM_SHARES.body),
+  hair: mixOver('var(--foreground)', DIAGRAM_SHARES.hair),
+  outline: mixOver('var(--foreground)', DIAGRAM_SHARES.outline),
+  light: mixOver('var(--gs-accent)', DIAGRAM_SHARES.light),
+  medium: mixOver('var(--gs-accent)', DIAGRAM_SHARES.medium),
   full: 'var(--gs-accent)',
+  /** The pale fill under the stripes of a hatched (secondary) muscle. */
+  hatchBase: mixOver('var(--gs-accent)', DIAGRAM_SHARES.hatchBase),
 }
 
 export const MUSCLE_SUBGROUPS: Partial<Record<MuscleGroup, Muscle[]>> = {

@@ -1,0 +1,271 @@
+{
+  "id": "Pallof_Press",
+  "poses": [
+    {
+      "label": "standing side-on to the cable tower, knees soft, handle held at the middle of the chest",
+      "ground": 190,
+      "body": {
+        "head": [
+          100,
+          35
+        ],
+        "neck": [
+          100,
+          52
+        ],
+        "hip": [
+          98,
+          104
+        ],
+        "near": {
+          "shoulder": [
+            101,
+            61.5
+          ],
+          "elbow": [
+            96,
+            91
+          ],
+          "hand": [
+            121,
+            77
+          ],
+          "knee": [
+            106,
+            144
+          ],
+          "ankle": [
+            100,
+            180
+          ],
+          "toes": "right"
+        },
+        "far": {
+          "shoulder": [
+            96,
+            61.5
+          ],
+          "elbow": [
+            91,
+            91
+          ],
+          "hand": [
+            118,
+            76
+          ],
+          "hip": [
+            93,
+            104
+          ],
+          "knee": [
+            101,
+            144
+          ],
+          "ankle": [
+            95,
+            180
+          ],
+          "toes": "right"
+        }
+      },
+      "equipment": [
+        {
+          "type": "frame",
+          "points": [
+            [
+              78,
+              188
+            ],
+            [
+              78,
+              14
+            ],
+            [
+              92,
+              14
+            ]
+          ]
+        },
+        {
+          "type": "frame",
+          "points": [
+            [
+              64,
+              188
+            ],
+            [
+              92,
+              188
+            ]
+          ]
+        },
+        {
+          "type": "pulley",
+          "at": [
+            80,
+            76
+          ],
+          "layer": "back"
+        },
+        {
+          "type": "cable",
+          "from": [
+            80,
+            76
+          ],
+          "to": [
+            120,
+            76
+          ],
+          "layer": "middle"
+        },
+        {
+          "type": "bar",
+          "from": [
+            123,
+            69
+          ],
+          "to": [
+            123,
+            83
+          ]
+        }
+      ]
+    },
+    {
+      "label": "handle pressed straight out from the chest, arms straight, body not turning",
+      "ground": 190,
+      "body": {
+        "head": [
+          100,
+          35
+        ],
+        "neck": [
+          100,
+          52
+        ],
+        "hip": [
+          98,
+          104
+        ],
+        "near": {
+          "shoulder": [
+            101,
+            61.5
+          ],
+          "elbow": [
+            131,
+            68
+          ],
+          "hand": [
+            160,
+            77
+          ],
+          "knee": [
+            106,
+            144
+          ],
+          "ankle": [
+            100,
+            180
+          ],
+          "toes": "right"
+        },
+        "far": {
+          "shoulder": [
+            96,
+            61.5
+          ],
+          "elbow": [
+            126,
+            68
+          ],
+          "hand": [
+            156,
+            76
+          ],
+          "hip": [
+            93,
+            104
+          ],
+          "knee": [
+            101,
+            144
+          ],
+          "ankle": [
+            95,
+            180
+          ],
+          "toes": "right"
+        }
+      },
+      "equipment": [
+        {
+          "type": "frame",
+          "points": [
+            [
+              78,
+              188
+            ],
+            [
+              78,
+              14
+            ],
+            [
+              92,
+              14
+            ]
+          ]
+        },
+        {
+          "type": "frame",
+          "points": [
+            [
+              64,
+              188
+            ],
+            [
+              92,
+              188
+            ]
+          ]
+        },
+        {
+          "type": "pulley",
+          "at": [
+            80,
+            76
+          ],
+          "layer": "back"
+        },
+        {
+          "type": "cable",
+          "from": [
+            80,
+            76
+          ],
+          "to": [
+            159,
+            76
+          ],
+          "layer": "middle"
+        },
+        {
+          "type": "bar",
+          "from": [
+            162,
+            69
+          ],
+          "to": [
+            162,
+            83
+          ]
+        },
+        {
+          "type": "motion",
+          "d": "M124 54 L160 54 M154 50 L160 54 L154 58"
+        }
+      ]
+    }
+  ]
+}

@@ -71,6 +71,9 @@ export default defineConfig({
           groups: [
             { name: 'react', test: /node_modules[\\/](react|react-dom|scheduler|react-router)[\\/]/ },
             { name: 'dexie', test: /node_modules[\\/](dexie|dexie-react-hooks)[\\/]/ },
+            { name: 'class-names', test: /node_modules[\\/](tailwind-merge|clsx)[\\/]/ },
+            // Every language's interface text. Named so the build output says what this large file is.
+            { name: 'messages', test: /src[\\/]i18n[\\/]/ },
           ],
         },
       },

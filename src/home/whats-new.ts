@@ -26,7 +26,7 @@ export const WHATS_NEW: WhatsNewItem[] = [
   { id: 'centre-button', since: '2026-12-29', textKey: 'home.whatsNew.items.centreButton', to: '/workout' },
   { id: 'save-as-template', since: '2026-12-29', textKey: 'home.whatsNew.items.saveAsTemplate', to: '/history' },
   { id: 'exercise-info', since: '2026-12-29', textKey: 'home.whatsNew.items.exerciseInfo', to: '/exercises' },
-  { id: 'exercise-search', since: '2026-12-29', textKey: 'home.whatsNew.items.exerciseSearch', to: '/exercises' },
+  { id: 'new-figures', since: '2026-12-29', textKey: 'home.whatsNew.items.newFigures', to: '/exercises' },
   { id: 'pink-themes', since: '2026-12-29', textKey: 'home.whatsNew.items.pinkThemes', to: '/settings' },
   { id: 'languages', since: '2026-12-14', textKey: 'home.whatsNew.items.languages', to: '/settings' },
   { id: 'tidier-tabs', since: '2026-12-14', textKey: 'home.whatsNew.items.tidierTabs', to: '/progress' },

@@ -111,14 +111,15 @@
             140
           ],
           "knee": [
-            86,
-            181
+            70,
+            176
           ],
           "ankle": [
-            50,
-            178
+            35,
+            167.5
           ],
-          "toes": "right"
+          "toes": "right",
+          "footAngle": 70
         }
       },
       "equipment": [

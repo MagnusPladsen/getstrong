@@ -8,11 +8,15 @@ interface MuscleDiagramProps {
   secondary: Muscle[]
 }
 
-function buildColorBySlug(primary: Muscle[], secondary: Muscle[]): Map<string, string> {
-  const colors = new Map<string, string>()
-  for (const muscle of secondary) for (const slug of MUSCLE_TO_DIAGRAM[muscle]) colors.set(slug, DIAGRAM_COLORS.medium)
-  for (const muscle of primary) for (const slug of MUSCLE_TO_DIAGRAM[muscle]) colors.set(slug, DIAGRAM_COLORS.full)
-  return colors
+/** Diagram slugs of the primary muscles: these are filled solid. */
+function primarySlugs(primary: Muscle[]): Set<string> {
+  return new Set(primary.flatMap((muscle) => MUSCLE_TO_DIAGRAM[muscle]))
+}
+
+/** Diagram slugs worked only as secondary muscles: these are striped and outlined. */
+function secondarySlugs(primary: Muscle[], secondary: Muscle[]): Set<string> {
+  const solid = primarySlugs(primary)
+  return new Set(secondary.flatMap((muscle) => MUSCLE_TO_DIAGRAM[muscle]).filter((slug) => !solid.has(slug)))
 }
 
 function buildLabel(primary: Muscle[], secondary: Muscle[]): string {
@@ -20,10 +24,14 @@ function buildLabel(primary: Muscle[], secondary: Muscle[]): string {
   return names.length > 0 ? t('exercises.diagram.worked', { muscles: names.join(', ') }) : t('exercises.diagram.none')
 }
 
-function LegendItem({ color, label }: { color: string; label: string }) {
+/** The same stripes as a hatched muscle, for the legend dot. */
+const HATCH_SWATCH = `repeating-linear-gradient(45deg, ${DIAGRAM_COLORS.full} 0 1.5px, ${DIAGRAM_COLORS.hatchBase} 1.5px 4px)`
+
+function LegendItem({ label, isHatched = false }: { label: string; isHatched?: boolean }) {
+  const swatch = isHatched ? { background: HATCH_SWATCH, border: `1px solid ${DIAGRAM_COLORS.full}` } : { background: DIAGRAM_COLORS.full }
   return (
     <li className="flex items-center gap-1.5">
-      <span aria-hidden="true" className="size-3 rounded-full" style={{ background: color }} />
+      <span aria-hidden="true" data-swatch={isHatched ? 'hatched' : 'solid'} className="size-3.5 rounded-full" style={swatch} />
       {label}
     </li>
   )
@@ -56,18 +64,19 @@ export function ExerciseMuscles({ primary, secondary }: MuscleDiagramProps) {
   )
 }
 
-/** Front and back body drawings with the worked muscles filled in. */
+/** Front and back body drawings: primary muscles filled solid, secondary ones striped with an outline. */
 export function MuscleDiagram({ primary, secondary }: MuscleDiagramProps) {
-  const colorBySlug = buildColorBySlug(primary, secondary)
+  const colorBySlug = new Map([...primarySlugs(primary)].map((slug) => [slug, DIAGRAM_COLORS.full]))
+  const hatchedSlugs = secondarySlugs(primary, secondary)
   return (
     <div className="flex flex-col items-center gap-3 rounded-2xl border border-border bg-card px-4 py-5">
       <div role="img" aria-label={buildLabel(primary, secondary)} className="flex justify-center gap-6">
-        <BodyFigure side="front" colorBySlug={colorBySlug} />
-        <BodyFigure side="back" colorBySlug={colorBySlug} />
+        <BodyFigure side="front" colorBySlug={colorBySlug} hatchedSlugs={hatchedSlugs} />
+        <BodyFigure side="back" colorBySlug={colorBySlug} hatchedSlugs={hatchedSlugs} />
       </div>
       <ul aria-hidden="true" className="flex gap-4 text-xs text-muted-foreground">
-        <LegendItem color={DIAGRAM_COLORS.full} label={t('exercises.diagram.primary')} />
-        {secondary.length > 0 && <LegendItem color={DIAGRAM_COLORS.medium} label={t('exercises.diagram.secondary')} />}
+        <LegendItem label={t('exercises.diagram.primary')} />
+        {hatchedSlugs.size > 0 && <LegendItem label={t('exercises.diagram.secondary')} isHatched />}
       </ul>
     </div>
   )

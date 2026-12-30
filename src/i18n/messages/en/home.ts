@@ -52,7 +52,7 @@ export const home = {
       centreButton: 'The big button in the middle starts a workout or takes you back to it. Your last workout is at the top of Home.',
       saveAsTemplate: 'Save a finished workout as a template, when you finish or from History.',
       exerciseInfo: 'How to and Muscles buttons on every exercise, also during a workout.',
-      exerciseSearch: 'Exercise search forgives small typos.',
+      newFigures: 'Redrawn exercise figures that also look right on light themes, and a clearer muscle diagram.',
       pinkThemes: 'Two new themes: Cute pink and Barbie pink. Pick one in Settings.',
       languages: 'GetStrong now speaks Norwegian and Polish too. It follows your phone, or pick a language in Settings.',
       tidierTabs: 'A calmer layout: your totals and weekly chart now live on Progress, and journal and protein under Progress › Body & food.',

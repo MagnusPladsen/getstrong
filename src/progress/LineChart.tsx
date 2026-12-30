@@ -51,7 +51,7 @@ export function LineChart({ points, label, formatValue, highLabel = t('progress.
       >
         <line x1={PAD_X} x2={WIDTH - PAD_X} y1={PAD_TOP} y2={PAD_TOP} className="stroke-border" strokeDasharray="4 4" />
         <line x1={PAD_X} x2={WIDTH - PAD_X} y1={HEIGHT - PAD_BOTTOM} y2={HEIGHT - PAD_BOTTOM} className="stroke-border" />
-        <path d={path} fill="none" className="stroke-primary" strokeWidth={2.5} strokeLinejoin="round" strokeLinecap="round" />
+        <path d={path} fill="none" className="stroke-primary" strokeWidth={2.5} strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
         {active && <line x1={active.x} x2={active.x} y1={PAD_TOP} y2={HEIGHT - PAD_BOTTOM} className="stroke-foreground/40" />}
         {coordinates.map(({ x, y }, index) => (
           <circle key={`${points[index].date}-${index}`} cx={x} cy={y} r={3.5} className="fill-primary" />

@@ -50,9 +50,16 @@ function checkFigure(figure: Figure): string[] {
   return problems
 }
 
+let hasWarnedNoConverter = false
+
 function renderPng(svgPath: string, id: string): void {
   if (!pngDir) return
   mkdirSync(pngDir, { recursive: true })
+  if (!Bun.which('rsvg-convert')) {
+    if (!hasWarnedNoConverter) console.error('rsvg-convert is not installed: no PNGs written. Open the --sheet page in a browser instead.')
+    hasWarnedNoConverter = true
+    return
+  }
   const result = Bun.spawnSync(['rsvg-convert', '-w', '800', '-o', join(pngDir, `${id}.png`), svgPath], { stderr: 'pipe' })
   if (result.exitCode !== 0) console.error(`${id}: png failed ${result.stderr.toString()}`)
 }

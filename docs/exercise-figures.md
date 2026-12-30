@@ -4,7 +4,7 @@ Each exercise can have a small figure: a side-view person showing the **start** 
 
 - Poses: `scripts/exercise-figures/poses/<exerciseId>.json`, one file per exercise, hand-written.
 - Drawing code: `scripts/exercise-figures/figure.ts`. Never draw SVG by hand: write a pose and let the code draw it.
-- Output: `public/exercise-figures/<exerciseId>.svg` (400×200) and `src/exercises/exercise-figures.json`, the list of exercises that have one.
+- Output: `public/exercise-figures/<exerciseId>.svg` (400×200, dark tile), the same figure with a light tile in `public/exercise-figures/light/`, and `src/exercises/exercise-figures.json`, the list of exercises that have one.
 - References to copy from: `Barbell_Squat.json` (standing, barbell), `Barbell_Bench_Press_-_Medium_Grip.json` (lying on a bench), `Dumbbell_Bicep_Curl.json` (standing, dumbbells, motion arrow).
 
 ## Build and look
@@ -18,11 +18,16 @@ bun scripts/build-exercise-figures.ts Barbell_Squat --png /tmp/figures
 ```
 
 - With ids, only those exercises are built. Without, all of them.
-- `--png <dir>` also renders an 800 px PNG per figure with `rsvg-convert`. **Always open the PNG and look at it** before calling a figure done.
+- `--png <dir>` also renders an 800 px PNG per figure with `rsvg-convert` (skipped with a note when it is not installed; then open the `--sheet` page in a browser instead). **Always open the PNG and look at it** before calling a figure done.
 - `--sheet <file.html>` writes one page with every figure, for reviewing many at once.
 - The build warns when a body point leaves the -60–200 range or a bone changes length by more than 35 % between the two poses. A warning is a hint, not a failure: lying and overhead poses foreshorten for real.
 
-## The look (v3)
+## The look (v4)
+
+- Every figure is built twice from the same pose: dark colours for dark themes, light colours for light themes. `ExerciseFigure.tsx` picks the folder from the theme. The file is loaded as an image, so the app's theme colours cannot reach inside it; all colours live in the two palettes in `figure.ts`, and each file carries them in one small `<style>` block.
+- Limbs are one smooth shape: a joint only gets a dark crease when it is folded sharply, and the near thigh merges with the trunk unless the hip is folded.
+- The shadow sits under the person, as wide as the pose.
+- File size: a shape and its dark edge are one element (class `o`: the tile colour as a stroke painted under the fill), parts that must join without a line share one `<path>`, and the `<style>` block only lists the colours the figure uses. Both sets are precached by the PWA, so keep new drawing code just as lean.
 
 - Side view, a flat pictogram: round head, tapered limbs (thick near the body, thin at the hands and feet), shaped shoes, round hands.
 - The person **always faces right** (toes point right) unless the exercise needs otherwise.
@@ -75,10 +80,11 @@ Keep these lengths the same in both poses (a limb may look shorter only when it 
 ```
 
 - `id` must match the exercise id in `src/exercises/exercise-seed.json`.
-- `label` is a short plain-English description of the pose; it becomes the image's screen-reader text.
+- `label` is a short plain-English description of the pose, for whoever edits the file and for build warnings. The file itself carries no title or aria text: the component sets the image's `alt`.
 - `fist` (optional): knuckles about 10 px past `hand`, to bend the wrist. Only for wrist exercises.
 - `near` / `far`: any of `shoulder`, `elbow`, `hand`, `fist`, `hip`, `knee`, `ankle`, `toes`. Leave out an arm or leg that is hidden; an arm needs all three of shoulder, elbow and hand, a leg needs knee and ankle.
 - `toes`: `right` (default), `left`, `up` (feet in the air, lying) or `none` (feet hidden).
+- `footAngle` (optional, degrees): turns the shoe about the ankle, heel lifting. 30 = up on the toes (calf raise), 70 = toes on the floor in a plank or push-up (put the ankle 22.5 px above the ground), 165–180 = sole up (hanging with bent knees, kickback).
 
 ## Equipment
 
@@ -93,7 +99,7 @@ Keep these lengths the same in both poses (a limb may look shorter only when it 
 | `pad` | `at`, `width`, `height`, `angle?` | Machine seats, back pads, roller pads |
 | `frame` | `points` | Machine frames and uprights, as a thick polyline |
 | `box`, `mat`, `ball` | | Plyo box, floor mat, medicine or stability ball |
-| `motion` | `d` (SVG path) | Lime dashed arc on the end pose, with a small arrow head at its end |
+| `motion` | `d` (SVG path) | Lime dashed arc on the end pose. End `d` with a head marker `m… l… l…` (wing, tip, wing): only its tip and direction are used, the code draws the same solid arrow head everywhere. Keep the line at least 28 px long |
 | `path` | `from`, `to` | Short lime dashed line, no arrow head |
 
 Every item may take `layer`: `back` (behind the person; default for plates, benches, pads, frames), `middle` (between torso and near limbs) or `front` (over everything; default for hand-held things and motion).
@@ -118,15 +124,13 @@ Set `"view": "front"` on both poses when the movement goes sideways (lateral rai
 
 ## Known limits and workarounds
 
-- **No ankle joint.** Shoes cannot tilt, so heel raises are hard. (Wrists can bend with `fist`.) Calf raises fake the raised heel by lifting the whole foot onto the block, with an up arrow.
+- **Ankles.** Shoes tilt with `footAngle` (see above). Wrists bend with `fist`.
 - **Tilted `bench` keeps upright legs.** For incline and decline benches, use a rotated `pad` for the top and `frame` lines for the legs and struts.
 - **No shapes for rollers, wheels, ropes, V-bars or trap bars.** Use a small `ball` for rollers and wheels, `cable` segments for a jump rope, two short `bar`s for a V-bar, and a `plate` for a trap bar.
 - **Tall or long poses.** Use `scale` (0.8–0.85) on both poses rather than shortening bones. Lying and plank poses often need it too.
 - **Front view.** Jumping jacks and the side bridge are drawn from the front, since a side view hides the movement.
-
-## Not drawn
-
-- Pallof_Press: the press itself is plain; the point is resisting a twist, which neither a side, front nor top view shows. It keeps its text how-to.
+- **Sideways resistance.** A cable that pulls from the side (Pallof press) cannot be seen side-on: draw the tower behind the person with the pulley at hand height, and show the press itself.
+- **Flyes on a bench** are drawn from above the feet: arms pressed up appear above the head, then open out to the sides.
 
 ## Checklist for each figure
 

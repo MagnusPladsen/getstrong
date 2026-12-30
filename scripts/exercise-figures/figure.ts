@@ -124,38 +124,61 @@ const CLASS_NAMES: Record<ColorKey, string> = {
   accent: 'x',
 }
 
-function styleSheet(variant: Variant): string {
-  const rules = (Object.keys(CLASS_NAMES) as ColorKey[]).map((key) => `.${CLASS_NAMES[key]}{fill:${PALETTES[variant][key]}}.s-${CLASS_NAMES[key]}{stroke:${PALETTES[variant][key]}}`)
-  return `<style>${rules.join('')}</style>`
+/** Class for a shape with the dark edge around it: the tile colour as a stroke, painted under the fill. */
+const OUTLINE_CLASS = 'o'
+const EDGE = 3.5
+
+/** The rules a drawing really uses, so no file carries colours it never shows. */
+function styleSheet(variant: Variant, drawing: string): string {
+  const used = new Set([...drawing.matchAll(/class="([^"]+)"/g)].flatMap((match) => match[1].split(' ')))
+  const rules = (Object.keys(CLASS_NAMES) as ColorKey[]).flatMap((key) => {
+    const name = CLASS_NAMES[key]
+    return [used.has(name) ? `.${name}{fill:${PALETTES[variant][key]}}` : '', used.has(`s-${name}`) ? `.s-${name}{stroke:${PALETTES[variant][key]}}` : '']
+  })
+  const outline = used.has(OUTLINE_CLASS) ? `.${OUTLINE_CLASS}{stroke:${PALETTES[variant].card};stroke-width:${EDGE};stroke-linejoin:round;paint-order:stroke}` : ''
+  return `<style>${rules.join('')}${outline}</style>`
 }
 
 /** Swaps the readable colour keys the drawing code writes in `class` for their short names. */
 function shortenClasses(svg: string): string {
-  const short = (token: string) => (token.startsWith('s-') ? `s-${CLASS_NAMES[token.slice(2) as ColorKey]}` : CLASS_NAMES[token as ColorKey])
+  const short = (token: string) => (token === 'outline' ? OUTLINE_CLASS : token.startsWith('s-') ? `s-${CLASS_NAMES[token.slice(2) as ColorKey]}` : CLASS_NAMES[token as ColorKey])
   return svg.replace(/class="([^"]+)"/g, (_match, tokens: string) => `class="${tokens.split(' ').map(short).join(' ')}"`)
 }
 
-const EDGE = 3.5
 /** A joint folded tighter than this (degrees) gets a dark crease line. */
 const CREASE_ANGLE = 100
 const round = (value: number) => Math.round(value * 10) / 10
 
-/** A straight limb part as one rounded shape: `startWidth` wide at `from`, `endWidth` wide at `to`. */
-function taper(from: Point, to: Point, startWidth: number, endWidth: number, color: ColorKey): string {
+/** Path data for a straight limb part as one rounded shape: `startWidth` wide at `from`, `endWidth` wide at `to`. */
+function taperData(from: Point, to: Point, startWidth: number, endWidth: number): string {
   const [dx, dy] = [to[0] - from[0], to[1] - from[1]]
   const length = Math.hypot(dx, dy)
   const [r1, r2] = [round(startWidth / 2), round(endWidth / 2)]
-  if (length < 0.5) return `<circle cx="${from[0]}" cy="${from[1]}" r="${Math.max(r1, r2)}" class="${color}"/>`
+  if (length < 0.5) {
+    const radius = Math.max(r1, r2)
+    return `M${round(from[0] - radius)} ${from[1]}a${radius} ${radius} 0 1 0 ${2 * radius} 0a${radius} ${radius} 0 1 0 ${-2 * radius} 0Z`
+  }
   const [nx, ny] = [-dy / length, dx / length]
   const at = (point: Point, radius: number, side: number) => `${round(point[0] + nx * radius * side)} ${round(point[1] + ny * radius * side)}`
-  const d = `M${at(from, r1, 1)}L${at(to, r2, 1)}A${r2} ${r2} 0 0 0 ${at(to, r2, -1)}L${at(from, r1, -1)}A${r1} ${r1} 0 0 0 ${at(from, r1, 1)}Z`
-  return `<path d="${d}" class="${color}"/>`
+  return `M${at(from, r1, 1)}L${at(to, r2, 1)}A${r2} ${r2} 0 0 0 ${at(to, r2, -1)}L${at(from, r1, -1)}A${r1} ${r1} 0 0 0 ${at(from, r1, 1)}Z`
 }
 
-/** A limb segment with a dark edge so overlapping parts stay readable. */
-function segment(from: Point, to: Point, startWidth: number, endWidth: number, color: ColorKey, hasEdge = true): string {
-  const edge = hasEdge ? taper(from, to, startWidth + EDGE, endWidth + EDGE, 'card') : ''
-  return edge + taper(from, to, startWidth, endWidth, color)
+/** A straight limb part, filled, with no edge. */
+function taper(from: Point, to: Point, startWidth: number, endWidth: number, color: ColorKey): string {
+  return `<path d="${taperData(from, to, startWidth, endWidth)}" class="${color}"/>`
+}
+
+/**
+ * Shapes of one colour with a dark edge so overlapping parts stay readable. They share one element, so
+ * all the edges are painted before any fill: where two of them meet there is no line between them.
+ */
+function outlined(shapes: string[], color: ColorKey): string {
+  return `<path d="${shapes.join('')}" class="${color} outline"/>`
+}
+
+/** A limb segment with a dark edge. */
+function segment(from: Point, to: Point, startWidth: number, endWidth: number, color: ColorKey): string {
+  return outlined([taperData(from, to, startWidth, endWidth)], color)
 }
 
 /** Interior angle at `joint`, in degrees: 180 is a straight limb, small is folded. */
@@ -174,12 +197,7 @@ function jointAngle(from: Point, joint: Point, to: Point): number {
 function limb(root: Point, joint: Point, tip: Point, widths: [number, number, number, number], color: ColorKey): string {
   const [rootWidth, jointWidth, lowerWidth, tipWidth] = widths
   if (jointAngle(root, joint, tip) < CREASE_ANGLE) return segment(root, joint, rootWidth, jointWidth, color) + segment(joint, tip, lowerWidth, tipWidth, color)
-  return (
-    taper(root, joint, rootWidth + EDGE, jointWidth + EDGE, 'card') +
-    taper(joint, tip, lowerWidth + EDGE, tipWidth + EDGE, 'card') +
-    taper(root, joint, rootWidth, jointWidth, color) +
-    taper(joint, tip, lowerWidth, tipWidth, color)
-  )
+  return outlined([taperData(root, joint, rootWidth, jointWidth), taperData(joint, tip, lowerWidth, tipWidth)], color)
 }
 
 function shoe(ankle: Point, toes: Toes, color: ColorKey, footAngle = 0): string {
@@ -188,7 +206,7 @@ function shoe(ankle: Point, toes: Toes, color: ColorKey, footAngle = 0): string 
   if (toes === 'front') return `<rect x="${x - 7}" y="${y - 3}" width="14" height="10" rx="4.5" class="${color} s-card" stroke-width="2"/>`
   if (toes === 'up') return `<rect x="${x - 4}" y="${y - 22}" width="9" height="22" rx="4" class="${color} s-card" stroke-width="2"/>`
   const direction = toes === 'right' ? 1 : -1
-  const d = `M${x - 6 * direction} ${y + 1} q0 -5 ${6 * direction} -5 l${4 * direction} 0 q${4 * direction} 0 ${8 * direction} 4 l${6 * direction} 3 q${3 * direction} 1 ${3 * direction} 4 l0 1 l${-27 * direction} 0 z`
+  const d = `M${x - 6 * direction} ${y + 1}q0 -5 ${6 * direction} -5h${4 * direction}q${4 * direction} 0 ${8 * direction} 4l${6 * direction} 3q${3 * direction} 1 ${3 * direction} 4v1h${-27 * direction}z`
   const turn = footAngle ? ` transform="rotate(${footAngle * direction} ${x} ${y})"` : ''
   return `<path d="${d}" class="${color} s-card" stroke-width="2" stroke-linejoin="round"${turn}/>`
 }
@@ -205,10 +223,10 @@ function leg(hip: Point, limbs: Limbs, color: ColorKey): { thighEdge: string; re
   const root = limbs.hip ?? hip
   const thighEdge = taper(root, limbs.knee, THIGH[0] + EDGE, THIGH[1] + EDGE, 'card')
   const thigh = taper(root, limbs.knee, THIGH[0], THIGH[1], color)
-  const shinEdge = taper(limbs.knee, limbs.ankle, SHIN[0] + EDGE, SHIN[1] + EDGE, 'card')
-  const shin = taper(limbs.knee, limbs.ankle, SHIN[0], SHIN[1], color)
+  const shin = segment(limbs.knee, limbs.ankle, SHIN[0], SHIN[1], color)
   const isCreased = jointAngle(root, limbs.knee, limbs.ankle) < CREASE_ANGLE
-  const legFill = isCreased ? thigh + shinEdge + shin : shinEdge + thigh + shin
+  // Creased: the shin's edge shows over the thigh. Otherwise the thigh covers it and the knee is smooth.
+  const legFill = isCreased ? thigh + shin : shin + thigh
   return { thighEdge, rest: legFill + shoe(limbs.ankle, limbs.toes ?? 'right', color, limbs.footAngle) }
 }
 
@@ -223,16 +241,10 @@ function arm(limbs: Limbs, color: ColorKey): string {
   )
 }
 
-/** The trunk, from neck to hip; `underFill` is drawn between its dark edge and its fill. */
+/** The trunk, from neck to hip; `underFill` (dark edges of other parts) ends up under its fill. */
 function torso(neck: Point, hip: Point, underFill = ''): string {
   const chest: Point = [round(neck[0] * 0.55 + hip[0] * 0.45), round(neck[1] * 0.55 + hip[1] * 0.45)]
-  return (
-    taper(neck, chest, 23 + EDGE, 19 + EDGE, 'card') +
-    taper(chest, hip, 19 + EDGE, 18 + EDGE, 'card') +
-    underFill +
-    taper(neck, chest, 23, 19, 'body') +
-    taper(chest, hip, 19, 18, 'body')
-  )
+  return underFill + outlined([taperData(neck, chest, 23, 19), taperData(chest, hip, 19, 18)], 'body')
 }
 
 /** A hip folded tighter than this (degrees) keeps the thigh's dark edge over the torso. */
@@ -458,5 +470,6 @@ const frame = () => `<rect x="4.5" y="4.5" width="191" height="191" rx="16" clas
 export function drawFigure(figure: Figure, variant: Variant = 'dark'): string {
   const [start, end] = figure.poses
   const drawing = `<g>${frame()}${drawPose(start)}</g><g transform="translate(200 0)">${frame()}${drawPose(end)}</g>`
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 200">${styleSheet(variant)}${shortenClasses(drawing)}</svg>\n`
+  const body = shortenClasses(drawing)
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 200">${styleSheet(variant, body)}${body}</svg>\n`
 }

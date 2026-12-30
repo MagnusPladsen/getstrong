@@ -134,13 +134,15 @@ describe('createXpStore', () => {
     await other.delete()
   })
 
-  it('should count this week again when the date has moved on, without reading', async () => {
+  it('should count this week again when the date has moved on, without reading, and tell the other screens', async () => {
     await addWorkout('w1')
-    store.subscribe(() => undefined)
+    const listener = vi.fn()
+    store.subscribe(listener)
     await vi.waitFor(() => expect(store.getData()?.profile.thisWeekWorkouts).toBe(1))
     const aWeekLater = Date.now() + 8 * DAY_MS
     vi.spyOn(Date, 'now').mockReturnValue(aWeekLater)
     expect(store.getData()?.profile.thisWeekWorkouts).toBe(0)
+    await vi.waitFor(() => expect(listener).toHaveBeenCalledTimes(2))
     expect(loadInput).toHaveBeenCalledTimes(1)
   })
 

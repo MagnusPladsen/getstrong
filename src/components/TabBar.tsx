@@ -46,7 +46,9 @@ const TABS: TabDefinition[] = [
     path: '/',
     icon: (
       <TabIcon>
-        <path d="M3 11l9-7 9 7M5 10v10h14V10" />
+        <path d="M3 10.5 12 3l9 7.5" />
+        <path d="M5 9v11a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9" />
+        <path d="M9.5 21v-6h5v6" />
       </TabIcon>
     ),
   },
@@ -55,7 +57,8 @@ const TABS: TabDefinition[] = [
     path: '/exercises',
     icon: (
       <TabIcon>
-        <path d="M4 6h16M4 12h16M4 18h16" />
+        <path d="M9 6h11M9 12h11M9 18h11" />
+        <path d="M4 6h.01M4 12h.01M4 18h.01" />
       </TabIcon>
     ),
   },
@@ -76,7 +79,8 @@ const TABS: TabDefinition[] = [
     alsoActiveOn: PROGRESS_PAGES_UNDER_PROFILE,
     icon: (
       <TabIcon>
-        <path d="M4 20V10M10 20V4M16 20v-7M22 20H2" />
+        <path d="M3 20h18" />
+        <path d="M7 20v-7M12 20V5M17 20v-10" />
       </TabIcon>
     ),
   },
