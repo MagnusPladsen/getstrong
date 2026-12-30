@@ -77,20 +77,38 @@ test('Workout tab starts an empty workout', async () => {
   expect(screen.getByRole('link', { name: /All templates/ })).toHaveAttribute('href', '/templates')
 
   await user.click(screen.getByRole('button', { name: 'Empty workout' }))
-  await user.click(await screen.findByRole('button', { name: 'Skip warm-up' }))
   expect(await screen.findByRole('button', { name: 'Finish' })).toBeInTheDocument()
+  expect(screen.queryByRole('heading', { name: 'How do you want to warm up?' })).not.toBeInTheDocument()
   expect(await db.sessions.count()).toBe(1)
 })
 
 test('should add a 10 minute jog when that warm-up is chosen', async () => {
   const user = userEvent.setup()
   await db.exercises.add({ ...bench, id: 'Running_Treadmill', name: 'Treadmill Jog / Run', group: 'cardio', setType: 'distance_time' })
+  await db.templates.add({ id: 'push', name: 'Push Day', isDefault: false, archived: false, exercises: [{ exerciseId: bench.id, sets: 2, warmupSets: 1 }], updatedAt: 1 })
   renderWorkout()
-  await user.click(await screen.findByRole('button', { name: 'Empty workout' }))
+  await user.click(await screen.findByRole('button', { name: 'Start Push Day' }))
   await user.click(await screen.findByRole('button', { name: /min jog/ }))
   expect(await screen.findByRole('region', { name: 'Treadmill Jog / Run' })).toBeInTheDocument()
-  const [jogSet] = await db.sets.toArray()
-  expect([jogSet.kind, jogSet.durationSec]).toEqual(['warmup', 600])
+  const jogSet = (await db.sets.toArray()).find((set) => set.exerciseId === 'Running_Treadmill')
+  expect([jogSet?.kind, jogSet?.durationSec]).toEqual(['warmup', 600])
+})
+
+test('should not start a rest after the warm-up jog, but should after a warm-up set of a lift', async () => {
+  const user = userEvent.setup()
+  await db.exercises.add({ ...bench, id: 'Running_Treadmill', name: 'Treadmill Jog / Run', group: 'cardio', setType: 'distance_time' })
+  await db.templates.add({ id: 'push', name: 'Push Day', isDefault: false, archived: false, exercises: [{ exerciseId: bench.id, sets: 2, warmupSets: 1 }], updatedAt: 1 })
+  await startSession(db, { templateId: 'push', warmupExerciseId: 'Running_Treadmill' })
+  renderWorkout()
+  const jog = await screen.findByRole('region', { name: 'Treadmill Jog / Run' })
+  await user.click(within(jog).getByRole('button', { name: 'Mark set 1 done' }))
+  await waitFor(async () => expect((await db.sets.toArray()).filter((set) => set.done)).toHaveLength(1))
+  expect(screen.queryByRole('region', { name: 'Rest timer' })).not.toBeInTheDocument()
+  expect(await db.settings.get('activeRest')).toBeUndefined()
+
+  const lift = screen.getByRole('region', { name: bench.name })
+  await user.click(within(lift).getByRole('button', { name: 'Mark set 1 done' }))
+  expect(await screen.findByRole('region', { name: 'Rest timer' })).toBeInTheDocument()
 })
 
 test('typing 82,5 and blurring saves 82.5 kg', async () => {
@@ -171,6 +189,20 @@ test('finish removes untouched rows and navigates to the finish screen', async (
   expect(sets).toHaveLength(1)
   expect(sets[0]).toMatchObject({ weightKg: 60, reps: 8, done: true })
   expect((await db.sessions.get(session.id))?.endedAt).toBeDefined()
+})
+
+test('should show what has been lifted so far next to the set count, once a set is ticked', async () => {
+  const user = userEvent.setup()
+  await startWithBench()
+  renderWorkout()
+  await user.type(await screen.findByRole('textbox', { name: 'Set 1 kg' }), '60')
+  expect(screen.getByText('0 of 1 set')).toBeInTheDocument()
+  expect(screen.queryByText(/lifted so far/)).not.toBeInTheDocument()
+
+  await user.type(screen.getByRole('textbox', { name: 'Set 1 Reps' }), '8{Enter}')
+  expect(await screen.findByRole('button', { name: 'Mark set 1 not done' })).toBeInTheDocument()
+  expect(await screen.findByText(/480 kg lifted so far/)).toBeInTheDocument()
+  expect((await db.sets.toArray())[0]).toMatchObject({ weightKg: 60, reps: 8, done: true })
 })
 
 test('discard asks first and returns to the start screen', async () => {

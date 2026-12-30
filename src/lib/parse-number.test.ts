@@ -32,7 +32,13 @@ test('parseDuration', () => {
   expect(parseDuration(' 0:45 ')).toBe(45)
 })
 
-test.each(['', 'abc', '1:75', '1::2', '1:2:3:4', '1,5:00'])('parseDuration(%j) is undefined', (raw) =>
+test('parseDuration should read a dot or comma as the colon, because phone number pads have no colon', () => {
+  expect(parseDuration('1.30')).toBe(90)
+  expect(parseDuration('1,30')).toBe(90)
+  expect(parseDuration('1.02.00')).toBe(3720)
+})
+
+test.each(['', 'abc', '1:75', '1.75', '1::2', '1..2', '1:2:3:4', '-1:30'])('parseDuration(%j) is undefined', (raw) =>
   expect(parseDuration(raw)).toBeUndefined(),
 )
 

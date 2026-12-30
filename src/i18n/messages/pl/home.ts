@@ -55,17 +55,14 @@ export const home: Widen<Messages['home']> = {
     finishText: 'Zdobywaj XP, rekordy i osiągnięcia. W Postępach zobaczysz wykresy.',
   },
   whatsNew: {
-    badge: 'Nowość',
-    linkLabel: 'Nowość: {text}',
-    hide: 'Ukryj nowości',
     items: {
       startChooser: 'Zaczynając trening, wybierasz: pusty, z szablonu albo powtórka wcześniejszego.',
       swipeGestures: 'Przesuń serię w lewo, żeby ją usunąć. Dotknij liczby i wpisz nową, żeby ją zastąpić.',
       nextSet: 'Następna seria jest zaznaczona, a trening zajmuje cały ekran. Strzałka u góry go minimalizuje.',
-      centreButton: 'Duży przycisk na środku zaczyna trening albo wraca do trwającego. Ostatni trening jest na górze karty Główna.',
       saveAsTemplate: 'Zapisz ukończony trening jako szablon, po zakończeniu albo z Historii.',
       exerciseInfo: 'Przyciski Technika i Mięśnie przy każdym ćwiczeniu, także w trakcie treningu.',
       newFigures: 'Nowe rysunki ćwiczeń, czytelne także w jasnych motywach, i wyraźniejsza mapa mięśni.',
+      progressFirst: 'Postępy zaczynają się od tego tygodnia, porównania z poprzednim okresem i twoich głównych ćwiczeń.',
       pinkThemes: 'Dwa nowe motywy: Słodki róż i Róż Barbie. Wybierz w Ustawieniach.',
       languages: 'GetStrong działa teraz też po polsku i norwesku. Język jest taki jak w telefonie, a zmienisz go w Ustawieniach.',
       tidierTabs: 'Spokojniejszy układ: podsumowania i wykres tygodnia są teraz w Postępach, a dziennik i białko w Postępy › Ciało i dieta.',

@@ -10,7 +10,7 @@ import { AchievementBadge, DetailPage, TierChip } from './xp-parts'
 export default function AchievementPage() {
   const { achievementId = '' } = useParams()
   const profile = useXpProfile()
-  if (!profile) return null
+  if (!profile) return <DetailPage title={t('profile.achievement.title')} backLabel={t('profile.achievement.back')} backTo="/profile/achievements">{null}</DetailPage>
   const state = profile.achievements.find((candidate) => candidate.achievement.id === achievementId)
   if (!state) return <NotFoundMessage title={t('profile.achievement.notFound')} backTo="/profile/achievements" backLabel={t('profile.achievement.allAchievements')} />
   const { achievement } = state

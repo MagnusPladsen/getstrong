@@ -12,22 +12,21 @@ export interface WhatsNewItem {
  * Newest first, set `since` to the release date. Add one line here (and its text in every language under
  * `home.whatsNew.items`) whenever a feature ships. Entries with the same `since` are one release.
  *
- * Three places read this list:
+ * Two places read this list:
  * - the "What's new" sheet after an update shows the entries newer than the release this device last saw,
- * - the `/whats-new` page lists everything, grouped by release date,
- * - the Home banner rotates through the newest WHATS_NEW_COUNT entries of the last BANNER_RELEASES releases.
+ * - the `/whats-new` page lists everything, grouped by release date.
  *
  * A device remembers the newest `since` it has seen, so an entry added later under an old date is never announced.
  */
 export const WHATS_NEW: WhatsNewItem[] = [
-  { id: 'start-chooser', since: '2026-12-29', textKey: 'home.whatsNew.items.startChooser', to: '/' },
-  { id: 'next-set', since: '2026-12-29', textKey: 'home.whatsNew.items.nextSet', to: '/workout' },
-  { id: 'swipe-gestures', since: '2026-12-29', textKey: 'home.whatsNew.items.swipeGestures', to: '/workout' },
-  { id: 'centre-button', since: '2026-12-29', textKey: 'home.whatsNew.items.centreButton', to: '/workout' },
-  { id: 'save-as-template', since: '2026-12-29', textKey: 'home.whatsNew.items.saveAsTemplate', to: '/history' },
-  { id: 'exercise-info', since: '2026-12-29', textKey: 'home.whatsNew.items.exerciseInfo', to: '/exercises' },
-  { id: 'new-figures', since: '2026-12-29', textKey: 'home.whatsNew.items.newFigures', to: '/exercises' },
-  { id: 'pink-themes', since: '2026-12-29', textKey: 'home.whatsNew.items.pinkThemes', to: '/settings' },
+  { id: 'start-chooser', since: '2026-12-30', textKey: 'home.whatsNew.items.startChooser', to: '/' },
+  { id: 'next-set', since: '2026-12-30', textKey: 'home.whatsNew.items.nextSet', to: '/workout' },
+  { id: 'swipe-gestures', since: '2026-12-30', textKey: 'home.whatsNew.items.swipeGestures', to: '/workout' },
+  { id: 'save-as-template', since: '2026-12-30', textKey: 'home.whatsNew.items.saveAsTemplate', to: '/history' },
+  { id: 'exercise-info', since: '2026-12-30', textKey: 'home.whatsNew.items.exerciseInfo', to: '/exercises' },
+  { id: 'new-figures', since: '2026-12-30', textKey: 'home.whatsNew.items.newFigures', to: '/exercises' },
+  { id: 'progress-first', since: '2026-12-30', textKey: 'home.whatsNew.items.progressFirst', to: '/progress' },
+  { id: 'pink-themes', since: '2026-12-30', textKey: 'home.whatsNew.items.pinkThemes', to: '/settings' },
   { id: 'languages', since: '2026-12-14', textKey: 'home.whatsNew.items.languages', to: '/settings' },
   { id: 'tidier-tabs', since: '2026-12-14', textKey: 'home.whatsNew.items.tidierTabs', to: '/progress' },
   { id: 'templates-tab', since: '2026-12-14', textKey: 'home.whatsNew.items.templatesTab', to: '/templates' },
@@ -58,10 +57,6 @@ export const WHATS_NEW: WhatsNewItem[] = [
   { id: 'sync', since: '2026-12-10', textKey: 'home.whatsNew.items.sync', to: '/settings' },
 ]
 
-export const WHATS_NEW_COUNT = 5
-/** The banner stops at this many releases back, so it never calls something old "new". */
-export const BANNER_RELEASES = 2
-
 export interface WhatsNewRelease {
   since: string
   items: WhatsNewItem[]
@@ -87,10 +82,4 @@ export function unseenWhatsNew(seenSince: string | undefined, items: readonly Wh
   const releases = groupByRelease(items)
   if (seenSince === undefined) return releases[0]?.items ?? []
   return releases.filter((release) => release.since > seenSince).flatMap((release) => release.items)
-}
-
-/** The banner's entry for this visit: one of the newest few from the latest releases, a different one each visit. */
-export function pickWhatsNew(visit: number, items: readonly WhatsNewItem[] = WHATS_NEW): WhatsNewItem | undefined {
-  const recent = groupByRelease(items).slice(0, BANNER_RELEASES).flatMap((release) => release.items).slice(0, WHATS_NEW_COUNT)
-  return recent.length === 0 ? undefined : recent[visit % recent.length]
 }

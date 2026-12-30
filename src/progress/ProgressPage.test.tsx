@@ -1,5 +1,5 @@
 import userEvent from '@testing-library/user-event'
-import { render, screen, waitFor } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { db } from '@/db/db'
 import type { Exercise } from '@/db/types'
@@ -30,6 +30,7 @@ function renderProgress() {
 
 beforeEach(async () => {
   await Promise.all([db.exercises.clear(), db.sessions.clear(), db.sessionExercises.clear(), db.sets.clear(), db.settings.delete('pinnedLiftIds')])
+  localStorage.clear()
   await db.exercises.add(bench)
 })
 
@@ -55,46 +56,92 @@ test('should open on the overview tab with the other tabs one tap away', async (
   expect(await screen.findByRole('tab', { name: 'Overview' })).toHaveAttribute('aria-selected', 'true')
 })
 
-test('should pin a lift to the overview from the exercises tab', async () => {
-  const session = await startSession(db, {})
+/** Finishes one bench workout that started `daysAgo` days ago. */
+async function logBench(weightKg: number, daysAgo = 0) {
+  const startedAt = Date.now() - daysAgo * 86_400_000 - 3_600_000
+  const session = await startSession(db, { now: startedAt })
   await addExerciseToSession(db, session.id, bench.id, { sets: 1, warmupSets: 0 })
   const set = (await getSessionDetail(db, session.id)).exercises[0].sets[0]
-  await updateSet(db, set.id, { weightKg: 100, reps: 5 })
+  await updateSet(db, set.id, { weightKg, reps: 5 })
   await toggleSetDone(db, set.id)
-  await finishSession(db, session.id)
+  await finishSession(db, session.id, startedAt + 3_000_000)
+}
+
+test('should pin a lift from the exercises tab and show it first there and on the overview', async () => {
+  await logBench(100)
   renderProgress()
   await userEvent.click(await screen.findByRole('tab', { name: 'Exercises' }))
+  expect(screen.getByText(/Tap the pin on a lift below/)).toBeInTheDocument()
   await userEvent.click(await screen.findByRole('button', { name: 'Pin Bench Press to overview' }))
+  const pinned = await screen.findByRole('region', { name: 'Pinned lifts' })
+  expect(await within(pinned).findByRole('link', { name: /Bench Press/ })).toHaveAttribute('href', '/exercises/bench')
   await userEvent.click(screen.getByRole('tab', { name: 'Overview' }))
-  expect(await screen.findByText('Bench Press · est. 1RM')).toBeInTheDocument()
+  const lifts = await screen.findByRole('region', { name: 'Your lifts' })
+  expect(within(lifts).getByRole('link', { name: /Bench Press/ })).toHaveAttribute('href', '/exercises/bench')
 })
 
-test('should show all-time totals and workouts per week on the overview', async () => {
-  const session = await startSession(db, {})
-  await addExerciseToSession(db, session.id, bench.id, { sets: 1, warmupSets: 0 })
-  const set = (await getSessionDetail(db, session.id)).exercises[0].sets[0]
-  await updateSet(db, set.id, { weightKg: 100, reps: 5 })
-  await toggleSetDone(db, set.id)
-  await finishSession(db, session.id)
+test('should lead the overview with this week against the weekly goal', async () => {
+  await logBench(100)
+  renderProgress()
+  const week = await screen.findByRole('region', { name: 'This week' })
+  expect(week).toHaveTextContent('1 of 3')
+  expect(week).toHaveTextContent('2 to go')
+})
+
+test('should explain what is coming instead of charting the first two workouts', async () => {
+  await logBench(100, 1)
+  await logBench(100)
+  renderProgress()
+  expect(await screen.findByText('2 workouts logged. Good start.')).toBeInTheDocument()
+  expect(screen.getByRole('link', { name: 'Start a workout' })).toHaveAttribute('href', '/workout')
+  expect(screen.queryByRole('img')).not.toBeInTheDocument()
+  expect(screen.queryByRole('group', { name: 'Time range' })).not.toBeInTheDocument()
+  expect(document.body).not.toHaveTextContent('%')
+})
+
+test('should show the period against the one before, with one chart and each lift one tap from its charts', async () => {
+  await logBench(90, 30)
+  await logBench(95, 9)
+  await logBench(100, 2)
+  renderProgress()
+  expect(await screen.findByRole('button', { name: '4 weeks' })).toHaveAttribute('aria-pressed', 'true')
+  expect(screen.getByRole('heading', { name: '1 more workout than the period before' })).toBeInTheDocument()
+  expect(document.querySelectorAll('svg[role="img"]')).toHaveLength(1)
+  expect(screen.getByRole('img', { name: /^Workouts per week/ })).toHaveTextContent('Goal 3 a week')
+  const lift = within(screen.getByRole('region', { name: 'Lifts you train most' })).getByRole('link', { name: /Bench Press/ })
+  expect(lift).toHaveAttribute('href', '/exercises/bench')
+  expect(lift).toHaveTextContent('116.7 kg')
+  expect(lift).toHaveTextContent('+11.7 kg')
+})
+
+test('should switch what the one chart shows from the three period numbers', async () => {
+  await logBench(90, 30)
+  await logBench(95, 9)
+  await logBench(100, 2)
+  renderProgress()
+  await userEvent.click(await screen.findByRole('button', { name: /^Volume/ }))
+  expect(screen.getByRole('button', { name: /^Volume/ })).toHaveAttribute('aria-pressed', 'true')
+  expect(screen.getByRole('img', { name: /^Volume lifted per week/ })).toBeInTheDocument()
+  expect(screen.queryByRole('img', { name: /^Workouts per week/ })).not.toBeInTheDocument()
+})
+
+test('should remember the range picked last', async () => {
+  await logBench(90, 30)
+  await logBench(95, 9)
+  await logBench(100, 2)
+  const first = renderProgress()
+  await userEvent.click(await screen.findByRole('button', { name: '3 months' }))
+  expect(screen.getByText(/against the 3 months before/)).toBeInTheDocument()
+  first.unmount()
+  renderProgress()
+  expect(await screen.findByRole('button', { name: '3 months' })).toHaveAttribute('aria-pressed', 'true')
+})
+
+test('should keep all-time totals on the overview', async () => {
+  await logBench(100)
   renderProgress()
   expect(await screen.findByRole('link', { name: /Lifted all time/ })).toHaveAttribute('href', '/profile/lifted')
-  expect(screen.getByRole('link', { name: /Records/ })).toHaveAttribute('href', '/profile/records')
-  expect(screen.getByRole('region', { name: 'Workouts per week' })).toBeInTheDocument()
-})
-
-test('should show one training chart and switch what it shows', async () => {
-  const session = await startSession(db, {})
-  await addExerciseToSession(db, session.id, bench.id, { sets: 1, warmupSets: 0 })
-  const set = (await getSessionDetail(db, session.id)).exercises[0].sets[0]
-  await updateSet(db, set.id, { weightKg: 100, reps: 5 })
-  await toggleSetDone(db, set.id)
-  await finishSession(db, session.id)
-  renderProgress()
-  expect(await screen.findByRole('region', { name: 'Workouts' })).toBeInTheDocument()
-  expect(screen.queryByRole('region', { name: 'Volume lifted' })).not.toBeInTheDocument()
-  await userEvent.click(screen.getByRole('button', { name: 'Volume' }))
-  expect(screen.getByRole('region', { name: 'Volume lifted' })).toBeInTheDocument()
-  expect(screen.getByRole('button', { name: 'Volume' })).toHaveAttribute('aria-pressed', 'true')
+  expect(screen.getByRole('link', { name: /Records all time/ })).toHaveAttribute('href', '/profile/records')
 })
 
 test('should show the title and tabs before the workouts are read', () => {

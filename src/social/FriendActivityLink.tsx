@@ -9,6 +9,7 @@ import { describeMilestone } from './milestones'
 import type { Friend } from './social-api'
 import { toggleHighFive, useHighFives } from './use-high-fives'
 import { t } from '@/i18n/translate'
+import { cn } from '@/lib/utils'
 
 const MILESTONE_FRESH_MS = 14 * 86_400_000
 
@@ -27,12 +28,18 @@ function LatestWorkoutHighFive({ friend, workout }: { friend: Friend; workout: {
 }
 
 /** A row linking to a friend's profile with their latest workout and newest milestone, plus a high-five for that workout. */
-export function FriendActivityLink({ friend }: { friend: Friend }) {
+interface FriendActivityLinkProps {
+  friend: Friend
+  /** Replaces the row's own border and background, for a row that sits inside another box. */
+  className?: string
+}
+
+export function FriendActivityLink({ friend, className = 'rounded-xl border border-border bg-card pr-2' }: FriendActivityLinkProps) {
   const latest = friend.snapshot?.recentWorkouts[0]
   const [now] = useState(() => Date.now())
   const milestone = friend.snapshot?.milestones.find((item) => now - item.at <= MILESTONE_FRESH_MS)
   return (
-    <div className="flex items-center gap-2 rounded-xl border border-border bg-card pr-2">
+    <div className={cn('flex items-center gap-2', className)}>
       <Link to={`/friends/${friend.username}`} className="flex min-h-14 flex-1 items-center gap-3 rounded-xl px-4 py-2 hover:bg-secondary">
         <span className="flex flex-1 flex-col">
           <span className="font-medium">@{friend.username}</span>

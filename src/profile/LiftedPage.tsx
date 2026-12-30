@@ -1,11 +1,9 @@
-import { useLiveQuery } from 'dexie-react-hooks'
-import { db } from '@/db/db'
+import { useMemo, useState } from 'react'
 import type { Messages } from '@/i18n/messages/en'
 import { t } from '@/i18n/translate'
-import type { WeightUnit } from '@/lib/units'
+import { useWeightUnit } from '@/lib/use-weight-unit'
 import { BarChart } from '@/progress/BarChart'
-import { getSetting } from '@/settings/settings-repo'
-import { loadXpInput } from '@/xp/load-xp'
+import { useXpData } from '@/xp/load-xp'
 import { buildMonthlyVolume, topExercisesByVolume } from './lifted-stats'
 import { formatLifted } from './xp-format'
 import { DetailPage } from './xp-parts'
@@ -34,18 +32,20 @@ function comparisonText(volumeKg: number): string | undefined {
 }
 
 export default function LiftedPage() {
-  const data = useLiveQuery(async () => {
-    const now = Date.now()
-    const input = await loadXpInput(db, now)
+  const workouts = useXpData()?.workouts
+  const unit = useWeightUnit()
+  const [now] = useState(() => Date.now())
+  const stats = useMemo(() => {
+    if (!workouts) return undefined
     return {
-      unit: await getSetting<WeightUnit>(db, 'unit', 'kg'),
-      months: buildMonthlyVolume(input.workouts, MONTHS, now),
-      top: topExercisesByVolume(input.workouts, TOP_EXERCISES),
-      totalKg: topExercisesByVolume(input.workouts, Number.POSITIVE_INFINITY).reduce((sum, entry) => sum + entry.volumeKg, 0),
+      months: buildMonthlyVolume(workouts, MONTHS, now),
+      top: topExercisesByVolume(workouts, TOP_EXERCISES),
+      totalKg: topExercisesByVolume(workouts, Number.POSITIVE_INFINITY).reduce((sum, entry) => sum + entry.volumeKg, 0),
     }
-  }, [])
-  if (!data) return null
-  const { unit, months, top, totalKg } = data
+  }, [workouts, now])
+  // The title and back link show at once; the numbers follow when the workouts have loaded.
+  if (!stats) return <DetailPage title={t('profile.lifted.title')} backLabel={t('profile.lifted.back')} backTo="/progress">{null}</DetailPage>
+  const { months, top, totalKg } = stats
   const monthFormat = dateFormat({ month: 'short' })
   const comparison = comparisonText(totalKg)
   return (

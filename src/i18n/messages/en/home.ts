@@ -42,17 +42,14 @@ export const home = {
     finishText: 'Earn XP, records and achievements. Progress shows your graphs.',
   },
   whatsNew: {
-    badge: 'New',
-    linkLabel: 'New: {text}',
-    hide: 'Hide what’s new',
     items: {
       startChooser: 'Start workout now asks how: empty, from a template, or repeat a past workout.',
       swipeGestures: 'Swipe a set left to remove it. Tap a number and type to replace it.',
       nextSet: 'Your next set is marked, and the workout fills the whole screen. The arrow at the top minimises it.',
-      centreButton: 'The big button in the middle starts a workout or takes you back to it. Your last workout is at the top of Home.',
       saveAsTemplate: 'Save a finished workout as a template, when you finish or from History.',
       exerciseInfo: 'How to and Muscles buttons on every exercise, also during a workout.',
       newFigures: 'Redrawn exercise figures that also look right on light themes, and a clearer muscle diagram.',
+      progressFirst: 'Progress leads with this week, how the period compares with the one before, and your top lifts.',
       pinkThemes: 'Two new themes: Cute pink and Barbie pink. Pick one in Settings.',
       languages: 'GetStrong now speaks Norwegian and Polish too. It follows your phone, or pick a language in Settings.',
       tidierTabs: 'A calmer layout: your totals and weekly chart now live on Progress, and journal and protein under Progress › Body & food.',

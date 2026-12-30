@@ -1,9 +1,13 @@
 /**
- * Draws GetStrong's exercise figures: a side-view pictogram per pose, start and end side by side.
+ * Builds GetStrong's exercise figures: the colours, the equipment and the layering of one pose, start
+ * and end side by side. The person is drawn by body.ts from the joints of the pose.
  * Poses live in scripts/exercise-figures/poses/<exerciseId>.json; see docs/exercise-figures.md.
  */
 
-export type Point = [number, number]
+import { drawFrontBody, drawSideBody, frontGrips, kneeTurn } from './body'
+import type { Point } from './geometry'
+
+export type { Point }
 export type Toes = 'right' | 'left' | 'up' | 'front' | 'none'
 
 export interface Limbs {
@@ -54,6 +58,8 @@ export interface Pose {
   view?: 'side' | 'front'
   /** Shrinks the whole pose toward the floor centre, for poses too tall for the box (overhead lockouts). Use the same value on both poses. */
   scale?: number
+  /** Side view only: the way the chest points on the page, for the rare pose where the knees do not show it. */
+  chest?: 'right' | 'left' | 'up' | 'down'
   body: Body
   equipment?: Equipment[]
 }
@@ -65,7 +71,7 @@ export interface Figure {
 
 export type Variant = 'dark' | 'light'
 
-type ColorKey = 'card' | 'cardEdge' | 'floor' | 'shadow' | 'body' | 'arm' | 'farLeg' | 'farArm' | 'metal' | 'iron' | 'ironDark' | 'equipment' | 'equipmentEdge' | 'accent'
+export type ColorKey = 'card' | 'cardEdge' | 'floor' | 'shadow' | 'body' | 'arm' | 'shorts' | 'farLeg' | 'farArm' | 'farShorts' | 'metal' | 'iron' | 'ironDark' | 'equipment' | 'equipmentEdge' | 'accent'
 
 /**
  * Fixed colours, one set per variant. A figure is loaded as an image, so the app's theme colours cannot
@@ -78,9 +84,11 @@ const PALETTES: Record<Variant, Record<ColorKey, string>> = {
     floor: '#2a2a2e',
     shadow: '#0b0b0c',
     body: '#d4d4d8',
-    arm: '#b4b4bb',
+    arm: '#c0c0c7',
+    shorts: '#8a8a94',
     farLeg: '#71717a',
     farArm: '#5f5f67',
+    farShorts: '#4b4b53',
     metal: '#a1a1aa',
     iron: '#71717a',
     ironDark: '#27272a',
@@ -95,8 +103,10 @@ const PALETTES: Record<Variant, Record<ColorKey, string>> = {
     shadow: '#e2e2e6',
     body: '#3f3f46',
     arm: '#5a5a63',
+    shorts: '#7b7b85',
     farLeg: '#a1a1aa',
     farArm: '#b1b1b9',
+    farShorts: '#c4c4cb',
     metal: '#71717a',
     iron: '#8e8e98',
     ironDark: '#dcdce0',
@@ -114,8 +124,10 @@ const CLASS_NAMES: Record<ColorKey, string> = {
   shadow: 'sh',
   body: 'b',
   arm: 'a',
+  shorts: 's',
   farLeg: 'l2',
   farArm: 'a2',
+  farShorts: 's2',
   metal: 'm',
   iron: 'i',
   ironDark: 'id',
@@ -126,7 +138,7 @@ const CLASS_NAMES: Record<ColorKey, string> = {
 
 /** Class for a shape with the dark edge around it: the tile colour as a stroke, painted under the fill. */
 const OUTLINE_CLASS = 'o'
-const EDGE = 3.5
+const EDGE = 3.4
 
 /** The rules a drawing really uses, so no file carries colours it never shows. */
 function styleSheet(variant: Variant, drawing: string): string {
@@ -145,126 +157,7 @@ function shortenClasses(svg: string): string {
   return svg.replace(/class="([^"]+)"/g, (_match, tokens: string) => `class="${tokens.split(' ').map(short).join(' ')}"`)
 }
 
-/** A joint folded tighter than this (degrees) gets a dark crease line. */
-const CREASE_ANGLE = 100
 const round = (value: number) => Math.round(value * 10) / 10
-
-/** Path data for a straight limb part as one rounded shape: `startWidth` wide at `from`, `endWidth` wide at `to`. */
-function taperData(from: Point, to: Point, startWidth: number, endWidth: number): string {
-  const [dx, dy] = [to[0] - from[0], to[1] - from[1]]
-  const length = Math.hypot(dx, dy)
-  const [r1, r2] = [round(startWidth / 2), round(endWidth / 2)]
-  if (length < 0.5) {
-    const radius = Math.max(r1, r2)
-    return `M${round(from[0] - radius)} ${from[1]}a${radius} ${radius} 0 1 0 ${2 * radius} 0a${radius} ${radius} 0 1 0 ${-2 * radius} 0Z`
-  }
-  const [nx, ny] = [-dy / length, dx / length]
-  const at = (point: Point, radius: number, side: number) => `${round(point[0] + nx * radius * side)} ${round(point[1] + ny * radius * side)}`
-  return `M${at(from, r1, 1)}L${at(to, r2, 1)}A${r2} ${r2} 0 0 0 ${at(to, r2, -1)}L${at(from, r1, -1)}A${r1} ${r1} 0 0 0 ${at(from, r1, 1)}Z`
-}
-
-/** A straight limb part, filled, with no edge. */
-function taper(from: Point, to: Point, startWidth: number, endWidth: number, color: ColorKey): string {
-  return `<path d="${taperData(from, to, startWidth, endWidth)}" class="${color}"/>`
-}
-
-/**
- * Shapes of one colour with a dark edge so overlapping parts stay readable. They share one element, so
- * all the edges are painted before any fill: where two of them meet there is no line between them.
- */
-function outlined(shapes: string[], color: ColorKey): string {
-  return `<path d="${shapes.join('')}" class="${color} outline"/>`
-}
-
-/** A limb segment with a dark edge. */
-function segment(from: Point, to: Point, startWidth: number, endWidth: number, color: ColorKey): string {
-  return outlined([taperData(from, to, startWidth, endWidth)], color)
-}
-
-/** Interior angle at `joint`, in degrees: 180 is a straight limb, small is folded. */
-function jointAngle(from: Point, joint: Point, to: Point): number {
-  const [ax, ay] = [from[0] - joint[0], from[1] - joint[1]]
-  const [bx, by] = [to[0] - joint[0], to[1] - joint[1]]
-  const cos = (ax * bx + ay * by) / ((Math.hypot(ax, ay) || 1) * (Math.hypot(bx, by) || 1))
-  return (Math.acos(Math.max(-1, Math.min(1, cos))) * 180) / Math.PI
-}
-
-/**
- * Two segments meeting at a joint, drawn as one smooth shape. The dark crease between them only appears
- * when the joint folds past `CREASE_ANGLE`, so a straight arm or leg is one clean line and a folded one
- * still shows which part lies on top.
- */
-function limb(root: Point, joint: Point, tip: Point, widths: [number, number, number, number], color: ColorKey): string {
-  const [rootWidth, jointWidth, lowerWidth, tipWidth] = widths
-  if (jointAngle(root, joint, tip) < CREASE_ANGLE) return segment(root, joint, rootWidth, jointWidth, color) + segment(joint, tip, lowerWidth, tipWidth, color)
-  return outlined([taperData(root, joint, rootWidth, jointWidth), taperData(joint, tip, lowerWidth, tipWidth)], color)
-}
-
-function shoe(ankle: Point, toes: Toes, color: ColorKey, footAngle = 0): string {
-  if (toes === 'none') return ''
-  const [x, y] = ankle
-  if (toes === 'front') return `<rect x="${x - 7}" y="${y - 3}" width="14" height="10" rx="4.5" class="${color} s-card" stroke-width="2"/>`
-  if (toes === 'up') return `<rect x="${x - 4}" y="${y - 22}" width="9" height="22" rx="4" class="${color} s-card" stroke-width="2"/>`
-  const direction = toes === 'right' ? 1 : -1
-  const d = `M${x - 6 * direction} ${y + 1}q0 -5 ${6 * direction} -5h${4 * direction}q${4 * direction} 0 ${8 * direction} 4l${6 * direction} 3q${3 * direction} 1 ${3 * direction} 4v1h${-27 * direction}z`
-  const turn = footAngle ? ` transform="rotate(${footAngle * direction} ${x} ${y})"` : ''
-  return `<path d="${d}" class="${color} s-card" stroke-width="2" stroke-linejoin="round"${turn}/>`
-}
-
-const THIGH: [number, number] = [18, 13]
-const SHIN: [number, number] = [12.5, 8.5]
-
-/**
- * A leg in two layers: the dark edge of the thigh, and everything else. The near leg's thigh edge can
- * then go under the torso fill, so hip and trunk read as one body instead of a doll's ball joint.
- */
-function leg(hip: Point, limbs: Limbs, color: ColorKey): { thighEdge: string; rest: string } {
-  if (!limbs.knee || !limbs.ankle) return { thighEdge: '', rest: '' }
-  const root = limbs.hip ?? hip
-  const thighEdge = taper(root, limbs.knee, THIGH[0] + EDGE, THIGH[1] + EDGE, 'card')
-  const thigh = taper(root, limbs.knee, THIGH[0], THIGH[1], color)
-  const shin = segment(limbs.knee, limbs.ankle, SHIN[0], SHIN[1], color)
-  const isCreased = jointAngle(root, limbs.knee, limbs.ankle) < CREASE_ANGLE
-  // Creased: the shin's edge shows over the thigh. Otherwise the thigh covers it and the knee is smooth.
-  const legFill = isCreased ? thigh + shin : shin + thigh
-  return { thighEdge, rest: legFill + shoe(limbs.ankle, limbs.toes ?? 'right', color, limbs.footAngle) }
-}
-
-function arm(limbs: Limbs, color: ColorKey): string {
-  if (!limbs.shoulder || !limbs.elbow || !limbs.hand) return ''
-  const wrist = limbs.fist ? segment(limbs.hand, limbs.fist, 7, 8, color) : ''
-  const [x, y] = limbs.fist ?? limbs.hand
-  return (
-    limb(limbs.shoulder, limbs.elbow, limbs.hand, [11, 8.5, 8.5, 6.5], color) +
-    wrist +
-    `<circle cx="${x}" cy="${y}" r="5.5" class="${color} s-card" stroke-width="2"/>`
-  )
-}
-
-/** The trunk, from neck to hip; `underFill` (dark edges of other parts) ends up under its fill. */
-function torso(neck: Point, hip: Point, underFill = ''): string {
-  const chest: Point = [round(neck[0] * 0.55 + hip[0] * 0.45), round(neck[1] * 0.55 + hip[1] * 0.45)]
-  return underFill + outlined([taperData(neck, chest, 23, 19), taperData(chest, hip, 19, 18)], 'body')
-}
-
-/** A hip folded tighter than this (degrees) keeps the thigh's dark edge over the torso. */
-const HIP_CREASE_ANGLE = 55
-const HIP_MERGE_DISTANCE = 8
-
-/** Whether the near thigh starts at the trunk's hip and is open enough to be drawn as one shape with it. */
-function isHipMerged(body: Body): boolean {
-  if (!body.near.knee) return false
-  const root = body.near.hip ?? body.hip
-  const isAtHip = Math.hypot(root[0] - body.hip[0], root[1] - body.hip[1]) <= HIP_MERGE_DISTANCE
-  return isAtHip && jointAngle(body.neck, root, body.near.knee) >= HIP_CREASE_ANGLE
-}
-
-function head(center: Point, neck: Point): string {
-  return (
-    segment(neck, center, 9, 8, 'body') +
-    `<circle cx="${center[0]}" cy="${center[1]}" r="13" class="card"/><circle cx="${center[0]}" cy="${center[1]}" r="11.5" class="body"/>`
-  )
-}
 
 function rotated(at: Point, angle: number | undefined, inner: string): string {
   return angle ? `<g transform="rotate(${angle} ${at[0]} ${at[1]})">${inner}</g>` : inner
@@ -324,7 +217,7 @@ function drawEquipment(item: Equipment): string {
     case 'plate': {
       const [x, y] = item.at
       if (item.ghost) return `<circle cx="${x}" cy="${y}" r="22" fill="none" class="s-iron" stroke-width="2" stroke-dasharray="4 5" opacity="0.6"/>`
-      return `<circle cx="${x}" cy="${y}" r="23" class="ironDark s-iron" stroke-width="3"/><circle cx="${x}" cy="${y}" r="14" fill="none" class="s-equipment" stroke-width="3"/><circle cx="${x}" cy="${y}" r="5" class="metal"/>`
+      return `<circle cx="${x}" cy="${y}" r="23" class="ironDark s-iron" stroke-width="3"/><circle cx="${x}" cy="${y}" r="15" fill="none" class="s-equipment" stroke-width="2.5"/><circle cx="${x}" cy="${y}" r="6.5" class="equipmentEdge s-ironDark" stroke-width="1.5"/><circle cx="${x}" cy="${y}" r="3" class="metal"/>`
     }
     case 'dumbbell': {
       const [x, y] = item.at
@@ -409,23 +302,6 @@ function ground(y: number, body: Body): string {
   return `<ellipse cx="${round(center)}" cy="${y + SHADOW_DROP}" rx="${round(radius)}" ry="${SHADOW_HEIGHT}" class="shadow"/><line x1="24" y1="${y}" x2="176" y2="${y}" class="s-floor" stroke-width="2" stroke-linecap="round"/>`
 }
 
-/** Front-view torso: a rounded shape from the two shoulders down to the two hips. */
-function frontTorso(neck: Point, body: Body): string {
-  const near = body.near.shoulder ?? [neck[0] + 15, neck[1] + 8]
-  const far = body.far?.shoulder ?? [neck[0] - 15, neck[1] + 8]
-  const nearHip = body.near.hip ?? [body.hip[0] + 9, body.hip[1]]
-  const farHip = body.far?.hip ?? [body.hip[0] - 9, body.hip[1]]
-  const points = [far, near, nearHip, farHip].map(([x, y]) => `${x},${y}`).join(' ')
-  const outline = (width: number, color: ColorKey) => `<polygon points="${points}" class="${color} s-${color}" stroke-width="${width}" stroke-linejoin="round"/>`
-  return outline(14 + EDGE, 'card') + outline(14, 'body')
-}
-
-function drawFrontBody(body: Body): string {
-  const legs = [body.far, body.near].map((limbs) => { const parts = limbs ? leg(body.hip, { toes: 'front', ...limbs }, 'body') : undefined; return parts ? parts.thighEdge + parts.rest : '' }).join('')
-  const arms = [body.far, body.near].map((limbs) => (limbs ? arm(limbs, 'arm') : '')).join('')
-  return legs + frontTorso(body.neck, body) + head(body.head, body.neck) + arms
-}
-
 function layerDrawer(pose: Pose): (layer: Layer) => string {
   const equipment = pose.equipment ?? []
   return (layer) => equipment.filter((item) => layerOf(item) === layer).map(drawEquipment).join('')
@@ -433,35 +309,47 @@ function layerDrawer(pose: Pose): (layer: Layer) => string {
 
 function drawFrontPose(pose: Pose): string {
   const inLayer = layerDrawer(pose)
-  return [pose.ground === undefined ? '' : ground(pose.ground, pose.body), inLayer('back'), inLayer('middle'), drawFrontBody(pose.body), inLayer('front')].join('')
+  return [pose.ground === undefined ? '' : ground(pose.ground, pose.body), inLayer('back'), inLayer('middle'), drawFrontBody(pose), inLayer('front'), frontGrips(pose)].join('')
 }
 
-function drawSidePose(pose: Pose): string {
-  const { body } = pose
+function drawSidePose(pose: Pose, otherTurn: number): string {
   const inLayer = layerDrawer(pose)
-  const farLeg = body.far ? leg(body.hip, body.far, 'farLeg') : { thighEdge: '', rest: '' }
-  const nearLeg = leg(body.hip, body.near, 'body')
-  const isMerged = isHipMerged(body)
-  return [
-    pose.ground === undefined ? '' : ground(pose.ground, body),
-    inLayer('back'),
-    body.far ? arm(body.far, 'farArm') : '',
-    farLeg.thighEdge + farLeg.rest,
-    torso(body.neck, body.hip, isMerged ? nearLeg.thighEdge : ''),
-    inLayer('middle'),
-    (isMerged ? '' : nearLeg.thighEdge) + nearLeg.rest,
-    head(body.head, body.neck),
-    arm(body.near, 'arm'),
-    inLayer('front'),
-  ].join('')
+  const person = drawSideBody(pose, otherTurn)
+  return [pose.ground === undefined ? '' : ground(pose.ground, pose.body), inLayer('back'), person.behind, person.trunk, inLayer('middle'), person.front, person.top, inLayer('front'), person.grip].join('')
 }
 
-/** One pose drawn in a 200×200 box, back to front. */
-export function drawPose(pose: Pose): string {
-  const parts = pose.view === 'front' ? drawFrontPose(pose) : drawSidePose(pose)
+/**
+ * One pose drawn in a 200×200 box, back to front. `other` is the figure's other pose: it settles which
+ * way the person faces when this pose's own legs are straight.
+ */
+export function drawPose(pose: Pose, other?: Pose): string {
+  const parts = pose.view === 'front' ? drawFrontPose(pose) : drawSidePose(pose, other ? kneeTurn(other) : 0)
   if (!pose.scale || pose.scale === 1) return parts
   const [cx, cy] = [100, pose.ground ?? 100]
   return `<g transform="translate(${cx} ${cy}) scale(${pose.scale}) translate(${-cx} ${-cy})">${parts}</g>`
+}
+
+/** An element at least this long is worth writing once and pointing at the second time. */
+const SHARE_MIN_LENGTH = 48
+
+/**
+ * The start and end pose often share most of the body (the legs in a curl, the trunk in a press).
+ * A shape that appears twice is written once with an id and repeated with a `<use>`, which takes the
+ * place and transform of the element it stands in for.
+ */
+function shareRepeats(svg: string): string {
+  const counts = new Map<string, number>()
+  const elements = svg.match(/<(?:path|circle|rect|line|polyline|ellipse)\b[^<>]*\/>/g) ?? []
+  for (const element of elements) counts.set(element, (counts.get(element) ?? 0) + 1)
+  const ids = new Map<string, string>()
+  return svg.replace(/<(?:path|circle|rect|line|polyline|ellipse)\b[^<>]*\/>/g, (element) => {
+    if (element.length < SHARE_MIN_LENGTH || (counts.get(element) ?? 0) < 2) return element
+    const known = ids.get(element)
+    if (known) return `<use href="#${known}"/>`
+    const id = `u${ids.size.toString(36)}`
+    ids.set(element, id)
+    return element.replace(/^<(\w+)/, `<$1 id="${id}"`)
+  })
 }
 
 const frame = () => `<rect x="4.5" y="4.5" width="191" height="191" rx="16" class="card s-cardEdge"/>`
@@ -469,7 +357,7 @@ const frame = () => `<rect x="4.5" y="4.5" width="191" height="191" rx="16" clas
 /** Start and end side by side, 400×200, as a standalone SVG file in the dark or the light colours. */
 export function drawFigure(figure: Figure, variant: Variant = 'dark'): string {
   const [start, end] = figure.poses
-  const drawing = `<g>${frame()}${drawPose(start)}</g><g transform="translate(200 0)">${frame()}${drawPose(end)}</g>`
-  const body = shortenClasses(drawing)
+  const drawing = `<g>${frame()}${drawPose(start, end)}</g><g transform="translate(200 0)">${frame()}${drawPose(end, start)}</g>`
+  const body = shareRepeats(shortenClasses(drawing))
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 200">${styleSheet(variant, body)}${body}</svg>\n`
 }

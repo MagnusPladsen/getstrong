@@ -63,7 +63,7 @@ export default function App() {
     return () => document.documentElement.removeAttribute('data-workout-full-screen')
   }, [isWorkoutFullScreen])
   return (
-    <RestTimerProvider isBannerShown={!isWorkoutBarShown(location.pathname, workoutStatus)}>
+    <RestTimerProvider isBannerShown={!isWorkoutBarShown(location.pathname, workoutStatus)} isWorkoutOpen={!!workoutStatus}>
       <div className="min-h-dvh bg-background pt-[env(safe-area-inset-top)] lg:pl-[var(--gs-sidebar-width)] lg:pt-6 pb-[calc(var(--gs-tab-bar-height)+var(--gs-tab-bar-overhang)+var(--gs-rest-banner-height,0px)+var(--gs-workout-bar-height,0px)+env(safe-area-inset-bottom))] text-foreground">
         <PageErrorBoundary resetKey={location.pathname}>
           <Suspense fallback={null}>

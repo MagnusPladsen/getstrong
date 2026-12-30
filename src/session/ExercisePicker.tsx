@@ -7,13 +7,22 @@ import { ExerciseSectionList, ExerciseSortSelect } from '@/exercises/ExerciseSec
 import GroupChips from '@/exercises/GroupChips'
 import { t } from '@/i18n/translate'
 import { useGroupFilter } from '@/exercises/use-group-filter'
-import { useArrangedExercises } from '@/exercises/use-arranged-exercises'
+import { useArrangedExercises, type ArrangedExercises } from '@/exercises/use-arranged-exercises'
 
 interface ExercisePickerProps {
   onPick: (exercise: Exercise) => void
   onClose: () => void
   title?: string
   initialGroup?: MuscleGroup
+  /** Left out of the list: the exercise that is being replaced. */
+  excludeExerciseId?: string
+}
+
+function withoutExercise(arranged: ArrangedExercises, exerciseId: string): ArrangedExercises {
+  const sections = arranged.sections
+    .map((section) => ({ ...section, exercises: section.exercises.filter((exercise) => exercise.id !== exerciseId) }))
+    .filter((section) => section.exercises.length > 0)
+  return { ...arranged, sections }
 }
 
 /** A small labelled pill that opens the how-to sheet, so it is clear what the tap shows before you pick. */
@@ -35,11 +44,12 @@ function AboutButton({ exercise, onOpen }: { exercise: Exercise; onOpen: () => v
 }
 
 /** Full-screen list for adding or swapping an exercise. A row picks it; the info button shows what it is first. */
-export default function ExercisePicker({ onPick, onClose, title = t('session.picker.addTitle'), initialGroup }: ExercisePickerProps) {
+export default function ExercisePicker({ onPick, onClose, title = t('session.picker.addTitle'), initialGroup, excludeExerciseId }: ExercisePickerProps) {
   const [query, setQuery] = useState('')
   const [hasMouse] = useState(() => window.matchMedia?.('(pointer: fine)').matches ?? false)
   const groupFilter = useGroupFilter(initialGroup)
-  const arranged = useArrangedExercises(query, { group: groupFilter.group, muscle: groupFilter.muscle })
+  const allArranged = useArrangedExercises(query, { group: groupFilter.group, muscle: groupFilter.muscle })
+  const arranged = allArranged && excludeExerciseId ? withoutExercise(allArranged, excludeExerciseId) : allArranged
 
   const [infoExercise, setInfoExercise] = useState<Exercise | undefined>()
   const isInfoOpenRef = useRef(false)

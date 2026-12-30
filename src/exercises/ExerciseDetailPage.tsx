@@ -167,7 +167,14 @@ export default function ExerciseDetailPage() {
     [exerciseId],
   )
 
-  if (exercise === undefined) return null
+  // The back link shows at once; the name and the rest follow when the exercise has been read.
+  if (exercise === undefined) {
+    return (
+      <main className="mx-auto flex max-w-xl flex-col gap-6 p-4 lg:max-w-5xl">
+        <BackButton fallback="/exercises" label={t('exercises.title')} />
+      </main>
+    )
+  }
   if (exercise === null) return <NotFoundMessage title={t('exercises.notFound')} backTo="/exercises" backLabel={t('exercises.backToList')} />
   const hasHowTo = !readHowToContent(exercise).isEmpty
   const sections: PageSection[] = [
@@ -182,24 +189,27 @@ export default function ExerciseDetailPage() {
       <div className="lg:col-span-2">
         <BackButton fallback="/exercises" label={t('exercises.title')} />
       </div>
-      <header className="-mt-2 flex items-center gap-3 lg:col-span-2">
+      {/* When the name would get too narrow next to the star and Edit, they move to a line of their own. */}
+      <header className="-mt-2 flex flex-wrap items-center gap-x-3 gap-y-2 lg:col-span-2">
         <ExerciseThumb exerciseId={exercise.id} name={exercise.name} muscles={exercise.primaryMuscles} className="size-16 rounded-xl" />
-        <div className="flex min-w-0 flex-1 flex-col items-start gap-1">
+        <div className={cn('flex flex-1 flex-col items-start gap-1', exercise.isCustom ? 'min-w-44' : 'min-w-36')}>
           <h1 className="text-2xl leading-tight font-bold">{exercise.name}</h1>
           <p className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
             {formatMuscleLabel(exercise.group)} · {formatEquipmentLabel(exercise.equipment)}
             {exercise.isCustom && <CustomBadge />}
           </p>
         </div>
-        <FavouriteToggle exerciseId={exercise.id} name={exercise.name} />
-        {exercise.isCustom && (
-          <Link
-            to={`/exercises/${exercise.id}/edit`}
-            className="flex min-h-11 items-center rounded-lg border border-border px-4"
-          >
-            {t('exercises.detail.edit')}
-          </Link>
-        )}
+        <div className="ml-auto flex shrink-0 items-center gap-3">
+          <FavouriteToggle exerciseId={exercise.id} name={exercise.name} />
+          {exercise.isCustom && (
+            <Link
+              to={`/exercises/${exercise.id}/edit`}
+              className="flex min-h-11 items-center rounded-lg border border-border px-4"
+            >
+              {t('exercises.detail.edit')}
+            </Link>
+          )}
+        </div>
       </header>
       <SectionBar key={exercise.id} sections={sections} />
       {hasHowTo && (

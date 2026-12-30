@@ -57,6 +57,7 @@ export const session = {
     emptyTitle: 'No exercises yet',
     emptyText: 'Add your first exercise to get going.',
     minimize: 'Minimize workout',
+    volumeSoFar: '{volume} lifted so far',
     finish: 'Finish',
     addExercise: 'Add exercise',
     discard: 'Discard workout',

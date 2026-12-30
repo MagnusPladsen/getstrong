@@ -4,7 +4,7 @@ import { Link } from 'react-router'
 import { BackButton } from '@/components/BackButton'
 import { PullToRefresh } from '@/gestures/PullToRefresh'
 import { BlockedList } from './BlockedList'
-import { FriendActivityLink } from './FriendActivityLink'
+import { FriendRow } from './FriendRow'
 import { FriendSearch } from './FriendSearch'
 import { RequestRow } from './RequestRow'
 import { friendsByLatestActivity, type Friend } from './social-api'
@@ -58,7 +58,7 @@ function FriendsContent({ friends, onChanged }: { friends: Friend[]; onChanged: 
           <p className="text-muted-foreground">{t('social.friends.empty')}</p>
         )}
         <ul className="flex flex-col gap-2">
-          {ordered.map((friend) => <li key={friend.id}><FriendActivityLink friend={friend} /></li>)}
+          {ordered.map((friend) => <FriendRow key={friend.id} friend={friend} onRemoved={handleChanged} />)}
         </ul>
       </section>
       <BlockedList refreshKey={blockedRefresh} />

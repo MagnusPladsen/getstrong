@@ -95,6 +95,7 @@ export const exercises = {
     advancedRest: 'Heavy weight with poor technique can cause injury, so learn it light first.',
   },
   stickyNote: {
+    saved: 'Note saved',
     label: 'Sticky note',
     help: 'Shows every time you do this exercise',
   },

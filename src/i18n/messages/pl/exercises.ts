@@ -103,6 +103,7 @@ export const exercises: Widen<Messages['exercises']> = {
     advancedRest: 'Duży ciężar przy słabej technice może skończyć się kontuzją, więc najpierw naucz się ruchu na małym ciężarze.',
   },
   stickyNote: {
+    saved: 'Notatka zapisana',
     label: 'Notatka',
     help: 'Pokazuje się za każdym razem, gdy robisz to ćwiczenie',
   },

@@ -199,22 +199,25 @@ export default function JournalEntryPage() {
     [date],
   )
   if (!isDateKey(date)) return <NotFoundMessage title={t('journal.entry.notFound')} backTo="/journal" backLabel={t('journal.entry.backToJournal')} />
-  if (data === undefined) return null
 
   return (
     <main className="mx-auto flex max-w-xl flex-col gap-5 p-4">
       <BackButton fallback="/journal" label={t('journal.page.title')} />
       <h1 className="text-2xl font-bold">{formatJournalDay(date)}</h1>
-      <JournalForm key={date} date={date} entry={data.entry} unit={data.unit} />
-      <section aria-label={t('journal.entry.food')} className="flex flex-col gap-2">
-        <div className="flex items-center justify-between">
-          <h2 className="text-lg font-semibold">{t('journal.entry.foodHeading', { grams: totalProtein(data.entry?.foods) })}</h2>
-          <Link to={`/journal/${date}/food`} className="flex min-h-11 items-center text-sm font-semibold text-primary">
-            {t('journal.page.logFood')}
-          </Link>
-        </div>
-        <FoodLogList date={date} foods={data.entry?.foods ?? []} />
-      </section>
+      {data && (
+        <>
+          <JournalForm key={date} date={date} entry={data.entry} unit={data.unit} />
+          <section aria-label={t('journal.entry.food')} className="flex flex-col gap-2">
+            <div className="flex items-center justify-between">
+              <h2 className="text-lg font-semibold">{t('journal.entry.foodHeading', { grams: totalProtein(data.entry?.foods) })}</h2>
+              <Link to={`/journal/${date}/food`} className="flex min-h-11 items-center text-sm font-semibold text-primary">
+                {t('journal.page.logFood')}
+              </Link>
+            </div>
+            <FoodLogList date={date} foods={data.entry?.foods ?? []} />
+          </section>
+        </>
+      )}
     </main>
   )
 }

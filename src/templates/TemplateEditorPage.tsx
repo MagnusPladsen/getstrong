@@ -247,7 +247,7 @@ function TemplateEditor({ template }: EditorProps) {
           onClose={() => setIsMenuOpen(false)}
           groups={[
             [{ label: t('templates.editor.duplicate'), icon: <Copy />, onSelect: () => void duplicate() }],
-            [{ label: t('templates.editor.archive'), icon: <Archive />, isDestructive: true, onSelect: () => void archive() }],
+            [{ label: t('templates.editor.archive'), icon: <Archive />, onSelect: () => void archive() }],
           ]}
         />
       )}

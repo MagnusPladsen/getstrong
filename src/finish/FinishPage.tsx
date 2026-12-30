@@ -69,6 +69,26 @@ function buildTiles(data: FinishData, unit: WeightUnit): Tile[] {
   ]
 }
 
+/** Done, always in reach: a bar fixed above the tab bar (and clear of its raised centre button), outside the clipped page. */
+function DoneBar({ sessionId }: { sessionId: string }) {
+  return (
+    <div
+      className="pointer-events-none fixed inset-x-0 z-30 bg-gradient-to-t from-background from-70% to-transparent px-4 pt-6 pb-[calc(var(--gs-tab-bar-overhang)+0.5rem)] lg:left-[var(--gs-sidebar-width)] lg:pb-4"
+      style={{
+        bottom: 'calc(var(--gs-tab-bar-height) + var(--gs-rest-banner-height, 0px) + var(--gs-workout-bar-height, 0px) + env(safe-area-inset-bottom))',
+      }}
+    >
+      <Link
+        to={`/history/${sessionId}`}
+        replace
+        className="pointer-events-auto mx-auto flex min-h-12 max-w-xl items-center justify-center rounded-xl bg-primary font-semibold text-primary-foreground shadow-lg lg:max-w-2xl"
+      >
+        {t('finish.done')}
+      </Link>
+    </div>
+  )
+}
+
 export default function FinishPage() {
   const { sessionId = '' } = useParams()
   const loaded = useFinishData(sessionId)
@@ -99,7 +119,8 @@ export default function FinishPage() {
   }
 
   return (
-    <main className="relative mx-auto flex max-w-xl flex-col gap-4 overflow-hidden p-4 lg:max-w-2xl">
+    <>
+    <main className="relative mx-auto flex max-w-xl flex-col gap-4 overflow-hidden p-4 pb-[var(--gs-finish-bar-space)] [--gs-finish-bar-space:5.5rem] lg:max-w-2xl">
       <Confetti />
       <header className="pt-4 text-center">
         <h1 className="font-display text-4xl font-bold motion-safe:animate-[gs-pop_600ms_ease-out]">{t('finish.title')}</h1>
@@ -155,13 +176,12 @@ export default function FinishPage() {
         </button>
       </div>
       <SaveTemplateCard sessionId={data.session.id} />
-      <Link to={`/history/${data.session.id}`} replace className="flex min-h-12 items-center justify-center rounded-xl bg-primary font-semibold text-primary-foreground">
-        {t('finish.done')}
-      </Link>
       <QuoteCard seed={data.session.id} />
       {storyStart !== undefined && (
         <WorkoutStory data={data} unit={unit} slides={slides} startIndex={storyStart} onClose={() => setStoryStart(undefined)} />
       )}
     </main>
+    <DoneBar sessionId={data.session.id} />
+    </>
   )
 }

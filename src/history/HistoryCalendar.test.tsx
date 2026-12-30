@@ -34,6 +34,22 @@ test('should link training days to their workout and leave other days plain', ()
   expect(within(calendar).getAllByRole('link')).toHaveLength(1)
 })
 
+test('should show a count on a day with two workouts and list them in a sheet, earliest first', async () => {
+  const calendar = renderCalendar([
+    summary('pull', 'Pull Day', new Date(2026, 11, 3, 18).getTime()),
+    summary('push', 'Push Day', new Date(2026, 11, 3, 7).getTime()),
+  ])
+  expect(within(calendar).queryByRole('link')).not.toBeInTheDocument()
+  const day = within(calendar).getByRole('button', { name: 'Thursday 3 December: Pull Day, Push Day' })
+  expect(day).toHaveTextContent('32')
+  await userEvent.click(day)
+
+  const sheet = await screen.findByRole('dialog', { name: 'Thursday 3 December' })
+  const links = within(sheet).getAllByRole('link')
+  expect(links.map((link) => link.getAttribute('href'))).toEqual(['/history/push', '/history/pull'])
+  expect(links[0]).toHaveTextContent('Push Day')
+})
+
 test('should page back to the first trained month and no further', async () => {
   const calendar = renderCalendar([summary('legs', 'Leg Day', new Date(2026, 10, 20, 18).getTime())])
   expect(within(calendar).getByRole('button', { name: 'Next month' })).toBeDisabled()

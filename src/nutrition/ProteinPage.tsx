@@ -120,14 +120,17 @@ function ProteinForm({ target, weighInKg, unit }: ProteinFormProps) {
 export default function ProteinPage() {
   const data = useLiveQuery(loadProtein, [])
   const today = useToday()
-  if (data === undefined) return null
   return (
     <main className="mx-auto flex max-w-xl flex-col gap-6 p-4">
       <BackButton fallback="/journal" label={t('journal.page.title')} />
       <h1 className="text-2xl font-bold">{t('nutrition.calculator.title')}</h1>
-      <ProteinStatus date={today} hasLogFoodLink />
-      <ProteinForm target={data.target} weighInKg={data.weighInKg} unit={data.unit} />
-      <ArticleTeaser slug="protein-basics" />
+      {data && (
+        <>
+          <ProteinStatus date={today} hasLogFoodLink />
+          <ProteinForm target={data.target} weighInKg={data.weighInKg} unit={data.unit} />
+          <ArticleTeaser slug="protein-basics" />
+        </>
+      )}
     </main>
   )
 }

@@ -22,15 +22,14 @@ interface FieldDefinition {
   format: (set: SetEntry) => string
   parse: (raw: string) => SetPatch | undefined
   clear: SetPatch
+  /** Times run long ("1:02:05"), so their column gets more room than a weight or rep count. */
+  isWide?: boolean
 }
 
 const METRES_PER_KM = 1000
 const TIME_PLACEHOLDER = '0:00'
-
-/** Phone number pads have no colon, so a dot or comma works as one: "1.30" is 1:30. Plain digits are seconds. */
-function parseTimeInput(raw: string): number | undefined {
-  return parseDuration(raw.trim().replace(/[.,]/g, ':'))
-}
+/** From "1:02:05" on, a value is drawn a little tighter so it fits its field on a small phone. */
+const LONG_VALUE_LENGTH = 7
 
 function formatOptional(value: number | undefined, toText: (value: number) => string = String): string {
   return value === undefined ? '' : toText(value)
@@ -72,8 +71,9 @@ function timeField(): FieldDefinition {
     label: t('session.setTable.time'),
     inputMode: 'decimal',
     placeholder: TIME_PLACEHOLDER,
+    isWide: true,
     format: (set) => formatOptional(set.durationSec, formatDuration),
-    parse: parseInto('durationSec', parseTimeInput),
+    parse: parseInto('durationSec', parseDuration),
     clear: { durationSec: undefined },
   }
 }
@@ -120,18 +120,21 @@ interface SetFieldInputProps {
   isLast: boolean
   describedBy?: string
   onSave: (patch: SetPatch) => void
+  /** Runs after Enter on the row's last field, once the keyboard is closed and the value saved. */
+  onSubmitRow: () => void
 }
 
-/** Enter moves to the next field in the row, and closes the keyboard after the last one. */
-function advanceOnEnter(event: KeyboardEvent<HTMLInputElement>) {
+/** Enter moves to the next field in the row. After the last one it closes the keyboard (which saves the value) and submits the row. */
+function advanceOnEnter(event: KeyboardEvent<HTMLInputElement>, onSubmitRow: () => void) {
   if (event.key !== 'Enter') return
   const fields = [...(event.currentTarget.closest('[role="row"]')?.querySelectorAll<HTMLInputElement>('input[data-set-field]') ?? [])]
   const next = fields[fields.indexOf(event.currentTarget) + 1]
-  if (next) next.focus()
-  else event.currentTarget.blur()
+  if (next) return next.focus()
+  event.currentTarget.blur()
+  onSubmitRow()
 }
 
-function SetFieldInput({ field, set, setNumber, isLast, describedBy, onSave }: SetFieldInputProps) {
+function SetFieldInput({ field, set, setNumber, isLast, describedBy, onSave, onSubmitRow }: SetFieldInputProps) {
   const storedText = field.format(set)
   const [draft, setDraft] = useDraft(storedText)
   const isSuggested = set.isPrefilled === true && !set.done && draft === storedText
@@ -158,9 +161,11 @@ function SetFieldInput({ field, set, setNumber, isLast, describedBy, onSave }: S
       placeholder={set.done ? undefined : field.placeholder}
       onChange={(event) => setDraft(event.target.value)}
       onBlur={handleBlur}
-      onKeyDown={advanceOnEnter}
+      onKeyDown={(event) => advanceOnEnter(event, onSubmitRow)}
       className={cn(
-        'h-11 w-full min-w-0 scroll-mt-24 scroll-mb-24 rounded-lg border text-center text-base font-semibold tabular-nums outline-none transition-colors duration-150 placeholder:font-normal placeholder:text-muted-foreground/60 focus:border-primary focus:bg-background focus:text-foreground',
+        'h-11 w-full min-w-0 scroll-mt-24 scroll-mb-24 rounded-lg border text-center text-base font-semibold tabular-nums outline-none',
+        draft.length >= LONG_VALUE_LENGTH && 'tracking-tighter',
+        'transition-colors duration-150 placeholder:font-normal placeholder:text-muted-foreground/60 focus:border-primary focus:bg-background focus:text-foreground',
         set.done ? 'border-transparent bg-transparent' : 'border-border bg-background',
         isSuggested && 'font-medium text-muted-foreground',
       )}
@@ -171,16 +176,22 @@ function SetFieldInput({ field, set, setNumber, isLast, describedBy, onSave }: S
 /**
  * Column widths shared by the header and every row, so they line up without a real table.
  * Last time's numbers get their width first: the fields only grow once "77.5 × 9" fits.
- * With the RPE column everything is tighter, and below about 370px the Prev column gives way so "102.5" still fits its field.
+ * With the RPE column everything is tighter: under 360px the set badge and the edges shrink, and Prev goes on two lines instead of being cut off.
  */
-function setGridStyle(fieldCount: number, showRpe: boolean): CSSProperties {
+function setGridStyle(fields: FieldDefinition[], showRpe: boolean): CSSProperties {
   const columns = showRpe
-    ? ['2.25rem', 'minmax(clamp(2.25rem, 100vw - 19rem, 4.25rem), 1fr)', `repeat(${fieldCount}, minmax(3rem, 3.75rem))`, 'clamp(2.25rem, 100vw - 18rem, 2.5rem)', '2.75rem']
-    : ['2.25rem', 'minmax(4.5rem, 1fr)', `repeat(${fieldCount}, minmax(2.75rem, 4.5rem))`, '2.75rem']
+    ? [
+        'clamp(1.75rem, 100vw - 18.25rem, 2.25rem)',
+        'minmax(clamp(2.75rem, 100vw - 17.25rem, 4.25rem), 1fr)',
+        ...fields.map((field) => (field.isWide ? 'minmax(3.5rem, 4.25rem)' : 'minmax(3rem, 3.75rem)')),
+        'clamp(2.125rem, 100vw - 18rem, 2.5rem)',
+        '2.75rem',
+      ]
+    : ['2.25rem', 'minmax(4.5rem, 1fr)', `repeat(${fields.length}, minmax(2.75rem, 4.5rem))`, '2.75rem']
   return { gridTemplateColumns: columns.join(' ') }
 }
 
-const GRID_CLASS = 'grid items-center gap-x-1 px-2 min-[360px]:gap-x-1.5 min-[360px]:px-3'
+const GRID_CLASS = 'grid items-center gap-x-1 px-1 min-[360px]:gap-x-1.5 min-[360px]:px-3'
 
 interface SetTableHeaderProps {
   setType: SetType
@@ -194,7 +205,7 @@ export function SetTableHeader({ setType, unit, showRpe = false }: SetTableHeade
   const fields = getSetFields(setType, unit)
   return (
     <div role="rowgroup">
-      <div role="row" style={setGridStyle(fields.length, showRpe)} className={cn(GRID_CLASS, 'pb-1 text-center text-xs font-medium uppercase text-muted-foreground')}>
+      <div role="row" style={setGridStyle(fields, showRpe)} className={cn(GRID_CLASS, 'pb-1 text-center text-xs font-medium uppercase text-muted-foreground', showRpe && 'max-[359px]:text-[0.625rem]')}>
         <span role="columnheader">{t('session.setTable.set')}</span>
         <span role="columnheader" className="truncate text-left">
           <abbr title={t('session.setTable.previous')} className="no-underline">{t('session.setTable.previousShort')}</abbr>
@@ -232,7 +243,7 @@ function SetBadgeButton({ set, setNumber, badge, describedBy, onOpen }: SetBadge
       <span
         aria-hidden="true"
         className={cn(
-          'flex size-8 items-center justify-center rounded-lg bg-muted font-display font-bold tabular-nums',
+          'flex size-8 items-center justify-center rounded-lg bg-muted font-display font-bold tabular-nums max-[359px]:size-7',
           kind === 'warmup' && 'text-muted-foreground',
           (kind === 'drop' || kind === 'failure') && 'text-primary',
         )}
@@ -296,13 +307,34 @@ interface PreviousCellProps {
   showRpe: boolean
 }
 
-/** Last time's numbers. Distance and time go on a line each; with the RPE column on a small phone the text shrinks. */
+const TIMES_PATTERN = / (?=× )/
+
+/**
+ * Last time's numbers. Distance and time go on a line each. With the RPE column on a small phone the text
+ * shrinks and "102.5 × 12" breaks before the ×, so nothing is cut off.
+ */
 function PreviousCell({ text, showRpe }: PreviousCellProps) {
-  const parts = text.split(PREVIOUS_PART_SEPARATOR)
+  const lines = text.split(PREVIOUS_PART_SEPARATOR)
   return (
-    <div role="cell" className={cn('min-w-0 text-sm tabular-nums text-muted-foreground', showRpe && 'max-[359px]:text-xs', parts.length > 1 && 'leading-tight')}>
-      {parts.map((part) => (
-        <span key={part} className="block truncate">{part}</span>
+    <div
+      role="cell"
+      className={cn(
+        'min-w-0 text-sm tabular-nums text-muted-foreground',
+        showRpe && 'max-[359px]:text-[0.6875rem] max-[359px]:leading-tight',
+        lines.length > 1 && 'leading-tight',
+      )}
+    >
+      {lines.map((line) => (
+        <span key={line} className="block whitespace-nowrap">
+          {showRpe
+            ? line.split(TIMES_PATTERN).map((piece, index) => (
+                <span key={piece} className="max-[359px]:block">
+                  {index > 0 && ' '}
+                  {piece}
+                </span>
+              ))
+            : line}
+        </span>
       ))}
     </div>
   )
@@ -329,13 +361,19 @@ export default function SetRow({
   const setNumber = set.order + 1
   const fields = getSetFields(setType, unit)
   const kind = getSetKind(set)
+
+  /** Enter or Done on the last field ticks the set, like the tick button. A set that is already done stays done. */
+  function tickIfOpen() {
+    if (!set.done) onToggleDone()
+  }
+
   return (
     <>
       <SwipeToDelete role="row" label={t('session.setRow.swipeRemove')} onDelete={onRemove}>
         <div
           role="presentation"
           data-next-set={isNext || undefined}
-          style={setGridStyle(fields.length, showRpe)}
+          style={setGridStyle(fields, showRpe)}
           className={cn(
             GRID_CLASS,
             'scroll-mt-28 scroll-mb-40 py-1 transition-[background-color,box-shadow] duration-200',
@@ -349,7 +387,15 @@ export default function SetRow({
           <PreviousCell text={formatPrevious(previous, setType, unit)} showRpe={showRpe} />
           {fields.map((field, index) => (
             <div key={field.label} role="cell">
-              <SetFieldInput field={field} set={set} setNumber={setNumber} isLast={index === fields.length - 1} describedBy={describedBy} onSave={onSave} />
+              <SetFieldInput
+                field={field}
+                set={set}
+                setNumber={setNumber}
+                isLast={index === fields.length - 1}
+                describedBy={describedBy}
+                onSave={onSave}
+                onSubmitRow={tickIfOpen}
+              />
             </div>
           ))}
           {showRpe && (

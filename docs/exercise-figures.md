@@ -2,8 +2,8 @@
 
 Each exercise can have a small figure: a side-view person showing the **start** and the **end** of the movement, side by side. The figures replace long how-to text with a picture the user can open from a View button.
 
-- Poses: `scripts/exercise-figures/poses/<exerciseId>.json`, one file per exercise, hand-written.
-- Drawing code: `scripts/exercise-figures/figure.ts`. Never draw SVG by hand: write a pose and let the code draw it.
+- Poses: `scripts/exercise-figures/poses/<exerciseId>.json`, one file per exercise, hand-written. A pose only holds joints and equipment.
+- Drawing code, in `scripts/exercise-figures/`: `body.ts` draws the person from the joints, `figure.ts` holds the colours, the equipment and the layering, `geometry.ts` the maths and the path writer. Never draw SVG by hand: write a pose and let the code draw it.
 - Output: `public/exercise-figures/<exerciseId>.svg` (400×200, dark tile), the same figure with a light tile in `public/exercise-figures/light/`, and `src/exercises/exercise-figures.json`, the list of exercises that have one.
 - References to copy from: `Barbell_Squat.json` (standing, barbell), `Barbell_Bench_Press_-_Medium_Grip.json` (lying on a bench), `Dumbbell_Bicep_Curl.json` (standing, dumbbells, motion arrow).
 
@@ -22,19 +22,26 @@ bun scripts/build-exercise-figures.ts Barbell_Squat --png /tmp/figures
 - `--sheet <file.html>` writes one page with every figure, for reviewing many at once.
 - The build warns when a body point leaves the -60–200 range or a bone changes length by more than 35 % between the two poses. A warning is a hint, not a failure: lying and overhead poses foreshorten for real.
 
-## The look (v4)
+## The look (v5)
 
-- Every figure is built twice from the same pose: dark colours for dark themes, light colours for light themes. `ExerciseFigure.tsx` picks the folder from the theme. The file is loaded as an image, so the app's theme colours cannot reach inside it; all colours live in the two palettes in `figure.ts`, and each file carries them in one small `<style>` block.
-- Limbs are one smooth shape: a joint only gets a dark crease when it is folded sharply, and the near thigh merges with the trunk unless the hip is folded.
-- The shadow sits under the person, as wide as the pose.
-- File size: a shape and its dark edge are one element (class `o`: the tile colour as a stroke painted under the fill), parts that must join without a line share one `<path>`, and the `<style>` block only lists the colours the figure uses. Both sets are precached by the PWA, so keep new drawing code just as lean.
+A flat, athletic person in greys: no face, no gradients, no muscle colouring. The body is worked out from the joints, so every figure gets it without any work in the pose.
 
-- Side view, a flat pictogram: round head, tapered limbs (thick near the body, thin at the hands and feet), shaped shoes, round hands.
-- The person **always faces right** (toes point right) unless the exercise needs otherwise.
-- Near-side arm and leg in light grey, far-side ones darker and drawn behind the body. The darker far side is what gives depth; draw it whenever both limbs are visible.
-- Equipment in dark iron greys. **No muscle colouring.**
-- Lime is used only for movement cues: a `motion` arc on the end pose for a curving movement, and a dashed `ghost` plate where the bar started when the bar travels more than about 25 px.
-- Two poses only. Start = where a rep begins. End = the hardest point (bottom of a squat, top of a curl, bar on the chest).
+- **Trunk (side view).** One shape around the `hip`→`neck` line: a deep rib cage with the chest in front and the shoulder blade behind, a waist, and a pelvis that hangs behind the hip joint so the glutes stand out. It is clearly deeper than a thigh. The neck is thick and runs into the trapezius.
+- **Shoulder.** The deltoid is a rounded cap centred on the `shoulder` joint, drawn over the top of the arm with its own dark edge. It overlaps the trunk, the arm grows out of it, and it turns with the arm (hanging, forward, overhead, pulled back). The far shoulder shows as a darker cap behind the trunk.
+- **Limbs.** Each part is a closed shape with a different curve on each side: biceps and triceps, a forearm that is thick below the elbow, a quad sweep and a flatter hamstring, a calf high on the lower leg. The curves swap sides by themselves when the person faces left or the limb points up or back. A joint only gets a dark crease when it is folded sharply.
+- **Head.** A slightly egg-shaped head with a small nose and chin, and short hair over the crown and the back, so you can tell where the person looks. When the near arm is lifted beside the head (press lockout, dead hang, hands behind the head) the head is drawn over the arm.
+- **Hands and feet.** A fist when the hand is on a plate, bar, handle, dumbbell or kettlebell (drawn over the handle, so the hand wraps it), a flat hand when it is planted on the floor, a relaxed mitten otherwise. Trainers with a heel, a toe box and a sole.
+- **Clothes.** Darker shorts over the pelvis and the top of the thighs. They also hide the hip joint, so trunk and thigh read as one body.
+- **Depth.** Near-side arm slightly darker than the trunk, far-side limbs darker still and behind the body. Every part has the same dark edge (the tile colour as a stroke under the fill), which is what keeps an arm in front of the chest readable at phone size (a pose is about 170 px wide in the app).
+- **Front view.** Shoulders wider than the hips, a trapezius slope from the neck, a tapered waist; the shoulder is part of the upper arm there.
+- Equipment in dark iron greys. Lime is used only for movement cues: a `motion` arc on the end pose, and a dashed `ghost` plate where the bar started when the bar travels more than about 25 px.
+- The person **faces right** (toes point right) unless the exercise needs otherwise. Two poses only: start = where a rep begins, end = the hardest point.
+- Every figure is built twice from the same pose: dark colours for dark themes, light colours for light themes. `ExerciseFigure.tsx` picks the folder from the theme. The file is loaded as an image, so the app's theme colours cannot reach inside it; all colours live in the two palettes in `figure.ts`, and each file carries the ones it uses in one small `<style>` block.
+- File size (both sets are precached by the PWA, about 1 MB each): paths are written in relative commands with one decimal, parts that must join without a line share one `<path>`, and a shape that is the same in both poses is written once and repeated with `<use>`. Because of those ids, show figures with `<img>` (as the app and `--sheet` do), never pasted inline next to each other.
+
+### Which way the person faces
+
+The code has to know where the chest is. It reads it from the knees, which only fold one way; if the legs are straight in one pose it uses the other pose. When both poses have straight legs it assumes the person faces right (or left, for an upright person with `"toes": "left"`). For the rare pose where that is wrong (lying on the back with straight legs and the head on the right), set `"chest": "up"` (or `down`, `left`, `right`) on the pose.
 
 ## Coordinate system
 
@@ -44,9 +51,9 @@ Keep these lengths the same in both poses (a limb may look shorter only when it 
 
 | Part | Length (px) | Notes |
 |---|---|---|
-| Head | radius 11.5 | centre about 17 px beyond the neck, in line with the spine |
+| Head | about 21 × 26 | `head` is its centre, about 17–18 px beyond the neck, in line with the spine |
 | Neck → hip (spine) | 52 | the torso is drawn from `neck` to `hip` |
-| Shoulder → elbow | 30 | shoulder sits 8–10 px below the neck, on the spine |
+| Shoulder → elbow | 30 | shoulder sits 8–10 px below the neck, on the spine; the shoulder cap is drawn around it |
 | Elbow → hand | 29 | |
 | Hip → knee | 41 | |
 | Knee → ankle | 36 | |
@@ -81,16 +88,17 @@ Keep these lengths the same in both poses (a limb may look shorter only when it 
 
 - `id` must match the exercise id in `src/exercises/exercise-seed.json`.
 - `label` is a short plain-English description of the pose, for whoever edits the file and for build warnings. The file itself carries no title or aria text: the component sets the image's `alt`.
+- `chest` (optional, side view): `up`, `down`, `left` or `right`, the way the chest points. Only when the code guesses wrong, see "Which way the person faces".
 - `fist` (optional): knuckles about 10 px past `hand`, to bend the wrist. Only for wrist exercises.
 - `near` / `far`: any of `shoulder`, `elbow`, `hand`, `fist`, `hip`, `knee`, `ankle`, `toes`. Leave out an arm or leg that is hidden; an arm needs all three of shoulder, elbow and hand, a leg needs knee and ankle.
-- `toes`: `right` (default), `left`, `up` (feet in the air, lying) or `none` (feet hidden).
+- `toes`: `right` (default), `left`, `up` (the shoe turned a quarter turn, sole against a platform) or `none` (feet hidden).
 - `footAngle` (optional, degrees): turns the shoe about the ankle, heel lifting. 30 = up on the toes (calf raise), 70 = toes on the floor in a plank or push-up (put the ankle 22.5 px above the ground), 165–180 = sole up (hanging with bent knees, kickback).
 
 ## Equipment
 
 | `type` | Fields | Use |
 |---|---|---|
-| `plate` | `at`, `ghost?` | Barbell seen end-on (the bar points at the viewer). Put it where the hands hold the bar. `ghost: true` = dashed start position |
+| `plate` | `at`, `ghost?` | Barbell seen end-on (the bar points at the viewer). Put it where the hands hold the bar. `ghost: true` = dashed start position. For a bar on the upper back (squat, lunge, good morning) put it just behind and below the `neck`, about 12 px behind the spine and 6 px down it, with the hand on it and the elbow below |
 | `dumbbell` | `at`, `angle?`, `far?` | Centre just past the hand. `far: true` + `layer: "back"` for the far hand's dumbbell |
 | `kettlebell` | `at` | `at` is the handle; the bell hangs below |
 | `bar` | `from`, `to` | A straight bar seen from the side: pull-up bar, cable handle, EZ bar along its length |
@@ -117,7 +125,7 @@ For treadmill, bike, rower and similar, draw the person mid-movement in both pos
 Set `"view": "front"` on both poses when the movement goes sideways (lateral raises, flyes, abductor/adductor) or twists.
 
 - The person faces the viewer. `near` is their left side (on the viewer's right), `far` their right. Both are drawn in the same light colour.
-- Torso: the polygon between the two `shoulder`s and the two leg `hip`s. Standing: shoulders at `[117, 61]` / `[83, 61]`, hips `[109, 104]` / `[91, 104]`, head `[100, 34]`, neck `[100, 52]`.
+- Torso: built from the two `shoulder`s and the two leg `hip`s. Keep the shoulders about 34 px apart and the hips about 18: narrower shoulders pull the arms onto the chest. Standing: shoulders at `[117, 61]` / `[83, 61]`, hips `[109, 104]` / `[91, 104]`, head `[100, 34]`, neck `[100, 52]`.
 - Feet default to `toes: "front"` (a small front-facing shoe).
 - Lying exercises (flyes) can be drawn **from above**: the same front-view body with no `ground`, over a bench drawn as a long `pad` under the torso.
 - Reference: `Side_Lateral_Raise.json`.
@@ -136,7 +144,7 @@ Set `"view": "front"` on both poses when the movement goes sideways (lateral rai
 
 1. The pose is anatomically possible: joints bend the right way, knees never bend backwards, elbows point back or out.
 2. Bone lengths match the table in both poses.
-3. Hands are on the equipment; feet are on the floor, a pad or a bench.
+3. Hands are on the equipment (within about 8 px, or the hand stays open); feet are on the floor, a pad or a bench. No bar through the chest or the head.
 4. The start and end really differ in the way the exercise moves.
 5. Nothing is cut off at the frame edge; the floor line is visible when there is a floor.
 6. The PNG has been opened and looked at.

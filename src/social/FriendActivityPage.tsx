@@ -3,13 +3,11 @@ import { Link } from 'react-router'
 import { BackButton } from '@/components/BackButton'
 import { NotFoundMessage } from '@/components/NotFoundMessage'
 import { PullToRefresh } from '@/gestures/PullToRefresh'
-import { confirmAction } from '@/lib/confirm-action'
-import { showToast } from '@/lib/toast'
 import { describeMilestone, type SharedMilestone } from './milestones'
 import { HighFiveControl } from './HighFiveControl'
 import { MilestoneList } from './MilestoneList'
 import { confirmBlock } from './confirm-block'
-import { removeFriendship } from './social-api'
+import { confirmRemoveFriend } from './confirm-remove-friend'
 import { SharedWorkoutRow } from './SharedWorkoutRow'
 import { useFriends } from './use-friends'
 import { t } from '@/i18n/translate'
@@ -24,10 +22,7 @@ export default function FriendActivityPage() {
   if (!friend) return <NotFoundMessage title={t('social.friendPage.notFound')} backTo="/friends" backLabel={t('social.friendPage.backToFriends')} />
 
   async function handleRemove() {
-    if (!friend || !(await confirmAction({ title: t('social.friendPage.removeTitle', { username: friend.username }), confirmLabel: t('social.friendPage.remove'), isDestructive: true }))) return
-    await removeFriendship(friend.id)
-    showToast(t('social.friendPage.removed', { username: friend.username }))
-    void navigate('/friends', { replace: true })
+    if (friend && (await confirmRemoveFriend(friend))) void navigate('/friends', { replace: true })
   }
 
   async function handleBlock() {

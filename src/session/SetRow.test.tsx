@@ -211,6 +211,29 @@ test('should move from the weight to the reps field when Enter is pressed', asyn
   expect(screen.getByRole('textbox', { name: 'Set 1 Reps' })).not.toHaveFocus()
 })
 
+test('should tick the set when Enter is pressed on the last field, after saving what was typed', async () => {
+  const user = userEvent.setup()
+  const calls: string[] = []
+  const onSave = vi.fn(() => calls.push('save'))
+  const onToggleDone = vi.fn(() => calls.push('tick'))
+  renderRow('weight_reps', { weightKg: 80, reps: 5 }, { onSave, onToggleDone })
+  await user.click(screen.getByRole('textbox', { name: 'Set 1 kg' }))
+  await user.keyboard('{Enter}')
+  expect(onToggleDone).not.toHaveBeenCalled()
+  await user.keyboard('8{Enter}')
+  expect(onSave).toHaveBeenCalledWith({ reps: 58 })
+  expect(calls).toEqual(['save', 'tick'])
+})
+
+test('should leave a set that is already done alone when Enter is pressed on its last field', async () => {
+  const user = userEvent.setup()
+  const onToggleDone = vi.fn()
+  renderRow('weight_reps', { weightKg: 80, reps: 5, done: true }, { onToggleDone })
+  await user.click(screen.getByRole('textbox', { name: 'Set 1 Reps' }))
+  await user.keyboard('{Enter}')
+  expect(onToggleDone).not.toHaveBeenCalled()
+})
+
 function swipeLeft(element: Element, distancePx: number) {
   fireEvent.pointerDown(element, { pointerId: 1, pointerType: 'touch', isPrimary: true, clientX: 300, clientY: 20 })
   fireEvent.pointerMove(element, { pointerId: 1, pointerType: 'touch', isPrimary: true, clientX: 300 - distancePx / 2, clientY: 21 })

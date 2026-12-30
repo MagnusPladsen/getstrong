@@ -1,3 +1,4 @@
+import { useLayoutEffect, useRef } from 'react'
 import { MUSCLE_GROUPS } from '@/db/types'
 import { formatMuscleLabel, formatSubgroupLabel, MUSCLE_SUBGROUPS } from './muscles'
 import type { GroupFilter } from './use-group-filter'
@@ -55,11 +56,31 @@ function SubgroupChips({ filter }: { filter: GroupFilter }) {
   )
 }
 
+const CHIP_EDGE_GAP_PX = 16
+
+/**
+ * Brings the chip that is selected when the row first shows into view, without animation and without
+ * moving the page: a group picked for you (when replacing an exercise) may sit past the right edge.
+ */
+function useSelectedChipInView() {
+  const rowRef = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    const row = rowRef.current
+    const chip = row?.querySelector<HTMLElement>('[aria-pressed="true"]')
+    if (!row || !chip) return
+    const chipLeft = chip.offsetLeft - row.offsetLeft
+    const isInView = chipLeft >= row.scrollLeft && chipLeft + chip.offsetWidth <= row.scrollLeft + row.clientWidth
+    if (!isInView) row.scrollLeft = Math.max(0, chipLeft - CHIP_EDGE_GAP_PX)
+  }, [])
+  return rowRef
+}
+
 export default function GroupChips({ filter }: { filter: GroupFilter }) {
   const { group: selected, selectGroup: onSelect } = filter
+  const rowRef = useSelectedChipInView()
   return (
     <div className="flex flex-col gap-1">
-      <div className="scrollbar-none flex gap-2 overflow-x-auto pb-1">
+      <div ref={rowRef} className="scrollbar-none flex gap-2 overflow-x-auto pb-1">
         <GroupChip label={t('exercises.chips.all')} isSelected={selected === undefined} onSelect={() => onSelect(undefined)} />
         {MUSCLE_GROUPS.map((muscleGroup) => (
           <GroupChip

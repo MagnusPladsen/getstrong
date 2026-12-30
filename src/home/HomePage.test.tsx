@@ -74,18 +74,19 @@ test('should show popular exercises on the Exercises tab', async () => {
   expect(within(strip).getByText('Barbell Squat')).toBeInTheDocument()
 })
 
-test('should guide a brand-new user instead of showing what is new', async () => {
+test('should guide a brand-new user', async () => {
   localStorage.clear()
   renderHome()
   expect(await screen.findByRole('region', { name: 'How GetStrong works' })).toBeInTheDocument()
-  expect(screen.queryByRole('link', { name: /^New:/ })).not.toBeInTheDocument()
 })
 
-test('should show what is new once a workout is finished', async () => {
+test('should leave what is new to the sheet after an update, with no banner on Home', async () => {
   localStorage.clear()
   await db.sessions.add({ id: 'done', name: 'Workout', startedAt: 1_000, endedAt: 2_000, comment: '' })
   renderHome()
-  expect(await screen.findByRole('link', { name: /^New:/ })).toBeInTheDocument()
+  expect(await screen.findByRole('region', { name: 'Last workout' })).toBeInTheDocument()
+  expect(screen.queryByRole('link', { name: /^New/ })).not.toBeInTheDocument()
+  expect(localStorage.getItem('getstrong.whatsNewVisit')).toBeNull()
 })
 
 test('should swap Start workout for a resume card while a workout is running', async () => {
@@ -193,10 +194,12 @@ test('should repeat a past workout picked in the start sheet', async () => {
   expect(open.map((session) => session.name)).toEqual(['Old Legs'])
 })
 
-test('should close the start sheet and ask about the warm-up when Empty workout is picked', async () => {
+test('should start an empty workout at once, without the warm-up question, when Empty workout is picked', async () => {
   renderHome()
   const sheet = await openStartSheet()
   await userEvent.click(within(sheet).getByRole('button', { name: 'Empty workout' }))
-  expect(await screen.findByRole('heading', { name: 'How do you want to warm up?' })).toBeInTheDocument()
+  expect(await screen.findByRole('button', { name: 'Finish' })).toBeInTheDocument()
+  expect(screen.queryByRole('heading', { name: 'How do you want to warm up?' })).not.toBeInTheDocument()
   expect(screen.queryByRole('dialog', { name: 'Start workout' })).not.toBeInTheDocument()
+  expect((await db.sessions.toArray()).filter((session) => session.endedAt === undefined)).toHaveLength(1)
 })

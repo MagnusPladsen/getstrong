@@ -60,6 +60,7 @@ export const session: Widen<Messages['session']> = {
     emptyTitle: 'Ingen øvelser ennå',
     emptyText: 'Legg til den første øvelsen for å komme i gang.',
     minimize: 'Minimer økta',
+    volumeSoFar: '{volume} løftet så langt',
     finish: 'Fullfør',
     addExercise: 'Legg til øvelse',
     discard: 'Forkast økta',

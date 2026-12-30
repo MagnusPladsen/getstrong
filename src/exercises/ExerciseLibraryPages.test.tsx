@@ -157,6 +157,7 @@ test('typing a sticky note on the detail page and blurring persists it for the n
   await user.type(field, 'drive through heels')
   await user.tab()
   await waitFor(async () => expect((await db.stickyNotes.get('push-press'))?.text).toBe('drive through heels'))
+  expect(await screen.findByText('Note saved')).toBeInTheDocument()
   first.unmount()
 
   renderAt('/exercises/push-press')

@@ -1,5 +1,6 @@
 const DECIMAL_PATTERN = /^(?:\d+[.,]?\d*|[.,]\d+)$/
 const DURATION_PART_PATTERN = /^\d+$/
+const DURATION_SEPARATOR_PATTERN = /[:.,]/
 const SECONDS_PER_MINUTE = 60
 const MAX_DURATION_PARTS = 3
 
@@ -14,8 +15,12 @@ export function parseWholeNumberInput(raw: string): number | undefined {
   return value !== undefined && Number.isInteger(value) ? value : undefined
 }
 
+/**
+ * Reads "1:30" as 90 seconds and plain digits as seconds. Phone number pads have no colon,
+ * so a dot or comma works as one: "1.30" and "1,30" are 1:30 too.
+ */
 export function parseDuration(raw: string): number | undefined {
-  const parts = raw.trim().split(':')
+  const parts = raw.trim().split(DURATION_SEPARATOR_PATTERN)
   if (parts.length > MAX_DURATION_PARTS) return undefined
   if (!parts.every((part) => DURATION_PART_PATTERN.test(part))) return undefined
   const values = parts.map(Number)

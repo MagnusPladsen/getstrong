@@ -45,17 +45,14 @@ export const home: Widen<Messages['home']> = {
     finishText: 'Få XP, rekorder og merker. Under Fremgang ser du grafene dine.',
   },
   whatsNew: {
-    badge: 'Nytt',
-    linkLabel: 'Nytt: {text}',
-    hide: 'Skjul nyheter',
     items: {
       startChooser: 'Start økt spør nå hvordan: tom økt, fra en mal eller gjenta en tidligere økt.',
       swipeGestures: 'Dra et sett mot venstre for å fjerne det. Trykk på et tall og skriv for å erstatte det.',
       nextSet: 'Neste sett er markert, og økten fyller hele skjermen. Pilen øverst minimerer den.',
-      centreButton: 'Den store knappen i midten starter en økt eller tar deg tilbake til den. Forrige økt ligger øverst på Hjem.',
       saveAsTemplate: 'Lagre en fullført økt som mal, når du er ferdig eller fra Historikk.',
       exerciseInfo: 'Knappene Teknikk og Muskler på alle øvelser, også midt i en økt.',
       newFigures: 'Nye tegninger av øvelsene som også ser riktige ut i lyse temaer, og et tydeligere muskelkart.',
+      progressFirst: 'Fremgang starter med denne uka, hvordan perioden er mot den forrige, og de viktigste løftene dine.',
       pinkThemes: 'To nye temaer: Søt rosa og Barbie-rosa. Velg i Innstillinger.',
       languages: 'GetStrong finnes nå på norsk og polsk. Appen følger språket på telefonen, eller du kan velge i Innstillinger.',
       tidierTabs: 'Roligere oppsett: totalene og ukegrafen ligger nå under Fremgang, og dagbok og protein under Fremgang › Kropp og mat.',

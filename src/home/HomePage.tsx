@@ -20,7 +20,6 @@ import { LastWeekCard } from './LastWeekCard'
 import { LastWorkoutCard } from './LastWorkoutCard'
 import { NotificationBell } from '@/social/NotificationBell'
 import { StartTips } from './StartTips'
-import { WhatsNewBanner } from './WhatsNewBanner'
 import { greetingFor } from './home-data'
 import { listRecentWorkouts } from './recent-workouts'
 import { useRepeatWorkout } from './use-repeat-workout'
@@ -157,7 +156,6 @@ export default function HomePage() {
         />
       )}
       <WeekCard />
-      {home.hasWorkouts && <WhatsNewBanner />}
       <LastWeekCard />
       <FriendActivityCard />
       <StartTips />

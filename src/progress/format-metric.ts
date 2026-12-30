@@ -33,3 +33,8 @@ export function formatMetricValue(metric: ProgressMetric, value: number, unit: W
       return formatDistance(value)
   }
 }
+
+/** "+2.5 kg": a signed amount of weight, already in the person's unit. */
+export function formatSignedWeight(amount: number, unit: WeightUnit): string {
+  return `${numberFormat({ maximumFractionDigits: 1, signDisplay: 'exceptZero' }).format(amount)} ${unit}`
+}

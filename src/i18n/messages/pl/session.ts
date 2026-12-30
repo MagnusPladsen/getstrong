@@ -65,6 +65,7 @@ export const session: Widen<Messages['session']> = {
     emptyTitle: 'Nie ma jeszcze ćwiczeń',
     emptyText: 'Dodaj pierwsze ćwiczenie, żeby zacząć.',
     minimize: 'Zminimalizuj trening',
+    volumeSoFar: '{volume} podniesione do tej pory',
     finish: 'Zakończ',
     addExercise: 'Dodaj ćwiczenie',
     discard: 'Odrzuć trening',

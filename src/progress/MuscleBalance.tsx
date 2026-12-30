@@ -1,9 +1,7 @@
-import { useLiveQuery } from 'dexie-react-hooks'
-import { db } from '@/db/db'
 import { t } from '@/i18n/translate'
 import { BodyFigure } from '@/exercises/BodyFigure'
 import { DIAGRAM_COLORS, formatMuscleLabel, MUSCLE_TO_DIAGRAM } from '@/exercises/muscles'
-import { loadWeeklyMuscleSets, type MuscleSetCount } from './weekly-muscle-sets'
+import type { MuscleSetCount } from './weekly-muscle-sets'
 
 const LEVEL_THRESHOLDS = [1, 5, 10]
 const HEAT_COLORS = [DIAGRAM_COLORS.light, DIAGRAM_COLORS.medium, DIAGRAM_COLORS.full]
@@ -28,15 +26,12 @@ function MuscleSetList({ counts }: { counts: MuscleSetCount[] }) {
     <ul className="flex flex-col gap-2">
       {counts.map(({ muscle, sets }) => (
         <li key={muscle} className="flex flex-col gap-1">
-          <span className="flex justify-between text-sm">
+          <span className="flex justify-between gap-2 text-sm">
             <span className="font-medium">{formatMuscleLabel(muscle)}</span>
             <span className="tabular-nums text-muted-foreground">{t('progress.weeklyMuscles.sets', { count: Math.round(sets * 10) / 10 })}</span>
           </span>
           <span aria-hidden="true" className="h-1.5 overflow-hidden rounded-full bg-muted">
-            <span
-              className="block h-full rounded-full bg-primary"
-              style={{ width: `${Math.min(100, (sets / TARGET_SETS) * 100)}%` }}
-            />
+            <span className="block h-full rounded-full bg-primary" style={{ width: `${Math.min(100, (sets / TARGET_SETS) * 100)}%` }} />
           </span>
         </li>
       ))}
@@ -44,19 +39,23 @@ function MuscleSetList({ counts }: { counts: MuscleSetCount[] }) {
   )
 }
 
-export function WeeklyMusclesSection() {
-  const counts = useLiveQuery(() => loadWeeklyMuscleSets(db), [])
-  if (counts === undefined) return null
-  const colorBySlug = buildHeatColors(counts)
+interface MuscleBalanceProps {
+  /** Working sets per muscle in a week: this week's count, or the weekly average of a longer period. */
+  counts: MuscleSetCount[]
+  isAverage: boolean
+}
 
+/** Which muscles the period trained, as a body map and working sets per week. */
+export function MuscleBalance({ counts, isAverage }: MuscleBalanceProps) {
+  const colorBySlug = buildHeatColors(counts)
   return (
-    <section aria-labelledby="weekly-muscles-title" className="flex flex-col gap-3">
-      <div className="flex items-baseline justify-between">
-        <h2 id="weekly-muscles-title" className="text-lg font-semibold">{t('progress.weeklyMuscles.title')}</h2>
-        <span className="text-sm text-muted-foreground">{t('progress.weeklyMuscles.subtitle')}</span>
+    <section aria-labelledby="muscle-balance-title" className="flex flex-col gap-3 rounded-2xl bg-card p-4">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-3">
+        <h2 id="muscle-balance-title" className="font-semibold">{t('progress.weeklyMuscles.title')}</h2>
+        <span className="text-sm text-muted-foreground">{t(isAverage ? 'progress.weeklyMuscles.perWeek' : 'progress.weeklyMuscles.thisWeek')}</span>
       </div>
       {counts.length === 0 ? (
-        <p className="text-muted-foreground">{t('progress.weeklyMuscles.empty')}</p>
+        <p className="text-sm text-muted-foreground">{t('progress.weeklyMuscles.empty')}</p>
       ) : (
         <>
           <div aria-hidden="true" className="flex justify-center gap-6">
@@ -64,9 +63,7 @@ export function WeeklyMusclesSection() {
             <BodyFigure side="back" colorBySlug={colorBySlug} />
           </div>
           <MuscleSetList counts={counts} />
-          <p className="text-xs text-muted-foreground">
-            {t('progress.weeklyMuscles.footnote', { count: TARGET_SETS })}
-          </p>
+          <p className="text-xs text-muted-foreground">{t('progress.weeklyMuscles.footnote', { count: TARGET_SETS })}</p>
         </>
       )}
     </section>

@@ -98,6 +98,7 @@ export const exercises: Widen<Messages['exercises']> = {
     advancedRest: 'Tung vekt med dårlig teknikk kan gi skader, så lær øvelsen med lett vekt først.',
   },
   stickyNote: {
+    saved: 'Notat lagret',
     label: 'Huskelapp',
     help: 'Vises hver gang du gjør denne øvelsen',
   },
