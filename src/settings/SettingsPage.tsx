@@ -10,6 +10,7 @@ import { useTheme } from '@/theme/use-theme'
 import AccountSection from './AccountSection'
 import { PublicProfileSection } from './PublicProfileSection'
 import DataSection from './DataSection'
+import { VersionSection } from './VersionSection'
 import ImportOtherAppSection from './ImportOtherAppSection'
 import InstallAppSection from './InstallAppSection'
 import RestPushSection from './RestPushSection'
@@ -277,6 +278,7 @@ export default function SettingsPage() {
           <InstallAppSection actionButtonClass={actionButtonClass} />
         </Section>
       </SettingsGroup>
+      <VersionSection />
     </main>
   )
 }

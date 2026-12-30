@@ -29,6 +29,13 @@ export const settings: Widen<Messages['settings']> = {
     theme: 'Tema',
     importOtherApp: 'Importer fra en annen app',
   },
+  version: {
+    title: 'Appversjon',
+    check: 'Se etter oppdatering',
+    checking: 'Sjekker',
+    current: 'Du har den nyeste versjonen',
+    failed: 'Kunne ikke sjekke. Prøv igjen når du er på nett.',
+  },
   helpLinks: {
     help: 'Hjelp',
     helpDescription: 'Artikler, støtte og hjelpetelefoner',

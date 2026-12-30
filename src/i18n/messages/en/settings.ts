@@ -26,6 +26,13 @@ export const settings = {
     theme: 'Theme',
     importOtherApp: 'Import from another app',
   },
+  version: {
+    title: 'App version',
+    check: 'Check for update',
+    checking: 'Checking',
+    current: 'You have the newest version',
+    failed: 'Could not check. Try again when you are online.',
+  },
   helpLinks: {
     help: 'Help',
     helpDescription: 'Articles, support and urgent help lines',

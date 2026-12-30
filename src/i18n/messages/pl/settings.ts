@@ -29,6 +29,13 @@ export const settings: Widen<Messages['settings']> = {
     theme: 'Motyw',
     importOtherApp: 'Import z innej aplikacji',
   },
+  version: {
+    title: 'Wersja aplikacji',
+    check: 'Sprawdź aktualizację',
+    checking: 'Sprawdzam',
+    current: 'Masz najnowszą wersję',
+    failed: 'Nie udało się sprawdzić. Spróbuj ponownie, gdy będziesz online.',
+  },
   helpLinks: {
     help: 'Pomoc',
     helpDescription: 'Artykuły, wsparcie i telefony zaufania',
