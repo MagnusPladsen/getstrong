@@ -28,6 +28,34 @@ function preloadFirstPaintFonts(): Plugin {
   }
 }
 
+/** The files with the Norwegian and Polish interface text: `messages-nb-<hash>.js` and `messages-pl-<hash>.js`. */
+const LANGUAGE_CHUNK = /^assets\/messages-(nb|pl)-[\w-]+\.js$/
+
+/**
+ * Only the language in use is fetched (src/i18n/translate.ts), and the app code is what asks for it. This small
+ * script in the page asks at once instead, so on a first visit the language arrives alongside the app code and
+ * not after it. It picks the language the way src/i18n/locale-store.ts does; a wrong guess only costs one unused download.
+ */
+function preloadActiveLanguage(): Plugin {
+  return {
+    name: 'gs-preload-active-language',
+    transformIndexHtml: {
+      order: 'post',
+      handler(html, context) {
+        const files: Record<string, string> = {}
+        for (const fileName of Object.keys(context.bundle ?? {})) {
+          const locale = LANGUAGE_CHUNK.exec(fileName)?.[1]
+          if (locale) files[locale] = `/${fileName}`
+        }
+        if (Object.keys(files).length === 0) return html
+        const script = `try{var l=localStorage.getItem('gs-language');if(l!=='en'&&l!=='nb'&&l!=='pl'){l='en';var n=navigator.languages||[navigator.language];for(var i=0;i<n.length;i++){var b=String(n[i]).toLowerCase().split('-')[0];if(b==='no'||b==='nn')b='nb';if(b==='en'||b==='nb'||b==='pl'){l=b;break}}}var f=${JSON.stringify(files)}[l];if(f){var k=document.createElement('link');k.rel='modulepreload';k.fetchPriority='high';k.href=f;document.head.appendChild(k)}}catch(e){}`
+        // Right after the charset line, ahead of the app's own files, so the browser queues the language with them and not behind them.
+        return html.replace(/<meta charset="UTF-8" ?\/?>/i, (charset) => `${charset}\n    <script>${script}</script>`)
+      },
+    },
+  }
+}
+
 /** The build day and commit, shown on the What's new page so a person can tell support which build they run. */
 function appVersion(): string {
   let commit = process.env.VERCEL_GIT_COMMIT_SHA?.slice(0, 7)
@@ -47,6 +75,7 @@ export default defineConfig({
     react(),
     tailwindcss(),
     preloadFirstPaintFonts(),
+    preloadActiveLanguage(),
     VitePWA({
       registerType: 'prompt',
       manifest,
@@ -82,8 +111,11 @@ export default defineConfig({
             { name: 'react', test: /node_modules[\\/](react|react-dom|scheduler|react-router)[\\/]/ },
             { name: 'dexie', test: /node_modules[\\/](dexie|dexie-react-hooks)[\\/]/ },
             { name: 'class-names', test: /node_modules[\\/](tailwind-merge|clsx)[\\/]/ },
-            // Every language's interface text. Named so the build output says what this large file is.
-            { name: 'messages', test: /src[\\/]i18n[\\/]/ },
+            // The interface text, named so the build output says what these large files are. English is the fallback
+            // and loads with the app; Norwegian and Polish are fetched only when in use (src/i18n/translate.ts).
+            { name: 'messages-nb', test: /src[\\/]i18n[\\/]messages[\\/]nb[\\/]/ },
+            { name: 'messages-pl', test: /src[\\/]i18n[\\/]messages[\\/]pl[\\/]/ },
+            { name: 'messages', test: /src[\\/]i18n[\\/](?!messages[\\/](?:nb|pl)[\\/])/ },
           ],
         },
       },

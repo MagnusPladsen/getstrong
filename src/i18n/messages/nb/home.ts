@@ -52,6 +52,8 @@ export const home: Widen<Messages['home']> = {
       saveAsTemplate: 'Lagre en fullført økt som mal, når du er ferdig eller fra Historikk.',
       exerciseInfo: 'Slik gjør du er nå den første knappen på hver øvelse, med en liten tegning på den du holder på med.',
       friendSearch: 'Finn venner uten det nøyaktige brukernavnet. Søket finner navn som ligner, blant dem med offentlig profil.',
+      appUpdates: 'En linje sier fra når en ny versjon er klar, og Innstillinger viser appversjonen med en knapp for å se etter oppdatering.',
+      englishSearch: 'Søk etter øvelser finner også det engelske navnet, så «squat» og «bench press» gir treff.',
       newFigures: 'Tegningene av øvelsene viser nå hvilke muskler som jobber, i samme stil som muskelkartet.',
       progressFirst: 'Fremgang starter med denne uka, hvordan perioden er mot den forrige, og de viktigste løftene dine.',
       pinkThemes: 'To nye temaer: Søt rosa og Barbie-rosa. Velg i Innstillinger.',

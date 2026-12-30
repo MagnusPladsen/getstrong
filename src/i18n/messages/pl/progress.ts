@@ -78,6 +78,7 @@ export const progress: Widen<Messages['progress']> = {
     label: 'treningów',
     toGo: { one: 'Jeszcze {count}', few: 'Jeszcze {count}', many: 'Jeszcze {count}', other: 'Jeszcze {count}' },
     goalReached: 'Cel tygodnia osiągnięty',
+    shortNote: 'Treningi z mniej niż 3 ukończonymi seriami nie liczą się do celu.',
   },
   period: {
     summary: {

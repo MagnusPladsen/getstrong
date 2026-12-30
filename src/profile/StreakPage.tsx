@@ -44,7 +44,7 @@ export default function StreakPage() {
       </section>
       <p className="text-sm text-muted-foreground">
         {t('profile.streak.explain', { count: profile.weeklyGoal })}{' '}
-        <Link to="/settings" className="text-primary underline">{t('profile.streak.changeGoal')}</Link>. {t('profile.streak.restDays')}
+        <Link to="/settings" className="text-primary underline">{t('profile.streak.changeGoal')}</Link>. {t('profile.streak.restDays')} {t('xp.tips.workouts')}
       </p>
       <ArticleTeaser slug="building-a-training-habit" />
     </DetailPage>

@@ -171,7 +171,7 @@ function WeeklyGoalSelect({ goal }: { goal: number }) {
     <label className="flex items-center justify-between gap-3 max-[359px]:flex-col max-[359px]:items-stretch max-[359px]:gap-2">
       <span className="flex flex-col">
         {t('settings.weeklyGoal.label')}
-        <span className="text-sm text-muted-foreground">{t('settings.weeklyGoal.hint')}</span>
+        <span className="text-sm text-muted-foreground">{t('settings.weeklyGoal.hint')} {t('xp.tips.workouts')}</span>
       </span>
       <select
         value={goal}

@@ -55,6 +55,7 @@ export const progress = {
     label: 'workouts',
     toGo: { one: '{count} to go', other: '{count} to go' },
     goalReached: 'Weekly goal reached',
+    shortNote: 'Workouts with fewer than 3 completed sets do not count toward your goal.',
   },
   period: {
     summary: {

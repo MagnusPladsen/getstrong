@@ -209,6 +209,8 @@ export interface ProgressOverview {
   muscles: MuscleSetCount[]
   /** This week's workouts that count toward the weekly goal: the same count as Home, Profile and the streak. */
   thisWeekWorkouts: number
+  /** This week's finished workouts that were too short to count: in the chart, but not in the goal. */
+  thisWeekShortWorkouts: number
   trainedDays: Set<string>
   totalWorkouts: number
 }
@@ -224,14 +226,15 @@ function averagePerWeek(counts: MuscleSetCount[], period: StatsPeriod, earliest:
  * the XP profile and the streak use, so this card never disagrees with Home and Profile. The chart below it
  * still shows every finished workout.
  */
-function countGoalWorkouts(history: ProgressHistory, from: number): number {
+function countGoalWorkouts(history: ProgressHistory, from: number): { counted: number; short: number } {
   const recentIds = new Set(history.sessions.filter((session) => session.startedAt >= from).map((session) => session.id))
   const setsBySession = new Map<string, number>()
   for (const set of history.sets) {
     if (!recentIds.has(set.sessionId) || !isCompletedSet(set) || !history.exerciseById.has(set.exerciseId)) continue
     setsBySession.set(set.sessionId, (setsBySession.get(set.sessionId) ?? 0) + 1)
   }
-  return [...setsBySession.values()].filter((count) => count >= CAPS.minSetsToCount).length
+  const counted = [...setsBySession.values()].filter((count) => count >= CAPS.minSetsToCount).length
+  return { counted, short: recentIds.size - counted }
 }
 
 /** Works out the whole Overview tab for one range from the history already in memory. */
@@ -250,6 +253,7 @@ export function buildOverview(history: ProgressHistory, range: StatsRange, now: 
   const series = buildLiftSeries(history)
   const pinned = pinnedLiftTrends(history, series, period.from)
   const weekStart = bucketStart(now, 'week')
+  const goalWorkouts = countGoalWorkouts(history, weekStart)
   return {
     period,
     summary,
@@ -263,7 +267,8 @@ export function buildOverview(history: ProgressHistory, range: StatsRange, now: 
     buckets: buildBuckets(sessions, chartFrom, now, period.bucket).map((bucket) => ({ ...bucket, isInPeriod: bucket.start >= periodStart })),
     lifts: pinned.length > 0 ? { isPinned: true, trends: pinned } : { isPinned: false, trends: mostTrainedLiftTrends(history, series, period.from) },
     muscles: averagePerWeek(countMuscleSets(history.sets.filter((set) => sessionIds.has(set.sessionId)), history.exerciseById), period, earliest),
-    thisWeekWorkouts: countGoalWorkouts(history, weekStart),
+    thisWeekWorkouts: goalWorkouts.counted,
+    thisWeekShortWorkouts: goalWorkouts.short,
     trainedDays: new Set(sessions.map((session) => localDayKey(session.startedAt))),
     totalWorkouts: sessions.length,
   }

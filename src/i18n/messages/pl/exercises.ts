@@ -21,6 +21,7 @@ export const exercises: Widen<Messages['exercises']> = {
     emptyFor: 'Żadne ćwiczenie nie pasuje do „{query}”.',
     emptyFiltered: 'Żadne ćwiczenie nie pasuje do tych filtrów.',
     clearFilters: 'Wyczyść szukanie i filtry',
+    searchAllGroups: 'Szukaj we wszystkich grupach mięśni',
     createNamed: 'Utwórz „{name}”',
     archivedTitle: 'Zarchiwizowane ćwiczenia ({count})',
     archivedHint: 'Ukryte na listach. Dawne treningi nadal je pokazują.',

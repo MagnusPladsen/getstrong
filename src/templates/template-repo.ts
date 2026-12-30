@@ -1,7 +1,6 @@
 import { newId, type GetStrongDb } from '@/db/db'
 import type { Template } from '@/db/types'
-import { t, intlLocale, messagesIn } from '@/i18n/translate'
-import { LOCALES } from '@/i18n/locales'
+import { t, intlLocale } from '@/i18n/translate'
 import { loadSessionPlan } from '@/session/session-plan'
 import { dropLoneSupersets } from '@/session/superset'
 import { templateDisplayName, workoutDisplayName } from './template-display-name'
@@ -98,8 +97,12 @@ export function newTemplateName(): string {
   return t('templates.newName')
 }
 
-/** Placeholder names in every language, so a template made on another device still counts as untouched. */
-const PLACEHOLDER_NAMES = new Set(LOCALES.map((locale) => messagesIn(locale).templates.newName))
+/**
+ * Placeholder names in every language, so a template made on another device still counts as untouched.
+ * Written out because only the active language's texts are loaded. A test keeps this in step with
+ * `templates.newName` in every catalog.
+ */
+export const PLACEHOLDER_NAMES: ReadonlySet<string> = new Set(['New template', 'Ny mal', 'Nowy szablon'])
 
 /** True for a template of your own that still has its placeholder name and no exercises. */
 function isUntouched(template: Template): boolean {

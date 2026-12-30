@@ -24,6 +24,8 @@ interface ArrangeOptions {
   isSearching: boolean
   /** Community rank per exercise id, 1 = most popular. */
   popularRanks?: ReadonlyMap<string, number>
+  /** Search results found only by their English name: kept after the ones whose shown name matched. */
+  englishMatchIds?: ReadonlySet<string>
 }
 
 function byName(first: Exercise, second: Exercise): number {
@@ -47,6 +49,16 @@ function sortRest(exercises: Exercise[], { usage, sort, isSearching, popularRank
   return [...exercises].sort(byName)
 }
 
+/** Sorts the list, with any exercises found only by their English name after the rest. */
+function sortRanked(exercises: Exercise[], options: ArrangeOptions): Exercise[] {
+  const englishIds = options.englishMatchIds
+  if (!englishIds || englishIds.size === 0) return sortRest(exercises, options)
+  return [
+    ...sortRest(exercises.filter((exercise) => !englishIds.has(exercise.id)), options),
+    ...sortRest(exercises.filter((exercise) => englishIds.has(exercise.id)), options),
+  ]
+}
+
 export function arrangeExercises(exercises: Exercise[], options: ArrangeOptions): ExerciseSection[] {
   const favorites = exercises.filter((exercise) => options.favoriteIds.has(exercise.id)).sort(byName)
   const others = exercises.filter((exercise) => !options.favoriteIds.has(exercise.id))
@@ -57,7 +69,7 @@ export function arrangeExercises(exercises: Exercise[], options: ArrangeOptions)
         .sort(compareBy(options.usage, 'lastDate'))
         .slice(0, RECENT_LIMIT)
   const recentIds = new Set(recent.map((exercise) => exercise.id))
-  const rest = sortRest(
+  const rest = sortRanked(
     others.filter((exercise) => !recentIds.has(exercise.id)),
     options,
   )

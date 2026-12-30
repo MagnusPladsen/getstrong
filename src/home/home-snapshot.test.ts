@@ -1,5 +1,5 @@
 import type { XpProfile } from '@/xp/xp-engine'
-import { isRecapExpected, readWeekSnapshot, saveRecapShown, saveWeekSnapshot } from './home-snapshot'
+import { isRecapExpected, isRecapUndecided, readWeekSnapshot, saveRecapShown, saveWeekSnapshot } from './home-snapshot'
 
 const DAY_MS = 86_400_000
 /** A Tuesday at noon, local time. */
@@ -39,4 +39,25 @@ test('expects the recap on the first visit of a new week after a week with worko
   expect(isRecapExpected(TUESDAY)).toBe(true)
   saveWeekSnapshot({ ...profile, thisWeekWorkouts: 0 }, TUESDAY - 7 * DAY_MS)
   expect(isRecapExpected(TUESDAY)).toBe(false)
+})
+
+test('does not know about the recap on a recap day with nothing remembered, such as the first visit after an update', () => {
+  expect(isRecapUndecided(TUESDAY)).toBe(true)
+  expect(isRecapUndecided(TUESDAY + 3 * DAY_MS)).toBe(false)
+})
+
+test('knows about the recap once a visit this week has shown or left it out', () => {
+  saveRecapShown(true, TUESDAY)
+  expect(isRecapUndecided(TUESDAY)).toBe(false)
+  saveRecapShown(false, TUESDAY)
+  expect(isRecapUndecided(TUESDAY)).toBe(false)
+  expect(isRecapExpected(TUESDAY)).toBe(false)
+  expect(isRecapUndecided(TUESDAY + 7 * DAY_MS)).toBe(true)
+})
+
+test('stays unsure when last week\'s remembered count is zero, because a workout may have been finished after that visit', () => {
+  saveWeekSnapshot({ ...profile, thisWeekWorkouts: 0 }, TUESDAY - 7 * DAY_MS)
+  expect(isRecapUndecided(TUESDAY)).toBe(true)
+  saveWeekSnapshot(profile, TUESDAY - 7 * DAY_MS)
+  expect(isRecapUndecided(TUESDAY)).toBe(false)
 })

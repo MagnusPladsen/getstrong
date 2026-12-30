@@ -17,6 +17,7 @@ import { useXpProfile } from '@/xp/load-xp'
 import { FriendActivityCard } from '@/social/FriendActivityCard'
 import { HowItWorksCard } from './HowItWorksCard'
 import { LastWeekCard } from './LastWeekCard'
+import { useIsRecapSettled } from './use-is-recap-settled'
 import { LastWorkoutCard } from './LastWorkoutCard'
 import { NotificationBell } from '@/social/NotificationBell'
 import { StartTips } from './StartTips'
@@ -139,6 +140,7 @@ export default function HomePage() {
   const repeatWorkout = useRepeatWorkout()
   const workoutStatus = useWorkoutStatus()
   const [isChoosingStart, setIsChoosingStart] = useState(false)
+  const isRecapSettled = useIsRecapSettled()
 
   /** Closes the chooser first, so the warm-up question or the workout never opens underneath it. */
   function chooseStart(start: () => void) {
@@ -178,8 +180,12 @@ export default function HomePage() {
       )}
       <WeekCard />
       <LastWeekCard />
-      <FriendActivityCard />
-      <StartTips />
+      {isRecapSettled && (
+        <>
+          <FriendActivityCard />
+          <StartTips />
+        </>
+      )}
       {isChoosingStart && (
         <StartWorkoutSheet
           onStartEmpty={() => chooseStart(() => requestStart())}

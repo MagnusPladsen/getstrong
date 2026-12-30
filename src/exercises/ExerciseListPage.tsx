@@ -75,6 +75,12 @@ export default function ExerciseListPage() {
     setEquipment('')
     groupFilter.selectGroup(undefined)
   }
+  /** Keeps what was typed and drops the group and equipment that narrow it. */
+  function searchEverywhere() {
+    setEquipment('')
+    groupFilter.selectGroup(undefined)
+  }
+  const isNarrowed = groupFilter.group !== undefined || groupFilter.muscle !== undefined || equipment !== ''
   const isUnfiltered = query === '' && !groupFilter.group && !groupFilter.muscle && equipment === ''
 
   return (
@@ -124,7 +130,7 @@ export default function ExerciseListPage() {
           arranged={arranged}
           listClassName="lg:grid lg:grid-cols-2 lg:gap-x-8"
           swipeToArchive={{ label: t('exercises.list.archive'), onArchive: archiveWithUndo }}
-          emptyState={<NoMatches query={query} onClear={clearFilters} createTo={(name) => `/exercises/new?name=${encodeURIComponent(name)}`} />}
+          emptyState={<NoMatches query={query} onClear={clearFilters} onSearchAll={isNarrowed ? searchEverywhere : undefined} createTo={(name) => `/exercises/new?name=${encodeURIComponent(name)}`} />}
           renderExercise={(exercise) => (
             <Link to={`/exercises/${exercise.id}`} className="flex min-h-16 items-center gap-3 py-2 active:opacity-70">
               <ExerciseSummary exercise={exercise} />

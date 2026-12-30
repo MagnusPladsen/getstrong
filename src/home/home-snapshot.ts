@@ -56,12 +56,20 @@ export function saveWeekSnapshot(profile: XpProfile, now: number = Date.now()): 
   if (!isSame) writeJson(WEEK_KEY, next)
 }
 
-/** Remembers whether last week's recap was on Home this week, so its room can be kept on the next launch. */
+/**
+ * Remembers whether last week's recap was on Home this week, so its room can be kept on the next launch.
+ * The week's start is stored when it showed, and the same number below zero when it is known not to show.
+ */
 export function saveRecapShown(isShown: boolean, now: number = Date.now()): void {
-  const weekStart = startOfWeek(now)
-  const stored = readJson<unknown>(RECAP_KEY)
-  if (isShown && stored !== weekStart) writeJson(RECAP_KEY, weekStart)
-  if (!isShown && stored === weekStart) writeJson(RECAP_KEY, 0)
+  const next = isShown ? startOfWeek(now) : -startOfWeek(now)
+  if (readJson<unknown>(RECAP_KEY) !== next) writeJson(RECAP_KEY, next)
+}
+
+/** True when Home cannot tell yet whether last week's recap will show: a recap day with nothing remembered about it. */
+export function isRecapUndecided(now: number = Date.now()): boolean {
+  if (!isLastWeekRecapDay(now)) return false
+  const isKnownHidden = readJson<unknown>(RECAP_KEY) === -startOfWeek(now)
+  return !isKnownHidden && !isRecapExpected(now)
 }
 
 /**
@@ -70,7 +78,9 @@ export function saveRecapShown(isShown: boolean, now: number = Date.now()): void
  */
 export function isRecapExpected(now: number = Date.now()): boolean {
   if (!isLastWeekRecapDay(now)) return false
-  if (readJson<unknown>(RECAP_KEY) === startOfWeek(now)) return true
+  const remembered = readJson<unknown>(RECAP_KEY)
+  if (remembered === startOfWeek(now)) return true
+  if (remembered === -startOfWeek(now)) return false
   const stored = readStoredWeek()
   return stored !== undefined && stored.weekStart === startOfWeek(lastWeekMoment(now)) && stored.done > 0
 }

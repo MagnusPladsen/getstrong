@@ -1,4 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks'
+import { popularTemplateIds } from '@/community/community-stats'
+import { useCommunityStats } from '@/community/use-community-stats'
 import { BottomSheet } from '@/components/BottomSheet'
 import { db } from '@/db/db'
 import { t } from '@/i18n/translate'
@@ -18,10 +20,11 @@ interface StartWorkoutSheetProps {
 /** Home's Start workout sheet: the same three choices as the Workout tab, with shorter lists. */
 export function StartWorkoutSheet({ onStartEmpty, onStartTemplate, onRepeat, onClose }: StartWorkoutSheetProps) {
   const choices = useLiveQuery(() => loadStartChoices(db, SHEET_TEMPLATE_COUNT, SHEET_WORKOUT_COUNT), [])
+  const community = useCommunityStats()
   if (!choices) return null
   return (
     <BottomSheet title={t('workout.start.sheetTitle')} onClose={onClose}>
-      <StartChoices choices={choices} onStartEmpty={onStartEmpty} onStartTemplate={onStartTemplate} onRepeat={onRepeat} />
+      <StartChoices choices={choices} popularTemplateIds={popularTemplateIds(community ?? null)} onStartEmpty={onStartEmpty} onStartTemplate={onStartTemplate} onRepeat={onRepeat} />
     </BottomSheet>
   )
 }

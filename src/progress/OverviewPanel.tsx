@@ -36,7 +36,7 @@ function Card({ children, className, label }: { children: ReactNode; className?:
 }
 
 /** This week against the weekly goal, and the streak. The first thing on the page. */
-function WeekCard({ done, goal, streak }: { done: number; goal: number; streak: number | undefined }) {
+function WeekCard({ done, goal, streak, hasShortWorkout }: { done: number; goal: number; streak: number | undefined; hasShortWorkout: boolean }) {
   const remaining = Math.max(0, goal - done)
   const segments = goal <= MAX_GOAL_SEGMENTS ? goal : 1
   const filled = goal <= MAX_GOAL_SEGMENTS ? Math.min(done, goal) : done >= goal ? 1 : 0
@@ -66,6 +66,8 @@ function WeekCard({ done, goal, streak }: { done: number; goal: number; streak: 
           <span key={index} className={cn('h-2 flex-1 rounded-full', index < filled ? 'bg-primary' : 'bg-muted')} />
         ))}
       </div>
+      {/* The chart below shows every finished workout, so say why one of them is missing from this count. */}
+      {hasShortWorkout && <p className="mt-1 text-xs text-muted-foreground">{t('progress.week.shortNote')}</p>}
     </Card>
   )
 }
@@ -307,7 +309,7 @@ export function OverviewPanel({ history, range, onRangeChange }: OverviewPanelPr
   const isEarly = overview.totalWorkouts < MIN_WORKOUTS_FOR_TRENDS
   return (
     <>
-      <WeekCard done={overview.thisWeekWorkouts} goal={history.weeklyGoal} streak={profile?.currentWeekStreak} />
+      <WeekCard done={overview.thisWeekWorkouts} goal={history.weeklyGoal} streak={profile?.currentWeekStreak} hasShortWorkout={overview.thisWeekShortWorkouts > 0} />
       {isEarly ? (
         <EarlyNote count={overview.totalWorkouts} />
       ) : (

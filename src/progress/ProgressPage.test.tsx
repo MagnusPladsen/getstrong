@@ -89,6 +89,15 @@ test('should lead the overview with this week against the weekly goal', async ()
   const week = await screen.findByRole('region', { name: 'This week' })
   expect(week).toHaveTextContent('1 of 3')
   expect(week).toHaveTextContent('2 to go')
+  expect(week).toHaveTextContent('Workouts with fewer than 3 completed sets do not count toward your goal.')
+})
+
+test('should not explain short workouts when every workout this week counts', async () => {
+  await logBench(100, 0, 3)
+  renderProgress()
+  const week = await screen.findByRole('region', { name: 'This week' })
+  expect(week).toHaveTextContent('1 of 3')
+  expect(week).not.toHaveTextContent(/fewer than 3/)
 })
 
 test('should explain what is coming instead of charting the first two workouts', async () => {

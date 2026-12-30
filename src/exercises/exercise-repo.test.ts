@@ -7,6 +7,7 @@ import {
   createCustomExercise,
   getExercise,
   listEquipment,
+  findExercises,
   searchExercises,
   updateCustomExercise,
 } from './exercise-repo'
@@ -87,6 +88,54 @@ describe('searchExercises', () => {
     ])
     const names = (await searchExercises(db, '  PRESS bench ')).map((exercise) => exercise.name)
     expect(names).toEqual(['Bench Press', 'Incline Bench Press'])
+  })
+})
+
+describe('searching by the English name in another language', () => {
+  const english = new Map([
+    ['bench', 'Barbell Bench Press'],
+    ['squat', 'Barbell Squat'],
+    ['hack', 'Hack Squat'],
+    ['mine', 'Squat'],
+  ])
+
+  beforeEach(async () => {
+    await db.exercises.bulkAdd([
+      makeExercise({ id: 'bench', name: 'Wyciskanie sztangi leżąc' }),
+      makeExercise({ id: 'squat', name: 'Przysiad ze sztangą' }),
+      makeExercise({ id: 'hack', name: 'Hack squat na maszynie' }),
+      makeExercise({ id: 'mine', name: 'Moje ćwiczenie', isCustom: true }),
+    ])
+  })
+
+  test('should find a lift by its English name', async () => {
+    const found = await findExercises(db, 'bench press', {}, english)
+    expect(found.exercises.map((exercise) => exercise.id)).toEqual(['bench'])
+    expect([...found.englishMatchIds]).toEqual(['bench'])
+  })
+
+  test('should forgive an English typo when nothing matches exactly', async () => {
+    expect((await searchExercises(db, 'bnech pres', {}, english)).map((exercise) => exercise.id)).toEqual(['bench'])
+  })
+
+  test('should put matches on the shown name before matches on the English name', async () => {
+    const found = await findExercises(db, 'squat', {}, english)
+    expect(found.exercises.map((exercise) => exercise.id)).toEqual(['hack', 'squat'])
+    expect([...found.englishMatchIds]).toEqual(['squat'])
+  })
+
+  test('should still find by the shown name', async () => {
+    const found = await findExercises(db, 'przysiad', {}, english)
+    expect(found.exercises.map((exercise) => exercise.id)).toEqual(['squat'])
+    expect(found.englishMatchIds.size).toBe(0)
+  })
+
+  test('should not give your own exercise an English name', async () => {
+    expect((await searchExercises(db, 'squat', {}, english)).map((exercise) => exercise.id)).not.toContain('mine')
+  })
+
+  test('should find nothing by English names when none are given', async () => {
+    expect(await searchExercises(db, 'bench press')).toEqual([])
   })
 })
 

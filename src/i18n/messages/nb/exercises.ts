@@ -21,6 +21,7 @@ export const exercises: Widen<Messages['exercises']> = {
     emptyFor: 'Ingen øvelser passer med «{query}».',
     emptyFiltered: 'Ingen øvelser passer med disse filtrene.',
     clearFilters: 'Nullstill søk og filtre',
+    searchAllGroups: 'Søk i alle muskelgrupper',
     createNamed: 'Lag «{name}»',
     archivedTitle: 'Arkiverte øvelser ({count})',
     archivedHint: 'Skjult fra listene dine. Tidligere økter viser dem fortsatt.',

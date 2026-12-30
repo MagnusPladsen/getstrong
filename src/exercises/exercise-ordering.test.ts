@@ -29,6 +29,17 @@ function sectionNames(sections: ReturnType<typeof arrangeExercises>) {
 }
 
 describe('arrangeExercises', () => {
+  it('should keep search results found only by their English name after the others', () => {
+    const sections = arrangeExercises(exercises, {
+      favoriteIds: new Set(),
+      usage,
+      sort: 'name',
+      isSearching: true,
+      englishMatchIds: new Set(['curl', 'bench']),
+    })
+    expect(sectionNames(sections)).toEqual([['all', ['Squat', 'Deadlift', 'Curl', 'Bench']]])
+  })
+
   it('should order the rest by community rank when sorting by popular', () => {
     const sections = arrangeExercises(exercises, {
       favoriteIds: new Set(),

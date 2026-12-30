@@ -125,7 +125,7 @@ export default function ExercisePicker({ onPick, onClose, title = t('session.pic
         {arranged && (
           <ExerciseSectionList
             arranged={arranged}
-            emptyState={<NoMatches query={query} onClear={clearFilters} onCreate={setNewExerciseName} />}
+            emptyState={<NoMatches query={query} onClear={clearFilters} onSearchAll={groupFilter.group ? () => groupFilter.selectGroup(undefined) : undefined} onCreate={setNewExerciseName} />}
             renderExercise={(exercise) => (
               <div className="flex items-center gap-1">
                 <button

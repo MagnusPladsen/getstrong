@@ -62,6 +62,8 @@ export const home: Widen<Messages['home']> = {
       saveAsTemplate: 'Zapisz ukończony trening jako szablon, po zakończeniu albo z Historii.',
       exerciseInfo: 'Jak wykonać to teraz pierwszy przycisk przy każdym ćwiczeniu, z małym rysunkiem przy tym, które właśnie robisz.',
       friendSearch: 'Znajdź znajomych bez dokładnej nazwy. Wyszukiwarka znajduje podobną pisownię wśród osób z profilem publicznym.',
+      appUpdates: 'Pasek informuje, gdy nowa wersja jest gotowa, a Ustawienia pokazują wersję aplikacji i przycisk do sprawdzenia aktualizacji.',
+      englishSearch: 'Wyszukiwarka ćwiczeń znajduje też angielskie nazwy, więc „squat” i „bench press” dają wyniki.',
       newFigures: 'Rysunki ćwiczeń pokazują teraz, które mięśnie pracują, w tym samym stylu co mapa mięśni.',
       progressFirst: 'Postępy zaczynają się od tego tygodnia, porównania z poprzednim okresem i twoich głównych ćwiczeń.',
       pinkThemes: 'Dwa nowe motywy: Słodki róż i Róż Barbie. Wybierz w Ustawieniach.',

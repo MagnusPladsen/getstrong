@@ -145,6 +145,20 @@ describe('search that finds nothing', () => {
     expect(await screen.findByText('Goblet Squat')).toBeInTheDocument()
   })
 
+  test('should offer the same search over every muscle group when the preselected group has no match', async () => {
+    const user = userEvent.setup()
+    render(
+      <MemoryRouter>
+        <ExercisePicker onPick={() => {}} onClose={() => {}} initialGroup="chest" />
+      </MemoryRouter>,
+    )
+    await user.type(screen.getByRole('searchbox', { name: 'Search exercises' }), 'goblet')
+    expect(await screen.findByText('No exercise matches “goblet”.')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Search all muscle groups' }))
+    expect(await screen.findByText('Goblet Squat')).toBeInTheDocument()
+    expect(screen.getByRole('searchbox', { name: 'Search exercises' })).toHaveValue('goblet')
+  })
+
   test('should create the missing exercise inside the picker and pick it', async () => {
     const user = userEvent.setup()
     const { onPick, onClose } = renderPicker()

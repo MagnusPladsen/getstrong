@@ -1,6 +1,7 @@
 import { useCallback, useState } from 'react'
 import { applyTheme, THEME_STORAGE_KEY } from './apply-theme'
-import { DEFAULT_THEME, isThemeName, type ThemeName } from './themes'
+import { warmFiguresAfterThemeSwitch } from '@/pwa/warm-figures'
+import { DEFAULT_THEME, isThemeName, THEMES, type ThemeName } from './themes'
 
 export function readStoredTheme(): ThemeName {
   try {
@@ -23,8 +24,11 @@ export function useTheme(): { theme: ThemeName; setTheme: (name: ThemeName) => v
   const [theme, setThemeState] = useState<ThemeName>(readStoredTheme)
 
   const setTheme = useCallback((name: ThemeName) => {
+    const wasLight = THEMES[readStoredTheme()].isLight
     applyTheme(name)
     storeTheme(name)
+    // The how-to figures come in a dark and a light set, and only the one in use is kept ready for the gym.
+    if (THEMES[name].isLight !== wasLight) warmFiguresAfterThemeSwitch()
     setThemeState(name)
   }, [])
 

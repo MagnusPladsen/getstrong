@@ -58,6 +58,7 @@ export const progress: Widen<Messages['progress']> = {
     label: 'økter',
     toGo: { one: '{count} igjen', other: '{count} igjen' },
     goalReached: 'Ukemålet er nådd',
+    shortNote: 'Økter med færre enn 3 fullførte sett teller ikke mot målet ditt.',
   },
   period: {
     summary: {

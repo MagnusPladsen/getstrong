@@ -55,15 +55,42 @@ function isCloseToName(word: string, nameWords: string[]): boolean {
   })
 }
 
+/** Built-in exercise id → its English name, for finding a lift by the name known from English videos and plans. */
+export type EnglishNames = ReadonlyMap<string, string>
+
+export interface ExerciseSearchResult {
+  /** Matches on the name as shown come first, then the ones found by their English name; each part by name. */
+  exercises: Exercise[]
+  /** Exercises found only by their English name. Lists that re-sort the result keep these after the others. */
+  englishMatchIds: ReadonlySet<string>
+}
+
+function splitWords(name: string): string[] {
+  return name.split(/[^\p{L}\p{N}]+/u).map(toSearchKey).filter(Boolean)
+}
+
+function hasEveryWord(name: string, words: string[]): boolean {
+  const nameKey = toSearchKey(name)
+  return words.every((word) => nameKey.includes(word))
+}
+
+function hasEveryWordRoughly(name: string, words: string[]): boolean {
+  const nameKey = toSearchKey(name)
+  const nameWords = splitWords(name)
+  return words.every((word) => nameKey.includes(word) || isCloseToName(word, nameWords))
+}
+
 /**
  * Exercises whose name holds every typed word. When nothing matches exactly, small typos are forgiven,
- * so a search typed with one thumb between sets still finds the lift.
+ * so a search typed with one thumb between sets still finds the lift. With `englishNames` (the app runs in
+ * another language) the English name counts as well: "squat" and "bnech pres" work in Polish too.
  */
-export async function searchExercises(
+export async function findExercises(
   db: GetStrongDb,
   query: string,
   filters: ExerciseFilters = {},
-): Promise<Exercise[]> {
+  englishNames?: EnglishNames,
+): Promise<ExerciseSearchResult> {
   const words = query.split(/\s+/).map(toSearchKey).filter(Boolean)
   const exercises = await db.exercises.toArray()
   const candidates = exercises
@@ -71,16 +98,26 @@ export async function searchExercises(
     .filter((exercise) => !filters.group || exercise.group === filters.group)
     .filter((exercise) => !filters.muscle || exercise.primaryMuscles.includes(filters.muscle))
     .filter((exercise) => !filters.equipment || exercise.equipment === filters.equipment)
-  const byName = (first: Exercise, second: Exercise) => first.name.localeCompare(second.name)
-  const exact = candidates.filter((exercise) => words.every((word) => toSearchKey(exercise.name).includes(word)))
-  if (exact.length > 0 || words.length === 0) return exact.sort(byName)
-  return candidates
-    .filter((exercise) => {
-      const nameKey = toSearchKey(exercise.name)
-      const nameWords = exercise.name.split(/[^\p{L}\p{N}]+/u).map(toSearchKey).filter(Boolean)
-      return words.every((word) => nameKey.includes(word) || isCloseToName(word, nameWords))
+    .sort((first, second) => first.name.localeCompare(second.name))
+  if (words.length === 0) return { exercises: candidates, englishMatchIds: new Set() }
+
+  function pick(matches: (name: string, words: string[]) => boolean): ExerciseSearchResult {
+    const shown = candidates.filter((exercise) => matches(exercise.name, words))
+    const shownIds = new Set(shown.map((exercise) => exercise.id))
+    const english = candidates.filter((exercise) => {
+      const englishName = exercise.isCustom ? undefined : englishNames?.get(exercise.id)
+      return !shownIds.has(exercise.id) && englishName !== undefined && matches(englishName, words)
     })
-    .sort(byName)
+    return { exercises: [...shown, ...english], englishMatchIds: new Set(english.map((exercise) => exercise.id)) }
+  }
+
+  const exact = pick(hasEveryWord)
+  return exact.exercises.length > 0 ? exact : pick(hasEveryWordRoughly)
+}
+
+/** The exercises `findExercises` finds, in its order. */
+export async function searchExercises(db: GetStrongDb, query: string, filters: ExerciseFilters = {}, englishNames?: EnglishNames): Promise<Exercise[]> {
+  return (await findExercises(db, query, filters, englishNames)).exercises
 }
 
 /** Your own exercises that were archived, by name. They can be brought back from the Exercises page. */

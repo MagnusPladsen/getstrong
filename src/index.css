@@ -2,11 +2,24 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
+/*
+ * Stands in for Inter until its file has loaded. Arial stretched to Inter's width, so lines break in the same
+ * places and a card does not grow a line when the real font swaps in.
+ */
+@font-face {
+    font-family: 'Inter Fallback';
+    src: local('Arial'), local('Liberation Sans'), local('Helvetica Neue'), local('Helvetica'), local('Roboto');
+    size-adjust: 107.12%;
+    ascent-override: 90.44%;
+    descent-override: 22.52%;
+    line-gap-override: 0%;
+}
+
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
     --font-heading: var(--font-display);
-    --font-sans: 'Inter', sans-serif;
+    --font-sans: 'Inter', 'Inter Fallback', sans-serif;
     --font-display: 'Space Grotesk', sans-serif;
     --color-sidebar-ring: var(--sidebar-ring);
     --color-sidebar-border: var(--sidebar-border);

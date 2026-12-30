@@ -27,6 +27,8 @@ export const WHATS_NEW: WhatsNewItem[] = [
   { id: 'new-figures', since: '2026-12-30', textKey: 'home.whatsNew.items.newFigures', to: '/exercises' },
   { id: 'progress-first', since: '2026-12-30', textKey: 'home.whatsNew.items.progressFirst', to: '/progress' },
   { id: 'friend-search', since: '2026-12-30', textKey: 'home.whatsNew.items.friendSearch', to: '/friends' },
+  { id: 'app-updates', since: '2026-12-30', textKey: 'home.whatsNew.items.appUpdates', to: '/settings' },
+  { id: 'english-search', since: '2026-12-30', textKey: 'home.whatsNew.items.englishSearch', to: '/exercises' },
   { id: 'pink-themes', since: '2026-12-30', textKey: 'home.whatsNew.items.pinkThemes', to: '/settings' },
   { id: 'languages', since: '2026-12-14', textKey: 'home.whatsNew.items.languages', to: '/settings' },
   { id: 'tidier-tabs', since: '2026-12-14', textKey: 'home.whatsNew.items.tidierTabs', to: '/progress' },

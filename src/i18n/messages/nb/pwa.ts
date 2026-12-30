@@ -12,4 +12,9 @@ export const pwa: Widen<Messages['pwa']> = {
     menu: 'Trykk på ⋮-menyen.',
     install: 'Velg «Installer app» eller «Legg til på startskjermen».',
   },
+  update: {
+    ready: 'En ny versjon er klar',
+    apply: 'Oppdater',
+    dismiss: 'Ikke nå',
+  },
 }

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { db } from '@/db/db'
 import { t } from '@/i18n/translate'
-import { getSupabase, isSupabaseConfigured } from './supabase-client'
+import { getSupabase, isSupabaseConfigured, isSupabaseRequested, mayHaveSession, onSupabaseRequested } from './supabase-client'
 import { stopFriendPushOnSignOut } from '@/social/friend-push'
 import { forgetSyncedAccount } from './sync-engine'
 
@@ -15,20 +15,42 @@ function stateFromSession(session: { user: { id: string; email?: string } } | nu
   return session ? { status: 'signedIn', email: session.user.email ?? '', userId: session.user.id } : { status: 'signedOut' }
 }
 
+/** True when the sign-in has to be read from the Supabase library: one may be stored, or the library is in use anyway. */
+function isSessionWorthReading(): boolean {
+  return mayHaveSession() || isSupabaseRequested()
+}
+
+function initialState(): AuthState {
+  if (!isSupabaseConfigured()) return { status: 'unavailable' }
+  return isSessionWorthReading() ? { status: 'loading' } : { status: 'signedOut' }
+}
+
+/**
+ * Who is signed in. With no sign-in stored on the device the answer is "signed out" at once and the Supabase
+ * library is left alone; the hook starts listening the moment something else loads it (the sign-in form, a
+ * social screen), so a sign-in made later still reaches every screen.
+ */
 export function useAuth(): AuthState {
-  const [state, setState] = useState<AuthState>(() => (isSupabaseConfigured() ? { status: 'loading' } : { status: 'unavailable' }))
+  const [state, setState] = useState<AuthState>(initialState)
 
   useEffect(() => {
     let isActive = true
     let unsubscribe: (() => void) | undefined
-    void getSupabase().then((supabase) => {
-      if (!supabase || !isActive) return
-      void supabase.auth.getSession().then(({ data }) => isActive && setState(stateFromSession(data.session)))
-      const { data } = supabase.auth.onAuthStateChange((_event, session) => setState(stateFromSession(session)))
-      unsubscribe = () => data.subscription.unsubscribe()
-    })
+    function listen() {
+      void getSupabase().then((supabase) => {
+        if (!supabase || !isActive) return
+        void supabase.auth.getSession().then(({ data }) => isActive && setState(stateFromSession(data.session)))
+        const { data } = supabase.auth.onAuthStateChange((_event, session) => setState(stateFromSession(session)))
+        unsubscribe = () => data.subscription.unsubscribe()
+      })
+    }
+    let stopWaiting: (() => void) | undefined
+    if (!isSupabaseConfigured()) return
+    if (isSessionWorthReading()) listen()
+    else stopWaiting = onSupabaseRequested(listen)
     return () => {
       isActive = false
+      stopWaiting?.()
       unsubscribe?.()
     }
   }, [])

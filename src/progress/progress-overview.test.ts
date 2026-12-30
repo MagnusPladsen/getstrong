@@ -106,6 +106,12 @@ describe('buildOverview', () => {
       expect(buildOverview(week, '4w', now).thisWeekWorkouts).toBe(1)
     })
 
+    it('should say how many of this week\'s workouts were too short to count', () => {
+      expect(buildOverview(week, '4w', now).thisWeekShortWorkouts).toBe(1)
+      const withoutShort = { ...week, sessions: week.sessions.filter((session) => session.id !== 'short') }
+      expect(buildOverview(withoutShort, '4w', now).thisWeekShortWorkouts).toBe(0)
+    })
+
     it('should still chart every finished workout of the week', () => {
       expect(buildOverview(week, '4w', now).buckets.at(-1)?.workouts).toBe(2)
     })

@@ -1,4 +1,6 @@
 import { createDb, type GetStrongDb } from '@/db/db'
+import { LOCALES } from '@/i18n/locales'
+import { messagesIn } from '@/i18n/translate'
 import type { SessionExercise, SetEntry, SetKind } from '@/db/types'
 import {
   archiveTemplate,
@@ -7,6 +9,7 @@ import {
   isSameTemplatePlan,
   updateTemplateFromSession,
   discardUntouchedTemplate,
+  PLACEHOLDER_NAMES,
   newTemplateName,
   duplicateTemplate,
   listArchivedTemplates,
@@ -308,4 +311,8 @@ describe('discardUntouchedTemplate', () => {
     await discardUntouchedTemplate(db, template.id)
     expect((await listTemplates(db)).map((item) => item.name)).toEqual(['Leg day'])
   })
+})
+
+test('should know the new template placeholder name of every language', () => {
+  expect([...PLACEHOLDER_NAMES].sort()).toEqual(LOCALES.map((locale) => messagesIn(locale).templates.newName).sort())
 })

@@ -1,13 +1,30 @@
 import { getLocale } from './locale-store'
 import { INTL_LOCALE, type Locale } from './locales'
 import { en, type Messages } from './messages/en'
-import { nb } from './messages/nb'
-import { pl } from './messages/pl'
 import type { Leaf, MessageKey, MessageParams, PluralForms, Widen } from './types'
 
 export type TranslationKey = MessageKey<Messages>
 
-const CATALOGS: Readonly<Record<Locale, Widen<Messages>>> = { en, nb, pl }
+/** English is part of the app itself, as the fallback for a missing text. The other languages are fetched when used. */
+const CATALOGS: Partial<Record<Locale, Widen<Messages>>> = { en }
+
+const LOADERS: Readonly<Record<Exclude<Locale, 'en'>, () => Promise<Widen<Messages>>>> = {
+  nb: () => import('./messages/nb').then((module) => module.nb),
+  pl: () => import('./messages/pl').then((module) => module.pl),
+}
+
+/**
+ * Fetches a language's texts. Wait for this before showing a screen in that language: `t` stays a plain
+ * function and answers in English for a language that has not arrived.
+ */
+export async function loadCatalog(locale: Locale): Promise<void> {
+  if (locale === 'en' || CATALOGS[locale]) return
+  CATALOGS[locale] = await LOADERS[locale]()
+}
+
+function catalogFor(locale: Locale): Widen<Messages> {
+  return CATALOGS[locale] ?? en
+}
 
 function lookup(catalog: unknown, key: string): Leaf | undefined {
   let node: unknown = catalog
@@ -57,7 +74,7 @@ function interpolate(text: string, params: MessageParams | undefined, locale: Lo
 /** Text for `key` in the active language, falling back to English. Plural messages need a `count` param. */
 export function t(key: TranslationKey, params?: MessageParams): string {
   const locale = getLocale()
-  const leaf = lookup(CATALOGS[locale], key) ?? lookup(CATALOGS.en, key)
+  const leaf = lookup(catalogFor(locale), key) ?? lookup(en, key)
   if (leaf === undefined) return key
   const text = typeof leaf === 'string' ? leaf : pickPlural(leaf, Number(params?.count ?? 0), locale)
   return interpolate(text, params, locale)
@@ -73,11 +90,12 @@ export function intlLocale(): string {
  * (achievement ids, default template ids). Fall back to English with `messagesIn('en')` when a key is missing.
  */
 export function messages(): Widen<Messages> {
-  return CATALOGS[getLocale()]
+  return catalogFor(getLocale())
 }
 
+/** One language's catalog. English stands in for a language whose texts have not been fetched (see `loadCatalog`). */
 export function messagesIn(locale: Locale): Widen<Messages> {
-  return CATALOGS[locale]
+  return catalogFor(locale)
 }
 
 /** Fills `{name}` placeholders and picks plural forms for text read from `messages()`. */

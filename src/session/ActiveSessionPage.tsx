@@ -10,6 +10,7 @@ import type { Exercise, SetEntry, SetType } from '@/db/types'
 import { formatVolume } from '@/history/format-session'
 import { t } from '@/i18n/translate'
 import type { WeightUnit } from '@/lib/units'
+import { UpdateBanner } from '@/pwa/UpdateBanner'
 import { cn } from '@/lib/utils'
 import { getDefaultRest, getExerciseRests, REST_OFF } from '@/rest-timer/rest-options'
 import { useRestTimerControls } from '@/rest-timer/rest-timer-context'
@@ -377,6 +378,7 @@ function ActiveWorkoutScreen({ status, workout, onSetCompleted }: ActiveWorkoutS
         onFinish={workout ? () => void handleFinish() : undefined}
         swipeHandlers={minimizeSwipe}
       />
+      <UpdateBanner />
       <h1 className="text-2xl font-bold">{session ? workoutDisplayName(session) : status?.name}</h1>
       {workout ? (
         <WorkoutBody workout={workout} onFinish={() => void handleFinish()} onSetCompleted={onSetCompleted} />

@@ -1,6 +1,11 @@
 import 'fake-indexeddb/auto'
 import '@testing-library/jest-dom/vitest'
+import { LOCALES } from '@/i18n/locales'
+import { loadCatalog } from '@/i18n/translate'
 import { resetLaunchCaches } from '@/lib/launch-cache'
+
+/** The app fetches a language when it is chosen. Tests switch language without waiting, so every language is here from the start. */
+await Promise.all(LOCALES.map(loadCatalog))
 
 if (!('text' in Blob.prototype)) {
   Object.defineProperty(Blob.prototype, 'text', {

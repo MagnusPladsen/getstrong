@@ -18,6 +18,7 @@ export const exercises = {
     emptyFor: 'No exercise matches “{query}”.',
     emptyFiltered: 'No exercises match these filters.',
     clearFilters: 'Clear search and filters',
+    searchAllGroups: 'Search all muscle groups',
     createNamed: 'Create “{name}”',
     archivedTitle: 'Archived exercises ({count})',
     archivedHint: 'Hidden from your lists. Past workouts still show them.',

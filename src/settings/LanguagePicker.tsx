@@ -1,15 +1,9 @@
 import { Check } from 'lucide-react'
-import { db } from '@/db/db'
-import { applyExerciseLanguage } from '@/exercises/exercise-language'
-import { setLocale, useLocale } from '@/i18n/locale-store'
-import { LOCALE_NAMES, LOCALES, type Locale } from '@/i18n/locales'
+import { useLocale } from '@/i18n/locale-store'
+import { LOCALE_NAMES, LOCALES } from '@/i18n/locales'
+import { chooseLanguage } from '@/onboarding/choose-language'
 import { t } from '@/i18n/translate'
 import { cn } from '@/lib/utils'
-
-async function chooseLanguage(locale: Locale): Promise<void> {
-  await applyExerciseLanguage(db, locale)
-  setLocale(locale)
-}
 
 /** One row per language, each written in its own language. */
 export function LanguagePicker() {

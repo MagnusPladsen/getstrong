@@ -7,6 +7,7 @@ import { ToastHost } from '@/components/ToastHost'
 import { FirstRunHost } from '@/onboarding/FirstRunHost'
 import { ActiveWorkoutBar } from '@/session/ActiveWorkoutBar'
 import { isWorkoutBarShown, useWorkoutStatus } from '@/session/use-workout-status'
+import { UpdateBanner } from '@/pwa/UpdateBanner'
 import { useSync } from '@/sync/use-sync'
 import RestTimerProvider from '@/rest-timer/RestTimerProvider'
 import HomePage from '@/home/HomePage'
@@ -65,6 +66,7 @@ export default function App() {
   return (
     <RestTimerProvider isBannerShown={!isWorkoutBarShown(location.pathname, workoutStatus)} isWorkoutOpen={!!workoutStatus}>
       <div className="min-h-dvh bg-background pt-[env(safe-area-inset-top)] lg:pl-[var(--gs-sidebar-width)] lg:pt-6 pb-[calc(var(--gs-tab-bar-height)+var(--gs-tab-bar-overhang)+var(--gs-rest-banner-height,0px)+var(--gs-workout-bar-height,0px)+env(safe-area-inset-bottom))] text-foreground">
+        {!isWorkoutFullScreen && <UpdateBanner className="mx-auto max-w-xl px-4 pt-3 lg:max-w-3xl" />}
         <PageErrorBoundary resetKey={location.pathname}>
           <Suspense fallback={null}>
             <Routes>

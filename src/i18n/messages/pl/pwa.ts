@@ -12,4 +12,9 @@ export const pwa: Widen<Messages['pwa']> = {
     menu: 'Stuknij menu ⋮.',
     install: 'Wybierz „Zainstaluj aplikację” albo „Dodaj do ekranu głównego”.',
   },
+  update: {
+    ready: 'Nowa wersja jest gotowa',
+    apply: 'Aktualizuj',
+    dismiss: 'Nie teraz',
+  },
 }

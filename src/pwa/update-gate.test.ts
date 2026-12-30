@@ -79,3 +79,49 @@ test('should apply a waiting update when the app goes to the background, even wi
   gate.reportHidden()
   expect(applyUpdate).toHaveBeenCalledTimes(1)
 })
+
+describe('held updates', () => {
+  it('reports an update as held only while a workout keeps it back', () => {
+    const onHeldChange = vi.fn()
+    const gate = createUpdateGate(vi.fn(), onHeldChange)
+
+    gate.requestUpdate()
+    expect(onHeldChange).not.toHaveBeenCalled()
+    gate.reportActiveSession(true)
+    expect(onHeldChange).toHaveBeenLastCalledWith(true)
+    gate.reportActiveSession(true)
+    expect(onHeldChange).toHaveBeenCalledTimes(1)
+
+    gate.reportActiveSession(false)
+    expect(onHeldChange).toHaveBeenLastCalledWith(false)
+    expect(onHeldChange).toHaveBeenCalledTimes(2)
+  })
+
+  it('never reports held when the update applies by itself', () => {
+    const onHeldChange = vi.fn()
+    const gate = createUpdateGate(vi.fn(), onHeldChange)
+
+    gate.reportActiveSession(false)
+    gate.requestUpdate()
+
+    expect(onHeldChange).not.toHaveBeenCalled()
+  })
+
+  it('applies a held update at once when asked, and only once', () => {
+    const applyUpdate = vi.fn()
+    const onHeldChange = vi.fn()
+    const gate = createUpdateGate(applyUpdate, onHeldChange)
+
+    gate.applyNow()
+    expect(applyUpdate).not.toHaveBeenCalled()
+
+    gate.reportActiveSession(true)
+    gate.requestUpdate()
+    gate.applyNow()
+    gate.applyNow()
+    gate.reportHidden()
+
+    expect(applyUpdate).toHaveBeenCalledTimes(1)
+    expect(onHeldChange).toHaveBeenLastCalledWith(false)
+  })
+})

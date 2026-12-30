@@ -3,6 +3,7 @@ import { registerSW } from 'virtual:pwa-register'
 import { db } from '@/db/db'
 import { getActiveSession } from '@/session/session-repo'
 import { createUpdateGate } from './update-gate'
+import { setWaitingUpdate } from './waiting-update'
 
 export function registerServiceWorker() {
   const updateSW = registerSW({
@@ -15,7 +16,10 @@ export function registerServiceWorker() {
       })
     },
   })
-  const gate = createUpdateGate(() => void updateSW(true))
+  const gate = createUpdateGate(
+    () => void updateSW(true),
+    (isHeld) => setWaitingUpdate(isHeld ? { apply: () => gate.applyNow() } : undefined),
+  )
   // A workout left open would otherwise hold an update back for ever. Everything is saved as you go, so
   // the swap is safe once the app is in the background.
   document.addEventListener('visibilitychange', () => {
