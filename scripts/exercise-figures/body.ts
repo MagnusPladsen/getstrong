@@ -11,6 +11,7 @@
 import type { Body, ColorKey, Equipment, Limbs, MuscleId, MuscleLevel, MuscleLevels, Pose, Toes } from './figure'
 import { Pen, add, bentLineData, circleData, cross, cubicSlice, cubicStart, distance, distanceToSegment, dot, jointAngle, loopData, mix, normal, place, reversed, smoothLoop, smoothPath, sub, times, unit } from './geometry'
 import type { Cubic, Point } from './geometry'
+import { PLAIN_FRONT_TONES, PLAIN_TONES, TONE_FILL, type LimbTones, type Tone, type Tones } from './tones'
 
 /** +1 or -1: which side of a line something lies on. */
 type Side = 1 | -1
@@ -19,12 +20,13 @@ type Side = 1 | -1
  * Shapes of one colour with an outline so overlapping parts stay readable. They share one element, so
  * all the edges are painted before any fill: where two of them meet there is no line between them.
  */
-/** The outline class for a shape of this colour: far-side parts get the dimmer one. */
-const outlineOf = (color: ColorKey) => (color === 'far' ? 'farOutline' : 'outline')
+/** The outline class of a part in this tone: far-side parts and parts that stay put get a dimmer one, parts that move a brighter one. */
+const outlineOf = (tone: Tone) => `o-${tone}`
 
-export function outlined(shapes: string[], color: ColorKey): string {
+/** `fill` is only given when the shape is not filled with its part's own colour (a worked shoulder or glute). */
+export function outlined(shapes: string[], tone: Tone, fill: ColorKey = TONE_FILL[tone]): string {
   const data = shapes.join('')
-  return data ? `<path d="${data}" class="${color} ${outlineOf(color)}"/>` : ''
+  return data ? `<path d="${data}" class="${fill} ${outlineOf(tone)}"/>` : ''
 }
 
 /** One muscle on the figure: its id and the path data of its shape (empty when it cannot be drawn). */
@@ -44,10 +46,10 @@ function filled(patches: MusclePatch[], muscles: MuscleLevels): string {
     .join('')
 }
 
-/** Thin lines in the outline colour, drawn on the body where two muscles meet. */
-function seams(lines: string[]): string {
+/** Thin lines in the outline colour of the part they are drawn on, where two muscles meet. */
+function seams(lines: string[], tone: Tone): string {
   const data = lines.join('')
-  return data ? `<path d="${data}" class="seam"/>` : ''
+  return data ? `<path d="${data}" class="q-${tone}"/>` : ''
 }
 
 // ---------------------------------------------------------------------------------------------------
@@ -309,16 +311,17 @@ function hand(limbs: Limbs, context: HandContext): { data: string; isOver: boole
 }
 
 /** A foot in the body colour, shaped like a trainer seen from the side: heel, ankle, toe box and a flat sole. */
-function shoe(ankle: Point, toes: Toes, color: ColorKey, footAngle = 0): string {
+function shoe(ankle: Point, toes: Toes, tone: Tone, footAngle = 0): string {
   if (toes === 'none') return ''
+  const color = TONE_FILL[tone]
   const [x, y] = ankle
   if (toes === 'front') {
-    return `<path d="M${x - 6.5} ${y + 6.5}v-6q0-4.5 4.5-4.5h4q4.5 0 4.5 4.5v6z" class="${color} ${outlineOf(color)}"/><rect x="${x - 7.5}" y="${y + 6}" width="15" height="2.8" rx="1.4" class="${color}"/>`
+    return `<path d="M${x - 6.5} ${y + 6.5}v-6q0-4.5 4.5-4.5h4q4.5 0 4.5 4.5v6z" class="${color} ${outlineOf(tone)}"/><rect x="${x - 7.5}" y="${y + 6}" width="15" height="2.8" rx="1.4" class="${color}"/>`
   }
   const k = toes === 'left' ? -1 : 1
   const upper = `M${x - 6.6 * k} ${y + 6.4}c${-0.6 * k}-5 ${0.4 * k}-9.6 ${4.4 * k}-10.4h${5.4 * k}c${3 * k} 2.6 ${6.6 * k} 4.3 ${10.6 * k} 5.3c${4.6 * k} 1.1 ${7.2 * k} 2.5 ${7.6 * k} 5.1z`
   const sole = `M${x - 7.2 * k} ${y + 6}h${28.4 * k}q${1.6 * k} 0 ${1.6 * k} 1.4t${-1.6 * k} 1.4h${-28.4 * k}q${-1.2 * k} 0 ${-1.2 * k}-1.4t${1.2 * k}-1.4z`
-  const shapes = `<path d="${tidy(upper)}" class="${color} ${outlineOf(color)}"/><path d="${tidy(sole)}" class="${color}"/>`
+  const shapes = `<path d="${tidy(upper)}" class="${color} ${outlineOf(tone)}"/><path d="${tidy(sole)}" class="${color}"/>`
   const turn = toes === 'up' ? -90 : footAngle * k
   return turn ? `<g transform="rotate(${turn} ${x} ${y})">${shapes}</g>` : shapes
 }
@@ -366,7 +369,7 @@ interface ArmPaint {
 type ArmPainter = (upper: Part, fore: Part, flexSide: Side) => ArmPaint
 
 /** `painter` is left out for a far-side arm, which is never filled in. */
-function arm(limbs: Limbs | undefined, color: ColorKey, straightFlexSide: Side, profiles: [Profile, Profile, Profile?], context: HandContext, painter?: ArmPainter, overUpper = ''): ArmDrawing {
+function arm(limbs: Limbs | undefined, tones: LimbTones, straightFlexSide: Side, profiles: [Profile, Profile, Profile?], context: HandContext, painter?: ArmPainter, overUpper = ''): ArmDrawing {
   if (!limbs?.shoulder || !limbs.elbow || !limbs.hand) return { arm: '', grip: '', hand: '' }
   const flexSide = foldSide(limbs.shoulder, limbs.elbow, limbs.hand, straightFlexSide)
   const fold = jointAngle(limbs.shoulder, limbs.elbow, limbs.hand)
@@ -378,25 +381,27 @@ function arm(limbs: Limbs | undefined, color: ColorKey, straightFlexSide: Side, 
   const capProfile = profiles[2] && scaled(profiles[2], 1 - shortness * (1 - SHORT_CAP_SCALE))
   const cap = capProfile ? partData(part(limbs.shoulder, mix(limbs.shoulder, limbs.elbow, CAP_LENGTH), capProfile, flexSide)) : ''
   const paint = painter?.(upper, fore, flexSide)
+  const { upperArm: upperTone, forearm: foreTone } = tones
   // Folded tight or seen end-on, shoulder and upper arm are one shape: a line between them is only noise.
   // A worked shoulder is still drawn, or the figure would not show it.
   const isOneShape = fold < TIGHT_FOLD || shortness > 0.5
   const { data: handData, isOver } = hand(limbs, context)
   // A lit cap stays whole on top, except over a primary biceps or triceps when the shoulder itself is only secondary.
   const isCapLit = paint?.cap !== undefined && !(paint.isArmPrimary === true && paint.cap === 'secondary')
-  const capShape = isOneShape && !isCapLit ? '' : outlined([cap], paint?.cap ?? color)
+  const capShape = isOneShape && !isCapLit ? '' : outlined([cap], upperTone, paint?.cap)
   // `overUpper` (the front of a worked chest) lies over the root of the upper arm and under the shoulder cap.
-  const upperShape = outlined([partData(upper), isOneShape ? cap : ''], color) + overUpper
-  const foreShape = outlined([partData(fore), handData], color) + (paint?.fore ?? '')
+  const upperShape = outlined([partData(upper), isOneShape ? cap : ''], upperTone) + overUpper
+  const foreShape = outlined([partData(fore), handData], foreTone) + (paint?.fore ?? '')
+  const upperPaint = paint?.upper ?? ''
   // A worked shoulder stays whole on top (see above). Otherwise the arm muscles go over the lower part of the cap:
   // biceps and triceps come out from under the deltoid, and a belly that starts high reads at phone size.
-  const upperArm = isCapLit ? upperShape + (paint?.upper ?? '') + capShape : upperShape + capShape + (paint?.upper ?? '')
+  const upperArm = isCapLit ? upperShape + upperPaint + capShape : upperShape + capShape + upperPaint
   // In a tight curl the biceps bunches up over the forearm: the forearm goes underneath, so it cannot hide the muscle.
   const isUpperOnTop = paint?.isUpperOnTop === true && fold < FOLDED_OVER
   return {
-    arm: isUpperOnTop ? foreShape + upperArm : isCapLit ? upperShape + (paint?.upper ?? '') + foreShape + capShape : upperShape + foreShape + capShape + (paint?.upper ?? ''),
-    grip: isOver ? outlined([handData], color) : '',
-    hand: outlined([handData], color),
+    arm: isUpperOnTop ? foreShape + upperArm : isCapLit ? upperShape + upperPaint + foreShape + capShape : upperShape + foreShape + capShape + upperPaint,
+    grip: isOver ? outlined([handData], foreTone) : '',
+    hand: outlined([handData], foreTone),
   }
 }
 
@@ -407,21 +412,21 @@ interface LegPaint {
 }
 
 /** Works out the muscles of a leg from its two parts; `flexSide` is the side the hamstring and the calf are on. */
-type LegPainter = (thigh: Part, shin: Part, flexSide: Side) => LegPaint
+type LegPainter = (thigh: Part, shin: Part, flexSide: Side, tones: LimbTones) => LegPaint
 
 /**
  * Thigh, lower leg and foot. Each part has its own outline, so there is a thin line at the knee as
  * there is between the parts of the muscle map. `painter` is left out for a far-side leg.
  */
-function leg(hip: Point, limbs: Limbs | undefined, color: ColorKey, straightFlexSide: Side, profiles: [Profile, Profile], defaultToes: Toes, painter?: LegPainter, isThighOnTop = false): string {
+function leg(hip: Point, limbs: Limbs | undefined, tones: LimbTones, straightFlexSide: Side, profiles: [Profile, Profile], defaultToes: Toes, painter?: LegPainter, isThighOnTop = false): string {
   if (!limbs?.knee || !limbs.ankle) return ''
   const root = limbs.hip ?? hip
   const flexSide = foldSide(root, limbs.knee, limbs.ankle, straightFlexSide)
   const thigh = part(root, limbs.knee, profiles[0], flexSide)
   const shin = part(limbs.knee, limbs.ankle, profiles[1], flexSide)
-  const paint = painter?.(thigh, shin, flexSide)
-  const upper = outlined([partData(thigh)], color) + (paint?.thigh ?? '')
-  const lower = outlined([partData(shin)], color) + (paint?.shin ?? '') + shoe(limbs.ankle, limbs.toes ?? defaultToes, color, limbs.footAngle)
+  const paint = painter?.(thigh, shin, flexSide, tones)
+  const upper = outlined([partData(thigh)], tones.thigh) + (paint?.thigh ?? '')
+  const lower = outlined([partData(shin)], tones.shin) + (paint?.shin ?? '') + shoe(limbs.ankle, limbs.toes ?? defaultToes, tones.foot, limbs.footAngle)
   // A knee that points at the viewer is closer than the shin below it.
   return isThighOnTop ? lower + upper : upper + lower
 }
@@ -567,7 +572,7 @@ interface TrunkDrawing {
 }
 
 /** The side-view trunk with the neck. */
-function sideTrunk(body: Body, chest: Side, muscles: MuscleLevels): TrunkDrawing {
+function sideTrunk(body: Body, chest: Side, muscles: MuscleLevels, tone: Tone): TrunkDrawing {
   const up = unit(sub(body.neck, body.hip))
   const front = times(normal(up), chest)
   const at = ([share, out]: [number, number]): Point => add(mix(body.hip, body.neck, share), times(front, out))
@@ -591,7 +596,7 @@ function sideTrunk(body: Body, chest: Side, muscles: MuscleLevels): TrunkDrawing
   const pressing = Math.max(0, Math.min(1, (forward - PRESSING_ARM.from) / (PRESSING_ARM.to - PRESSING_ARM.from)))
   const overArm: TrunkMuscle = { edge: CHEST_FRONT.edge, inner: CHEST_FRONT.inner.map(([share, out], index): [number, number] => [share, out - pressing * CHEST_FRONT_REACH[index]]) }
   const chestFront = muscles.chest === 'primary' ? filled([['chest', patch(overArm)]], muscles) : ''
-  return { shape: loopData(loop) + circleData(gluteCenter(body, chest), GLUTE_RADIUS) + partData(neck), chestFront, paint: filled(patches, muscles) + seams(lines) }
+  return { shape: loopData(loop) + circleData(gluteCenter(body, chest), GLUTE_RADIUS) + partData(neck), chestFront, paint: filled(patches, muscles) + seams(lines, tone) }
 }
 
 /** The head in profile, without a face: [px toward the face, px toward the crown] from the head point. The chin and the flat front show which way the person looks. */
@@ -614,11 +619,11 @@ const HEAD: Point[] = [
 const HEAD_FORWARD = 1.5
 const HEAD_SIZE = 0.98
 
-function sideHead(body: Body, chest: Side): string {
+function sideHead(body: Body, chest: Side, tone: Tone): string {
   const up = unit(sub(body.head, body.neck))
   const front = times(normal(up), chest)
   const center = add(body.head, times(front, HEAD_FORWARD))
-  return outlined([loopData(smoothLoop(HEAD.map(([forward, above]) => add(add(center, times(front, forward * HEAD_SIZE)), times(up, above * HEAD_SIZE)))))], 'body')
+  return outlined([loopData(smoothLoop(HEAD.map(([forward, above]) => add(add(center, times(front, forward * HEAD_SIZE)), times(up, above * HEAD_SIZE)))))], tone)
 }
 
 /**
@@ -701,7 +706,7 @@ function sideArmPainter(muscles: MuscleLevels): ArmPainter {
 
 /** The muscles of a near-side leg seen from the side, with the seam between front and back. */
 function sideLegPainter(muscles: MuscleLevels): LegPainter {
-  return (thigh, shin, flexSide) => ({
+  return (thigh, shin, flexSide, tones) => ({
     thigh:
       filled(
         [
@@ -709,8 +714,8 @@ function sideLegPainter(muscles: MuscleLevels): LegPainter {
           ['hamstrings', bellyData(thigh, flexSide, HAMSTRINGS)],
         ],
         muscles,
-      ) + seams([boneSeam(thigh, THIGH_SEAM.from, THIGH_SEAM.to, flexSide * THIGH_SEAM.bend)]),
-    shin: filled([['calves', bellyData(shin, flexSide, CALF)]], muscles) + seams([boneSeam(shin, SHIN_SEAM.from, SHIN_SEAM.to, flexSide * SHIN_SEAM.bend)]),
+      ) + seams([boneSeam(thigh, THIGH_SEAM.from, THIGH_SEAM.to, flexSide * THIGH_SEAM.bend)], tones.thigh),
+    shin: filled([['calves', bellyData(shin, flexSide, CALF)]], muscles) + seams([boneSeam(shin, SHIN_SEAM.from, SHIN_SEAM.to, flexSide * SHIN_SEAM.bend)], tones.shin),
   })
 }
 
@@ -738,7 +743,7 @@ export interface BodyLayers {
  * `other` is the figure's other pose. It settles which way the person faces when this pose's legs are
  * straight, and which side the biceps or the hamstring is on when a limb is straight here but bent there.
  */
-export function drawSideBody(pose: Pose, other: Pose | undefined, muscles: MuscleLevels): BodyLayers {
+export function drawSideBody(pose: Pose, other: Pose | undefined, muscles: MuscleLevels, tones: Tones = PLAIN_TONES): BodyLayers {
   const { body } = pose
   const chest = chestSide(pose, other ? kneeTurn(other) : 0)
   const equipment = pose.equipment ?? []
@@ -752,19 +757,19 @@ export function drawSideBody(pose: Pose, other: Pose | undefined, muscles: Muscl
   const upperArm = pumpedUpperArm(muscles)
   // Under a primary chest a shoulder that is not primary itself is drawn smaller, so the chest is what the eye finds first.
   const shoulderCap = muscles.chest === 'primary' && muscles.shoulders !== 'primary' ? scaled(SHOULDER_CAP, SMALL_CAP_SCALE) : SHOULDER_CAP
-  const farArm = arm(body.far, 'far', armSide('far'), [upperArm, FOREARM, shoulderCap], context)
-  const trunk = sideTrunk(body, chest, muscles)
-  const nearArm = arm(body.near, 'body', armSide('near'), [upperArm, FOREARM, shoulderCap], context, sideArmPainter(muscles), trunk.chestFront)
-  const farLeg = leg(body.hip, body.far, 'far', legSide('far'), [THIGH, SHIN], 'right')
-  const nearLeg = leg(body.hip, body.near, 'body', legSide('near'), [THIGH, SHIN], 'right', sideLegPainter(muscles))
-  const head = sideHead(body, chest)
+  const farArm = arm(body.far, tones.far, armSide('far'), [upperArm, FOREARM, shoulderCap], context)
+  const trunk = sideTrunk(body, chest, muscles, tones.trunk)
+  const nearArm = arm(body.near, tones.near, armSide('near'), [upperArm, FOREARM, shoulderCap], context, sideArmPainter(muscles), trunk.chestFront)
+  const farLeg = leg(body.hip, body.far, tones.far, legSide('far'), [THIGH, SHIN], 'right')
+  const nearLeg = leg(body.hip, body.near, tones.near, legSide('near'), [THIGH, SHIN], 'right', sideLegPainter(muscles))
+  const head = sideHead(body, chest, tones.head)
   // The near arm is closer to the viewer than the head, so wherever the two overlap the whole arm is drawn over the head.
   const isHeadOverArm = pose.nearArm === 'under'
   const abductors = loopData(smoothLoop(SIDE_ABDUCTORS.map(([above, forward]) => add(add(body.hip, times(up, above)), times(front, forward)))))
-  const glute = outlined([circleData(gluteCenter(body, chest), GLUTE_MUSCLE_RADIUS)], muscles.glutes ?? 'body')
+  const glute = outlined([circleData(gluteCenter(body, chest), GLUTE_MUSCLE_RADIUS)], tones.trunk, muscles.glutes)
   return {
     behind: farArm.arm + farLeg,
-    trunk: outlined([trunk.shape], 'body') + trunk.paint,
+    trunk: outlined([trunk.shape], tones.trunk) + trunk.paint,
     front: nearLeg + filled([['abductors', abductors]], muscles) + glute,
     top: isHeadOverArm ? nearArm.arm + head : head + nearArm.arm,
     head,
@@ -927,12 +932,12 @@ export interface FrontBodyLayers {
   isHeadOverArm: boolean
 }
 
-export function drawFrontBody(pose: Pose, muscles: MuscleLevels): string {
-  const layers = frontBodyLayers(pose, muscles)
+export function drawFrontBody(pose: Pose, muscles: MuscleLevels, tones: Tones = PLAIN_FRONT_TONES): string {
+  const layers = frontBodyLayers(pose, muscles, tones)
   return layers.under + (layers.isHeadOverArm ? layers.arms + layers.head : layers.head + layers.arms)
 }
 
-export function frontBodyLayers(pose: Pose, muscles: MuscleLevels): FrontBodyLayers {
+export function frontBodyLayers(pose: Pose, muscles: MuscleLevels, tones: Tones = PLAIN_FRONT_TONES): FrontBodyLayers {
   const { body } = pose
   const equipment = pose.equipment ?? []
   const nearShoulder = body.near.shoulder ?? add(body.neck, DEFAULT_SHOULDER)
@@ -966,19 +971,19 @@ export function frontBodyLayers(pose: Pose, muscles: MuscleLevels): FrontBodyLay
   ]
 
   const trunkPoint = (across: number, down: number) => add(mix(shoulderMiddle, hipMiddle, down), times(out, across * (halfTop + (halfBottom - halfTop) * down)))
-  const absLines = muscles.abdominals ? seams(FRONT_ABS_LINES.map((down) => bentLineData(trunkPoint(-FRONT_ABS_LINE_REACH, down), trunkPoint(0, down + 0.012), trunkPoint(FRONT_ABS_LINE_REACH, down)))) : ''
+  const absLines = muscles.abdominals ? seams(FRONT_ABS_LINES.map((down) => bentLineData(trunkPoint(-FRONT_ABS_LINE_REACH, down), trunkPoint(0, down + 0.012), trunkPoint(FRONT_ABS_LINE_REACH, down))), tones.trunk) : ''
 
   const context: HandContext = { equipment, floor: undefined, direction: 1, head: body.head }
   // Seated, the knees are closer to the viewer than the hips: the thighs lie over the trunk and over the shins.
   const isSeated = pose.legs === 'over'
-  const nearLeg = leg(body.hip, { ...body.near, hip: nearHip }, 'body', -1, [FRONT_THIGH, FRONT_SHIN], 'front', frontLegPainter(muscles, farHip), isSeated)
-  const farLeg = leg(body.hip, { ...body.far, hip: farHip }, 'body', 1, [FRONT_THIGH, FRONT_SHIN], 'front', frontLegPainter(muscles, nearHip), isSeated)
-  const nearArm = arm(body.near, 'body', 1, [FRONT_UPPER_ARM, FOREARM], context, frontArmPainter(muscles))
-  const farArm = arm(body.far, 'body', -1, [FRONT_UPPER_ARM, FOREARM], context, frontArmPainter(muscles))
+  const nearLeg = leg(body.hip, { ...body.near, hip: nearHip }, tones.near, -1, [FRONT_THIGH, FRONT_SHIN], 'front', frontLegPainter(muscles, farHip), isSeated)
+  const farLeg = leg(body.hip, { ...body.far, hip: farHip }, tones.far, 1, [FRONT_THIGH, FRONT_SHIN], 'front', frontLegPainter(muscles, nearHip), isSeated)
+  const nearArm = arm(body.near, tones.near, 1, [FRONT_UPPER_ARM, FOREARM], context, frontArmPainter(muscles))
+  const farArm = arm(body.far, tones.far, -1, [FRONT_UPPER_ARM, FOREARM], context, frontArmPainter(muscles))
   const headUp = unit(sub(body.head, body.neck))
   const headOut = normal(headUp)
-  const face = outlined([loopData(smoothLoop(FRONT_HEAD.map(([across, above]) => add(add(body.head, times(headOut, across)), times(headUp, above)))))], 'body')
-  const trunk = outlined([loopData(loop) + partData(neck)], 'body') + filled(patches, muscles) + absLines
+  const face = outlined([loopData(smoothLoop(FRONT_HEAD.map(([across, above]) => add(add(body.head, times(headOut, across)), times(headUp, above)))))], tones.head)
+  const trunk = outlined([loopData(loop) + partData(neck)], tones.trunk) + filled(patches, muscles) + absLines
   // Arms lifted in front of the head are closer to the viewer than the head: they are drawn over it, and the pose keeps them off its middle.
   return {
     under: isSeated ? trunk + farLeg + nearLeg : farLeg + nearLeg + trunk,
@@ -989,7 +994,7 @@ export function frontBodyLayers(pose: Pose, muscles: MuscleLevels): FrontBodyLay
 }
 
 /** Fists of a front-view pose that close over equipment drawn over the person. */
-export function frontGrips(pose: Pose): string {
+export function frontGrips(pose: Pose, tones: Tones = PLAIN_FRONT_TONES): string {
   const context: HandContext = { equipment: pose.equipment ?? [], floor: undefined, direction: 1, head: pose.body.head }
-  return arm(pose.body.near, 'body', 1, [FRONT_UPPER_ARM, FOREARM], context).grip + arm(pose.body.far, 'body', -1, [FRONT_UPPER_ARM, FOREARM], context).grip
+  return arm(pose.body.near, tones.near, 1, [FRONT_UPPER_ARM, FOREARM], context).grip + arm(pose.body.far, tones.far, -1, [FRONT_UPPER_ARM, FOREARM], context).grip
 }

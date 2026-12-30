@@ -1,5 +1,6 @@
 {
   "id": "Jumping_Jacks",
+  "moving": ["upper arm", "forearm", "thigh", "shin", "foot"],
   "poses": [
     {
       "label": "seen from the front, standing with feet together and arms at the sides",

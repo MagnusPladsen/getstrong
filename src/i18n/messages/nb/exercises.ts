@@ -81,6 +81,7 @@ export const exercises: Widen<Messages['exercises']> = {
     alt: '{name}: start- og sluttposisjon',
     start: 'Start',
     end: 'Slutt',
+    moving: 'Kraftig omriss: delen som beveger seg.',
     muscles: 'Sterk farge: hovedmuskler. Svak: hjelpemuskler.',
   },
   diagram: {

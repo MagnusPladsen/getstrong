@@ -1,5 +1,6 @@
 {
   "id": "Superman",
+  "moving": ["upper arm", "forearm", "thigh", "shin", "foot"],
   "poses": [
     {
       "label": "lying face down, arms stretched out in front",

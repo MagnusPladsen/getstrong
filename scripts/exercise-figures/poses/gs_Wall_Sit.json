@@ -1,5 +1,6 @@
 {
   "id": "gs_Wall_Sit",
+  "moving": [],
   "poses": [
     {
       "label": "standing with the back against the wall, feet two steps forward",

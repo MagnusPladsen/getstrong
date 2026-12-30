@@ -1,5 +1,6 @@
 {
   "id": "Stiff-Legged_Barbell_Deadlift",
+  "moving": ["trunk", "head"],
   "poses": [
     {
       "label": "standing tall, bar held at the thighs, knees soft",

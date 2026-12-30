@@ -123,7 +123,7 @@ describe('exercise figure file', () => {
 })
 
 describe.each(['dark', 'light'] as Variant[])('%s exercise figure colours', (variant) => {
-  const { card, body, edge, far, farEdge, primary, secondary } = PALETTES[variant]
+  const { card, body, edge, far, farEdge, still, stillEdge, farStill, farStillEdge, move, moveEdge, farMove, farMoveEdge, primary, secondary } = PALETTES[variant]
 
   test('should make a primary muscle stand out from the plain body', () => {
     expect(contrastRatio(primary, body)).toBeGreaterThanOrEqual(3)
@@ -142,6 +142,43 @@ describe.each(['dark', 'light'] as Variant[])('%s exercise figure colours', (var
   test('should lift the body and both muscle levels off the tile', () => {
     expect(contrastRatio(body, card)).toBeGreaterThanOrEqual(1.25)
     for (const color of [primary, secondary]) expect(contrastRatio(color, card)).toBeGreaterThanOrEqual(1.5)
+  })
+
+  test('should keep both muscle levels as clear on a part that stays put as on the plain body', () => {
+    expect(contrastRatio(primary, still)).toBeGreaterThanOrEqual(3)
+    expect(contrastRatio(secondary, still)).toBeGreaterThanOrEqual(1.3)
+  })
+
+  test('should draw the parts that stay put weaker than the plain body, but still clear of the tile', () => {
+    expect(contrastRatio(still, card)).toBeLessThan(contrastRatio(body, card))
+    expect(contrastRatio(still, card)).toBeGreaterThanOrEqual(1.15)
+    expect(contrastRatio(stillEdge, card)).toBeLessThan(contrastRatio(edge, card))
+    expect(contrastRatio(stillEdge, card)).toBeGreaterThanOrEqual(2.2)
+    expect(contrastRatio(farStillEdge, card)).toBeLessThanOrEqual(contrastRatio(farEdge, card))
+    expect(contrastRatio(farStillEdge, card)).toBeGreaterThanOrEqual(1.5)
+    expect(contrastRatio(farStill, card)).toBeLessThanOrEqual(contrastRatio(far, card))
+  })
+
+  test('should give the parts that move the strongest outline, well apart from the parts that stay put', () => {
+    expect(contrastRatio(moveEdge, stillEdge)).toBeGreaterThanOrEqual(2.5)
+    expect(contrastRatio(moveEdge, card)).toBeGreaterThan(contrastRatio(edge, card))
+    expect(contrastRatio(farMoveEdge, farStillEdge)).toBeGreaterThanOrEqual(1.5)
+    expect(contrastRatio(farMoveEdge, card)).toBeGreaterThan(contrastRatio(farEdge, card))
+    // The near side stays in front: a far limb that moves is never outlined as strongly as a near one.
+    expect(contrastRatio(moveEdge, card)).toBeGreaterThan(contrastRatio(farMoveEdge, card))
+  })
+
+  test('should keep a worked muscle clear on a part that moves, and stronger than the outline around it', () => {
+    expect(contrastRatio(primary, move)).toBeGreaterThanOrEqual(3)
+    expect(contrastRatio(secondary, move)).toBeGreaterThanOrEqual(1.3)
+    // On the dark tile the primary green stays the brightest thing in the picture.
+    if (variant === 'dark') expect(relativeLuminance(primary)).toBeGreaterThan(relativeLuminance(moveEdge))
+  })
+
+  test('should fill a part that moves a little stronger than the plain body, and a far one never as strong as a near one', () => {
+    expect(contrastRatio(move, card)).toBeGreaterThan(contrastRatio(body, card))
+    expect(contrastRatio(farMove, card)).toBeGreaterThanOrEqual(contrastRatio(far, card))
+    expect(contrastRatio(farMove, card)).toBeLessThan(contrastRatio(still, card))
   })
 
   test('should keep the far limbs between the body and the tile, with an outline that is dimmer but still visible', () => {

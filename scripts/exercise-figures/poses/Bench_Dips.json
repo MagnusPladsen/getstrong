@@ -1,5 +1,6 @@
 {
   "id": "Bench_Dips",
+  "moving": ["upper arm", "forearm"],
   "poses": [
     {
       "label": "hands on the bench behind, arms straight, legs out with heels on the floor",

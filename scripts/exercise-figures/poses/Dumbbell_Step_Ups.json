@@ -1,5 +1,6 @@
 {
   "id": "Dumbbell_Step_Ups",
+  "moving": ["thigh", "shin"],
   "poses": [
     {
       "label": "one foot up on the box, dumbbells hanging at the sides",

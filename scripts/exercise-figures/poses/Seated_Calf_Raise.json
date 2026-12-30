@@ -1,5 +1,6 @@
 {
   "id": "Seated_Calf_Raise",
+  "moving": ["thigh", "shin", "foot"],
   "poses": [
     {
       "label": "seated, balls of the feet on the block, heels dropped low",

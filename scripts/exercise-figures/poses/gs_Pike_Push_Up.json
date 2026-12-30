@@ -1,5 +1,6 @@
 {
   "id": "gs_Pike_Push_Up",
+  "moving": ["upper arm", "forearm"],
   "poses": [
     {
       "label": "hips high, arms and legs straight, body in an upside-down V",

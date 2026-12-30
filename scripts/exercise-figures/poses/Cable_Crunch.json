@@ -1,5 +1,6 @@
 {
   "id": "Cable_Crunch",
+  "moving": ["trunk", "head"],
   "poses": [
     {
       "label": "kneeling, rope held beside the face, hips over the knees",

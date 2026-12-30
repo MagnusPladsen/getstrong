@@ -1,5 +1,6 @@
 {
   "id": "Bodyweight_Squat",
+  "moving": ["thigh", "shin"],
   "poses": [
     {
       "label": "standing tall, feet shoulder width, arms at the sides",

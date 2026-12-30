@@ -1,14 +1,17 @@
-import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import seed from '../src/exercises/exercise-seed.json'
 import { MIN_ARROW_HEAD_GAP, MIN_ARROW_LINE_GAP, MIN_PRIMARY_AREA, arrowGaps, headArmReport, litAreas } from './exercise-figures/visibility'
+import { isMovingName, movingSegments } from './exercise-figures/moving'
 import { MUSCLE_IDS, drawFigure, isForeshortened, type Figure, type Limbs, type MuscleId, type MuscleLevels, type Point, type Pose } from './exercise-figures/figure'
 
 const POSES_DIR = new URL('./exercise-figures/poses/', import.meta.url).pathname
-const OUTPUT_DIR = new URL('../public/exercise-figures/', import.meta.url).pathname
-/** The same figures in light colours, for the light themes. */
-const LIGHT_DIR = join(OUTPUT_DIR, 'light')
+const PUBLIC_DIR = new URL('../public/exercise-figures/', import.meta.url).pathname
 const INDEX_PATH = new URL('../src/exercises/exercise-figures.json', import.meta.url).pathname
+/** The figures on which no part is picked out as moving (holds, whole-body moves): the app leaves the line about the bold outline out for them. */
+const PLAIN_INDEX_PATH = new URL('../src/exercises/exercise-figures-plain.json', import.meta.url).pathname
+/** Each set of figures is fetched by the app after launch: keep it under this many bytes. */
+const MAX_SET_BYTES = 1_500_000
 /** Bone lengths may change this much between the two poses (foreshortening) before the check warns. */
 const MAX_LENGTH_CHANGE = 0.35
 
@@ -27,7 +30,12 @@ function workedMuscles(id: string): MuscleLevels {
 const args = process.argv.slice(2)
 const pngDir = args.includes('--png') ? args[args.indexOf('--png') + 1] : undefined
 const sheetPath = args.includes('--sheet') ? args[args.indexOf('--sheet') + 1] : undefined
-const only = args.filter((arg, index) => !arg.startsWith('--') && !['--png', '--sheet'].includes(args[index - 1] ?? ''))
+/** `--out <dir>` writes the figures somewhere else and leaves the app's own files alone: for trying a look. */
+const outDir = args.includes('--out') ? args[args.indexOf('--out') + 1] : undefined
+const OUTPUT_DIR = outDir ? `${outDir.replace(/\/$/, '')}/` : PUBLIC_DIR
+/** The same figures in light colours, for the light themes. */
+const LIGHT_DIR = join(OUTPUT_DIR, 'light')
+const only = args.filter((arg, index) => !arg.startsWith('--') && !['--png', '--sheet', '--out'].includes(args[index - 1] ?? ''))
 
 const distance = (a?: Point, b?: Point) => (a && b ? Math.hypot(a[0] - b[0], a[1] - b[1]) : undefined)
 
@@ -48,6 +56,7 @@ function checkFigure(figure: Figure): string[] {
   if (!names.has(figure.id)) problems.push('id is not in the exercise seed')
   const exercise = exercises.get(figure.id)
   for (const muscle of [...(exercise?.primaryMuscles ?? []), ...(exercise?.secondaryMuscles ?? [])]) if (!isMuscle(muscle)) problems.push(`muscle "${muscle}" has no shape on the figure`)
+  for (const name of figure.moving ?? []) if (!isMovingName(name)) problems.push(`"${String(name)}" under moving is not a part of the body`)
   for (const pose of figure.poses) {
     const { head, neck, hip, near, far } = pose.body
     const points = [head, neck, hip, ...[near, far].flatMap((limbs) => (limbs ? [limbs.shoulder, limbs.elbow, limbs.hand, limbs.fist, limbs.hip, limbs.knee, limbs.ankle] : []))]
@@ -145,9 +154,20 @@ for (const file of files) {
   built.push(figure.id)
 }
 const allIds = readdirSync(OUTPUT_DIR).filter((file) => file.endsWith('.svg')).map((file) => file.replace(/\.svg$/, '')).filter((id) => existsSync(join(POSES_DIR, `${id}.json`))).sort()
-writeFileSync(INDEX_PATH, `${JSON.stringify(allIds, null, 2)}\n`)
+if (!outDir) {
+  writeFileSync(INDEX_PATH, `${JSON.stringify(allIds, null, 2)}\n`)
+  const isPlain = (id: string) => movingSegments(JSON.parse(readFileSync(join(POSES_DIR, `${id}.json`), 'utf8')) as Figure).size === 0
+  writeFileSync(PLAIN_INDEX_PATH, `${JSON.stringify(allIds.filter(isPlain), null, 2)}\n`)
+}
+const setBytes = (dir: string) => allIds.reduce((total, id) => total + (existsSync(join(dir, `${id}.svg`)) ? statSync(join(dir, `${id}.svg`)).size : 0), 0)
+const sizes = { dark: setBytes(OUTPUT_DIR), light: setBytes(LIGHT_DIR) }
+for (const [set, bytes] of Object.entries(sizes)) {
+  if (bytes <= MAX_SET_BYTES) continue
+  problemCount += 1
+  console.warn(`the ${set} set is ${(bytes / 1e6).toFixed(2)} MB, over the ${MAX_SET_BYTES / 1e6} MB a set may weigh`)
+}
 writeSheet(only.length > 0 ? built : allIds)
 for (const note of [...hidden, ...headWarnings, ...arrowWarnings]) console.warn(note)
 for (const note of headErrors) console.error(note)
-console.log(`Built ${built.length} figures, ${problemCount} warnings, ${hidden.length} poses with a primary muscle that is hard to see, ${headErrors.length} poses with the head over the near arm, ${headWarnings.length} arm-and-head warnings, ${arrowWarnings.length} crowded arrows. ${allIds.length} of ${seed.length} exercises have a figure.`)
+console.log(`Built ${built.length} figures, ${problemCount} warnings, ${hidden.length} poses with a primary muscle that is hard to see, ${headErrors.length} poses with the head over the near arm, ${headWarnings.length} arm-and-head warnings, ${arrowWarnings.length} crowded arrows. ${allIds.length} of ${seed.length} exercises have a figure. Dark set ${(sizes.dark / 1e6).toFixed(2)} MB, light set ${(sizes.light / 1e6).toFixed(2)} MB.`)
 if (headErrors.length > 0) process.exitCode = 1

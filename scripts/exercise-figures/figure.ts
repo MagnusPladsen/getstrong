@@ -6,7 +6,10 @@
  */
 
 import { drawFrontBody, drawSideBody, frontGrips } from './body'
+import { movingSegments, type Segment } from './moving'
+import { TONES, TONE_EDGE, TONE_EDGE_WIDTH, tonesOf, type Tone, type Tones } from './tones'
 import type { Point } from './geometry'
+import type { MovingName } from './moving'
 
 export type { Point }
 export type Toes = 'right' | 'left' | 'up' | 'front' | 'none'
@@ -76,6 +79,8 @@ export interface Pose {
 
 export interface Figure {
   id: string
+  /** The parts that move, only when the build works them out wrongly from the two poses (see moving.ts). An empty list: nothing is picked out. */
+  moving?: MovingName[]
   poses: [Pose, Pose]
 }
 
@@ -98,7 +103,7 @@ export type MuscleLevels = Partial<Record<MuscleId, MuscleLevel>>
 
 export type Variant = 'dark' | 'light'
 
-export type ColorKey = 'card' | 'cardEdge' | 'floor' | 'shadow' | 'body' | 'edge' | 'far' | 'farEdge' | MuscleLevel | 'metal' | 'iron' | 'ironDark' | 'equipment' | 'equipmentEdge' | 'accent'
+export type ColorKey = 'card' | 'cardEdge' | 'floor' | 'shadow' | 'body' | 'edge' | 'far' | 'farEdge' | 'still' | 'stillEdge' | 'farStill' | 'farStillEdge' | 'move' | 'moveEdge' | 'farMove' | 'farMoveEdge' | MuscleLevel | 'metal' | 'iron' | 'ironDark' | 'equipment' | 'equipmentEdge' | 'accent'
 
 /**
  * Fixed colours, one set per variant. A figure is loaded as an image, so the app's theme colours cannot
@@ -114,6 +119,14 @@ export const PALETTES: Record<Variant, Record<ColorKey, string>> = {
     edge: '#7c7c86',
     far: '#27272b',
     farEdge: '#4b4b53',
+    still: '#313136',
+    stillEdge: '#66666f',
+    farStill: '#222226',
+    farStillEdge: '#44444b',
+    move: '#45454c',
+    moveEdge: '#c4c4cc',
+    farMove: '#2b2b30',
+    farMoveEdge: '#70707a',
     primary: '#a3e635',
     secondary: '#4a6614',
     metal: '#a1a1aa',
@@ -132,6 +145,14 @@ export const PALETTES: Record<Variant, Record<ColorKey, string>> = {
     edge: '#83838d',
     far: '#e7e7eb',
     farEdge: '#b4b4bc',
+    still: '#dfdfe4',
+    stillEdge: '#93939d',
+    farStill: '#eaeaed',
+    farStillEdge: '#b9b9c1',
+    move: '#d3d3d9',
+    moveEdge: '#3f3f48',
+    farMove: '#e3e3e8',
+    farMoveEdge: '#8a8a94',
     primary: '#15803d',
     secondary: '#82c796',
     metal: '#71717a',
@@ -153,6 +174,14 @@ const CLASS_NAMES: Record<ColorKey, string> = {
   edge: 'g',
   far: 'f',
   farEdge: 'fg',
+  still: 't',
+  stillEdge: 'tg',
+  farStill: 'u',
+  farStillEdge: 'ug',
+  move: 'v',
+  moveEdge: 'vg',
+  farMove: 'w',
+  farMoveEdge: 'wg',
   primary: 'p',
   secondary: 's',
   metal: 'm',
@@ -163,16 +192,16 @@ const CLASS_NAMES: Record<ColorKey, string> = {
   accent: 'x',
 }
 
+/** Short suffix of each tone, for its outline and seam classes. */
+const TONE_SUFFIX: Record<Tone, string> = { body: '', far: 'f', still: 't', farStill: 'u', move: 'v', farMove: 'w' }
 /**
- * Class for a shape with an outline around it, as on the app's muscle map: a stroke in the edge colour,
- * painted under the fill, so only its outer half shows. Far-side limbs get a dimmer one.
+ * Class for a shape with an outline around it, as on the app's muscle map: a stroke in the edge colour
+ * of its tone, painted under the fill, so only its outer half shows. `o` for the plain body, `of`, `ot`, `ov`… for the other tones.
  */
-const OUTLINE_CLASS = 'o'
-const FAR_OUTLINE_CLASS = 'of'
-const EDGE = 2.4
-/** Class for a thin line in the edge colour drawn on the body: the border between two muscles. */
-const SEAM_CLASS = 'q'
-const SEAM = 1
+const outlineClass = (tone: Tone) => `o${TONE_SUFFIX[tone]}`
+/** Class for a thin line in the edge colour drawn on a part: the border between two muscles. */
+const seamClass = (tone: Tone) => `q${TONE_SUFFIX[tone]}`
+export const SEAM = 1
 
 /** The rules a drawing really uses, so no file carries colours it never shows. */
 function styleSheet(variant: Variant, drawing: string): string {
@@ -181,14 +210,14 @@ function styleSheet(variant: Variant, drawing: string): string {
     const name = CLASS_NAMES[key]
     return [used.has(name) ? `.${name}{fill:${PALETTES[variant][key]}}` : '', used.has(`s-${name}`) ? `.s-${name}{stroke:${PALETTES[variant][key]}}` : '']
   })
-  const edged = (name: string, key: ColorKey) => (used.has(name) ? `.${name}{stroke:${PALETTES[variant][key]};stroke-width:${EDGE};stroke-linejoin:round;paint-order:stroke}` : '')
-  const seam = used.has(SEAM_CLASS) ? `.${SEAM_CLASS}{fill:none;stroke:${PALETTES[variant].edge};stroke-width:${SEAM};stroke-linecap:round}` : ''
-  return `<style>${rules.join('')}${edged(OUTLINE_CLASS, 'edge')}${edged(FAR_OUTLINE_CLASS, 'farEdge')}${seam}</style>`
+  const edged = TONES.map((tone) => (used.has(outlineClass(tone)) ? `.${outlineClass(tone)}{stroke:${PALETTES[variant][TONE_EDGE[tone]]};stroke-width:${TONE_EDGE_WIDTH[tone]};stroke-linejoin:round;paint-order:stroke}` : ''))
+  const seams = TONES.map((tone) => (used.has(seamClass(tone)) ? `.${seamClass(tone)}{fill:none;stroke:${PALETTES[variant][TONE_EDGE[tone]]};stroke-width:${SEAM};stroke-linecap:round}` : ''))
+  return `<style>${rules.join('')}${edged.join('')}${seams.join('')}</style>`
 }
 
 /** Swaps the readable colour keys the drawing code writes in `class` for their short names. */
 function shortenClasses(svg: string): string {
-  const short = (token: string) => (token === 'outline' ? OUTLINE_CLASS : token === 'farOutline' ? FAR_OUTLINE_CLASS : token === 'seam' ? SEAM_CLASS : token.startsWith('s-') ? `s-${CLASS_NAMES[token.slice(2) as ColorKey]}` : CLASS_NAMES[token as ColorKey])
+  const short = (token: string) => (token.startsWith('o-') ? outlineClass(token.slice(2) as Tone) : token.startsWith('q-') ? seamClass(token.slice(2) as Tone) : token.startsWith('s-') ? `s-${CLASS_NAMES[token.slice(2) as ColorKey]}` : CLASS_NAMES[token as ColorKey])
   return svg.replace(/class="([^"]+)"/g, (_match, tokens: string) => `class="${tokens.split(' ').map(short).join(' ')}"`)
 }
 
@@ -342,23 +371,26 @@ function layerDrawer(pose: Pose): (layer: Layer) => string {
   return (layer) => equipment.filter((item) => layerOf(item) === layer).map(drawEquipment).join('')
 }
 
-function drawFrontPose(pose: Pose, muscles: MuscleLevels): string {
+function drawFrontPose(pose: Pose, muscles: MuscleLevels, tones: Tones): string {
   const inLayer = layerDrawer(pose)
-  return [pose.ground === undefined ? '' : ground(pose.ground, pose.body), inLayer('back'), inLayer('middle'), drawFrontBody(pose, muscles), inLayer('front'), frontGrips(pose)].join('')
+  return [pose.ground === undefined ? '' : ground(pose.ground, pose.body), inLayer('back'), inLayer('middle'), drawFrontBody(pose, muscles, tones), inLayer('front'), frontGrips(pose, tones)].join('')
 }
 
-function drawSidePose(pose: Pose, other: Pose | undefined, muscles: MuscleLevels): string {
+function drawSidePose(pose: Pose, other: Pose | undefined, muscles: MuscleLevels, tones: Tones): string {
   const inLayer = layerDrawer(pose)
-  const person = drawSideBody(pose, other, muscles)
+  const person = drawSideBody(pose, other, muscles, tones)
   return [pose.ground === undefined ? '' : ground(pose.ground, pose.body), inLayer('back'), person.behind, person.trunk, inLayer('middle'), person.front, person.top, inLayer('front'), person.grip].join('')
 }
 
 /**
  * One pose drawn in a 200×200 box, back to front. `other` is the figure's other pose: it settles which
  * way the person faces, and which side of a limb a muscle is on, when this pose's own limbs are straight.
+ * `moving` are the parts that move in the exercise: they are picked out and the rest of the person is drawn weaker.
  */
-export function drawPose(pose: Pose, other?: Pose, muscles: MuscleLevels = {}, scaleFloor = pose.ground): string {
-  const parts = pose.view === 'front' ? drawFrontPose(pose, muscles) : drawSidePose(pose, other, muscles)
+export function drawPose(pose: Pose, other?: Pose, muscles: MuscleLevels = {}, scaleFloor = pose.ground, moving?: ReadonlySet<Segment>): string {
+  const isFront = pose.view === 'front'
+  const tones = tonesOf(moving, isFront)
+  const parts = isFront ? drawFrontPose(pose, muscles, tones) : drawSidePose(pose, other, muscles, tones)
   if (!pose.scale || pose.scale === 1) return parts
   // `scaleFloor` is the floor a scaled pose shrinks toward: the pose's own, unless a part of it is drawn without its floor.
   const [cx, cy] = [100, scaleFloor ?? 100]
@@ -396,7 +428,8 @@ const frame = () => `<rect x="4.5" y="4.5" width="191" height="191" rx="16" clas
  */
 export function drawFigure(figure: Figure, variant: Variant = 'dark', muscles: MuscleLevels = {}): string {
   const [start, end] = figure.poses
-  const drawing = `<g>${frame()}${drawPose(start, end, muscles)}</g><g transform="translate(200 0)">${frame()}${drawPose(end, start, muscles)}</g>`
+  const moving = movingSegments(figure)
+  const drawing = `<g>${frame()}${drawPose(start, end, muscles, start.ground, moving)}</g><g transform="translate(200 0)">${frame()}${drawPose(end, start, muscles, end.ground, moving)}</g>`
   const body = shareRepeats(shortenClasses(drawing))
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 200">${styleSheet(variant, body)}${body}</svg>\n`
 }

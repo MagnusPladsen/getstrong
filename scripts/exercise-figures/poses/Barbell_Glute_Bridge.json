@@ -1,5 +1,6 @@
 {
   "id": "Barbell_Glute_Bridge",
+  "moving": ["trunk", "head", "thigh", "shin"],
   "poses": [
     {
       "label": "lying on the floor, knees bent, bar resting over the hips",

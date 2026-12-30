@@ -18,6 +18,7 @@ bun scripts/build-exercise-figures.ts Barbell_Squat --png /tmp/figures
 ```
 
 - With ids, only those exercises are built. Without, all of them.
+- `--out <dir>` writes the figures to another folder and leaves the app's files and index files alone. Use it to try a look and compare it with the current one.
 - `--png <dir>` also renders an 800 px PNG per figure with `rsvg-convert` (skipped with a note when it is not installed; then open the `--sheet` page in a browser instead). **Always open the PNG and look at it** before calling a figure done.
 - `--sheet <file.html>` writes one page with every figure, for reviewing many at once.
 - The build warns when a body point leaves the -60–200 range or a bone changes length by more than 35 % between the two poses. Keep that list empty too: fix the pose, or, when the bone really points at the viewer in one pose (the upper arm at the bottom of a bench press, at the top of an upright row), say so with `foreshortened` on that pose (see "Pose file"). Never stretch or bend another bone to hide a short one.
@@ -26,7 +27,7 @@ bun scripts/build-exercise-figures.ts Barbell_Squat --png /tmp/figures
 
 - The build checks **motion arrows** (`arrowGaps` in `visibility.ts`, same grid): it warns when an arrow head is closer than 5 px, or its dashed line closer than 3 px, to the person, the equipment or the floor line. That list must stay empty too, and `visibility.test.ts` fails when it is not. Move the arrow into open space next to the limb that moves; aim for 7 px or more.
 
-## The look (v8)
+## The look (v9)
 
 The person is drawn in the style and the colours of the app's muscle map (`src/exercises/BodyFigure.tsx`): a flat dark-grey athletic body in one colour, a lighter outline around every part and thin lighter lines between its muscles, no face, no hair and no clothes. The muscles the exercise works are filled in: **primary muscles bright, secondary muscles in a darker green**. The body is worked out from the joints, so every figure gets it without any work in the pose. The build is one set of constants in `body.ts` (limb profiles, `TRUNK`, `HEAD`, the muscle shapes, the front-view shapes): change it there and rebuild everything.
 
@@ -46,6 +47,23 @@ The person is drawn in the style and the colours of the app's muscle map (`src/e
 - **Far side.** Far-side limbs are one darker grey behind the body and are never filled in. In a front view both sides are near.
 - **Seams.** A thin line in the outline colour runs along thigh and shin between front and back, under the chest and above the lower back, as on the muscle map. Each limb part also has its own outline, so there is a line at every joint.
 
+### Parts that move
+
+Many body parts are drawn in every figure, so the figure picks out the ones that move between the start and the end pose. It is the same in both poses, so the eye can follow one limb from the start to the end.
+
+- **Parts that move** get a brighter and slightly thicker outline (3 against 2.4) and a fill one step stronger than the plain body. **Parts that stay put** get a weaker fill and a dimmer outline. Worked muscles keep their colours on both. Equipment and arrows are not changed: held equipment is already the brightest metal.
+- **Nothing to pick out.** When nothing moves (plank, hollow hold, wall sit) or the whole body moves (running, burpees, rowing), every part keeps the plain look. The build lists those ids in `src/exercises/exercise-figures-plain.json`, and `ExerciseFigure.tsx` leaves out the caption line about the bold outline for them.
+- **Worked out from the poses** (`moving.ts`, `detectMoving`). The parts are head, trunk, and upper arm, forearm (with the hand), thigh, shin and foot on each side:
+  - A bone moves when it turns about 15° or more, or shortens as much toward the viewer. It must change both on the page and against the trunk, so limbs that are only carried do not count: the arms that hang in a deadlift, the legs in a push-up, the arms across the chest in a sit-up.
+  - A forearm or shin that keeps its direction still moves when the bone above it moves and the hand or ankle travels 9 px or more from the shoulder or hip (a press, a knee raise).
+  - A shoulder that travels 4 px or more against the neck moves the whole arm (shrugs). A `fist` that turns 4 px or more about the wrist moves the forearm (wrist curls).
+  - A foot moves when its `footAngle` changes 15° or more or `toes` changes (calf raise), or when its shin moves and the ankle travels 9 px or more on the page. A planted foot under a squat stays put.
+  - The trunk, and the head with it, moves when it turns 24° or more, the hips fold with it (not a body that tips as one plank), and it turns at least half as far as the thighs. So a deadlift and a sit-up move the trunk, and a squat does not.
+  - In a side view a far bone that shadows the near one in both poses (vectors within 8 px) takes the near one's verdict.
+  - When every arm and leg bone moves, in a figure that shows both arms and legs, the whole body moves and nothing is picked out.
+- **Override in the pose file.** When the rule picks parts that do not match how the exercise feels, list the parts yourself with `"moving"` (see "Pose file"). 15 of the 168 figures do: split squats and step-ups (the legs, not the arms that are carried), barbell hip thrust and glute bridge, dips and pike push-ups (the arms only), a few where the trunk is the point (cable crunch, stiff-legged deadlift), bird dog (one leg and the other arm) and the wall sit (a hold, so nothing).
+- **How it is drawn.** `tones.ts` turns the moving parts into a tone per body part (`body`, `far`, `still`, `farStill`, `move`, `farMove`); `body.ts` draws each part in its tone. Tests in `moving.test.ts` keep the rule stable: in a curl the forearm moves and the trunk and legs do not, and in a plank nothing moves.
+
 ### Body
 
 - **Trunk (side view).** One shape around the `hip`→`neck` line: a deep chest with a flat front, a broad upper back, a nearly straight waist and a thick neck that runs into the trapezius. The pelvis is close to a circle around the hip joint, so it looks the same however far the hip folds.
@@ -63,8 +81,8 @@ The person is drawn in the style and the colours of the app's muscle map (`src/e
 - The person **faces right** (toes point right) unless the exercise needs otherwise. Two poses only: start = where a rep begins, end = the hardest point.
 - Every figure is built twice from the same pose: dark colours for dark themes, light colours for light themes. `ExerciseFigure.tsx` picks the folder from the theme. The file is loaded as an image, so the app's theme colours cannot reach inside it; all colours live in the two palettes in `figure.ts` (`PALETTES`), and each file carries the ones it uses in one small `<style>` block.
 - **Dark set:** a dark-grey body with a lighter outline on the dark tile, far limbs darker with a dim outline; primary muscles bright lime, secondary a dark green. **Light set:** a pale-grey body with a darker outline on the light tile, far limbs paler; primary muscles a strong deep green, secondary a pale green, as on the muscle map in a light theme. In both sets the primary colour is the strong one and the secondary the muted one.
-- **Contrast rules** (checked by `scripts/exercise-figures/figure.test.ts` for both palettes): primary against the body grey at least 3:1; primary against secondary at least 2.5:1 and secondary against the body at least 1.3:1, so the two levels differ in lightness and not only in hue (for colour-blind people); the outline at least 3:1 against the tile and 2:1 against the body, so the silhouette reads; the body at least 1.25:1 and both greens at least 1.5:1 against the tile; the far limbs between tile and body, with an outline of at least 1.5:1 against the tile.
-- File size (both sets are precached by the PWA, about 1.2 MB each; keep each under 1.5 MB): paths are written in relative commands with one decimal, parts and muscles of one colour that belong together share one `<path>`, and a shape that is the same in both poses is written once and repeated with `<use>`. Because of those ids, show figures with `<img>` (as the app and `--sheet` do), never pasted inline next to each other.
+- **Contrast rules** (checked by `scripts/exercise-figures/figure.test.ts` for both palettes): primary against the body grey at least 3:1; primary against secondary at least 2.5:1 and secondary against the body at least 1.3:1, so the two levels differ in lightness and not only in hue (for colour-blind people); the outline at least 3:1 against the tile and 2:1 against the body, so the silhouette reads; the body at least 1.25:1 and both greens at least 1.5:1 against the tile; the far limbs between tile and body, with an outline of at least 1.5:1 against the tile. For the parts that move and the parts that stay put: primary at least 3:1 and secondary at least 1.3:1 against both fills; the still fill weaker than the body but at least 1.15:1 against the tile, its outline at least 2.2:1 against the tile (far side 1.5:1); the moving outline stronger than the plain outline and at least 2.5:1 against the still outline; a far part never as strong as a near one. The build's check that a primary muscle is in view counts the same pixels whatever the tone, because the muscle keeps its colour.
+- File size (both sets are precached by the PWA, about 1.3 MB each; keep each under 1.5 MB, the build warns when a set is over): paths are written in relative commands with one decimal, parts and muscles of one colour that belong together share one `<path>`, and a shape that is the same in both poses is written once and repeated with `<use>`. Because of those ids, show figures with `<img>` (as the app and `--sheet` do), never pasted inline next to each other.
 
 ### Which way the person faces
 
@@ -114,6 +132,7 @@ Keep these lengths the same in both poses (a limb may look shorter only when it 
 ```
 
 - `id` must match the exercise id in `src/exercises/exercise-seed.json`.
+- `moving` (optional, next to `id`): the parts to pick out as moving, in place of what the build works out from the two poses. Any of `head`, `trunk`, `upper arm`, `forearm`, `thigh`, `shin`, `foot`; a limb part stands for both sides, or write `near thigh` or `far forearm` for one side. `[]` picks nothing out. The build fails on a name it does not know. See "Parts that move".
 - `label` is a short plain-English description of the pose, for whoever edits the file and for build warnings. The file itself carries no title or aria text: the component sets the image's `alt`.
 - `chest` (optional, side view): `up`, `down`, `left` or `right`, the way the chest points. Only when the code guesses wrong, see "Which way the person faces".
 - `foreshortened` (optional): a list of `upper arm`, `forearm`, `thigh`, `shin`. Marks bones that are drawn short in this pose because they point at the viewer, on both sides of the body. The length check then accepts that the bone is shorter here than in the other pose (it still warns when it is longer).
@@ -201,8 +220,11 @@ The near arm is drawn over the head and the far arm under it, always. What the p
 6. The worked muscles show where you expect them: on the right side of the limb, and a primary muscle in plain view in **both** poses (the build lists the poses where it is not).
 7. No arm runs through the middle of the head, and no far hand is half hidden behind it (the build lists both).
 8. The arrow sits in open space beside the limb that moves, clear of the person and the equipment (the build lists the ones that are not).
-9. The PNG has been opened and looked at.
+9. The parts with the bold outline are the ones that move in this exercise. If not, fix the pose first, and use `"moving"` only when the pose is right.
+10. The PNG has been opened and looked at.
 
 ## Reviewing
 
 Build a sheet with `--sheet`, open it, and for each figure ask: would someone who has never done this exercise understand the movement from these two poses? Mark each as **good**, **fix** (say what) or **skip** (cannot be shown well). Fix, rebuild, and look again.
+
+After a change to the look, old figures are replaced on installed apps without any work: `src/pwa/warm-figures.ts` fetches every figure again once per app version, past the cache, so the next deploy brings the new files. The version in the heading "The look (v9)" is only a name for people.

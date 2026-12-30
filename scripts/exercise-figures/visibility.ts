@@ -6,7 +6,8 @@
  */
 
 import { drawSideBody, frontBodyLayers } from './body'
-import { drawPose } from './figure'
+import { SEAM, drawPose } from './figure'
+import { TONE_EDGE_WIDTH, type Tone } from './tones'
 import type { Equipment, MuscleLevel, MuscleLevels, Pose } from './figure'
 import type { Point } from './geometry'
 
@@ -14,9 +15,6 @@ import type { Point } from './geometry'
 const CELLS_PER_PX = 2
 const BOX = 200
 const SIZE = BOX * CELLS_PER_PX
-/** Stroke widths of the two classes whose width lives in the style sheet (`EDGE` and `SEAM` in figure.ts). */
-const OUTLINE_WIDTH = 2.4
-const SEAM_WIDTH = 1
 /** Straight pieces per curve: plenty at this grid size. */
 const CURVE_STEPS = 8
 
@@ -263,9 +261,10 @@ function paint(grid: Uint8Array, drawing: string, valueOf: (fillColor: string) =
     // A dashed line (motion arrow, ghost plate) is mostly gaps: it hides nothing.
     if (attribute(tag, 'stroke-dasharray')) continue
     const classes = (attribute(tag, 'class') ?? '').split(' ')
-    const fillColor = classes.find((token) => token !== 'outline' && token !== 'farOutline' && token !== 'seam' && !token.startsWith('s-'))
+    const fillColor = classes.find((token) => !/^[oqs]-/.test(token))
     const hasFill = fillColor !== undefined && attribute(tag, 'fill') !== 'none' && name !== 'line' && name !== 'polyline'
-    const width = classes.includes('outline') || classes.includes('farOutline') ? OUTLINE_WIDTH : classes.includes('seam') ? SEAM_WIDTH : classes.some((token) => token.startsWith('s-')) ? numberOf(tag, 'stroke-width', 1) : 0
+    const outline = classes.find((token) => token.startsWith('o-'))
+    const width = outline ? TONE_EDGE_WIDTH[outline.slice(2) as Tone] : classes.some((token) => token.startsWith('q-')) ? SEAM : classes.some((token) => token.startsWith('s-')) ? numberOf(tag, 'stroke-width', 1) : 0
     // The stroke goes first: an outline is painted under its fill, and for the others the order makes no difference here.
     if (width > 0) stroke(grid, outlines, width * scale, strokeValue)
     if (hasFill) fill(grid, outlines, valueOf(fillColor))

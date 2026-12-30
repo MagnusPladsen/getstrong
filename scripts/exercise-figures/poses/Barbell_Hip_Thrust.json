@@ -1,5 +1,6 @@
 {
   "id": "Barbell_Hip_Thrust",
+  "moving": ["trunk", "head", "thigh", "shin"],
   "poses": [
     {
       "label": "upper back against the bench, hips on the floor, bar over the hips",

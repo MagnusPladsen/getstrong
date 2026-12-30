@@ -1,5 +1,6 @@
 {
   "id": "gs_Bird_Dog",
+  "moving": ["near thigh", "near shin", "near foot", "far upper arm", "far forearm"],
   "poses": [
     {
       "label": "on hands and knees, hands under the shoulders, back flat",
