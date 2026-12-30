@@ -1,6 +1,8 @@
 export interface UpdateGate {
   requestUpdate: () => void
   reportActiveSession: (hasActiveSession: boolean) => void
+  /** The app went to the background: nobody is typing, so a waiting update can go in even with a workout open. */
+  reportHidden: () => void
 }
 
 export function createUpdateGate(applyUpdate: () => void): UpdateGate {
@@ -21,6 +23,11 @@ export function createUpdateGate(applyUpdate: () => void): UpdateGate {
     reportActiveSession(isActive) {
       hasActiveSession = isActive
       applyIfIdle()
+    },
+    reportHidden() {
+      if (!isUpdatePending) return
+      isUpdatePending = false
+      applyUpdate()
     },
   }
 }

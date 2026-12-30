@@ -67,3 +67,15 @@ describe('update gate', () => {
     expect(applyUpdate).toHaveBeenCalledTimes(1)
   })
 })
+
+test('should apply a waiting update when the app goes to the background, even with a workout open', () => {
+  const applyUpdate = vi.fn()
+  const gate = createUpdateGate(applyUpdate)
+  gate.reportActiveSession(true)
+  gate.requestUpdate()
+  expect(applyUpdate).not.toHaveBeenCalled()
+  gate.reportHidden()
+  expect(applyUpdate).toHaveBeenCalledTimes(1)
+  gate.reportHidden()
+  expect(applyUpdate).toHaveBeenCalledTimes(1)
+})

@@ -16,6 +16,11 @@ export function registerServiceWorker() {
     },
   })
   const gate = createUpdateGate(() => void updateSW(true))
+  // A workout left open would otherwise hold an update back for ever. Everything is saved as you go, so
+  // the swap is safe once the app is in the background.
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') gate.reportHidden()
+  })
 
   liveQuery(() => getActiveSession(db)).subscribe({
     next: (session) => gate.reportActiveSession(session !== undefined),
