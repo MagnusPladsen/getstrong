@@ -41,7 +41,8 @@ export const profile: Widen<Messages['profile']> = {
     friends: 'Venner',
     friendsHint: 'Hva vennene gjør, og venneforespørsler',
     help: 'Hjelp og artikler',
-    helpHint: 'Slik virker appen, tips og tilbakemelding',
+    helpHint: 'Artikler, støtte og tilbakemelding',
+    settingsHint: 'Tema, språk, enheter, konto og backup',
   },
   elsewhere: {
     label: 'Andre steder i appen',

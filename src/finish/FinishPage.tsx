@@ -49,6 +49,8 @@ interface Tile {
   label: string
   value: string
   note?: string
+  /** A change for the better gets the accent colour; a drop stays grey. */
+  isNoteGood?: boolean
 }
 
 function buildTiles(data: FinishData, unit: WeightUnit): Tile[] {
@@ -59,7 +61,8 @@ function buildTiles(data: FinishData, unit: WeightUnit): Tile[] {
       key: 'volume',
       label: t('finish.stats.volume'),
       value: formatVolume(data.totals.volumeKg, unit),
-      note: volumeChange !== undefined && volumeChange !== 0 ? `${volumeChange > 0 ? '+' : ''}${volumeChange}%` : undefined,
+      note: volumeChange !== undefined && volumeChange !== 0 ? `${volumeChange > 0 ? '+' : '−'}${Math.abs(volumeChange)}%` : undefined,
+      isNoteGood: volumeChange !== undefined && volumeChange > 0,
     },
     { key: 'sets', label: t('finish.stats.sets'), value: `${data.totals.sets}` },
     { key: 'records', label: t('finish.stats.records'), value: `${data.workoutXp.records.length}` },
@@ -100,11 +103,8 @@ export default function FinishPage() {
       <Confetti />
       <header className="pt-4 text-center">
         <h1 className="font-display text-4xl font-bold motion-safe:animate-[gs-pop_600ms_ease-out]">{t('finish.title')}</h1>
-        <p className="mt-1 text-muted-foreground">
-          {sessionName} · {formatDurationMinutes(data.totals.durationMs)}
-        </p>
+        <p className="mt-1 text-muted-foreground">{sessionName}</p>
       </header>
-      <XpCard workoutXp={data.workoutXp} />
       <section aria-label={t('finish.stats.label')} className="grid grid-cols-2 gap-2">
         {buildTiles(data, unit).map((tile) => (
           <button
@@ -118,11 +118,12 @@ export default function FinishPage() {
               <span className={cn('whitespace-nowrap font-display text-2xl font-bold', tile.key === 'records' && data.workoutXp.records.length > 0 && 'text-primary')}>
                 {tile.value}
               </span>
-              {tile.note && <span className="text-sm font-bold text-primary">{tile.note}</span>}
+              {tile.note && <span className={cn('text-sm font-bold', tile.isNoteGood ? 'text-primary' : 'text-muted-foreground')}>{tile.note}</span>}
             </span>
           </button>
         ))}
       </section>
+      <XpCard workoutXp={data.workoutXp} />
       {funFact && <p className="rounded-2xl bg-card p-4 text-sm">{funFact}</p>}
       <button
         type="button"

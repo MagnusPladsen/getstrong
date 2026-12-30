@@ -5,278 +5,35 @@
       "label": "seated, balls of the feet on the block, heels dropped low",
       "ground": 190,
       "body": {
-        "head": [
-          74,
-          48
-        ],
-        "neck": [
-          74,
-          65
-        ],
-        "hip": [
-          74,
-          117
-        ],
-        "near": {
-          "shoulder": [
-            74,
-            74
-          ],
-          "elbow": [
-            77,
-            104
-          ],
-          "hand": [
-            106,
-            110
-          ],
-          "knee": [
-            112,
-            133
-          ],
-          "ankle": [
-            100,
-            167
-          ],
-          "toes": "right"
-        },
-        "far": {
-          "shoulder": [
-            69,
-            74
-          ],
-          "elbow": [
-            72,
-            104
-          ],
-          "hand": [
-            101,
-            110
-          ],
-          "hip": [
-            69,
-            117
-          ],
-          "knee": [
-            107,
-            133
-          ],
-          "ankle": [
-            95,
-            167
-          ],
-          "toes": "right"
-        }
+        "head": [74, 48], "neck": [74, 65], "hip": [74, 117],
+        "near": { "shoulder": [74, 74], "elbow": [77, 104], "hand": [104, 108], "knee": [110, 130.5], "ankle": [97, 164], "toes": "right", "footAngle": -12 },
+        "far": { "shoulder": [69, 74], "elbow": [72, 104], "hand": [99, 108], "hip": [69, 117], "knee": [105, 130.5], "ankle": [92, 164], "toes": "right", "footAngle": -12 }
       },
       "equipment": [
-        {
-          "type": "box",
-          "at": [
-            108,
-            170
-          ],
-          "width": 30,
-          "height": 20
-        },
-        {
-          "type": "pad",
-          "at": [
-            52,
-            126
-          ],
-          "width": 44,
-          "height": 9
-        },
-        {
-          "type": "frame",
-          "points": [
-            [
-              72,
-              190
-            ],
-            [
-              72,
-              136
-            ]
-          ]
-        },
-        {
-          "type": "frame",
-          "points": [
-            [
-              150,
-              190
-            ],
-            [
-              150,
-              96
-            ]
-          ]
-        },
-        {
-          "type": "frame",
-          "points": [
-            [
-              122,
-              116
-            ],
-            [
-              150,
-              100
-            ]
-          ]
-        },
-        {
-          "type": "pad",
-          "at": [
-            92,
-            112
-          ],
-          "width": 30,
-          "height": 9,
-          "layer": "front"
-        }
+        { "type": "box", "at": [108, 170], "width": 30, "height": 20 },
+        { "type": "pad", "at": [52, 126], "width": 44, "height": 9 },
+        { "type": "frame", "points": [[72, 190], [72, 136]] },
+        { "type": "frame", "points": [[150, 190], [150, 96]] },
+        { "type": "frame", "points": [[120, 113.5], [150, 100]] },
+        { "type": "pad", "at": [90, 109.5], "width": 30, "height": 9, "layer": "front" }
       ]
     },
     {
       "label": "heels pushed up high, knees and pad lifted",
       "ground": 190,
       "body": {
-        "head": [
-          74,
-          48
-        ],
-        "neck": [
-          74,
-          65
-        ],
-        "hip": [
-          74,
-          117
-        ],
-        "near": {
-          "shoulder": [
-            74,
-            74
-          ],
-          "elbow": [
-            78,
-            104
-          ],
-          "hand": [
-            107,
-            106
-          ],
-          "knee": [
-            113,
-            129
-          ],
-          "ankle": [
-            100,
-            162
-          ],
-          "toes": "right"
-        },
-        "far": {
-          "shoulder": [
-            69,
-            74
-          ],
-          "elbow": [
-            73,
-            104
-          ],
-          "hand": [
-            102,
-            106
-          ],
-          "hip": [
-            69,
-            117
-          ],
-          "knee": [
-            108,
-            129
-          ],
-          "ankle": [
-            95,
-            162
-          ],
-          "toes": "right"
-        }
+        "head": [74, 48], "neck": [74, 65], "hip": [74, 117],
+        "near": { "shoulder": [74, 74], "elbow": [78, 103], "hand": [105, 96], "knee": [111, 119], "ankle": [99, 153], "toes": "right", "footAngle": 30 },
+        "far": { "shoulder": [69, 74], "elbow": [73, 103], "hand": [100, 96], "hip": [69, 117], "knee": [106, 119], "ankle": [94, 153], "toes": "right", "footAngle": 30 }
       },
       "equipment": [
-        {
-          "type": "box",
-          "at": [
-            108,
-            170
-          ],
-          "width": 30,
-          "height": 20
-        },
-        {
-          "type": "pad",
-          "at": [
-            52,
-            126
-          ],
-          "width": 44,
-          "height": 9
-        },
-        {
-          "type": "frame",
-          "points": [
-            [
-              72,
-              190
-            ],
-            [
-              72,
-              136
-            ]
-          ]
-        },
-        {
-          "type": "frame",
-          "points": [
-            [
-              150,
-              190
-            ],
-            [
-              150,
-              96
-            ]
-          ]
-        },
-        {
-          "type": "frame",
-          "points": [
-            [
-              123,
-              112
-            ],
-            [
-              150,
-              100
-            ]
-          ]
-        },
-        {
-          "type": "pad",
-          "at": [
-            93,
-            108
-          ],
-          "width": 30,
-          "height": 9,
-          "layer": "front"
-        },
-        {
-          "type": "motion",
-          "d": "M84 182 L84 160 m-5 6 l5 -6 l5 6"
-        }
+        { "type": "box", "at": [108, 170], "width": 30, "height": 20 },
+        { "type": "pad", "at": [52, 126], "width": 44, "height": 9 },
+        { "type": "frame", "points": [[72, 190], [72, 136]] },
+        { "type": "frame", "points": [[150, 190], [150, 96]] },
+        { "type": "frame", "points": [[121, 102], [150, 100]] },
+        { "type": "pad", "at": [91, 98], "width": 30, "height": 9, "layer": "front" },
+        { "type": "motion", "d": "M130 168 L130 136 M135.0 142.0 L130 136 L125.0 142.0" }
       ]
     }
   ]

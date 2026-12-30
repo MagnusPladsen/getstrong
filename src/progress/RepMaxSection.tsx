@@ -4,12 +4,13 @@ import type { Exercise } from '@/db/types'
 import { kgToDisplay, type WeightUnit } from '@/lib/units'
 import { WEIGHT_STEP } from '@/plates/plates'
 import { getSetting } from '@/settings/settings-repo'
-import { intlLocale, t } from '@/i18n/translate'
+import { t } from '@/i18n/translate'
 import { listExerciseSessions } from './progress-data'
 import { bestOneRepMax, buildRepMaxTable } from './rep-max'
+import { numberFormat } from './intl-cache'
 
 function formatNumber(value: number): string {
-  return new Intl.NumberFormat(intlLocale(), { maximumFractionDigits: 2 }).format(value)
+  return numberFormat({ maximumFractionDigits: 2 }).format(value)
 }
 
 export function RepMaxSection({ exercise }: { exercise: Exercise }) {

@@ -18,6 +18,7 @@ export const progress: Widen<Messages['progress']> = {
     pinLimitTitle: { one: 'Du kan feste opptil {count} løft', other: 'Du kan feste opptil {count} løft' },
     pinLimitMessage: 'Fjern et først.',
     ok: 'OK',
+    hint: 'Trykk på en øvelse for å se grafer og historikk. Nålen fester grafen til Oversikt.',
   },
   metrics: {
     topWeight: 'Toppvekt',
@@ -63,6 +64,7 @@ export const progress: Widen<Messages['progress']> = {
     showingMostTrained: 'Viser løftene du trener mest. Fest de du bryr deg om under Øvelser.',
     setsPerGroup: 'Sett per muskelgruppe',
     consistency: 'Regelmessighet',
+    chartMetric: 'Hva grafen viser',
   },
   consistency: {
     summaryLabel: { one: '{count} treningsdag de siste {weeks} ukene', other: '{count} treningsdager de siste {weeks} ukene' },

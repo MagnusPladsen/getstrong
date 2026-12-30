@@ -26,7 +26,7 @@ function HighFiveList({ seenBefore }: { seenBefore: number }) {
           <li key={`${highFive.friendId}-${highFive.kind}-${highFive.at}`} className="flex min-h-14 items-center gap-3 rounded-xl bg-card px-4 py-2">
             <Hand aria-hidden="true" className="size-5 shrink-0 text-primary" />
             <span className="flex-1 font-medium">{describeReceivedHighFive(highFive)}</span>
-            {highFive.createdAt > seenBefore && <span className="rounded-full bg-primary/15 px-2 py-0.5 text-xs font-semibold text-primary">{t('social.notifications.new')}</span>}
+            {highFive.createdAt > seenBefore && <span className="rounded-full bg-primary/15 px-2 py-0.5 text-xs font-semibold text-foreground">{t('social.notifications.new')}</span>}
             <span className="shrink-0 text-sm text-muted-foreground">{formatSessionDay(highFive.createdAt)}</span>
           </li>
         ))}

@@ -1,5 +1,4 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react'
-import { useState } from 'react'
 import { Link } from 'react-router'
 import { useSwipePaging, type PageDirection } from '@/gestures/use-swipe-paging'
 import type { FinishedSessionSummary } from '@/session/session-repo'
@@ -35,32 +34,34 @@ function describeDay(dayKey: string, sessions: FinishedSessionSummary[]): string
 interface HistoryCalendarProps {
   sessions: FinishedSessionSummary[]
   now: number
+  /** The month on show. The list under the calendar starts at the same month. */
+  cursor: MonthCursor
+  onCursorChange: (cursor: MonthCursor) => void
 }
 
 /** A month of training days. Step through months with the arrows or by swiping the grid sideways. */
-export function HistoryCalendar({ sessions, now }: HistoryCalendarProps) {
+export function HistoryCalendar({ sessions, now, cursor, onCursorChange }: HistoryCalendarProps) {
   const latest = monthOf(now)
   const earliest = monthOf(Math.min(...sessions.map((summary) => summary.session.startedAt), now))
-  const [cursor, setCursor] = useState<MonthCursor>(latest)
   const byDay = groupByDay(sessions)
   const todayKey = toDateKey(new Date(now))
   const heading = formatMonthHeading(new Date(cursor.year, cursor.month, 1).getTime())
   const canGoPrevious = compareMonths(cursor, earliest) > 0
   const canGoNext = compareMonths(cursor, latest) < 0
   const paging = useSwipePaging({
-    onPrevious: () => setCursor((current) => shiftMonth(current, -1)),
-    onNext: () => setCursor((current) => shiftMonth(current, 1)),
+    onPrevious: () => onCursorChange(shiftMonth(cursor, -1)),
+    onNext: () => onCursorChange(shiftMonth(cursor, 1)),
     canGoPrevious,
     canGoNext,
   })
 
   function step(direction: PageDirection) {
-    setCursor(shiftMonth(cursor, direction === 'next' ? 1 : -1))
+    onCursorChange(shiftMonth(cursor, direction === 'next' ? 1 : -1))
     paging.slideIn(direction)
   }
 
   return (
-    <section aria-label={t('history.calendar.label')} className="flex flex-col gap-2 overflow-hidden rounded-xl border border-border bg-card p-3">
+    <section data-no-swipe aria-label={t('history.calendar.label')} className="flex flex-col gap-2 overflow-hidden rounded-xl border border-border bg-card p-3">
       <div className="flex items-center justify-between">
         <button
           type="button"

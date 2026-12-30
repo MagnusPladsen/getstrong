@@ -45,3 +45,9 @@ test('should mark only Home as current on the home page', () => {
   expect(screen.getByRole('link', { name: 'Home' })).toHaveAttribute('aria-current', 'page')
   expect(screen.getByRole('link', { name: 'Workout' })).not.toHaveAttribute('aria-current')
 })
+
+test.each(['/profile/lifted', '/profile/records'])('should mark Progress, not Profile, as the current tab on %s', (path) => {
+  renderTabBar(path)
+  expect(screen.getByRole('link', { name: 'Progress' })).toHaveAttribute('aria-current', 'page')
+  expect(screen.getByRole('link', { name: 'Profile' })).not.toHaveAttribute('aria-current')
+})

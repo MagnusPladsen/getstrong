@@ -7,7 +7,8 @@ const CHIP_BASE = 'min-h-11 shrink-0 rounded-full border px-4 text-sm font-mediu
 const CHIP_ACTIVE = 'border-primary bg-primary text-primary-foreground'
 const CHIP_IDLE = 'border-border bg-card text-foreground'
 const SUBCHIP_BASE = 'min-h-11 shrink-0 rounded-full border px-3 text-xs font-medium'
-const SUBCHIP_ACTIVE = 'border-primary bg-primary/15 text-primary'
+/** Body-colour text on the tint: accent text on its own tint drops under 4.5:1 on the light themes. */
+const SUBCHIP_ACTIVE = 'border-primary bg-primary/15 font-semibold text-foreground'
 
 interface GroupChipProps {
   label: string

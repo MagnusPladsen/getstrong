@@ -11,9 +11,9 @@ export const settings = {
   groups: {
     account: 'Account',
     workout: 'Workout',
-    appearance: 'Appearance',
+    appearance: 'Theme and language',
     data: 'Data',
-    help: 'Help',
+    help: 'Help and about',
   },
   sections: {
     publicProfile: 'Public profile',
@@ -28,9 +28,11 @@ export const settings = {
   },
   helpLinks: {
     help: 'Help',
-    helpDescription: 'How GetStrong works',
+    helpDescription: 'Articles, support and urgent help lines',
     feedback: 'Send feedback',
     feedbackDescription: 'Report a bug or ask for a feature',
+    whatsNew: 'What’s new',
+    whatsNewDescription: 'The latest changes to the app',
   },
   community: {
     label: 'Share my training in community stats',

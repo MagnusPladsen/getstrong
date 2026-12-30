@@ -1,4 +1,4 @@
-import { Trash2 } from 'lucide-react'
+import { Trash2, type LucideIcon } from 'lucide-react'
 import { useEffect, useRef, type MouseEvent, type PointerEvent, type ReactNode } from 'react'
 import { haptic } from '@/lib/haptics'
 import { cn } from '@/lib/utils'
@@ -33,6 +33,8 @@ interface SwipeToDeleteProps {
   /** Classes for the outer box: rounding, borders, background. */
   className?: string
   isDisabled?: boolean
+  /** Icon in the revealed area. A bin unless the swipe does something milder, such as archiving. */
+  icon?: LucideIcon
   as?: 'div' | 'li'
   role?: string
 }
@@ -46,7 +48,7 @@ function prefersReducedMotion(): boolean {
  * "Delete" in full red, and letting go there removes the row. Always pair it with a button or menu that
  * deletes too, for people who don't swipe.
  */
-export function SwipeToDelete({ onDelete, label, children, className, isDisabled = false, as: Tag = 'div', role }: SwipeToDeleteProps) {
+export function SwipeToDelete({ onDelete, label, children, className, isDisabled = false, as: Tag = 'div', role, icon: Icon = Trash2 }: SwipeToDeleteProps) {
   const boxRef = useRef<HTMLDivElement & HTMLLIElement>(null)
   const contentRef = useRef<HTMLDivElement>(null)
   const revealRef = useRef<HTMLDivElement>(null)
@@ -208,7 +210,7 @@ export function SwipeToDelete({ onDelete, label, children, className, isDisabled
         <span ref={labelRef} className="whitespace-nowrap text-sm font-bold opacity-0 transition-opacity duration-150">
           {label}
         </span>
-        <Trash2 className="size-5 shrink-0 transition-transform duration-150 group-data-[armed=true]/reveal:scale-125" />
+        <Icon className="size-5 shrink-0 transition-transform duration-150 group-data-[armed=true]/reveal:scale-125" />
       </div>
       <div ref={contentRef} className="relative will-change-transform">
         {children}

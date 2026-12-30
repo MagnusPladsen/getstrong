@@ -16,7 +16,10 @@ export function useRepeatWorkout(): (sessionId: string) => void {
     isStarting.current = true
     try {
       if (await getActiveSession(db)) {
-        showToast(t('history.detail.finishFirst'))
+        showToast({
+          message: t('history.detail.finishFirst'),
+          action: { label: t('history.detail.openWorkout'), onSelect: () => void navigate('/workout') },
+        })
         return
       }
       await startSession(db, { repeatSessionId: sessionId })

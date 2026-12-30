@@ -1,28 +1,31 @@
 import type { Session, Template } from '@/db/types'
-import { pickStartTemplates } from './start-templates'
+import { orderStartTemplates } from './start-templates'
 
 function template(id: string, isDefault: boolean): Template {
   return { id, name: id, isDefault, archived: false, exercises: [], updatedAt: 1 }
 }
 
-function sessionFrom(templateId: string): Session {
-  return { id: crypto.randomUUID(), name: templateId, startedAt: 1, endedAt: 2, comment: '', templateId }
+function sessionFrom(templateId: string, startedAt: number): Session {
+  return { id: crypto.randomUUID(), name: templateId, startedAt, endedAt: startedAt + 1, comment: '', templateId }
 }
 
-const builtIns = ['a', 'b', 'c', 'd', 'e'].map((id) => template(id, true))
+const builtIns = ['a', 'b', 'c'].map((id) => template(id, true))
+const idsOf = (templates: Template[]) => templates.map((entry) => entry.id)
 
-describe('pickStartTemplates', () => {
-  it('should keep every template the person made', () => {
+describe('orderStartTemplates', () => {
+  it('should put the templates the person made before the built-in ones', () => {
     const own = [template('mine-1', false), template('mine-2', false)]
-    expect(pickStartTemplates([...builtIns, ...own], []).slice(0, 2).map((entry) => entry.id)).toEqual(['mine-1', 'mine-2'])
+    expect(idsOf(orderStartTemplates([...builtIns, ...own], []))).toEqual(['mine-1', 'mine-2', 'a', 'b', 'c'])
   })
 
-  it('should add the three most used built-in templates', () => {
-    const sessions = [sessionFrom('d'), sessionFrom('d'), sessionFrom('b'), sessionFrom('e')]
-    expect(pickStartTemplates(builtIns, sessions).map((entry) => entry.id)).toEqual(['d', 'b', 'e'])
+  it('should put the most recently used template first in each group', () => {
+    const own = [template('mine-1', false), template('mine-2', false)]
+    const sessions = [sessionFrom('c', 5), sessionFrom('b', 9), sessionFrom('mine-2', 3), sessionFrom('c', 1)]
+    expect(idsOf(orderStartTemplates([...builtIns, ...own], sessions))).toEqual(['mine-2', 'mine-1', 'b', 'c', 'a'])
   })
 
-  it('should fall back to the first built-in templates before any are used', () => {
-    expect(pickStartTemplates(builtIns, []).map((entry) => entry.id)).toEqual(['a', 'b', 'c'])
+  it('should leave out archived templates', () => {
+    const archived = { ...template('old', false), archived: true }
+    expect(idsOf(orderStartTemplates([archived, ...builtIns], []))).toEqual(['a', 'b', 'c'])
   })
 })

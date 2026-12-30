@@ -1,4 +1,4 @@
-import { internationalHelpline, norwayHelplines, type Helpline } from './help-content'
+import { internationalHelpline, norwayHelplines, type Helpline } from './help-content-meta'
 import { t } from '@/i18n/translate'
 
 function HelplineItem({ helpline }: { helpline: Helpline }) {

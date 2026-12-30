@@ -25,6 +25,7 @@ import {
   type StatsBucket,
   type StatsRange,
 } from './stats'
+import { dateFormat, numberFormat } from './intl-cache'
 
 const TOP_LIFT_COUNT = 3
 
@@ -77,7 +78,7 @@ async function loadStats(range: StatsRange) {
 
 function toBars(buckets: StatsBucket[], pick: (bucket: StatsBucket) => number) {
   const isMonthly = buckets.length > 1 && buckets[1].start - buckets[0].start > 8 * 86_400_000
-  const format = new Intl.DateTimeFormat(intlLocale(), isMonthly ? { month: 'short', year: 'numeric' } : { day: 'numeric', month: 'short' })
+  const format = dateFormat(isMonthly ? { month: 'short', year: 'numeric' } : { day: 'numeric', month: 'short' })
   return buckets.map((bucket) => ({ key: String(bucket.start), label: format.format(bucket.start), value: pick(bucket) }))
 }
 
@@ -108,12 +109,54 @@ function RangePicker({ range, onChange }: { range: StatsRange; onChange: (range:
           type="button"
           aria-pressed={option === range}
           onClick={() => onChange(option)}
-          className={cn('min-h-11 flex-auto whitespace-nowrap rounded-full px-2 text-sm font-medium', option === range ? 'bg-primary/15 text-primary' : 'text-muted-foreground')}
+          className={cn('min-h-11 flex-auto whitespace-nowrap rounded-full px-2 text-sm font-medium', option === range ? 'bg-primary/15 font-semibold text-foreground ring-1 ring-primary/60 ring-inset' : 'text-muted-foreground')}
         >
           {statsRangeLabel(option)}
         </button>
       ))}
     </div>
+  )
+}
+
+const CHART_METRICS = ['workouts', 'volume', 'time'] as const
+type ChartMetric = (typeof CHART_METRICS)[number]
+
+interface TrainingChartProps {
+  buckets: StatsBucket[]
+  formatWeight: (kg: number) => string
+  formatMinutes: (minutes: number) => string
+}
+
+/** One bar chart for the range, switched between workouts, volume and time, so the lift charts stay close to the top. */
+function TrainingChart({ buckets, formatWeight, formatMinutes }: TrainingChartProps) {
+  const [metric, setMetric] = useState<ChartMetric>('workouts')
+  const views = {
+    workouts: { title: t('progress.stats.workouts'), pick: (bucket: StatsBucket) => bucket.workouts, formatValue: String },
+    volume: { title: t('progress.stats.volumeLifted'), pick: (bucket: StatsBucket) => bucket.volumeKg, formatValue: formatWeight },
+    time: { title: t('progress.stats.timeTraining'), pick: (bucket: StatsBucket) => bucket.minutes, formatValue: formatMinutes },
+  }
+  const view = views[metric]
+  return (
+    <section aria-label={view.title} className="flex flex-col gap-2 rounded-xl border border-border bg-card p-3">
+      <div role="group" aria-label={t('progress.stats.chartMetric')} className="flex gap-1.5">
+        {CHART_METRICS.map((option) => (
+          <button
+            key={option}
+            type="button"
+            aria-pressed={option === metric}
+            onClick={() => setMetric(option)}
+            className={cn(
+              'min-h-11 flex-1 rounded-full border px-2 text-sm font-medium',
+              option === metric ? 'border-primary bg-primary text-primary-foreground' : 'border-border text-muted-foreground',
+            )}
+          >
+            {t(`progress.stats.${option}`)}
+          </button>
+        ))}
+      </div>
+      <h3 className="sr-only">{view.title}</h3>
+      <BarChart key={metric} bars={toBars(buckets, view.pick)} label={view.title} formatValue={view.formatValue} />
+    </section>
   )
 }
 
@@ -141,7 +184,7 @@ export function StatsSection() {
   if (!stats.hasAnyWorkout) return <p className="text-muted-foreground">{t('progress.stats.empty')}</p>
   const { unit } = stats
   const summary = summarize(stats.buckets)
-  const compact = new Intl.NumberFormat(intlLocale(), { notation: 'compact', maximumFractionDigits: 1 })
+  const compact = numberFormat({ notation: 'compact', maximumFractionDigits: 1 })
   const formatWeight = (kg: number) => `${compact.format(kgToDisplay(kg, unit))} ${unit}`
   const formatLift = (point: number) => `${Math.round(kgToDisplay(point, unit))} ${unit}`
   const formatMinutes = (minutes: number) => t('progress.units.minutes', { count: minutes })
@@ -155,15 +198,7 @@ export function StatsSection() {
         <StatTile label={t('progress.stats.time')} value={formatTrainingTime(summary.minutes)} />
         <StatTile label={t('progress.stats.averageWorkout')} value={formatMinutes(summary.averageMinutes)} />
       </div>
-      <ChartCard title={t('progress.stats.workouts')}>
-        <BarChart bars={toBars(stats.buckets, (bucket) => bucket.workouts)} label={t('progress.stats.workouts')} formatValue={String} />
-      </ChartCard>
-      <ChartCard title={t('progress.stats.volumeLifted')}>
-        <BarChart bars={toBars(stats.buckets, (bucket) => bucket.volumeKg)} label={t('progress.stats.volumeLifted')} formatValue={formatWeight} />
-      </ChartCard>
-      <ChartCard title={t('progress.stats.timeTraining')}>
-        <BarChart bars={toBars(stats.buckets, (bucket) => bucket.minutes)} label={t('progress.stats.timeTraining')} formatValue={formatMinutes} />
-      </ChartCard>
+      <TrainingChart buckets={stats.buckets} formatWeight={formatWeight} formatMinutes={formatMinutes} />
       {stats.lifts.lifts.map(({ exercise, points }) => (
         <ChartCard key={exercise.id} title={t('progress.stats.liftTitle', { name: exercise.name })}>
           {points.length >= 2 ? (

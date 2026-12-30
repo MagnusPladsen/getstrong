@@ -1,4 +1,4 @@
-import { Star } from 'lucide-react'
+import { Archive, Star } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { db } from '@/db/db'
 import type { Exercise } from '@/db/types'
@@ -15,6 +15,8 @@ interface ExerciseSectionListProps {
   listClassName?: string
   /** When set, your own exercises can be swiped left to archive them. The word is shown in the red area. */
   swipeToArchive?: { label: string; onArchive: (exercise: Exercise) => void | Promise<void> }
+  /** Shown in place of the plain "No exercises found" line when nothing matches. */
+  emptyState?: ReactNode
 }
 
 function FavoriteButton({ exercise, isFavorite }: { exercise: Exercise; isFavorite: boolean }) {
@@ -50,8 +52,8 @@ export function ExerciseSortSelect({ sort, hasPopularSort }: { sort: ExerciseSor
   )
 }
 
-export function ExerciseSectionList({ arranged, renderExercise, listClassName, swipeToArchive }: ExerciseSectionListProps) {
-  if (arranged.sections.length === 0) return <p className="py-8 text-center">{t('exercises.list.empty')}</p>
+export function ExerciseSectionList({ arranged, renderExercise, listClassName, swipeToArchive, emptyState }: ExerciseSectionListProps) {
+  if (arranged.sections.length === 0) return emptyState ?? <p className="py-8 text-center">{t('exercises.list.empty')}</p>
   return arranged.sections.map((section) => (
     <section key={section.key} aria-label={section.title || t('exercises.title')} className="flex flex-col">
       {section.title && <h2 className="pt-2 text-sm font-semibold text-muted-foreground">{section.title}</h2>}
@@ -71,7 +73,7 @@ export function ExerciseSectionList({ arranged, renderExercise, listClassName, s
             )
           }
           return (
-            <SwipeToDelete key={exercise.id} as="li" onDelete={() => swipeToArchive.onArchive(exercise)} label={swipeToArchive.label} className="border-b border-border">
+            <SwipeToDelete key={exercise.id} as="li" onDelete={() => swipeToArchive.onArchive(exercise)} label={swipeToArchive.label} icon={Archive} className="border-b border-border">
               <div className="flex items-center gap-1 bg-background">{row}</div>
             </SwipeToDelete>
           )

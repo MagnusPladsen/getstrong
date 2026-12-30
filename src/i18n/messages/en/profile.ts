@@ -38,7 +38,8 @@ export const profile = {
     friends: 'Friends',
     friendsHint: 'Friend activity and requests',
     help: 'Help & articles',
-    helpHint: 'How it works, tips and feedback',
+    helpHint: 'Articles, support and feedback',
+    settingsHint: 'Theme, language, units, account and backup',
   },
   elsewhere: {
     label: 'Elsewhere in the app',

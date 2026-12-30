@@ -25,7 +25,7 @@ function xpRules(): { what: string; xp: string }[] {
 
 export default function LevelPage() {
   const profile = useXpProfile()
-  if (!profile) return null
+  if (!profile) return <DetailPage title={t('profile.level.title')}>{null}</DetailPage>
   const { level } = profile
   const nextText = level.levelCostXp === 0 ? t('profile.level.maxReached') : t('profile.level.toNext', { xp: level.xpToNext, level: level.level + 1 })
   return (

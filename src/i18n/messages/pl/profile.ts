@@ -51,7 +51,8 @@ export const profile: Widen<Messages['profile']> = {
     friends: 'Znajomi',
     friendsHint: 'Aktywność znajomych i zaproszenia',
     help: 'Pomoc i artykuły',
-    helpHint: 'Jak to działa, porady i opinie',
+    helpHint: 'Artykuły, wsparcie i opinie',
+    settingsHint: 'Motyw, język, jednostki, konto i kopia zapasowa',
   },
   elsewhere: {
     label: 'W innych miejscach aplikacji',

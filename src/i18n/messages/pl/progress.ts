@@ -28,6 +28,7 @@ export const progress: Widen<Messages['progress']> = {
     },
     pinLimitMessage: 'Najpierw odepnij jedno.',
     ok: 'OK',
+    hint: 'Dotknij ćwiczenia, żeby zobaczyć wykresy i historię. Pinezka przypina wykres do Przeglądu.',
   },
   metrics: {
     topWeight: 'Maks. ciężar',
@@ -78,6 +79,7 @@ export const progress: Widen<Messages['progress']> = {
     showingMostTrained: 'Widzisz ćwiczenia, które robisz najczęściej. Przypnij wybrane w zakładce Ćwiczenia.',
     setsPerGroup: 'Serie na partię mięśni',
     consistency: 'Regularność',
+    chartMetric: 'Co pokazuje wykres',
   },
   consistency: {
     summaryLabel: {

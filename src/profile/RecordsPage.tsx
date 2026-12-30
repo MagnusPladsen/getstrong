@@ -17,7 +17,7 @@ const RECORD_COLORS = TIER_INFO.legendary
 export default function RecordsPage() {
   const profile = useXpProfile()
   const unit = useLiveQuery(() => getSetting<WeightUnit>(db, 'unit', 'kg'), [])
-  if (!profile || !unit) return null
+  if (!profile || !unit) return <DetailPage title={t('profile.records.title')} backLabel={t('profile.records.back')} backTo="/progress">{null}</DetailPage>
   const records = [...profile.workouts]
     .reverse()
     .flatMap((workout) => workout.records.map((record) => ({ ...record, workout })))

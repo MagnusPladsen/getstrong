@@ -101,7 +101,7 @@ export const social = {
     label: 'Find people by username',
     placeholder: 'Username',
     clear: 'Clear search',
-    hint: 'Type 2 letters or more. A close spelling is enough.',
+    hint: 'Type 2 letters or more. A close spelling is enough. Only people with a public profile show up.',
     searching: 'Searching…',
     offline: 'You’re offline. Search works again when you’re back online.',
     resultsLabel: 'People found',

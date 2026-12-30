@@ -1,5 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { Plus } from 'lucide-react'
+import { ArchiveRestore, ChevronDown, Plus } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { PopularExercises } from '@/community/PopularExercises'
@@ -9,7 +9,7 @@ import { ExerciseSummary } from './ExerciseSummary'
 import GroupChips from './GroupChips'
 import { useGroupFilter } from './use-group-filter'
 import { ExerciseSectionList, ExerciseSortSelect } from './ExerciseSectionList'
-import { archiveExercise, listEquipment } from './exercise-repo'
+import { archiveExercise, listArchivedExercises, listEquipment, restoreExercise } from './exercise-repo'
 import type { Exercise } from '@/db/types'
 import { showToast } from '@/lib/toast'
 import { formatEquipmentLabel } from './muscles'
@@ -25,6 +25,67 @@ async function archiveWithUndo(exercise: Exercise): Promise<void> {
   })
 }
 
+/** Brings an archived exercise back and says so, or says why it could not. */
+async function restoreWithToast(exercise: Exercise): Promise<void> {
+  const isRestored = await restoreExercise(db, exercise.id)
+  showToast(t(isRestored ? 'exercises.list.restored' : 'exercises.list.restoreNameTaken', { name: exercise.name }))
+}
+
+/** Your archived exercises, folded away under the list, each with a Restore button. Renders nothing when there are none. */
+function ArchivedExercises() {
+  const archived = useLiveQuery(() => listArchivedExercises(db), [], [])
+  if (archived.length === 0) return null
+  return (
+    <details className="group rounded-xl border border-border">
+      <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-2 px-4 text-sm font-medium [&::-webkit-details-marker]:hidden">
+        {t('exercises.list.archivedTitle', { count: archived.length })}
+        <ChevronDown aria-hidden="true" className="size-5 shrink-0 text-muted-foreground transition-transform group-open:rotate-180" />
+      </summary>
+      <p className="px-4 pb-1 text-sm text-muted-foreground">{t('exercises.list.archivedHint')}</p>
+      <ul className="flex flex-col px-4">
+        {archived.map((exercise) => (
+          <li key={exercise.id} className="flex min-h-14 items-center justify-between gap-3 border-t border-border py-1">
+            <span className="min-w-0 flex-1 truncate">{exercise.name}</span>
+            <button
+              type="button"
+              aria-label={t('exercises.list.restoreLabel', { name: exercise.name })}
+              onClick={() => void restoreWithToast(exercise)}
+              className="flex min-h-11 shrink-0 items-center gap-2 rounded-full border border-border px-4 text-sm font-medium active:bg-secondary"
+            >
+              <ArchiveRestore aria-hidden="true" className="size-4 text-primary" />
+              {t('exercises.list.restore')}
+            </button>
+          </li>
+        ))}
+      </ul>
+    </details>
+  )
+}
+
+interface NoMatchesProps {
+  query: string
+  onClear: () => void
+}
+
+/** Nothing matched: say what was searched, and offer to clear the filters or create the exercise. */
+function NoMatches({ query, onClear }: NoMatchesProps) {
+  const name = query.trim()
+  const buttonClass = 'flex min-h-11 items-center justify-center rounded-full px-5 font-medium'
+  return (
+    <div className="flex flex-col items-center gap-3 py-8 text-center">
+      <p>{name ? t('exercises.list.emptyFor', { query: name }) : t('exercises.list.emptyFiltered')}</p>
+      <button type="button" onClick={onClear} className={`${buttonClass} border border-border`}>
+        {t('exercises.list.clearFilters')}
+      </button>
+      {name && (
+        <Link to={`/exercises/new?name=${encodeURIComponent(name)}`} className={`${buttonClass} bg-primary text-primary-foreground`}>
+          {t('exercises.list.createNamed', { name })}
+        </Link>
+      )}
+    </div>
+  )
+}
+
 export default function ExerciseListPage() {
   const [query, setQuery] = useState('')
   const groupFilter = useGroupFilter()
@@ -32,6 +93,11 @@ export default function ExerciseListPage() {
   const arranged = useArrangedExercises(query, { group: groupFilter.group, muscle: groupFilter.muscle, equipment: equipment || undefined })
   const equipmentOptions = useLiveQuery(() => listEquipment(db), [], [])
   const community = useCommunityStats()
+  function clearFilters() {
+    setQuery('')
+    setEquipment('')
+    groupFilter.selectGroup(undefined)
+  }
   const isUnfiltered = query === '' && !groupFilter.group && !groupFilter.muscle && equipment === ''
 
   return (
@@ -41,9 +107,10 @@ export default function ExerciseListPage() {
         <Link
           to="/exercises/new"
           aria-label={t('exercises.list.newExercise')}
-          className="flex size-11 items-center justify-center rounded-full bg-primary text-primary-foreground"
+          className="flex min-h-11 items-center gap-1.5 rounded-full bg-primary pr-4 pl-3 font-semibold text-primary-foreground"
         >
-          <Plus aria-hidden="true" />
+          <Plus aria-hidden="true" className="size-5" />
+          <span aria-hidden="true">{t('exercises.list.new')}</span>
         </Link>
       </header>
       <input
@@ -80,6 +147,7 @@ export default function ExerciseListPage() {
           arranged={arranged}
           listClassName="lg:grid lg:grid-cols-2 lg:gap-x-8"
           swipeToArchive={{ label: t('exercises.list.archive'), onArchive: archiveWithUndo }}
+          emptyState={<NoMatches query={query} onClear={clearFilters} />}
           renderExercise={(exercise) => (
             <Link to={`/exercises/${exercise.id}`} className="flex min-h-16 items-center gap-3 py-2 active:opacity-70">
               <ExerciseSummary exercise={exercise} />
@@ -87,6 +155,7 @@ export default function ExerciseListPage() {
           )}
         />
       )}
+      {isUnfiltered && <ArchivedExercises />}
     </main>
   )
 }

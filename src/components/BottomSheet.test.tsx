@@ -89,3 +89,21 @@ test('ActionSheet should run the picked action and close', async () => {
   expect(onRemove).toHaveBeenCalledTimes(1)
   expect(onClose).toHaveBeenCalledTimes(1)
 })
+
+test('should give focus back to the opener on close, unless something else took it meanwhile', () => {
+  render(
+    <>
+      <button type="button">Opener</button>
+      <input aria-label="Note" />
+    </>,
+  )
+  screen.getByRole('button', { name: 'Opener' }).focus()
+  const first = render(<BottomSheet title="Menu" onClose={() => {}}><p>Content</p></BottomSheet>)
+  first.unmount()
+  expect(screen.getByRole('button', { name: 'Opener' })).toHaveFocus()
+
+  const second = render(<BottomSheet title="Menu" onClose={() => {}}><p>Content</p></BottomSheet>)
+  screen.getByRole('textbox', { name: 'Note' }).focus()
+  second.unmount()
+  expect(screen.getByRole('textbox', { name: 'Note' })).toHaveFocus()
+})

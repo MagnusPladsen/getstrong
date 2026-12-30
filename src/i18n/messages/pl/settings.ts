@@ -14,9 +14,9 @@ export const settings: Widen<Messages['settings']> = {
   groups: {
     account: 'Konto',
     workout: 'Trening',
-    appearance: 'Wygląd',
+    appearance: 'Motyw i język',
     data: 'Dane',
-    help: 'Pomoc',
+    help: 'Pomoc i o aplikacji',
   },
   sections: {
     publicProfile: 'Profil publiczny',
@@ -31,9 +31,11 @@ export const settings: Widen<Messages['settings']> = {
   },
   helpLinks: {
     help: 'Pomoc',
-    helpDescription: 'Jak działa GetStrong',
+    helpDescription: 'Artykuły, wsparcie i telefony zaufania',
     feedback: 'Wyślij opinię',
     feedbackDescription: 'Zgłoś błąd albo zaproponuj funkcję',
+    whatsNew: 'Co nowego',
+    whatsNewDescription: 'Ostatnie zmiany w aplikacji',
   },
   community: {
     label: 'Dodawaj mój trening do statystyk społeczności',

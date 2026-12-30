@@ -1,9 +1,9 @@
 import { ChevronRight } from 'lucide-react'
 import { Link } from 'react-router'
-import type { HelpArticle } from './help-content'
+import type { ArticleSummary } from './help-content-meta'
 
 /** A row linking to one article, with its title and one-line summary. */
-export function ArticleLink({ article }: { article: HelpArticle }) {
+export function ArticleLink({ article }: { article: ArticleSummary }) {
   return (
     <Link to={`/articles/${article.slug}`} className="flex min-h-14 items-center justify-between gap-3 border-b border-border py-3">
       <span className="flex flex-col">

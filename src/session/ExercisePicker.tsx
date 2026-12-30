@@ -1,5 +1,5 @@
 import { ExerciseSummary } from '@/exercises/ExerciseSummary'
-import { Info, X } from 'lucide-react'
+import { BookOpen, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import type { Exercise, MuscleGroup } from '@/db/types'
 import { ExerciseInfoSheet } from '@/exercises/ExerciseInfoSheet'
@@ -16,6 +16,7 @@ interface ExercisePickerProps {
   initialGroup?: MuscleGroup
 }
 
+/** A small labelled pill that opens the how-to sheet, so it is clear what the tap shows before you pick. */
 function AboutButton({ exercise, onOpen }: { exercise: Exercise; onOpen: () => void }) {
   return (
     <button
@@ -23,10 +24,11 @@ function AboutButton({ exercise, onOpen }: { exercise: Exercise; onOpen: () => v
       aria-label={t('exercises.info.about', { name: exercise.name })}
       aria-haspopup="dialog"
       onClick={onOpen}
-      className="flex size-11 shrink-0 items-center justify-center rounded-full text-muted-foreground active:bg-secondary"
+      className="group flex min-h-11 shrink-0 items-center"
     >
-      <span className="flex size-9 items-center justify-center rounded-full border border-border bg-card">
-        <Info aria-hidden="true" className="size-5" />
+      <span className="flex h-9 items-center gap-1 rounded-full border border-border bg-secondary px-2.5 text-xs font-medium whitespace-nowrap group-active:bg-muted">
+        <BookOpen aria-hidden="true" className="size-4 text-primary" />
+        {t('exercises.info.howTo')}
       </span>
     </button>
   )

@@ -52,6 +52,19 @@ describe('searchExercises', () => {
     expect(names).toEqual(['Assisted Pull-Up (Machine)', 'Pullups'])
   })
 
+  test('should forgive a small typo when nothing matches exactly', async () => {
+    await db.exercises.bulkAdd([makeExercise({ name: 'Barbell Bench Press' }), makeExercise({ name: 'Leg Press' }), makeExercise({ name: 'Squat' })])
+    const names = async (query: string) => (await searchExercises(db, query)).map((exercise) => exercise.name)
+    expect(await names('bnch pres')).toEqual(['Barbell Bench Press'])
+    expect(await names('sqaut')).toEqual(['Squat'])
+    expect(await names('zzzz')).toEqual([])
+  })
+
+  test('should keep exact matches only when there are some', async () => {
+    await db.exercises.bulkAdd([makeExercise({ name: 'Bench Press' }), makeExercise({ name: 'Bent Over Row' })])
+    expect((await searchExercises(db, 'bench')).map((exercise) => exercise.name)).toEqual(['Bench Press'])
+  })
+
   test('filters by group and equipment and hides archived', async () => {
     await db.exercises.bulkAdd([
       makeExercise({ name: 'Bench Press', group: 'chest', equipment: 'barbell' }),

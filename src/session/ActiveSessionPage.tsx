@@ -3,12 +3,12 @@ import { useVerticalSwipe } from '@/lib/use-vertical-swipe'
 import { requestSync } from '@/sync/use-sync'
 import { confirmAction } from '@/lib/confirm-action'
 import { ChevronDown, Dumbbell, Flag, Plus } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type HTMLAttributes } from 'react'
 import { useLocation, useNavigate } from 'react-router'
 import { db } from '@/db/db'
 import type { Exercise, SetEntry } from '@/db/types'
-import { intlLocale, t } from '@/i18n/translate'
-import { kgToDisplay, type WeightUnit } from '@/lib/units'
+import { t } from '@/i18n/translate'
+import type { WeightUnit } from '@/lib/units'
 import { cn } from '@/lib/utils'
 import { getDefaultRest, getExerciseRests, REST_OFF } from '@/rest-timer/rest-options'
 import { useRestTimerControls } from '@/rest-timer/rest-timer-context'
@@ -26,7 +26,6 @@ import { suggestProgression, type Suggestion } from './progression'
 import { loadExerciseHistory } from '@/progress/progress-data'
 import {
   addExerciseToSession,
-  calculateVolumeKg,
   countSetsToDrop,
   discardSession,
   finishSession,
@@ -39,6 +38,9 @@ import {
 import { workoutDisplayName } from '@/templates/template-display-name'
 import SessionCommentField from './SessionCommentField'
 import { ReorderExercisesSheet } from './ReorderExercisesSheet'
+import { findNextSet } from './next-set'
+import { useNextSetScroll } from './use-next-set-scroll'
+import { useWorkoutStatus, type WorkoutStatus } from './use-workout-status'
 
 interface ActiveWorkout {
   detail: SessionDetail
@@ -90,21 +92,69 @@ function countSetProgress(detail: SessionDetail): SetProgress {
   return { done: sets.filter((set) => set.done).length, total: sets.length }
 }
 
-/** One quiet line under the workout name: the sets come first on this page, the totals only need a glance. */
-function WorkoutStats({ volumeKg, unit, progress }: { volumeKg: number; unit: WeightUnit; progress: SetProgress }) {
-  const volume = Math.round(kgToDisplay(volumeKg, unit)).toLocaleString(intlLocale())
+function useMinimizeWorkout(): () => void {
+  const navigate = useNavigate()
+  const location = useLocation()
+  return () => {
+    const isFirstPage = location.key === 'default' || (location.state as { isResumedOnLaunch?: boolean } | null)?.isResumedOnLaunch === true
+    if (isFirstPage) void navigate('/', { replace: true })
+    else void navigate(-1)
+  }
+}
+
+interface WorkoutToolbarProps {
+  startedAt: number
+  progress: SetProgress
+  onMinimize: () => void
+  /** Without it the Finish button is shown but switched off, while the workout is still loading. */
+  onFinish?: () => void
+  /** Touch handlers for the swipe that minimises the workout. */
+  swipeHandlers?: HTMLAttributes<HTMLDivElement>
+}
+
+/** Stays at the top while you scroll: minimise, the clock with the sets done under it, Finish and the progress line. */
+function WorkoutToolbar({ startedAt, progress, onMinimize, onFinish, swipeHandlers }: WorkoutToolbarProps) {
+  const progressPercent = progress.total === 0 ? 0 : Math.round((progress.done / progress.total) * 100)
   return (
-    <dl aria-label={t('session.page.summary')} className="flex flex-wrap items-baseline gap-x-2 text-sm text-muted-foreground">
-      <div className="flex items-baseline gap-1.5">
-        <dt>{t('session.page.sets')}</dt>
-        <dd className="font-semibold tabular-nums text-foreground">{t('session.page.setsDone', { done: progress.done, count: progress.total })}</dd>
+    <div className="sticky top-0 z-30 -mx-4 -mt-[env(safe-area-inset-top)] bg-background/95 px-4 pt-[env(safe-area-inset-top)] backdrop-blur-sm lg:-mt-6 lg:pt-6">
+      <div {...swipeHandlers} className="relative flex items-center justify-between gap-3 py-2">
+        <button
+          type="button"
+          onClick={onMinimize}
+          aria-label={t('session.page.minimize')}
+          title={t('session.page.minimize')}
+          className="-ml-2 flex size-11 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors duration-150 hover:bg-secondary hover:text-foreground"
+        >
+          <ChevronDown aria-hidden="true" className="size-6" />
+        </button>
+        <div className="pointer-events-none absolute left-1/2 flex -translate-x-1/2 flex-col items-center gap-0.5">
+          <ElapsedTimer startedAt={startedAt} className="font-display text-2xl leading-none font-bold tabular-nums" />
+          {progress.total > 0 && (
+            <span className="text-xs leading-none whitespace-nowrap tabular-nums text-muted-foreground">
+              {t('session.bar.setProgress', { done: progress.done, count: progress.total })}
+            </span>
+          )}
+        </div>
+        <button
+          type="button"
+          disabled={!onFinish}
+          onClick={onFinish}
+          className="flex min-h-11 items-center rounded-full bg-primary px-5 font-bold text-primary-foreground disabled:opacity-60"
+        >
+          {t('session.page.finish')}
+        </button>
       </div>
-      <span aria-hidden="true">·</span>
-      <div className="flex items-baseline gap-1.5">
-        <dt>{t('session.page.volume')}</dt>
-        <dd className="font-semibold tabular-nums text-foreground">{`${volume} ${unit}`}</dd>
+      <div
+        role="progressbar"
+        aria-label={t('session.page.progress')}
+        aria-valuemin={0}
+        aria-valuemax={progress.total}
+        aria-valuenow={progress.done}
+        className="h-1 overflow-hidden rounded-full bg-secondary"
+      >
+        <div className="h-full rounded-full bg-primary transition-[width] duration-300 ease-out" style={{ width: `${progressPercent}%` }} />
       </div>
-    </dl>
+    </div>
   )
 }
 
@@ -132,14 +182,14 @@ function useSaveTypedValueBeforeSuspend() {
   }, [])
 }
 
-interface ActiveWorkoutViewProps {
+interface WorkoutBodyProps {
   workout: ActiveWorkout
+  onFinish: () => void
   onSetCompleted?: (set: SetEntry) => void
 }
 
-function ActiveWorkoutView({ workout, onSetCompleted }: ActiveWorkoutViewProps) {
-  const navigate = useNavigate()
-  const location = useLocation()
+/** Everything under the toolbar and the name: the exercise cards, Add exercise, the comment, Finish and Discard. */
+function WorkoutBody({ workout, onFinish, onSetCompleted }: WorkoutBodyProps) {
   const [isPickerOpen, setIsPickerOpen] = useState(false)
   const [isReordering, setIsReordering] = useState(false)
   const [replacing, setReplacing] = useState<{ sessionExerciseId: string; exercise: Exercise }>()
@@ -147,6 +197,9 @@ function ActiveWorkoutView({ workout, onSetCompleted }: ActiveWorkoutViewProps) 
   const { detail, unit } = workout
   const { session } = detail
   useSaveTypedValueBeforeSuspend()
+  const nextSetId = findNextSet(detail.exercises)?.id
+  const doneCount = detail.exercises.flatMap((entry) => entry.sets).filter((set) => set.done).length
+  useNextSetScroll(nextSetId, doneCount)
 
   const sessionExercises = detail.exercises.map((entry) => entry.sessionExercise)
   const supersetLabels = buildSupersetLabels(sessionExercises)
@@ -155,24 +208,6 @@ function ActiveWorkoutView({ workout, onSetCompleted }: ActiveWorkoutViewProps) 
     const restSec = workout.exerciseRests.get(set.exerciseId)
     if (restSec !== REST_OFF && isLastInSuperset(sessionExercises, set.sessionExerciseId)) restTimer.start(restSec)
     onSetCompleted?.(set)
-  }
-
-  const minimizeSwipe = useVerticalSwipe('down', handleMinimize)
-
-  function handleMinimize() {
-    const isFirstPage = location.key === 'default' || (location.state as { isResumedOnLaunch?: boolean } | null)?.isResumedOnLaunch === true
-    if (isFirstPage) navigate('/', { replace: true })
-    else navigate(-1)
-  }
-
-  async function handleFinish() {
-    const droppedCount = countSetsToDrop(detail.exercises.flatMap((entry) => entry.sets))
-    const isConfirmed = await confirmAction({ title: buildFinishPrompt(droppedCount), confirmLabel: t('session.finishDialog.confirm'), isDestructive: false })
-    if (!isConfirmed) return
-    await finishSession(db, session.id)
-    restTimer.skip()
-    requestSync()
-    navigate(`/done/${session.id}`, { replace: true })
   }
 
   async function handleDiscard() {
@@ -207,46 +242,8 @@ function ActiveWorkoutView({ workout, onSetCompleted }: ActiveWorkoutViewProps) 
     setReplacing(undefined)
   }
 
-  const progress = countSetProgress(detail)
-  const progressPercent = progress.total === 0 ? 0 : Math.round((progress.done / progress.total) * 100)
-
   return (
-    <main className="mx-auto flex max-w-xl flex-col gap-4 px-4 pb-4 lg:max-w-2xl">
-      <div className="sticky top-0 z-30 -mx-4 -mt-[env(safe-area-inset-top)] bg-background/95 px-4 pt-[env(safe-area-inset-top)] backdrop-blur-sm lg:-mt-6 lg:pt-6">
-        <div {...minimizeSwipe} className="relative flex items-center justify-between gap-3 py-2">
-          <button
-            type="button"
-            onClick={handleMinimize}
-            aria-label={t('session.page.minimize')}
-            title={t('session.page.minimize')}
-            className="-ml-2 flex size-11 shrink-0 items-center justify-center rounded-full text-muted-foreground transition-colors duration-150 hover:bg-secondary hover:text-foreground"
-          >
-            <ChevronDown aria-hidden="true" className="size-6" />
-          </button>
-          <ElapsedTimer startedAt={session.startedAt} className="absolute left-1/2 -translate-x-1/2 font-display text-2xl font-bold tabular-nums" />
-          <button
-            type="button"
-            onClick={() => void handleFinish()}
-            className="flex min-h-11 items-center rounded-full bg-primary px-5 font-bold text-primary-foreground"
-          >
-            {t('session.page.finish')}
-          </button>
-        </div>
-        <div
-          role="progressbar"
-          aria-label={t('session.page.progress')}
-          aria-valuemin={0}
-          aria-valuemax={progress.total}
-          aria-valuenow={progress.done}
-          className="h-1 overflow-hidden rounded-full bg-secondary"
-        >
-          <div className="h-full rounded-full bg-primary transition-[width] duration-300 ease-out" style={{ width: `${progressPercent}%` }} />
-        </div>
-      </div>
-      <header className="flex flex-col gap-0.5">
-        <h1 className="text-2xl font-bold">{workoutDisplayName(session)}</h1>
-        <WorkoutStats volumeKg={calculateVolumeKg(detail.exercises)} unit={unit} progress={progress} />
-      </header>
+    <>
       {workout.hasWaterReminders && <WaterReminder sessionId={session.id} startedAt={session.startedAt} />}
       {detail.exercises.length === 0 && (
         <div className="flex flex-col items-center gap-2 rounded-2xl border border-dashed border-border px-4 py-8 text-center">
@@ -266,6 +263,7 @@ function ActiveWorkoutView({ workout, onSetCompleted }: ActiveWorkoutViewProps) 
           suggestion={workout.suggestionsByExercise.get(entry.exercise.id)}
           unit={unit}
           showRpe={workout.showRpe}
+          nextSetId={nextSetId}
           supersetLabel={supersetLabels.get(entry.sessionExercise.id)}
           canLinkNext={canLinkWithNext(sessionExercises, entry.sessionExercise.id)}
           onSetCompleted={handleSetCompleted}
@@ -289,7 +287,7 @@ function ActiveWorkoutView({ workout, onSetCompleted }: ActiveWorkoutViewProps) 
       {detail.exercises.length > 0 && (
         <button
           type="button"
-          onClick={() => void handleFinish()}
+          onClick={onFinish}
           className="flex min-h-14 items-center justify-center gap-2 rounded-2xl bg-primary font-bold text-primary-foreground"
         >
           <Flag aria-hidden="true" className="size-5" />
@@ -309,6 +307,61 @@ function ActiveWorkoutView({ workout, onSetCompleted }: ActiveWorkoutViewProps) 
           onClose={() => setReplacing(undefined)}
         />
       )}
+    </>
+  )
+}
+
+const LOADING_CARD_COUNT = 2
+
+interface ActiveWorkoutScreenProps {
+  /** The open workout's name, clock and set count: known at once, before the sets have loaded. */
+  status?: WorkoutStatus | null
+  workout?: ActiveWorkout
+  onSetCompleted?: (set: SetEntry) => void
+}
+
+/**
+ * The running workout. The toolbar and name show as soon as the workout is known, with grey cards until
+ * its sets have loaded, so the screen is never blank and the toolbar never swaps under your thumb.
+ */
+function ActiveWorkoutScreen({ status, workout, onSetCompleted }: ActiveWorkoutScreenProps) {
+  const navigate = useNavigate()
+  const restTimer = useRestTimerControls()
+  const handleMinimize = useMinimizeWorkout()
+  const minimizeSwipe = useVerticalSwipe('down', handleMinimize)
+  const session = workout?.detail.session
+  const startedAt = session?.startedAt ?? status?.startedAt
+  if (startedAt === undefined) return null
+  const progress = workout ? countSetProgress(workout.detail) : { done: status?.doneSets ?? 0, total: status?.totalSets ?? 0 }
+
+  async function handleFinish() {
+    if (!workout || !session) return
+    const droppedCount = countSetsToDrop(workout.detail.exercises.flatMap((entry) => entry.sets))
+    const isConfirmed = await confirmAction({ title: buildFinishPrompt(droppedCount), confirmLabel: t('session.finishDialog.confirm'), isDestructive: false })
+    if (!isConfirmed) return
+    await finishSession(db, session.id)
+    restTimer.skip()
+    requestSync()
+    void navigate(`/done/${session.id}`, { replace: true })
+  }
+
+  return (
+    <main aria-busy={!workout} className="mx-auto flex max-w-xl flex-col gap-4 px-4 pb-4 lg:max-w-2xl">
+      <WorkoutToolbar
+        startedAt={startedAt}
+        progress={progress}
+        onMinimize={handleMinimize}
+        onFinish={workout ? () => void handleFinish() : undefined}
+        swipeHandlers={minimizeSwipe}
+      />
+      <h1 className="text-2xl font-bold">{session ? workoutDisplayName(session) : status?.name}</h1>
+      {workout ? (
+        <WorkoutBody workout={workout} onFinish={() => void handleFinish()} onSetCompleted={onSetCompleted} />
+      ) : (
+        Array.from({ length: LOADING_CARD_COUNT }, (_, index) => (
+          <div key={index} aria-hidden="true" className="h-64 rounded-2xl border border-border bg-card motion-safe:animate-pulse" />
+        ))
+      )}
     </main>
   )
 }
@@ -319,7 +372,8 @@ interface ActiveSessionPageProps {
 
 export default function ActiveSessionPage({ onSetCompleted }: ActiveSessionPageProps) {
   const workout = useLiveQuery(loadActiveWorkout, [])
-  if (workout === undefined) return null
-  if (workout === null) return <WorkoutStartPanel />
-  return <ActiveWorkoutView workout={workout} onSetCompleted={onSetCompleted} />
+  // The status is two quick reads, so it is known well before every exercise's history has loaded.
+  const status = useWorkoutStatus()
+  if (workout === null || (workout === undefined && status === null)) return <WorkoutStartPanel />
+  return <ActiveWorkoutScreen status={status} workout={workout} onSetCompleted={onSetCompleted} />
 }

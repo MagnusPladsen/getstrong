@@ -167,6 +167,10 @@ export function BottomSheet({
     const panel = panelRef.current
     if (panel && !panel.contains(document.activeElement)) panel.focus({ preventScroll: true })
     return () => {
+      // An action picked in the sheet may already have put the cursor somewhere (a field it just opened): leave it there.
+      const active = document.activeElement
+      const isFocusClaimed = active !== null && active !== document.body && !panel?.contains(active)
+      if (isFocusClaimed) return
       if (previouslyFocused instanceof HTMLElement && previouslyFocused.isConnected) previouslyFocused.focus({ preventScroll: true })
     }
   }, [])

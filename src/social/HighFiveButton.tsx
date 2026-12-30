@@ -20,10 +20,10 @@ export function HighFiveButton({ isGiven, label, onToggle, isCompact = false }: 
       onClick={onToggle}
       className={cn(
         'flex min-h-11 min-w-11 shrink-0 items-center justify-center gap-1 rounded-full border px-3 text-sm font-medium transition-colors duration-150',
-        isGiven ? 'border-primary bg-primary/15 text-primary' : 'border-border text-muted-foreground hover:bg-secondary',
+        isGiven ? 'border-primary bg-primary/15 text-foreground' : 'border-border text-muted-foreground hover:bg-secondary',
       )}
     >
-      <Hand aria-hidden="true" className={cn('size-4', isGiven && 'fill-primary/30')} />
+      <Hand aria-hidden="true" className={cn('size-4', isGiven && 'fill-primary/30 text-primary')} />
       {!isCompact && (isGiven ? t('social.highFive.given') : t('social.highFive.button'))}
     </button>
   )

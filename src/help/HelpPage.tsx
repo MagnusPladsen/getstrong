@@ -1,7 +1,7 @@
 import { ChevronRight } from 'lucide-react'
 import { Link } from 'react-router'
 import { ArticleLink } from './ArticleLink'
-import { articlesInCategory } from './help-content'
+import { summariesInCategory } from './help-content-meta'
 import { HelplineList } from './HelplineList'
 import { BackButton } from '@/components/BackButton'
 import { CONTACT_EMAIL } from '@/lib/contact'
@@ -20,7 +20,7 @@ export default function HelpPage() {
         <ChevronRight aria-hidden="true" className="size-5 shrink-0 text-muted-foreground" />
       </Link>
       <ul aria-label={t('help.page.support')} className="flex flex-col rounded-xl bg-card px-4 [&>li:last-child>a]:border-b-0">
-        {articlesInCategory('support').map((article) => (
+        {summariesInCategory('support').map((article) => (
           <li key={article.slug}>
             <ArticleLink article={article} />
           </li>

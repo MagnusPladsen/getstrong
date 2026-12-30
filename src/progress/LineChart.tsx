@@ -1,6 +1,7 @@
 import { useChartInspect } from '@/gestures/use-chart-inspect'
-import { intlLocale, t } from '@/i18n/translate'
+import { t } from '@/i18n/translate'
 import type { ProgressPoint } from './progress-data'
+import { dateFormat } from './intl-cache'
 
 interface LineChartProps {
   points: ProgressPoint[]
@@ -23,7 +24,7 @@ function scale(value: number, min: number, max: number, from: number, to: number
 
 /** A trend line. Tap it to read one point, then drag sideways to move along the line. */
 export function LineChart({ points, label, formatValue, highLabel = t('progress.chart.best') }: LineChartProps) {
-  const dateFormat = new Intl.DateTimeFormat(intlLocale(), { day: 'numeric', month: 'short' })
+  const dayFormat = dateFormat({ day: 'numeric', month: 'short' })
   const values = points.map((point) => point.value)
   const minValue = Math.min(...values)
   const maxValue = Math.max(...values)
@@ -57,15 +58,15 @@ export function LineChart({ points, label, formatValue, highLabel = t('progress.
         ))}
         {active && <circle cx={active.x} cy={active.y} r={ACTIVE_DOT_RADIUS} className="fill-primary stroke-background" strokeWidth={2} />}
         <text x={PAD_X} y={HEIGHT - 4} className="fill-muted-foreground text-[10px]">
-          {dateFormat.format(first.date)}
+          {dayFormat.format(first.date)}
         </text>
         <text x={WIDTH - PAD_X} y={HEIGHT - 4} textAnchor="end" className="fill-muted-foreground text-[10px]">
-          {dateFormat.format(last.date)}
+          {dayFormat.format(last.date)}
         </text>
       </svg>
       {active ? (
         <figcaption aria-live="polite" className="flex justify-between text-sm font-semibold">
-          <span>{dateFormat.format(active.point.date)}</span>
+          <span>{dayFormat.format(active.point.date)}</span>
           <span>{formatValue(active.point.value)}</span>
         </figcaption>
       ) : (

@@ -69,7 +69,7 @@ describe('searching', () => {
     await user.type(searchBox(), '@a')
     await new Promise((resolve) => setTimeout(resolve, 400))
     expect(api.search).not.toHaveBeenCalled()
-    expect(screen.getByText('Type 2 letters or more. A close spelling is enough.')).toBeVisible()
+    expect(screen.getByText('Type 2 letters or more. A close spelling is enough. Only people with a public profile show up.')).toBeVisible()
   })
 
   it('should ignore an answer that arrives after a newer search', async () => {

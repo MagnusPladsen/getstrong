@@ -15,6 +15,7 @@ import { isWorkoutBarShown, useWorkoutStatus, type WorkoutStatus } from './use-w
 
 const BAR_HEIGHT_VARIABLE = '--gs-workout-bar-height'
 const REST_TICK_MS = 250
+/** Three rings, each a full-size circle that scales up from the dot and fades, so only transform and opacity change. */
 const RADAR_RING_DELAYS_MS = [0, 600, 1200]
 
 function formatSetProgress({ doneSets, totalSets }: WorkoutStatus): string {
@@ -48,7 +49,7 @@ function StatusDot({ isDue, isResting }: { isDue: boolean; isResting: boolean })
         {RADAR_RING_DELAYS_MS.map((delayMs) => (
           <span
             key={delayMs}
-            className="absolute size-3.5 rounded-full border-[3px] border-primary opacity-0 motion-safe:animate-[gs-radar_1800ms_cubic-bezier(0.2,0.6,0.4,1)_infinite] motion-reduce:size-8 motion-reduce:opacity-70"
+            className="absolute size-11 rounded-full border-[3px] border-primary opacity-0 motion-safe:animate-[gs-radar_1800ms_cubic-bezier(0.2,0.6,0.4,1)_infinite] motion-safe:will-change-transform motion-reduce:size-8 motion-reduce:opacity-70"
             style={{ animationDelay: `${delayMs}ms` }}
           />
         ))}
@@ -97,13 +98,20 @@ function WorkoutBar({ status, rest, isDue }: { status: WorkoutStatus; rest?: Res
       className="fixed inset-x-0 z-40 mx-auto max-w-xl motion-safe:animate-[gs-rise_250ms_ease-out] lg:right-[var(--gs-floating-gap)] lg:left-auto lg:mx-0 lg:w-96 lg:pt-3"
       style={{ bottom: 'calc(var(--gs-tab-bar-height) + env(safe-area-inset-bottom) + var(--gs-floating-gap))' }}
     >
+      {isDue && (
+        <span
+          aria-hidden="true"
+          data-testid="workout-bar-glow"
+          className="pointer-events-none absolute inset-x-0 top-0 bottom-0 rounded-t-2xl opacity-0 shadow-[0_0_28px_4px_color-mix(in_srgb,var(--gs-accent)_60%,transparent)] motion-safe:animate-[gs-glow_1800ms_ease-in-out_infinite] lg:top-3 lg:rounded-2xl"
+        />
+      )}
       <Link
         {...openSwipe}
         to="/workout"
         aria-label={describeBar(status, rest, isDue)}
         className={cn(
           'relative flex min-h-14 items-center gap-3 overflow-hidden rounded-t-2xl border border-b-0 bg-card px-4 py-2 shadow-lg transition-colors duration-150 hover:bg-secondary focus-visible:outline-2 focus-visible:outline-primary lg:rounded-2xl lg:border-b',
-          isDue ? 'border-primary motion-safe:animate-[gs-glow_1800ms_ease-in-out_infinite]' : 'border-primary/40',
+          isDue ? 'border-primary' : 'border-primary/40',
         )}
       >
         <StatusDot isDue={isDue} isResting={rest !== undefined} />

@@ -1,6 +1,7 @@
 import { Disc3, Pin, Plus } from 'lucide-react'
 import { confirmAction } from '@/lib/confirm-action'
-import { useId, useState } from 'react'
+import { useId, useRef, useState, type RefObject } from 'react'
+import { flushSync } from 'react-dom'
 import { OverflowMenu } from '@/components/OverflowMenu'
 import { db } from '@/db/db'
 import type { Exercise, SessionExercise, SetEntry, SetType } from '@/db/types'
@@ -37,8 +38,9 @@ import { ExerciseInfoButtons } from '@/exercises/ExerciseInfoButtons'
 import { ExerciseThumb } from '@/exercises/ExerciseThumb'
 
 const TIMED_SET_TYPES = new Set<SetType>(['time', 'distance_time'])
-/** The look of the small labelled buttons under the exercise name. */
-const CHIP_CLASS = 'flex h-10 items-center gap-1.5 rounded-full bg-muted px-3 text-sm font-medium'
+/** The look of the small labelled buttons under the exercise name, matching the How to and Muscles buttons. */
+const CHIP_CLASS =
+  'flex h-10 shrink-0 items-center gap-1.5 rounded-full border border-border bg-secondary px-2.5 text-sm font-medium whitespace-nowrap active:bg-muted'
 
 interface ExerciseCardProps {
   sessionExercise: SessionExercise
@@ -51,6 +53,8 @@ interface ExerciseCardProps {
   showRpe?: boolean
   supersetLabel?: string
   canLinkNext?: boolean
+  /** The set to do next in the whole workout; its row is marked when it is in this card. */
+  nextSetId?: string
   onSetCompleted?: (set: SetEntry) => void
   onReplace?: () => void
   /** Opens the drag-to-reorder list. Without it the menu offers Move up and Move down. */
@@ -70,25 +74,29 @@ function StickyNoteBanner({ text }: { text: string }) {
 interface ExerciseNoteFieldProps {
   sessionExercise: SessionExercise
   exerciseName: string
+  fieldRef: RefObject<HTMLTextAreaElement>
+  /** Runs when the field is left with nothing in it, so the card can fold it away again. */
+  onLeftEmpty: () => void
 }
 
-function ExerciseNoteField({ sessionExercise, exerciseName }: ExerciseNoteFieldProps) {
+function ExerciseNoteField({ sessionExercise, exerciseName, fieldRef, onLeftEmpty }: ExerciseNoteFieldProps) {
   const [draft, setDraft] = useDraft(sessionExercise.note)
 
   function handleBlur() {
     if (draft !== sessionExercise.note) void setExerciseNote(db, sessionExercise.id, draft)
+    if (draft.trim() === '') onLeftEmpty()
   }
 
   return (
     <textarea
+      ref={fieldRef}
       aria-label={t('session.exerciseCard.noteLabel', { name: exerciseName })}
       placeholder={t('session.exerciseCard.notePlaceholder')}
       value={draft}
       rows={2}
-      autoFocus={sessionExercise.note === ''}
       onChange={(event) => setDraft(event.target.value)}
       onBlur={handleBlur}
-      className="min-h-11 rounded-lg border border-border bg-background p-3"
+      className="min-h-11 scroll-mt-24 scroll-mb-24 rounded-lg border border-border bg-background p-3"
     />
   )
 }
@@ -130,6 +138,7 @@ export default function ExerciseCard({
   showRpe = false,
   supersetLabel,
   canLinkNext = false,
+  nextSetId,
   onSetCompleted,
   onReplace,
   onReorder,
@@ -138,15 +147,23 @@ export default function ExerciseCard({
   const [isEditingNote, setIsEditingNote] = useState(false)
   const [isPlateSheetOpen, setIsPlateSheetOpen] = useState(false)
   const captionId = useId()
+  const noteFieldRef = useRef<HTMLTextAreaElement>(null)
+  const hasNote = sessionExercise.note.trim() !== ''
   const hasPlates = exercise.equipment === 'barbell' && exercise.setType === 'weight_reps'
   const headingId = `exercise-${sessionExercise.id}`
-  const isNoteVisible = isEditingNote || sessionExercise.note.trim() !== ''
+  const isNoteVisible = isEditingNote || hasNote
   const badges = buildSetBadges(sets)
 
   async function handleTimedSet(setId: string, durationSec: number) {
     await updateSet(db, setId, { durationSec })
     const toggled = await toggleSetDone(db, setId)
     if (toggled.done) onSetCompleted?.(toggled)
+  }
+
+  /** Shows the note field and puts the cursor in it within the same tap, so the phone keyboard opens. */
+  function handleEditNote() {
+    flushSync(() => setIsEditingNote(true))
+    noteFieldRef.current?.focus()
   }
 
   async function handleToggleDone(set: SetEntry) {
@@ -176,7 +193,7 @@ export default function ExerciseCard({
           label={t('session.exerciseMenu.label', { name: exercise.name })}
           title={exercise.name}
           items={[
-            { label: t('session.exerciseMenu.editNote'), onSelect: () => setIsEditingNote(true) },
+            { label: t(hasNote ? 'session.exerciseMenu.editNote' : 'session.exerciseMenu.addNote'), onSelect: handleEditNote },
             ...(onReorder
               ? [{ label: t('session.exerciseMenu.reorder'), onSelect: onReorder }]
               : [
@@ -194,7 +211,7 @@ export default function ExerciseCard({
           ]}
         />
       </header>
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="-mx-3 flex items-center gap-1.5 overflow-x-auto px-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {rest && (
           <ExerciseRestSelect
             exerciseId={exercise.id}
@@ -203,18 +220,19 @@ export default function ExerciseCard({
             defaultSec={rest.defaultSec}
           />
         )}
-        <ExerciseInfoButtons exercise={exercise} size="sm" className="contents" />
         {hasPlates && (
           <button
             type="button"
             aria-label={t('session.exerciseCard.plates', { name: exercise.name })}
+            aria-haspopup="dialog"
             onClick={() => setIsPlateSheetOpen(true)}
             className={CHIP_CLASS}
           >
-            <Disc3 aria-hidden="true" className="size-4" />
+            <Disc3 aria-hidden="true" className="size-4 text-primary" />
             {t('session.exerciseCard.platesShort')}
           </button>
         )}
+        <ExerciseInfoButtons exercise={exercise} size="sm" className="contents [&>button]:px-2.5" />
       </div>
       {isPlateSheetOpen && (
         <PlateSheet
@@ -227,7 +245,14 @@ export default function ExerciseCard({
       {suggestion && (
         <ProgressionHint suggestion={suggestion} exercise={exercise} sessionExerciseId={sessionExercise.id} unit={unit} />
       )}
-      {isNoteVisible && <ExerciseNoteField sessionExercise={sessionExercise} exerciseName={exercise.name} />}
+      {isNoteVisible && (
+        <ExerciseNoteField
+          sessionExercise={sessionExercise}
+          exerciseName={exercise.name}
+          fieldRef={noteFieldRef}
+          onLeftEmpty={() => setIsEditingNote(false)}
+        />
+      )}
       <div role="table" aria-labelledby={captionId} className="-mx-3 flex flex-col">
         <div id={captionId} className="sr-only">{t('session.exerciseCard.setsCaption', { name: exercise.name })}</div>
         <SetTableHeader setType={exercise.setType} unit={unit} showRpe={showRpe} />
@@ -248,6 +273,7 @@ export default function ExerciseCard({
               showRpe={showRpe}
               onRpeChange={(rpe) => void setSetRpe(db, set.id, rpe)}
               describedBy={captionId}
+              isNext={set.id === nextSetId}
             />
           ))}
         </div>

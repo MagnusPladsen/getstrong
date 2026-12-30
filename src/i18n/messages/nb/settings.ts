@@ -14,9 +14,9 @@ export const settings: Widen<Messages['settings']> = {
   groups: {
     account: 'Konto',
     workout: 'Trening',
-    appearance: 'Utseende',
+    appearance: 'Tema og språk',
     data: 'Data',
-    help: 'Hjelp',
+    help: 'Hjelp og om appen',
   },
   sections: {
     publicProfile: 'Offentlig profil',
@@ -31,9 +31,11 @@ export const settings: Widen<Messages['settings']> = {
   },
   helpLinks: {
     help: 'Hjelp',
-    helpDescription: 'Slik fungerer GetStrong',
+    helpDescription: 'Artikler, støtte og hjelpetelefoner',
     feedback: 'Send tilbakemelding',
     feedbackDescription: 'Meld fra om en feil eller ønsk deg noe nytt',
+    whatsNew: 'Hva er nytt',
+    whatsNewDescription: 'De siste endringene i appen',
   },
   community: {
     label: 'Del treningen min i felles statistikk',

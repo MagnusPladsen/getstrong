@@ -243,8 +243,8 @@ test('detail page repeats the workout and opens it on the Workout tab', async ()
 
   await userEvent.click(await screen.findByRole('button', { name: 'Repeat workout' }))
   expect(await screen.findByRole('button', { name: 'Finish' })).toBeInTheDocument()
-  expect(screen.getByRole('heading', { level: 1, name: 'Push Day' })).toBeInTheDocument()
-  expect(screen.getByRole('region', { name: 'Bench Press' })).toBeInTheDocument()
+  expect(await screen.findByRole('heading', { level: 1, name: 'Push Day' })).toBeInTheDocument()
+  expect(await screen.findByRole('region', { name: 'Bench Press' })).toBeInTheDocument()
 })
 
 test('detail page refuses to repeat while another workout is active', async () => {
@@ -339,4 +339,63 @@ test('should leave the workout alone after a short swipe', async () => {
   await new Promise((resolve) => setTimeout(resolve, 50))
   expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
   expect(await db.sessions.count()).toBe(1)
+})
+
+test('should start the list at the month the calendar shows', async () => {
+  const now = new Date()
+  const lastMonth = new Date(now.getFullYear(), now.getMonth() - 1, 15, 12).getTime()
+  await seedFinished('This Month Day', now.getTime() - 60 * MINUTE_MS)
+  await seedFinished('Last Month Day', lastMonth)
+  renderAt('/history')
+  expect(await screen.findByText('This Month Day')).toBeInTheDocument()
+  expect(screen.getByText('Last Month Day')).toBeInTheDocument()
+
+  await userEvent.click(screen.getByRole('button', { name: 'Previous month' }))
+  expect(screen.queryByText('This Month Day')).not.toBeInTheDocument()
+  expect(screen.getByText('Last Month Day')).toBeInTheDocument()
+  expect(screen.getByText('1 workout')).toBeInTheDocument()
+
+  await userEvent.click(screen.getByRole('button', { name: 'Next month' }))
+  expect(screen.getByText('This Month Day')).toBeInTheDocument()
+})
+
+test('detail page says the workout is deleted once it is', async () => {
+  const id = await seedFinished('Push Day', Date.now())
+  renderAt(`/history/${id}`)
+  const user = userEvent.setup()
+  await user.click(await screen.findByRole('button', { name: 'Delete workout' }))
+  await answerConfirm(user, 'confirm')
+  expect(await screen.findByText('Workout deleted')).toBeInTheDocument()
+})
+
+test('detail page adds a forgotten exercise in edit mode', async () => {
+  await db.exercises.add({ ...bench, id: 'row', name: 'Barbell Row', group: 'back' })
+  const id = await seedFinished('Push Day', Date.now())
+  renderAt(`/history/${id}`)
+  await userEvent.click(await screen.findByRole('button', { name: 'Edit workout' }))
+  expect(screen.getByText('Changes save as you go. Tap Done when you are finished.')).toBeInTheDocument()
+  await userEvent.click(screen.getByRole('button', { name: 'Add exercise' }))
+  await userEvent.click((await screen.findAllByRole('button', { name: /Barbell Row/ }))[0])
+  expect(await screen.findByText('Added Barbell Row')).toBeInTheDocument()
+  expect((await getSessionDetail(db, id)).exercises.map((entry) => entry.exercise.name)).toEqual(['Bench Press', 'Barbell Row'])
+})
+
+test('detail page confirms a saved name change with a toast', async () => {
+  const id = await seedFinished('Push Day', Date.now())
+  renderAt(`/history/${id}`)
+  await userEvent.click(await screen.findByRole('button', { name: 'Workout options' }))
+  await userEvent.click(await screen.findByRole('button', { name: 'Edit name, date and duration' }))
+  await userEvent.clear(screen.getByLabelText('Name'))
+  await userEvent.type(screen.getByLabelText('Name'), 'Heavy Push')
+  await userEvent.click(screen.getByRole('button', { name: 'Save' }))
+  expect(await screen.findByText('Changes saved')).toBeInTheDocument()
+  expect(await screen.findByRole('heading', { level: 1, name: 'Heavy Push' })).toBeInTheDocument()
+})
+
+test('should name the first workout view Current while a workout runs', async () => {
+  await startSession(db, {})
+  renderAt('/history')
+  const views = await screen.findByRole('navigation', { name: 'Workout views' })
+  expect(await within(views).findByRole('link', { name: 'Current' })).toHaveAttribute('href', '/workout')
+  expect(within(views).queryByRole('link', { name: 'Start' })).not.toBeInTheDocument()
 })

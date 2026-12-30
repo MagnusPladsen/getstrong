@@ -1,11 +1,12 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { BicepsFlexed, BookOpen, History, TrendingUp, type LucideIcon } from 'lucide-react'
+import { BicepsFlexed, BookOpen, History, Star, TrendingUp, type LucideIcon } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { db } from '@/db/db'
 import { ProgressSection } from '@/progress/ProgressSection'
 import { RepMaxSection } from '@/progress/RepMaxSection'
 import { getExercise } from './exercise-repo'
+import { getFavoriteIds, toggleFavorite } from './favorites-repo'
 import { ExerciseMuscles } from './MuscleDiagram'
 import { formatEquipmentLabel, formatMuscleLabel } from './muscles'
 import { StickyNoteEditor } from './StickyNoteEditor'
@@ -143,6 +144,22 @@ function SectionBar({ sections }: { sections: PageSection[] }) {
   )
 }
 
+/** The same star as in the exercise list, so a lift can be favourited from its own page. */
+function FavouriteToggle({ exerciseId, name }: { exerciseId: string; name: string }) {
+  const isFavourite = useLiveQuery(async () => (await getFavoriteIds(db)).has(exerciseId), [exerciseId], false)
+  return (
+    <button
+      type="button"
+      aria-pressed={isFavourite}
+      aria-label={t('exercises.list.favourite', { name })}
+      onClick={() => void toggleFavorite(db, exerciseId)}
+      className="flex size-11 shrink-0 items-center justify-center rounded-full border border-border bg-card"
+    >
+      <Star aria-hidden="true" className={cn('size-5', isFavourite ? 'fill-primary text-primary' : 'text-muted-foreground')} />
+    </button>
+  )
+}
+
 export default function ExerciseDetailPage() {
   const { exerciseId = '' } = useParams()
   const exercise = useLiveQuery(
@@ -174,6 +191,7 @@ export default function ExerciseDetailPage() {
             {exercise.isCustom && <CustomBadge />}
           </p>
         </div>
+        <FavouriteToggle exerciseId={exercise.id} name={exercise.name} />
         {exercise.isCustom && (
           <Link
             to={`/exercises/${exercise.id}/edit`}

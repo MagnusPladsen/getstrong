@@ -231,3 +231,26 @@ test('should keep the set when the swipe is short', () => {
   swipeLeft(screen.getByRole('row'), 40)
   expect(onRemove).not.toHaveBeenCalled()
 })
+
+test('should read a dot as the colon in a time, because phone number pads have no colon', async () => {
+  const user = userEvent.setup()
+  const onSave = vi.fn()
+  renderRow('time', {}, { onSave })
+  const field = screen.getByRole('textbox', { name: 'Set 1 Time' })
+  expect(field).toHaveAttribute('placeholder', '0:00')
+  await user.type(field, '1.30')
+  await user.tab()
+  expect(onSave).toHaveBeenCalledWith({ durationSec: 90 })
+})
+
+test('should mark the next set to do on its tick button and row', () => {
+  renderRow('weight_reps', {}, { isNext: true })
+  expect(screen.getByRole('button', { name: 'Mark set 1 done' })).toHaveAttribute('aria-current', 'step')
+  expect(document.querySelector('[data-next-set]')).not.toBeNull()
+})
+
+test('should show last time’s distance and time on a line each', () => {
+  renderRow('distance_time', {}, { previous: { ...baseSet, id: 'old', distanceM: 2100, durationSec: 600, done: true } })
+  expect(screen.getByText('2.1 km')).toBeInTheDocument()
+  expect(screen.getByText('10:00')).toBeInTheDocument()
+})

@@ -14,3 +14,14 @@ test('should point to pages people look for on Profile that live under other tab
   expect(within(elsewhere).getByRole('link', { name: 'Journal' })).toHaveAttribute('href', '/journal')
   expect(screen.queryByRole('region', { name: 'Totals' })).not.toBeInTheDocument()
 })
+
+test('should offer Settings as a labelled row, not only as the gear', async () => {
+  render(
+    <MemoryRouter>
+      <ProfilePage />
+    </MemoryRouter>,
+  )
+  const more = await screen.findByRole('navigation', { name: 'More' })
+  expect(within(more).getByRole('link', { name: /Settings/ })).toHaveAttribute('href', '/settings')
+  expect(within(more).getByText('Theme, language, units, account and backup')).toBeInTheDocument()
+})

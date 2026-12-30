@@ -1,8 +1,9 @@
-import { useState, type FormEvent } from 'react'
+import { useRef, useState, type FormEvent } from 'react'
 import { MUSCLE_GROUPS, MUSCLES, SET_TYPES, type Muscle, type MuscleGroup, type SetType } from '@/db/types'
 import type { CustomExerciseInput } from './exercise-repo'
-import { formatMuscleLabel } from './muscles'
+import { BUILT_IN_EQUIPMENT, formatEquipmentLabel, formatMuscleLabel } from './muscles'
 import { t } from '@/i18n/translate'
+import { cn } from '@/lib/utils'
 
 const DEFAULT_EQUIPMENT = 'other'
 
@@ -45,7 +46,10 @@ const FIELD_CLASS = 'min-h-11 rounded-lg border border-border bg-card px-3'
 export default function ExerciseForm({ initialValue, submitLabel, isSetTypeLocked = false, onSubmit }: ExerciseFormProps) {
   const [name, setName] = useState(initialValue?.name ?? '')
   const [group, setGroup] = useState<MuscleGroup>(initialValue?.group ?? MUSCLE_GROUPS[0])
-  const [equipment, setEquipment] = useState(initialValue?.equipment ?? '')
+  const [equipment, setEquipment] = useState(initialValue?.equipment || DEFAULT_EQUIPMENT)
+  const equipmentOptions = BUILT_IN_EQUIPMENT.includes(equipment) ? BUILT_IN_EQUIPMENT : [...BUILT_IN_EQUIPMENT, equipment]
+  const nameRef = useRef<HTMLInputElement>(null)
+  const [nameError, setNameError] = useState('')
   const [setType, setSetType] = useState<SetType>(initialValue?.setType ?? 'weight_reps')
   const [primaryMuscles, setPrimaryMuscles] = useState<Muscle[]>(initialValue?.primaryMuscles ?? [])
   const [secondaryMuscles, setSecondaryMuscles] = useState<Muscle[]>(initialValue?.secondaryMuscles ?? [])
@@ -68,11 +72,17 @@ export default function ExerciseForm({ initialValue, submitLabel, isSetTypeLocke
   async function handleSubmit(event: FormEvent) {
     event.preventDefault()
     setErrorMessage('')
+    setNameError('')
+    if (name.trim() === '') {
+      setNameError(t('exercises.errors.nameRequired'))
+      nameRef.current?.focus()
+      return
+    }
     try {
       await onSubmit({
         name,
         group,
-        equipment: equipment.trim() || DEFAULT_EQUIPMENT,
+        equipment,
         primaryMuscles,
         secondaryMuscles,
         setType,
@@ -84,10 +94,27 @@ export default function ExerciseForm({ initialValue, submitLabel, isSetTypeLocke
 
   return (
     <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-      <label className="flex flex-col gap-1">
-        {t('exercises.form.name')}
-        <input value={name} onChange={(event) => setName(event.target.value)} className={FIELD_CLASS} />
-      </label>
+      <div className="flex flex-col gap-1">
+        <label htmlFor="exercise-name">{t('exercises.form.name')}</label>
+        <input
+          id="exercise-name"
+          ref={nameRef}
+          value={name}
+          enterKeyHint="done"
+          aria-invalid={nameError !== ''}
+          aria-describedby={nameError ? 'exercise-name-error' : undefined}
+          onChange={(event) => {
+            setName(event.target.value)
+            setNameError('')
+          }}
+          className={cn(FIELD_CLASS, nameError && 'border-destructive')}
+        />
+        {nameError && (
+          <p id="exercise-name-error" role="alert" className="text-sm text-destructive">
+            {nameError}
+          </p>
+        )}
+      </div>
       <label className="flex flex-col gap-1">
         {t('exercises.form.group')}
         <select
@@ -104,11 +131,13 @@ export default function ExerciseForm({ initialValue, submitLabel, isSetTypeLocke
       </label>
       <label className="flex flex-col gap-1">
         {t('exercises.form.equipment')}
-        <input
-          value={equipment}
-          onChange={(event) => setEquipment(event.target.value)}
-          className={FIELD_CLASS}
-        />
+        <select value={equipment} onChange={(event) => setEquipment(event.target.value)} className={FIELD_CLASS}>
+          {equipmentOptions.map((value) => (
+            <option key={value} value={value}>
+              {formatEquipmentLabel(value)}
+            </option>
+          ))}
+        </select>
       </label>
       <label className="flex flex-col gap-1">
         {t('exercises.form.setType')}
@@ -133,8 +162,8 @@ export default function ExerciseForm({ initialValue, submitLabel, isSetTypeLocke
       </label>
       <MuscleChips title={t('exercises.detail.primaryMuscles')} selected={primaryMuscles} onToggle={togglePrimary} />
       <MuscleChips title={t('exercises.detail.secondaryMuscles')} selected={secondaryMuscles} onToggle={toggleSecondary} />
-      {errorMessage && <p role="alert">{errorMessage}</p>}
-      <button type="submit" className="min-h-11 rounded-lg bg-primary px-4 text-primary-foreground">
+      {errorMessage && <p role="alert" className="text-destructive">{errorMessage}</p>}
+      <button type="submit" className="min-h-12 rounded-xl bg-primary px-4 font-semibold text-primary-foreground">
         {submitLabel}
       </button>
     </form>

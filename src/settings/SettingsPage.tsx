@@ -1,5 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { ChevronRight, CircleHelp, MessageSquarePlus } from 'lucide-react'
+import { Check, ChevronRight, CircleHelp, MessageSquarePlus, Sparkles } from 'lucide-react'
 import { Link } from 'react-router'
 import { type ReactNode } from 'react'
 import { db } from '@/db/db'
@@ -50,6 +50,7 @@ function SettingsGroup({ id, children }: { id: GroupId; children: ReactNode }) {
 
 function helpLinks() {
   return [
+    { to: '/whats-new', label: t('settings.helpLinks.whatsNew'), description: t('settings.helpLinks.whatsNewDescription'), Icon: Sparkles },
     { to: '/help', label: t('settings.helpLinks.help'), description: t('settings.helpLinks.helpDescription'), Icon: CircleHelp },
     { to: '/feedback', label: t('settings.helpLinks.feedback'), description: t('settings.helpLinks.feedbackDescription'), Icon: MessageSquarePlus },
   ]
@@ -88,29 +89,35 @@ function JumpLinks() {
 
 const actionButtonClass = 'flex min-h-11 items-center justify-center rounded-full border border-border px-4 font-medium'
 
+/** One tile per theme, painted in that theme's own colours, so the tile is the preview. */
 function ThemePicker() {
   const { theme, setTheme } = useTheme()
   return (
-    <div className="grid grid-cols-2 gap-2 lg:grid-cols-3">
+    <div className="grid grid-cols-2 gap-2 min-[420px]:grid-cols-3">
       {(Object.keys(THEMES) as ThemeName[]).map((name) => {
         const { label, colors } = THEMES[name]
+        const isCurrent = theme === name
         return (
           <button
             key={name}
             type="button"
-            aria-pressed={theme === name}
+            aria-pressed={isCurrent}
             onClick={() => setTheme(name)}
+            style={{ background: colors.bg, color: colors.text, borderColor: isCurrent ? colors.accent : colors.border }}
             className={cn(
-              'flex min-h-11 min-w-0 items-center gap-2.5 rounded-xl border px-3 py-1.5 text-left leading-tight',
-              theme === name ? 'border-primary bg-primary/10' : 'border-border',
+              'flex min-h-16 min-w-0 flex-col justify-between gap-2 rounded-xl border-2 p-2.5 text-left text-sm leading-tight font-medium',
+              isCurrent && 'ring-2 ring-foreground ring-offset-2 ring-offset-card',
             )}
           >
-            <span
-              aria-hidden="true"
-              className="size-6 shrink-0 rounded-full border border-border"
-              style={{ background: `linear-gradient(135deg, ${colors.bg} 50%, ${colors.accent} 50%)` }}
-            />
-            {label}
+            <span className="flex w-full items-start justify-between gap-1">
+              <span className="min-w-0 break-words">{label}</span>
+              {isCurrent && <Check aria-hidden="true" className="size-4 shrink-0" style={{ color: colors.accent }} />}
+            </span>
+            <span aria-hidden="true" className="flex items-center gap-1">
+              <span className="h-2.5 w-8 rounded-full" style={{ background: colors.accent }} />
+              <span className="h-2.5 w-4 rounded-full" style={{ background: colors.rest }} />
+              <span className="h-2.5 w-4 rounded-full border" style={{ background: colors.surface, borderColor: colors.border }} />
+            </span>
           </button>
         )
       })}
@@ -190,7 +197,15 @@ export default function SettingsPage() {
     isSharingStats: await getSetting<boolean>(db, SHARE_COMMUNITY_STATS_SETTING, true),
   }), [])
   const isSignedIn = useAuth().status === 'signedIn'
-  if (preferences === undefined) return null
+  if (preferences === undefined) {
+    return (
+      <main className="mx-auto flex max-w-xl flex-col gap-6 p-4 lg:max-w-2xl">
+        <BackButton fallback="/profile" label={t('settings.page.back')} />
+        <h1 className="text-2xl font-bold">{t('settings.page.title')}</h1>
+        <JumpLinks />
+      </main>
+    )
+  }
 
   return (
     <main className="mx-auto flex max-w-xl flex-col gap-6 p-4 lg:max-w-2xl">
@@ -216,9 +231,6 @@ export default function SettingsPage() {
             isOn={preferences.isSharingStats}
             onChange={(isOn) => void setSetting(db, SHARE_COMMUNITY_STATS_SETTING, isOn)}
           />
-        </Section>
-        <Section title={t('settings.sections.installApp')}>
-          <InstallAppSection actionButtonClass={actionButtonClass} />
         </Section>
       </SettingsGroup>
       <SettingsGroup id="workout">
@@ -246,11 +258,11 @@ export default function SettingsPage() {
         </Section>
       </SettingsGroup>
       <SettingsGroup id="appearance">
-        <Section title={t('settings.language.title')}>
-          <LanguagePicker />
-        </Section>
         <Section title={t('settings.sections.theme')}>
           <ThemePicker />
+        </Section>
+        <Section title={t('settings.language.title')}>
+          <LanguagePicker />
         </Section>
       </SettingsGroup>
       <SettingsGroup id="data">
@@ -261,6 +273,9 @@ export default function SettingsPage() {
       </SettingsGroup>
       <SettingsGroup id="help">
         <HelpLinks />
+        <Section title={t('settings.sections.installApp')}>
+          <InstallAppSection actionButtonClass={actionButtonClass} />
+        </Section>
       </SettingsGroup>
     </main>
   )

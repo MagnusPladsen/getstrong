@@ -4,10 +4,11 @@ import { confirmAction } from '@/lib/confirm-action'
 import { useNavigate, useParams } from 'react-router'
 import { db } from '@/db/db'
 import ExerciseForm from './ExerciseForm'
-import { archiveExercise, getExercise, hasLoggedSets, updateCustomExercise, type CustomExerciseInput } from './exercise-repo'
+import { archiveExercise, getExercise, restoreExercise, hasLoggedSets, updateCustomExercise, type CustomExerciseInput } from './exercise-repo'
 import { BackButton } from '@/components/BackButton'
 import { NotFoundMessage } from '@/components/NotFoundMessage'
 import { t } from '@/i18n/translate'
+import { showToast } from '@/lib/toast'
 
 export default function EditExercisePage() {
   const { exerciseId = '' } = useParams()
@@ -20,6 +21,7 @@ export default function EditExercisePage() {
 
   async function handleSubmit(input: CustomExerciseInput) {
     await updateCustomExercise(db, exerciseId, input)
+    showToast(t('exercises.form.saved'))
     if (hasInAppHistory()) navigate(-1)
     else navigate(`/exercises/${exerciseId}`, { replace: true })
   }
@@ -28,6 +30,10 @@ export default function EditExercisePage() {
     const isConfirmed = await confirmAction({ title: t('exercises.form.archiveTitle', { name: exercise?.name ?? '' }), message: t('exercises.form.archiveMessage'), confirmLabel: t('exercises.form.archive') })
     if (!isConfirmed) return
     await archiveExercise(db, exerciseId)
+    showToast({
+      message: t('exercises.list.archived', { name: exercise?.name ?? '' }),
+      action: { label: t('common.undo'), onSelect: () => void restoreExercise(db, exerciseId) },
+    })
     navigate('/exercises', { replace: true })
   }
 
@@ -36,7 +42,7 @@ export default function EditExercisePage() {
       <BackButton fallback="/exercises" label={t('exercises.title')} />
       <h1 className="text-2xl font-bold">{t('exercises.form.editTitle')}</h1>
       <ExerciseForm initialValue={exercise} submitLabel={t('exercises.form.save')} isSetTypeLocked={isSetTypeLocked} onSubmit={handleSubmit} />
-      <button type="button" onClick={handleArchive} className="min-h-11 rounded-lg border border-border px-4">
+      <button type="button" onClick={handleArchive} className="min-h-11 rounded-xl border border-border px-4 text-muted-foreground">
         {t('exercises.form.archive')}
       </button>
     </main>

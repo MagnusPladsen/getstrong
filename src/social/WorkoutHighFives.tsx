@@ -13,8 +13,8 @@ export function WorkoutHighFives({ startedAt }: { startedAt: number }) {
   const text = new Intl.ListFormat(intlLocale(), { type: 'conjunction' }).format(names)
 
   return (
-    <p className="flex items-center gap-2 rounded-xl bg-primary/10 px-4 py-3 text-sm font-medium text-primary">
-      <Hand aria-hidden="true" className="size-4 shrink-0" />
+    <p className="flex items-center gap-2 rounded-xl bg-primary/10 px-4 py-3 text-sm font-medium text-foreground">
+      <Hand aria-hidden="true" className="size-4 shrink-0 text-primary" />
       {t('social.highFive.byFriends', { names: text })}
     </p>
   )

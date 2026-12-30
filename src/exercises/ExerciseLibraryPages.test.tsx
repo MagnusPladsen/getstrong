@@ -52,8 +52,10 @@ test('list filters by search text and shows an empty state', async () => {
     '/exercises/push-press',
   )
   await user.type(screen.getByRole('searchbox', { name: 'Search exercises' }), 'zzz')
-  expect(await screen.findByText('No exercises found')).toBeInTheDocument()
-  await user.clear(screen.getByRole('searchbox', { name: 'Search exercises' }))
+  expect(await screen.findByText('No exercise matches “zzz”.')).toBeInTheDocument()
+  expect(screen.getByRole('link', { name: 'Create “zzz”' })).toHaveAttribute('href', '/exercises/new?name=zzz')
+  await user.click(screen.getByRole('button', { name: 'Clear search and filters' }))
+  expect(screen.getByRole('searchbox', { name: 'Search exercises' })).toHaveValue('')
   await user.click(screen.getByRole('button', { name: 'Arms' }))
   expect(await screen.findByRole('link', { name: /Cable Curl/ })).toBeInTheDocument()
   await waitFor(() => expect(screen.queryByRole('link', { name: /Push Press/ })).not.toBeInTheDocument())
@@ -260,6 +262,34 @@ test('should archive a swiped custom exercise and bring it back with Undo', asyn
   expect((await db.exercises.get('curl'))?.archived).toBe(true)
   await user.click(screen.getByRole('button', { name: 'Undo' }))
   expect(await screen.findByRole('link', { name: /Cable Curl/ })).toBeInTheDocument()
+})
+
+test('should find an exercise despite a typo in the search', async () => {
+  const user = userEvent.setup()
+  renderAt('/exercises')
+  await user.type(await screen.findByRole('searchbox', { name: 'Search exercises' }), 'cabel crl')
+  expect(await screen.findByRole('link', { name: /Cable Curl/ })).toBeInTheDocument()
+  expect(screen.queryByRole('link', { name: /Push Press/ })).not.toBeInTheDocument()
+})
+
+test('should list archived exercises under the list and restore one', async () => {
+  const user = userEvent.setup()
+  await db.exercises.update('curl', { archived: true })
+  renderAt('/exercises')
+  await user.click(await screen.findByText('Archived exercises (1)'))
+  await user.click(screen.getByRole('button', { name: 'Restore Cable Curl' }))
+  expect(await screen.findByText('Cable Curl is back in your list')).toBeInTheDocument()
+  expect(await screen.findByRole('link', { name: /Cable Curl/ })).toBeInTheDocument()
+  expect(screen.queryByText(/Archived exercises/)).not.toBeInTheDocument()
+})
+
+test('should favourite an exercise from its own page', async () => {
+  const user = userEvent.setup()
+  renderAt('/exercises/curl')
+  const star = await screen.findByRole('button', { name: 'Favourite Cable Curl' })
+  expect(star).toHaveAttribute('aria-pressed', 'false')
+  await user.click(star)
+  await waitFor(() => expect(star).toHaveAttribute('aria-pressed', 'true'))
 })
 
 test('should not archive a built-in exercise on a swipe', async () => {

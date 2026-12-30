@@ -61,6 +61,11 @@ interface AchievementBadgeProps {
   size?: keyof typeof BADGE_SIZES
 }
 
+/** The tier colour pulled toward the text colour, so a locked badge still shows on the light themes. */
+function lockedInk(fill: string): string {
+  return `color-mix(in srgb, ${fill} 55%, var(--foreground))`
+}
+
 /** Round badge in the tier colour; dashed outline while still locked. */
 export function AchievementBadge({ state, size = 'md' }: AchievementBadgeProps) {
   const tier = TIER_INFO[state.achievement.tier]
@@ -68,7 +73,7 @@ export function AchievementBadge({ state, size = 'md' }: AchievementBadgeProps) 
   const value = sizing.value ? badgeValue(state.achievement.short) : ''
   const style = state.isEarned
     ? { background: tier.fill, color: tier.ink, boxShadow: size === 'lg' ? `0 0 40px ${tier.fill}66` : undefined }
-    : { borderColor: tier.fill, color: tier.fill }
+    : { borderColor: lockedInk(tier.fill), color: lockedInk(tier.fill) }
   return (
     <span
       aria-hidden="true"
@@ -76,7 +81,7 @@ export function AchievementBadge({ state, size = 'md' }: AchievementBadgeProps) 
       className={cn(
         'mx-auto flex shrink-0 flex-col items-center justify-center gap-0.5 rounded-full font-display font-bold leading-none',
         sizing.circle,
-        !state.isEarned && 'border-2 border-dashed opacity-75',
+        state.isEarned ? 'border border-foreground/15' : 'border-2 border-dashed opacity-75',
       )}
     >
       {createElement(achievementIcon(state.achievement), { className: sizing.icon, strokeWidth: 2.25 })}

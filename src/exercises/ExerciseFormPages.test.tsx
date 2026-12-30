@@ -95,5 +95,32 @@ test('archiving asks for confirmation, then returns to the list without the exer
   await answerConfirm(user, 'confirm')
   expect(await screen.findByRole('heading', { name: 'Exercises' })).toBeInTheDocument()
   expect((await db.exercises.get('curl'))?.archived).toBe(true)
-  expect(screen.queryByText('Cable Curl')).not.toBeInTheDocument()
+  expect(screen.queryByRole('link', { name: /Cable Curl/ })).not.toBeInTheDocument()
+  expect(await screen.findByText('Cable Curl archived')).toBeInTheDocument()
+})
+
+test('should ask for a name next to the name field and focus it', async () => {
+  const user = userEvent.setup()
+  renderAt('/exercises/new')
+  await user.click(await screen.findByRole('button', { name: 'Create exercise' }))
+  expect(await screen.findByRole('alert')).toHaveTextContent('Give the exercise a name')
+  expect(screen.getByLabelText('Name')).toHaveFocus()
+  expect(screen.getByLabelText('Name')).toHaveAttribute('aria-invalid', 'true')
+})
+
+test('should offer the built-in equipment as a list and save the picked one', async () => {
+  const user = userEvent.setup()
+  renderAt('/exercises/new?name=Band%20Twist')
+  expect(await screen.findByLabelText('Name')).toHaveValue('Band Twist')
+  await user.selectOptions(screen.getByLabelText('Equipment'), 'Dumbbell')
+  await user.click(screen.getByRole('button', { name: 'Create exercise' }))
+  expect(await screen.findByText('Band Twist created')).toBeInTheDocument()
+  expect(await db.exercises.where('name').equals('Band Twist').first()).toMatchObject({ equipment: 'dumbbell' })
+})
+
+test('should keep equipment typed in an older version as a choice when editing', async () => {
+  await db.exercises.update('curl', { equipment: 'bands' })
+  renderAt('/exercises/curl/edit')
+  expect(await screen.findByLabelText('Equipment')).toHaveValue('bands')
+  expect(screen.getByRole('option', { name: 'Bands' })).toBeInTheDocument()
 })

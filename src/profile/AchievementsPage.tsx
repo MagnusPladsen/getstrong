@@ -33,19 +33,22 @@ function statusText(state: AchievementState): string {
 export default function AchievementsPage() {
   const profile = useXpProfile()
   const [filter, setFilter] = useState<Filter>('all')
-  if (!profile) return null
+  if (!profile) return <DetailPage title={t('profile.achievements.title')}>{null}</DetailPage>
   const earned = profile.achievements.filter((state) => state.isEarned)
   const earnedXp = earned.reduce((sum, state) => sum + TIER_INFO[state.achievement.tier].xp, 0)
+  const closest = closestAchievements(profile, 6).map(goalFromAchievement)
   const shown = profile.achievements.filter((state) => matchesFilter(state, filter))
   return (
     <DetailPage title={t('profile.achievements.title')}>
       <p className="text-muted-foreground">
         {t('profile.achievements.summary', { earned: earned.length, total: profile.achievements.length, xp: earnedXp })}
       </p>
-      <section className="flex flex-col gap-2">
-        <h2 className="font-semibold">{t('profile.achievements.closest')}</h2>
-        <UpNextRail goals={closestAchievements(profile, 6).map(goalFromAchievement)} label={t('profile.achievements.closest')} />
-      </section>
+      {closest.length > 0 && (
+        <section className="flex flex-col gap-2">
+          <h2 className="font-semibold">{t('profile.achievements.closest')}</h2>
+          <UpNextRail goals={closest} label={t('profile.achievements.closest')} />
+        </section>
+      )}
       <div role="group" aria-label={t('profile.achievements.filterLabel')} className="flex flex-wrap gap-2">
         {FILTERS.map((option) => (
           <button

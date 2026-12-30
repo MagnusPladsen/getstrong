@@ -47,7 +47,7 @@ export default function RestTimerBanner({ state, onAdjust, onSkip }: RestTimerBa
         <div className="h-full bg-current" style={{ width: `${progressPercent}%` }} />
       </div>
       <div className="flex items-center justify-between gap-2">
-        <span className="font-display text-3xl font-bold tabular-nums" aria-live="off">
+        <span className="font-display text-3xl leading-none font-bold tabular-nums min-[360px]:text-4xl" aria-live="off">
           {formatDuration(remaining)}
         </span>
         <div className="flex gap-2">

@@ -1,17 +1,23 @@
 import type { Session, Template } from '@/db/types'
 
-const BUILT_IN_ON_START = 3
+/** When each template last started a workout. */
+function lastUsedByTemplate(sessions: Session[]): Map<string, number> {
+  const lastUsed = new Map<string, number>()
+  for (const session of sessions) {
+    if (session.templateId) lastUsed.set(session.templateId, Math.max(lastUsed.get(session.templateId) ?? 0, session.startedAt))
+  }
+  return lastUsed
+}
 
-/** The person's own templates, then the built-in ones they start most (or the first few before any are used). */
-export function pickStartTemplates(templates: Template[], sessions: Session[]): Template[] {
-  const uses = new Map<string, number>()
-  for (const session of sessions) if (session.templateId) uses.set(session.templateId, (uses.get(session.templateId) ?? 0) + 1)
-  const own = templates.filter((template) => !template.isDefault)
-  const builtIn = templates
-    .filter((template) => template.isDefault)
-    .map((template, index) => ({ template, index, uses: uses.get(template.id) ?? 0 }))
-    .sort((first, second) => second.uses - first.uses || first.index - second.index)
-    .slice(0, BUILT_IN_ON_START)
-    .map((entry) => entry.template)
+/**
+ * Templates in the order the start chooser lists them: the person's own first, then the built-in ones,
+ * each group with the most recently used on top. Templates never used keep their usual order below those.
+ */
+export function orderStartTemplates(templates: Template[], sessions: Session[]): Template[] {
+  const lastUsed = lastUsedByTemplate(sessions)
+  const byLastUse = (first: Template, second: Template) => (lastUsed.get(second.id) ?? 0) - (lastUsed.get(first.id) ?? 0)
+  const active = templates.filter((template) => !template.archived)
+  const own = active.filter((template) => !template.isDefault).sort(byLastUse)
+  const builtIn = active.filter((template) => template.isDefault).sort(byLastUse)
   return [...own, ...builtIn]
 }

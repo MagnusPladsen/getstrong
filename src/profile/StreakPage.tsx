@@ -12,7 +12,7 @@ import { DetailPage } from './xp-parts'
 export default function StreakPage() {
   const profile = useXpProfile()
   const [now] = useState(() => Date.now())
-  if (!profile) return null
+  if (!profile) return <DetailPage title={t('profile.streak.title')}>{null}</DetailPage>
   const weeks = profile.currentWeekStreak
   const left = Math.max(0, profile.weeklyGoal - profile.thisWeekWorkouts)
   const nextBonus = Math.min(XP.weeklyGoalBase + XP.weeklyGoalPerWeek * weeks, XP.weeklyGoalMax)

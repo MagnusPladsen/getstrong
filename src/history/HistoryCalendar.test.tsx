@@ -1,8 +1,10 @@
 import { render, screen, within } from '@testing-library/react'
+import { useState } from 'react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
 import type { FinishedSessionSummary } from '@/session/session-repo'
 import { touchDrag } from '@/test/touch-gestures'
+import { monthOf } from './calendar'
 import { HistoryCalendar } from './HistoryCalendar'
 
 function summary(id: string, name: string, startedAt: number): FinishedSessionSummary {
@@ -11,10 +13,15 @@ function summary(id: string, name: string, startedAt: number): FinishedSessionSu
 
 const NOW = new Date(2026, 11, 8, 12).getTime()
 
+function CalendarWithState({ sessions }: { sessions: FinishedSessionSummary[] }) {
+  const [cursor, setCursor] = useState(monthOf(NOW))
+  return <HistoryCalendar sessions={sessions} now={NOW} cursor={cursor} onCursorChange={setCursor} />
+}
+
 function renderCalendar(sessions: FinishedSessionSummary[]) {
   render(
     <MemoryRouter>
-      <HistoryCalendar sessions={sessions} now={NOW} />
+      <CalendarWithState sessions={sessions} />
     </MemoryRouter>,
   )
   return screen.getByRole('region', { name: 'Calendar' })

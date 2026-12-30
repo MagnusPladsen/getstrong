@@ -9,6 +9,7 @@ export const history: Widen<Messages['history']> = {
   },
   list: {
     deleted: 'Økten er slettet',
+    count: { one: '{count} økt', other: '{count} økter' },
   },
   calendar: {
     label: 'Kalender',
@@ -31,6 +32,10 @@ export const history: Widen<Messages['history']> = {
     cannotUndo: 'Dette kan ikke angres.',
     finishFirst: 'Fullfør eller forkast økta du er i gang med først.',
     openWorkout: 'Åpne økta',
+    detailsSaved: 'Endringene er lagret',
+    editHint: 'Endringer lagres underveis. Trykk Ferdig når du er klar.',
+    addExercise: 'Legg til øvelse',
+    exerciseAdded: 'La til {name}',
     viewTemplate: 'Vis malen',
     copied: 'Økta er kopiert. Lim den inn hvor du vil.',
     shareFailed: 'Klarte ikke å dele eller kopiere økta.',

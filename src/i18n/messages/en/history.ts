@@ -6,6 +6,7 @@ export const history = {
   },
   list: {
     deleted: 'Workout deleted',
+    count: { one: '{count} workout', other: '{count} workouts' },
   },
   calendar: {
     label: 'Calendar',
@@ -28,6 +29,10 @@ export const history = {
     cannotUndo: 'This can’t be undone.',
     finishFirst: 'Finish or discard the workout in progress first.',
     openWorkout: 'Open workout',
+    detailsSaved: 'Changes saved',
+    editHint: 'Changes save as you go. Tap Done when you are finished.',
+    addExercise: 'Add exercise',
+    exerciseAdded: 'Added {name}',
     viewTemplate: 'View template',
     copied: 'Workout copied. Paste it anywhere.',
     shareFailed: 'Couldn’t share or copy this workout.',

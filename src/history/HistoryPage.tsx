@@ -1,8 +1,10 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { History as HistoryIcon } from 'lucide-react'
+import { useState } from 'react'
 import { Link } from 'react-router'
 import { StartOrResumeLink } from '@/session/StartOrResumeLink'
-import { WorkoutHeader } from '@/workout/WorkoutTabs'
+import { WorkoutTabPage } from '@/workout/WorkoutTabs'
+import { keepLeftSwipes } from '@/workout/use-workout-tab-swipe'
 import { db } from '@/db/db'
 import { SwipeToDelete } from '@/gestures/SwipeToDelete'
 import { t } from '@/i18n/translate'
@@ -12,6 +14,7 @@ import { workoutDisplayName } from '@/templates/template-display-name'
 import { listFinishedSessions, type FinishedSessionSummary } from '@/session/session-repo'
 import { getSetting } from '@/settings/settings-repo'
 import { confirmDeleteWorkout } from './delete-workout'
+import { compareMonths, monthOf, type MonthCursor } from './calendar'
 import { HistoryCalendar } from './HistoryCalendar'
 import { formatDurationMinutes, formatMonthHeading, formatSessionDay, formatVolume } from './format-session'
 
@@ -64,14 +67,20 @@ function SessionRow({ summary, unit }: { summary: FinishedSessionSummary; unit: 
   )
 }
 
+/** True for workouts in the calendar's month or earlier: the list starts where the calendar is. */
+function isAtOrBefore(summary: FinishedSessionSummary, cursor: MonthCursor): boolean {
+  return compareMonths(monthOf(summary.session.startedAt), cursor) <= 0
+}
+
 export default function HistoryPage() {
   const history = useLiveQuery(loadHistory, [])
-  if (history === undefined) return null
+  const [pickedMonth, setPickedMonth] = useState<MonthCursor>()
+  const cursor = pickedMonth ?? (history ? monthOf(history.now) : undefined)
+  const shown = history && cursor ? history.sessions.filter((summary) => isAtOrBefore(summary, cursor)) : []
 
   return (
-    <main className="mx-auto flex max-w-xl flex-col gap-6 p-4">
-      <WorkoutHeader />
-      {history.sessions.length === 0 && (
+    <WorkoutTabPage>
+      {history?.sessions.length === 0 && (
         <div className="flex flex-col items-center gap-3 rounded-xl border border-dashed border-border px-4 py-10 text-center">
           <HistoryIcon aria-hidden="true" className="size-8 text-muted-foreground" />
           <p className="font-medium">{t('history.empty.title')}</p>
@@ -79,17 +88,24 @@ export default function HistoryPage() {
           <StartOrResumeLink />
         </div>
       )}
-      {history.sessions.length > 0 && <HistoryCalendar sessions={history.sessions} now={history.now} />}
-      {groupByMonth(history.sessions).map(([heading, sessions]) => (
-        <section key={heading} aria-label={heading} className="flex flex-col gap-2">
-          <h2 className="sticky top-[env(safe-area-inset-top)] z-10 -mx-4 bg-background/95 px-4 py-2 text-lg font-semibold backdrop-blur-sm">{heading}</h2>
-          <ul className="flex flex-col gap-2">
-            {sessions.map((summary) => (
-              <SessionRow key={summary.session.id} summary={summary} unit={history.unit} />
-            ))}
-          </ul>
-        </section>
-      ))}
-    </main>
+      {history && cursor && history.sessions.length > 0 && (
+        <HistoryCalendar sessions={history.sessions} now={history.now} cursor={cursor} onCursorChange={setPickedMonth} />
+      )}
+      <div ref={keepLeftSwipes} className="flex flex-col gap-6">
+        {groupByMonth(shown).map(([heading, sessions]) => (
+          <section key={heading} aria-label={heading} className="flex flex-col gap-2">
+            <h2 className="sticky top-[env(safe-area-inset-top)] z-10 -mx-4 flex items-baseline justify-between gap-3 bg-background/95 px-4 py-2 backdrop-blur-sm">
+              <span className="text-lg font-semibold">{heading}</span>
+              <span className="text-sm font-normal text-muted-foreground">{t('history.list.count', { count: sessions.length })}</span>
+            </h2>
+            <ul className="flex flex-col gap-2">
+              {sessions.map((summary) => (
+                <SessionRow key={summary.session.id} summary={summary} unit={history?.unit ?? 'kg'} />
+              ))}
+            </ul>
+          </section>
+        ))}
+      </div>
+    </WorkoutTabPage>
   )
 }

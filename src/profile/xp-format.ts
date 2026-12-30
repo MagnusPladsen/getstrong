@@ -4,6 +4,7 @@ import { kgToDisplay, type WeightUnit } from '@/lib/units'
 import { achievementIcon } from './achievement-icons'
 import { TIER_INFO } from '@/xp/achievements'
 import type { AchievementState, XpProfile } from '@/xp/xp-engine'
+import { dateFormat } from '@/progress/intl-cache'
 
 export function achievementLeft(state: AchievementState): string {
   const { achievement, value } = state
@@ -53,11 +54,11 @@ export function formatLifted(volumeKg: number, unit: WeightUnit): string {
 }
 
 export function formatEarnedDate(timestamp: number): string {
-  return new Intl.DateTimeFormat(intlLocale(), { day: 'numeric', month: 'short', year: 'numeric' }).format(timestamp)
+  return dateFormat({ day: 'numeric', month: 'short', year: 'numeric' }).format(timestamp)
 }
 
 /** One-letter weekday names, Monday first, in the active language. */
 export function weekdayLetters(): string[] {
-  const letter = new Intl.DateTimeFormat(intlLocale(), { weekday: 'narrow' })
+  const letter = dateFormat({ weekday: 'narrow' })
   return Array.from({ length: 7 }, (_, index) => letter.format(new Date(2024, 0, 1 + index)))
 }

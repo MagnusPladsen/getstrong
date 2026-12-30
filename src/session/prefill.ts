@@ -5,7 +5,8 @@ import { kgToDisplay, type WeightUnit } from '@/lib/units'
 
 const NO_PREVIOUS = '—'
 const TIMES = '×'
-const SEPARATOR = '·'
+/** Between distance and time in last time's numbers. The set table puts the two on a line each. */
+export const PREVIOUS_PART_SEPARATOR = ' · '
 
 export async function getPreviousSets(
   db: GetStrongDb,
@@ -134,7 +135,7 @@ function formatDistanceTime(set: SetEntry): string {
   const parts: string[] = []
   if (set.distanceM !== undefined) parts.push(`${(set.distanceM / 1000).toFixed(1)} km`)
   if (set.durationSec !== undefined) parts.push(formatDuration(set.durationSec))
-  return parts.length === 0 ? NO_PREVIOUS : parts.join(` ${SEPARATOR} `)
+  return parts.length === 0 ? NO_PREVIOUS : parts.join(PREVIOUS_PART_SEPARATOR)
 }
 
 function formatWeightDistance(set: SetEntry, unit: WeightUnit, options: FormatOptions): string {

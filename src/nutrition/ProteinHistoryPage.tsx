@@ -8,10 +8,11 @@ import { useSwipePaging, type PageDirection } from '@/gestures/use-swipe-paging'
 import { isDateKey } from '@/journal/journal-repo'
 import { useToday } from '@/lib/use-today'
 import { cn } from '@/lib/utils'
-import { intlLocale, t } from '@/i18n/translate'
+import { t } from '@/i18n/translate'
 import { shiftWeek, weekStartKey } from '@/lib/weeks'
 import { loadProteinData } from './protein-data'
 import { summarizeProteinWeek, type ProteinDay } from './protein-week'
+import { dateFormat } from '@/progress/intl-cache'
 
 function parseDay(dateKey: string): Date {
   const [year, month, day] = dateKey.split('-').map(Number)
@@ -22,12 +23,11 @@ function parseDay(dateKey: string): Date {
 function DayRow({ day, targetGrams, scaleGrams }: { day: ProteinDay; targetGrams?: number; scaleGrams: number }) {
   const date = parseDay(day.date)
   const isOnTarget = targetGrams !== undefined && day.grams >= targetGrams
-  const locale = intlLocale()
   const content = (
     <>
       <span className="flex w-16 shrink-0 flex-col">
-        <span className="font-medium">{date.toLocaleDateString(locale, { weekday: 'short' })}</span>
-        <span className="text-xs text-muted-foreground">{date.toLocaleDateString(locale, { day: 'numeric', month: 'short' })}</span>
+        <span className="font-medium">{dateFormat({ weekday: 'short' }).format(date)}</span>
+        <span className="text-xs text-muted-foreground">{dateFormat({ day: 'numeric', month: 'short' }).format(date)}</span>
       </span>
       <span aria-hidden="true" className="h-2 flex-1 overflow-hidden rounded-full bg-secondary">
         <span className={cn('block h-full rounded-full', isOnTarget ? 'bg-primary' : 'bg-primary/50')} style={{ width: `${Math.min(100, (day.grams / scaleGrams) * 100)}%` }} />

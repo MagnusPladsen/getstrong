@@ -88,12 +88,17 @@ test('should show what is new once a workout is finished', async () => {
   expect(await screen.findByRole('link', { name: /^New:/ })).toBeInTheDocument()
 })
 
-test('should leave resuming a running workout to the workout bar', async () => {
+test('should swap Start workout for a resume card while a workout is running', async () => {
   await db.sessions.add({ id: 'running', name: 'Push Day', startedAt: Date.now(), comment: '' })
-  renderHome()
-  expect(await screen.findByRole('link', { name: /Open workout: Push Day/ })).toBeInTheDocument()
+  render(
+    <MemoryRouter initialEntries={['/profile', '/']} initialIndex={1}>
+      <App />
+    </MemoryRouter>,
+  )
+  const resume = await screen.findByRole('link', { name: 'Resume Push Day' })
+  expect(resume).toHaveAttribute('href', '/workout')
+  expect(resume).toHaveTextContent('Workout in progress')
   expect(screen.queryByRole('button', { name: 'Start workout' })).not.toBeInTheDocument()
-  expect(screen.queryByText('Workout in progress')).not.toBeInTheDocument()
 })
 
 const DAY_MS = 86_400_000
@@ -159,16 +164,39 @@ test('should keep the last workout but hide Repeat while another workout is runn
   expect(screen.queryByRole('button', { name: 'Repeat workout' })).not.toBeInTheDocument()
 })
 
-test('should offer template shortcuts with their exercise count, without the one the last workout used', async () => {
-  await db.templates.bulkAdd([
-    { id: 'push', name: 'Push Day', isDefault: false, archived: false, exercises: [{ exerciseId: 'bench', sets: 3 }], updatedAt: 1 },
-    { id: 'pull', name: 'Pull Day', isDefault: false, archived: false, exercises: [], updatedAt: 1 },
-  ])
-  const lastId = await seedFinishedWorkout('Pull Day', 1)
-  await db.sessions.update(lastId, { templateId: 'pull' })
+async function openStartSheet() {
+  await userEvent.click(await screen.findByRole('button', { name: 'Start workout' }))
+  return screen.findByRole('dialog', { name: 'Start workout' })
+}
+
+test('should ask how to start: empty, from a template, or as a repeat of a past workout', async () => {
+  await db.templates.add({ id: 'push', name: 'Push Day', isDefault: false, archived: false, exercises: [{ exerciseId: 'bench', sets: 3 }], updatedAt: 1 })
+  await seedFinishedWorkout('Old Legs', 2)
   renderHome()
-  const start = await screen.findByRole('region', { name: 'Start a workout' })
-  expect(within(start).getByRole('button', { name: /Push Day.*1 exercise/ })).toBeInTheDocument()
-  expect(within(start).queryByRole('button', { name: /Pull Day/ })).not.toBeInTheDocument()
-  expect(within(start).getByRole('link', { name: 'All templates' })).toHaveAttribute('href', '/templates')
+  const sheet = await openStartSheet()
+  expect(within(sheet).getByRole('button', { name: 'Empty workout' })).toBeInTheDocument()
+  const templates = within(sheet).getByRole('region', { name: 'From a template' })
+  expect(within(templates).getByRole('button', { name: 'Start Push Day' })).toHaveTextContent('1 exercise')
+  expect(within(templates).getByRole('link', { name: 'All templates (1)' })).toHaveAttribute('href', '/templates')
+  const repeats = within(sheet).getByRole('region', { name: 'Repeat a past workout' })
+  expect(within(repeats).getByRole('button', { name: 'Repeat Old Legs' })).toHaveTextContent('2 days ago · 1 exercise')
+  expect(within(repeats).getByRole('link', { name: 'History' })).toHaveAttribute('href', '/history')
+})
+
+test('should repeat a past workout picked in the start sheet', async () => {
+  await seedFinishedWorkout('Old Legs', 2)
+  renderHome()
+  const sheet = await openStartSheet()
+  await userEvent.click(within(sheet).getByRole('button', { name: 'Repeat Old Legs' }))
+  expect(await screen.findByRole('button', { name: 'Finish' })).toBeInTheDocument()
+  const open = (await db.sessions.toArray()).filter((session) => session.endedAt === undefined)
+  expect(open.map((session) => session.name)).toEqual(['Old Legs'])
+})
+
+test('should close the start sheet and ask about the warm-up when Empty workout is picked', async () => {
+  renderHome()
+  const sheet = await openStartSheet()
+  await userEvent.click(within(sheet).getByRole('button', { name: 'Empty workout' }))
+  expect(await screen.findByRole('heading', { name: 'How do you want to warm up?' })).toBeInTheDocument()
+  expect(screen.queryByRole('dialog', { name: 'Start workout' })).not.toBeInTheDocument()
 })

@@ -107,6 +107,7 @@ test('should call you back for the next set when the rest runs out', async () =>
   act(() => window.dispatchEvent(new Event(REST_FINISHED_EVENT)))
   expect(await screen.findByRole('link', { name: /Time for your next set/ })).toBeInTheDocument()
   expect(screen.getByRole('status')).toHaveTextContent('Your rest is over. Time for your next set.')
+  expect(screen.getByTestId('workout-bar-glow')).toBeInTheDocument()
 })
 
 test('should stop calling once you open the workout', async () => {

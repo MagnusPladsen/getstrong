@@ -19,6 +19,11 @@ function detectLocale(): Locale {
 
 let current: Locale = detectLocale()
 
+/** True once the person has picked a language themselves; until then the app follows the phone. */
+export function hasChosenLocale(): boolean {
+  return readStoredLocale() !== undefined
+}
+
 export function getLocale(): Locale {
   return current
 }

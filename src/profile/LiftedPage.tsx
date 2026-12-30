@@ -1,7 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { db } from '@/db/db'
 import type { Messages } from '@/i18n/messages/en'
-import { intlLocale, t } from '@/i18n/translate'
+import { t } from '@/i18n/translate'
 import type { WeightUnit } from '@/lib/units'
 import { BarChart } from '@/progress/BarChart'
 import { getSetting } from '@/settings/settings-repo'
@@ -9,6 +9,7 @@ import { loadXpInput } from '@/xp/load-xp'
 import { buildMonthlyVolume, topExercisesByVolume } from './lifted-stats'
 import { formatLifted } from './xp-format'
 import { DetailPage } from './xp-parts'
+import { dateFormat } from '@/progress/intl-cache'
 
 const MONTHS = 6
 const TOP_EXERCISES = 5
@@ -45,7 +46,7 @@ export default function LiftedPage() {
   }, [])
   if (!data) return null
   const { unit, months, top, totalKg } = data
-  const monthFormat = new Intl.DateTimeFormat(intlLocale(), { month: 'short' })
+  const monthFormat = dateFormat({ month: 'short' })
   const comparison = comparisonText(totalKg)
   return (
     <DetailPage title={t('profile.lifted.title')} backLabel={t('profile.lifted.back')} backTo="/progress">

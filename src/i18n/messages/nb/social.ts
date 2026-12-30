@@ -104,7 +104,7 @@ export const social: Widen<Messages['social']> = {
     label: 'Finn folk med brukernavn',
     placeholder: 'Brukernavn',
     clear: 'Tøm søket',
-    hint: 'Skriv minst 2 bokstaver. Det holder at det er nesten riktig stavet.',
+    hint: 'Skriv minst 2 bokstaver. Det holder at det er nesten riktig stavet. Bare de med offentlig profil dukker opp.',
     searching: 'Søker…',
     offline: 'Du er frakoblet. Søket virker igjen når du er på nett.',
     resultsLabel: 'Folk vi fant',

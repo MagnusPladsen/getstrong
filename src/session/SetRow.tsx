@@ -8,7 +8,7 @@ import { formatDuration, parseDuration, parseNumberInput, parseWholeNumberInput 
 import { useDraft } from '@/lib/use-draft'
 import { displayToKg, kgToDisplay, type WeightUnit } from '@/lib/units'
 import { cn } from '@/lib/utils'
-import { formatPrevious } from './prefill'
+import { formatPrevious, PREVIOUS_PART_SEPARATOR } from './prefill'
 import { getSetKind, setKindLabel } from './set-kind'
 
 type SetPatch = Partial<SetValues>
@@ -17,12 +17,20 @@ export type MoveDirection = 'up' | 'down'
 interface FieldDefinition {
   label: string
   inputMode: 'decimal' | 'numeric'
+  /** Grey hint in an empty field, for values whose format is not obvious. */
+  placeholder?: string
   format: (set: SetEntry) => string
   parse: (raw: string) => SetPatch | undefined
   clear: SetPatch
 }
 
 const METRES_PER_KM = 1000
+const TIME_PLACEHOLDER = '0:00'
+
+/** Phone number pads have no colon, so a dot or comma works as one: "1.30" is 1:30. Plain digits are seconds. */
+function parseTimeInput(raw: string): number | undefined {
+  return parseDuration(raw.trim().replace(/[.,]/g, ':'))
+}
 
 function formatOptional(value: number | undefined, toText: (value: number) => string = String): string {
   return value === undefined ? '' : toText(value)
@@ -63,8 +71,9 @@ function timeField(): FieldDefinition {
   return {
     label: t('session.setTable.time'),
     inputMode: 'decimal',
+    placeholder: TIME_PLACEHOLDER,
     format: (set) => formatOptional(set.durationSec, formatDuration),
-    parse: parseInto('durationSec', parseDuration),
+    parse: parseInto('durationSec', parseTimeInput),
     clear: { durationSec: undefined },
   }
 }
@@ -146,11 +155,12 @@ function SetFieldInput({ field, set, setNumber, isLast, describedBy, onSave }: S
       aria-label={t('session.setRow.field', { number: setNumber, field: field.label })}
       aria-describedby={describedBy}
       value={draft}
+      placeholder={set.done ? undefined : field.placeholder}
       onChange={(event) => setDraft(event.target.value)}
       onBlur={handleBlur}
       onKeyDown={advanceOnEnter}
       className={cn(
-        'h-11 w-full min-w-0 rounded-lg border text-center text-base font-semibold tabular-nums outline-none transition-colors duration-150 focus:border-primary focus:bg-background focus:text-foreground',
+        'h-11 w-full min-w-0 scroll-mt-24 scroll-mb-24 rounded-lg border text-center text-base font-semibold tabular-nums outline-none transition-colors duration-150 placeholder:font-normal placeholder:text-muted-foreground/60 focus:border-primary focus:bg-background focus:text-foreground',
         set.done ? 'border-transparent bg-transparent' : 'border-border bg-background',
         isSuggested && 'font-medium text-muted-foreground',
       )}
@@ -160,16 +170,17 @@ function SetFieldInput({ field, set, setNumber, isLast, describedBy, onSave }: S
 
 /**
  * Column widths shared by the header and every row, so they line up without a real table.
- * With the RPE column the smallest sizes are tighter, so five controls still fit a 320px phone.
+ * Last time's numbers get their width first: the fields only grow once "77.5 × 9" fits.
+ * With the RPE column everything is tighter, and below about 370px the Prev column gives way so "102.5" still fits its field.
  */
 function setGridStyle(fieldCount: number, showRpe: boolean): CSSProperties {
   const columns = showRpe
-    ? ['2.25rem', 'minmax(2rem, 1fr)', `repeat(${fieldCount}, minmax(2.75rem, 4.5rem))`, '2.5rem', '2.75rem']
-    : ['2.5rem', 'minmax(3.25rem, 1fr)', `repeat(${fieldCount}, minmax(3rem, 4.5rem))`, '2.75rem']
+    ? ['2.25rem', 'minmax(clamp(2.25rem, 100vw - 19rem, 4.25rem), 1fr)', `repeat(${fieldCount}, minmax(3rem, 3.75rem))`, 'clamp(2.25rem, 100vw - 18rem, 2.5rem)', '2.75rem']
+    : ['2.25rem', 'minmax(4.5rem, 1fr)', `repeat(${fieldCount}, minmax(2.75rem, 4.5rem))`, '2.75rem']
   return { gridTemplateColumns: columns.join(' ') }
 }
 
-const GRID_CLASS = 'grid items-center gap-x-1 px-3 min-[360px]:gap-x-1.5'
+const GRID_CLASS = 'grid items-center gap-x-1 px-2 min-[360px]:gap-x-1.5 min-[360px]:px-3'
 
 interface SetTableHeaderProps {
   setType: SetType
@@ -276,6 +287,25 @@ interface SetRowProps {
   onRpeChange?: (rpe: number | undefined) => void
   /** Id of the element naming the exercise, so screen readers can tell cards apart. */
   describedBy?: string
+  /** Marks the set to do next: an accent edge and an accent tick, and the page scrolls to it. */
+  isNext?: boolean
+}
+
+interface PreviousCellProps {
+  text: string
+  showRpe: boolean
+}
+
+/** Last time's numbers. Distance and time go on a line each; with the RPE column on a small phone the text shrinks. */
+function PreviousCell({ text, showRpe }: PreviousCellProps) {
+  const parts = text.split(PREVIOUS_PART_SEPARATOR)
+  return (
+    <div role="cell" className={cn('min-w-0 text-sm tabular-nums text-muted-foreground', showRpe && 'max-[359px]:text-xs', parts.length > 1 && 'leading-tight')}>
+      {parts.map((part) => (
+        <span key={part} className="block truncate">{part}</span>
+      ))}
+    </div>
+  )
 }
 
 /** One set: its number, last time's numbers, the fields to fill in and the tick. Swipe it left to remove it. */
@@ -293,6 +323,7 @@ export default function SetRow({
   showRpe = false,
   onRpeChange,
   describedBy,
+  isNext = false,
 }: SetRowProps) {
   const [isSheetOpen, setIsSheetOpen] = useState(false)
   const setNumber = set.order + 1
@@ -303,13 +334,19 @@ export default function SetRow({
       <SwipeToDelete role="row" label={t('session.setRow.swipeRemove')} onDelete={onRemove}>
         <div
           role="presentation"
+          data-next-set={isNext || undefined}
           style={setGridStyle(fields.length, showRpe)}
-          className={cn(GRID_CLASS, 'py-1 transition-colors duration-200', set.done && 'bg-[var(--gs-done-tint)]')}
+          className={cn(
+            GRID_CLASS,
+            'scroll-mt-28 scroll-mb-40 py-1 transition-[background-color,box-shadow] duration-200',
+            set.done && 'bg-[var(--gs-done-tint)]',
+            isNext && 'shadow-[inset_3px_0_0_0_var(--primary)]',
+          )}
         >
           <div role="cell">
             <SetBadgeButton set={set} setNumber={setNumber} badge={badge} describedBy={describedBy} onOpen={() => setIsSheetOpen(true)} />
           </div>
-          <div role="cell" className="truncate text-sm tabular-nums text-muted-foreground">{formatPrevious(previous, setType, unit)}</div>
+          <PreviousCell text={formatPrevious(previous, setType, unit)} showRpe={showRpe} />
           {fields.map((field, index) => (
             <div key={field.label} role="cell">
               <SetFieldInput field={field} set={set} setNumber={setNumber} isLast={index === fields.length - 1} describedBy={describedBy} onSave={onSave} />
@@ -325,13 +362,16 @@ export default function SetRow({
               type="button"
               aria-label={t(set.done ? 'session.setRow.markNotDone' : 'session.setRow.markDone', { number: setNumber })}
               aria-pressed={set.done}
+              aria-current={isNext ? 'step' : undefined}
               aria-describedby={describedBy}
               onClick={onToggleDone}
               className={cn(
                 'flex size-11 items-center justify-center rounded-xl border-2 transition-colors duration-150',
                 set.done
                   ? 'border-primary bg-primary text-primary-foreground motion-safe:animate-[gs-check-pop_260ms_ease-out]'
-                  : 'border-border text-muted-foreground',
+                  : isNext
+                    ? 'border-primary text-primary'
+                    : 'border-border text-muted-foreground',
               )}
             >
               <Check aria-hidden="true" strokeWidth={3} className="size-5" />

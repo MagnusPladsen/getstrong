@@ -8,7 +8,8 @@ import { t } from '@/i18n/translate'
 import { archiveWithUndo } from './archive-with-undo'
 import { createTemplate, listArchivedTemplates, listTemplates, newTemplateName, unarchiveTemplate } from './template-repo'
 import { templateDisplayName } from './template-display-name'
-import { WorkoutHeader } from '@/workout/WorkoutTabs'
+import { WorkoutTabPage } from '@/workout/WorkoutTabs'
+import { keepLeftSwipes } from '@/workout/use-workout-tab-swipe'
 import { popularTemplateIds } from '@/community/community-stats'
 import { PopularBadge } from '@/community/PopularBadge'
 import { useCommunityStats } from '@/community/use-community-stats'
@@ -60,9 +61,9 @@ function TemplateRow({ template, description, isPopular, onStart }: TemplateRowP
             type="button"
             aria-label={t('templates.page.startLabel', { name })}
             onClick={() => onStart(template.id)}
-            className="flex min-h-11 shrink-0 items-center gap-1.5 rounded-full bg-primary/15 pl-3 pr-3.5 text-sm font-bold text-primary active:bg-primary/25"
+            className="flex min-h-11 shrink-0 items-center gap-1.5 rounded-full bg-primary/15 pl-3 pr-3.5 text-sm font-bold text-foreground active:bg-primary/25"
           >
-            <Play aria-hidden="true" className="size-4 fill-current" />
+            <Play aria-hidden="true" className="size-4 fill-current text-primary" />
             {t('templates.page.start')}
           </button>
         )}
@@ -87,7 +88,7 @@ function TemplateList({ title, templates, emptyText, popularIds, exerciseNames, 
     <section aria-label={title} className="flex flex-col gap-2">
       <h2 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">{title}</h2>
       {templates.length === 0 && <p className="text-sm text-muted-foreground">{emptyText}</p>}
-      <ul className="flex flex-col gap-2">
+      <ul ref={keepLeftSwipes} className="flex flex-col gap-2">
         {templates.map((template) => (
           <TemplateRow
             key={template.id}
@@ -164,8 +165,7 @@ export default function TemplatesPage() {
   }
 
   return (
-    <main className="mx-auto flex max-w-xl flex-col gap-6 p-4">
-      <WorkoutHeader />
+    <WorkoutTabPage overlays={dialog}>
       <div className="flex flex-col gap-2">
         <button
           type="button"
@@ -198,7 +198,6 @@ export default function TemplatesPage() {
         </>
       )}
       <ArticleTeaser slug="weekly-plan" />
-      {dialog}
-    </main>
+    </WorkoutTabPage>
   )
 }

@@ -98,7 +98,9 @@ function PinButton({ exerciseId, name, isPinned }: { exerciseId: string; name: s
 function ExerciseList({ entries }: { entries: ProgressEntry[] }) {
   const pinnedIds = useLiveQuery(() => getPinnedLiftIds(db), [], [] as string[])
   return (
-    <ul className="flex flex-col">
+    <>
+      <p className="text-sm text-muted-foreground">{t('progress.exerciseList.hint')}</p>
+      <ul className="flex flex-col">
       {entries.map((entry) => (
         <li key={entry.exerciseId} className="flex items-center gap-1 border-b border-border">
           <Link to={`/exercises/${entry.exerciseId}`} className="flex min-h-16 flex-1 items-center gap-3 py-2">
@@ -111,10 +113,15 @@ function ExerciseList({ entries }: { entries: ProgressEntry[] }) {
             </span>
             <ChevronRight aria-hidden="true" className="size-5 shrink-0 text-muted-foreground" />
           </Link>
-          {entry.isChartable && <PinButton exerciseId={entry.exerciseId} name={entry.name} isPinned={pinnedIds.includes(entry.exerciseId)} />}
+          {entry.isChartable ? (
+            <PinButton exerciseId={entry.exerciseId} name={entry.name} isPinned={pinnedIds.includes(entry.exerciseId)} />
+          ) : (
+            <span aria-hidden="true" className="size-11 shrink-0" />
+          )}
         </li>
       ))}
-    </ul>
+      </ul>
+    </>
   )
 }
 
@@ -137,8 +144,10 @@ function BodyPanel() {
   )
 }
 
-function TabPanel({ tab, entries }: { tab: ProgressTab; entries: ProgressEntry[] }) {
+function TabPanel({ tab, entries }: { tab: ProgressTab; entries: ProgressEntry[] | undefined }) {
   if (tab === 'body') return <BodyPanel />
+  // Still reading the workouts: keep the panel empty for a moment, with the title and tabs already on screen.
+  if (entries === undefined) return null
   if (entries.length === 0) return <NoWorkoutsYet />
   if (tab === 'exercises') return <ExerciseList entries={entries} />
   return (
@@ -163,8 +172,6 @@ export default function ProgressPage() {
     canGoPrevious: tabIndex > 0,
     canGoNext: tabIndex < TABS.length - 1,
   })
-  if (entries === undefined) return null
-
   function handleSelect(next: ProgressTab) {
     if (next === tab) return
     showTab(next)

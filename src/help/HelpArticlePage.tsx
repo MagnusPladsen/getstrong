@@ -1,6 +1,7 @@
 import { Link, useParams } from 'react-router'
 import { ArticleLink } from './ArticleLink'
-import { categoryTitle, findHelpArticle, relatedArticles } from './help-content'
+import { findHelpArticle } from './help-content'
+import { categoryTitle, relatedSummaries } from './help-content-meta'
 import { HelplineList } from './HelplineList'
 import { BackButton } from '@/components/BackButton'
 import { NotFoundMessage } from '@/components/NotFoundMessage'
@@ -16,7 +17,7 @@ export default function HelpArticlePage() {
     return <NotFoundMessage title={t('help.articles.notFound')} backTo="/articles" backLabel={t('help.articles.allArticles')} />
   }
 
-  const related = relatedArticles(article, RELATED_ARTICLE_COUNT)
+  const related = relatedSummaries(article, RELATED_ARTICLE_COUNT)
 
   return (
     <main className="mx-auto flex max-w-xl flex-col gap-5 p-4">

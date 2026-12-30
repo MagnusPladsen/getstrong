@@ -9,7 +9,8 @@ const FIELD_CLASS = 'min-h-11 rounded-lg border border-border bg-background px-3
 
 interface EditSessionFormProps {
   session: Session
-  onDone: () => void
+  /** Called with true after a save and false after Cancel. */
+  onDone: (isSaved: boolean) => void
 }
 
 /** Edits a finished workout's name, start time and duration. */
@@ -27,7 +28,7 @@ export function EditSessionForm({ session, onDone }: EditSessionFormProps) {
         startedAt: new Date(start).getTime(),
         durationMin: Number(duration),
       })
-      onDone()
+      onDone(true)
     } catch (saveError) {
       setError(saveError instanceof Error ? saveError.message : t('history.edit.saveFailed'))
     }
@@ -66,7 +67,7 @@ export function EditSessionForm({ session, onDone }: EditSessionFormProps) {
       </div>
       {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
       <div className="grid grid-cols-2 gap-2">
-        <button type="button" onClick={onDone} className="min-h-11 rounded-xl border border-border font-medium">
+        <button type="button" onClick={() => onDone(false)} className="min-h-11 rounded-xl border border-border font-medium">
           {t('history.edit.cancel')}
         </button>
         <button type="submit" className="min-h-11 rounded-xl bg-primary font-semibold text-primary-foreground">

@@ -65,3 +65,18 @@ test('should import a Strong CSV and report how many workouts were added', async
   await user.click(screen.getByRole('button', { name: 'Import' }))
   expect(await screen.findByText('1 workout added')).toBeInTheDocument()
 })
+
+test('should link to What’s new, Help and feedback, with the theme picker above the language list', async () => {
+  render(
+    <MemoryRouter initialEntries={['/settings']}>
+      <App />
+    </MemoryRouter>,
+  )
+  const help = await screen.findByRole('link', { name: /What’s new/ })
+  expect(help).toHaveAttribute('href', '/whats-new')
+  expect(screen.getByRole('link', { name: /Send feedback/ })).toHaveAttribute('href', '/feedback')
+  const theme = screen.getByRole('button', { name: 'Cute pink' })
+  const language = screen.getByRole('radio', { name: 'Polski' })
+  expect(theme.compareDocumentPosition(language) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  expect(screen.getByRole('link', { name: 'Theme and language' })).toHaveAttribute('href', '#settings-appearance')
+})

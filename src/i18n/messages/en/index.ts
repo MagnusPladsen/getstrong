@@ -11,6 +11,7 @@ import { importer } from './importer'
 import { journal } from './journal'
 import { motivation } from './motivation'
 import { nutrition } from './nutrition'
+import { onboarding } from './onboarding'
 import { plates } from './plates'
 import { profile } from './profile'
 import { progress } from './progress'
@@ -40,6 +41,7 @@ export const en = {
   journal,
   motivation,
   nutrition,
+  onboarding,
   plates,
   profile,
   progress,

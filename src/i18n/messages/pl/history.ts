@@ -9,6 +9,7 @@ export const history: Widen<Messages['history']> = {
   },
   list: {
     deleted: 'Trening usunięty',
+    count: { one: '{count} trening', few: '{count} treningi', many: '{count} treningów', other: '{count} treningu' },
   },
   calendar: {
     label: 'Kalendarz',
@@ -31,6 +32,10 @@ export const history: Widen<Messages['history']> = {
     cannotUndo: 'Tego nie da się cofnąć.',
     finishFirst: 'Najpierw zakończ albo odrzuć trwający trening.',
     openWorkout: 'Otwórz trening',
+    detailsSaved: 'Zmiany zapisane',
+    editHint: 'Zmiany zapisują się na bieżąco. Gdy skończysz, dotknij Gotowe.',
+    addExercise: 'Dodaj ćwiczenie',
+    exerciseAdded: 'Dodano: {name}',
     viewTemplate: 'Zobacz szablon',
     copied: 'Trening skopiowany. Wklej go, gdzie chcesz.',
     shareFailed: 'Nie udało się udostępnić ani skopiować treningu.',

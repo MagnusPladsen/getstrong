@@ -10,17 +10,18 @@ import { getSetting } from '@/settings/settings-repo'
 import { useXpProfile } from '@/xp/load-xp'
 import type { XpProfile } from '@/xp/xp-engine'
 import { startOfWeek } from './weekly-muscle-sets'
+import { dateFormat } from './intl-cache'
 
 const DAY_MS = 86_400_000
 const CHART_WEEKS = 8
 
 function weeklyBars(profile: XpProfile, now: number) {
   const thisWeek = startOfWeek(now)
-  const dateFormat = new Intl.DateTimeFormat(intlLocale(), { day: 'numeric', month: 'short' })
+  const dayFormat = dateFormat({ day: 'numeric', month: 'short' })
   return Array.from({ length: CHART_WEEKS }, (_, index) => {
     const start = startOfWeek(thisWeek - (CHART_WEEKS - 1 - index) * 7 * DAY_MS + DAY_MS / 2)
     const end = start + 7 * DAY_MS
-    const label = dateFormat.format(start)
+    const label = dayFormat.format(start)
     return { key: String(start), label, value: profile.countedStarts.filter((time) => time >= start && time < end).length }
   })
 }
@@ -53,7 +54,7 @@ function Totals({ profile, unit }: { profile: XpProfile; unit: WeightUnit }) {
       {tiles.map((tile) => (
         <Link key={tile.to} to={tile.to} className="flex flex-col rounded-2xl bg-card p-3 hover:bg-secondary">
           <span className={cn('truncate font-display text-2xl font-bold', tile.isAccent && 'text-primary')}>{tile.value}</span>
-          <span className="text-xs text-muted-foreground">{tile.label} ›</span>
+          <span className="text-xs text-muted-foreground">{tile.label}{'\u00A0'}›</span>
         </Link>
       ))}
     </section>

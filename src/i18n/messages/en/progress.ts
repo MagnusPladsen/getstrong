@@ -15,6 +15,7 @@ export const progress = {
     pinLimitTitle: { one: 'You can pin up to {count} lift', other: 'You can pin up to {count} lifts' },
     pinLimitMessage: 'Unpin one first.',
     ok: 'OK',
+    hint: 'Tap a lift to see its charts and history. The pin keeps its chart on Overview.',
   },
   metrics: {
     topWeight: 'Top weight',
@@ -60,6 +61,7 @@ export const progress = {
     showingMostTrained: 'Showing the lifts you train most. Pin the ones you care about on the Exercises tab.',
     setsPerGroup: 'Sets per muscle group',
     consistency: 'Consistency',
+    chartMetric: 'What the chart shows',
   },
   consistency: {
     summaryLabel: { one: '{count} training day in the last {weeks} weeks', other: '{count} training days in the last {weeks} weeks' },

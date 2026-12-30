@@ -4,6 +4,7 @@ import { PageErrorBoundary } from '@/components/PageErrorBoundary'
 import TabBar from '@/components/TabBar'
 import { ConfirmHost } from '@/components/ConfirmHost'
 import { ToastHost } from '@/components/ToastHost'
+import { FirstRunHost } from '@/onboarding/FirstRunHost'
 import { ActiveWorkoutBar } from '@/session/ActiveWorkoutBar'
 import { isWorkoutBarShown, useWorkoutStatus } from '@/session/use-workout-status'
 import { useSync } from '@/sync/use-sync'
@@ -47,6 +48,7 @@ const StreakPage = lazyPage(() => import('@/profile/StreakPage'))
 const PublicProfilePage = lazyPage(() => import('@/social/PublicProfilePage'))
 const FriendsPage = lazyPage(() => import('@/social/FriendsPage'))
 const FriendActivityPage = lazyPage(() => import('@/social/FriendActivityPage'))
+const WhatsNewPage = lazyPage(() => import('@/onboarding/WhatsNewPage'))
 
 export default function App() {
   useSync()
@@ -100,11 +102,13 @@ export default function App() {
               <Route path="/friends" element={<FriendsPage />} />
               <Route path="/notifications" element={<NotificationsPage />} />
               <Route path="/friends/:username" element={<FriendActivityPage />} />
+              <Route path="/whats-new" element={<WhatsNewPage />} />
             </Routes>
           </Suspense>
         </PageErrorBoundary>
         <ConfirmHost />
         <ToastHost />
+        <FirstRunHost />
         <ActiveWorkoutBar />
         <TabBar isHiddenOnPhone={isWorkoutFullScreen} />
       </div>

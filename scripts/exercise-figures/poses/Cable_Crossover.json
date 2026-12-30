@@ -2,235 +2,41 @@
   "id": "Cable_Crossover",
   "poses": [
     {
-      "label": "staggered stance, arms wide and high holding the high pulleys",
+      "label": "seen from the front, standing between two high pulleys, arms out wide holding the handles",
+      "view": "front",
       "ground": 190,
       "body": {
-        "head": [
-          108,
-          38
-        ],
-        "neck": [
-          105,
-          54.8
-        ],
-        "hip": [
-          96,
-          106
-        ],
-        "near": {
-          "shoulder": [
-            103.5,
-            63.7
-          ],
-          "elbow": [
-            95,
-            34.9
-          ],
-          "hand": [
-            66,
-            34
-          ],
-          "knee": [
-            111.1,
-            144.1
-          ],
-          "ankle": [
-            114,
-            180
-          ],
-          "toes": "right"
-        },
-        "far": {
-          "shoulder": [
-            98.5,
-            63.7
-          ],
-          "elbow": [
-            90,
-            34.9
-          ],
-          "hand": [
-            61,
-            34
-          ],
-          "hip": [
-            91,
-            106
-          ],
-          "knee": [
-            90.4,
-            147
-          ],
-          "ankle": [
-            76,
-            180
-          ],
-          "toes": "right"
-        }
+        "head": [100, 34], "neck": [100, 52], "hip": [100, 104],
+        "near": { "shoulder": [117, 61], "elbow": [145, 51], "hand": [168, 46], "hip": [109, 104], "knee": [112, 145], "ankle": [114, 180] },
+        "far": { "shoulder": [83, 61], "elbow": [55, 51], "hand": [32, 46], "hip": [91, 104], "knee": [88, 145], "ankle": [86, 180] }
       },
       "equipment": [
-        {
-          "type": "frame",
-          "points": [
-            [
-              34,
-              190
-            ],
-            [
-              34,
-              14
-            ]
-          ]
-        },
-        {
-          "type": "pulley",
-          "at": [
-            40,
-            24
-          ]
-        },
-        {
-          "type": "cable",
-          "from": [
-            40,
-            24
-          ],
-          "to": [
-            61,
-            34
-          ],
-          "layer": "back"
-        },
-        {
-          "type": "cable",
-          "from": [
-            40,
-            24
-          ],
-          "to": [
-            66,
-            34
-          ],
-          "layer": "back"
-        }
+        { "type": "frame", "points": [[16, 16], [16, 190]] },
+        { "type": "frame", "points": [[184, 16], [184, 190]] },
+        { "type": "pulley", "at": [22, 24], "layer": "back" },
+        { "type": "pulley", "at": [178, 24], "layer": "back" },
+        { "type": "cable", "from": [168, 46], "to": [178, 24], "layer": "back" },
+        { "type": "cable", "from": [32, 46], "to": [22, 24], "layer": "back" }
       ]
     },
     {
-      "label": "hands pulled down and together in front of the hips",
+      "label": "hands pulled down and together in front of the hips, elbows slightly bent",
+      "view": "front",
       "ground": 190,
       "body": {
-        "head": [
-          108,
-          38
-        ],
-        "neck": [
-          105,
-          54.8
-        ],
-        "hip": [
-          96,
-          106
-        ],
-        "near": {
-          "shoulder": [
-            103.5,
-            63.7
-          ],
-          "elbow": [
-            123.8,
-            85.7
-          ],
-          "hand": [
-            136,
-            112
-          ],
-          "knee": [
-            111.1,
-            144.1
-          ],
-          "ankle": [
-            114,
-            180
-          ],
-          "toes": "right"
-        },
-        "far": {
-          "shoulder": [
-            98.5,
-            63.7
-          ],
-          "elbow": [
-            118.8,
-            85.7
-          ],
-          "hand": [
-            131,
-            112
-          ],
-          "hip": [
-            91,
-            106
-          ],
-          "knee": [
-            90.4,
-            147
-          ],
-          "ankle": [
-            76,
-            180
-          ],
-          "toes": "right"
-        }
+        "head": [100, 34], "neck": [100, 52], "hip": [100, 104],
+        "near": { "shoulder": [117, 61], "elbow": [123, 90], "hand": [104, 113], "hip": [109, 104], "knee": [112, 145], "ankle": [114, 180] },
+        "far": { "shoulder": [83, 61], "elbow": [77, 90], "hand": [96, 113], "hip": [91, 104], "knee": [88, 145], "ankle": [86, 180] }
       },
       "equipment": [
-        {
-          "type": "frame",
-          "points": [
-            [
-              34,
-              190
-            ],
-            [
-              34,
-              14
-            ]
-          ]
-        },
-        {
-          "type": "pulley",
-          "at": [
-            40,
-            24
-          ]
-        },
-        {
-          "type": "cable",
-          "from": [
-            40,
-            24
-          ],
-          "to": [
-            131,
-            112
-          ],
-          "layer": "back"
-        },
-        {
-          "type": "cable",
-          "from": [
-            40,
-            24
-          ],
-          "to": [
-            136,
-            112
-          ],
-          "layer": "back"
-        },
-        {
-          "type": "motion",
-          "d": "M74 20 Q170 22 150 100 M148.4 94.2 L150 100 L154.2 95.7"
-        }
+        { "type": "frame", "points": [[16, 16], [16, 190]] },
+        { "type": "frame", "points": [[184, 16], [184, 190]] },
+        { "type": "pulley", "at": [22, 24], "layer": "back" },
+        { "type": "pulley", "at": [178, 24], "layer": "back" },
+        { "type": "cable", "from": [104, 113], "to": [178, 24], "layer": "back" },
+        { "type": "cable", "from": [96, 113], "to": [22, 24], "layer": "back" },
+        { "type": "motion", "d": "M152 62 q16 36 -26 52 m7 2 l-7 -2 l3 -7" },
+        { "type": "motion", "d": "M48 62 q-16 36 26 52 m-7 2 l7 -2 l-3 -7" }
       ]
     }
   ]

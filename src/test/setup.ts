@@ -1,5 +1,6 @@
 import 'fake-indexeddb/auto'
 import '@testing-library/jest-dom/vitest'
+import { resetLaunchCaches } from '@/lib/launch-cache'
 
 if (!('text' in Blob.prototype)) {
   Object.defineProperty(Blob.prototype, 'text', {
@@ -33,3 +34,6 @@ if (typeof globalThis.PointerEvent === 'undefined' && typeof MouseEvent !== 'und
 
 /** jsdom has no layout, so its window.scrollTo only logs "Not implemented". The app scrolls on every page change. */
 if (typeof window !== 'undefined') window.scrollTo = () => undefined
+
+/** Data the app keeps in memory for a whole launch would otherwise leak from one test into the next. */
+afterEach(resetLaunchCaches)

@@ -68,6 +68,19 @@ describe.each(Object.keys(THEMES) as ThemeName[])('%s theme contrast', (name) =>
   })
 })
 
+/** Selected pills and chips: `bg-primary/15` over the page or a card. */
+const PILL_TINT_SHARE = 0.15
+
+describe.each(Object.keys(THEMES) as ThemeName[])('%s theme contrast on accent-tinted pills', (name) => {
+  const { colors } = THEMES[name]
+
+  test('should keep body text readable on a selected pill, where accent-coloured text is not', () => {
+    for (const base of [colors.bg, colors.surface, colors.surface2]) {
+      expect(contrastRatio(colors.text, blend(colors.accent, base, PILL_TINT_SHARE))).toBeGreaterThanOrEqual(MIN_BODY_CONTRAST)
+    }
+  })
+})
+
 describe.each(NEW_PINK_THEMES)('%s theme contrast on tinted surfaces', (name) => {
   const { colors, isLight } = THEMES[name]
 

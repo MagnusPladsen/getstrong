@@ -14,6 +14,7 @@ interface ExerciseRestSelectProps {
   defaultSec: number
 }
 
+/** A chip with the rest time after each set of this exercise. Tap it to pick another time, the app default or no timer. */
 export function ExerciseRestSelect({ exerciseId, exerciseName, customSec, defaultSec }: ExerciseRestSelectProps) {
   const isOff = customSec === REST_OFF
   const shownSec = customSec ?? defaultSec
@@ -25,7 +26,7 @@ export function ExerciseRestSelect({ exerciseId, exerciseName, customSec, defaul
   return (
     <label
       className={cn(
-        'relative flex h-10 items-center gap-1.5 self-start rounded-full bg-muted px-3 text-sm tabular-nums',
+        'relative flex h-10 shrink-0 items-center gap-1.5 rounded-full border border-border bg-secondary px-2.5 text-sm font-medium tabular-nums whitespace-nowrap',
         customSec === undefined ? 'text-muted-foreground' : 'text-primary',
       )}
     >
@@ -37,13 +38,15 @@ export function ExerciseRestSelect({ exerciseId, exerciseName, customSec, defaul
         onChange={(event) => handleChange(event.target.value)}
         className="absolute inset-0 cursor-pointer opacity-0"
       >
-        <option value={DEFAULT_VALUE}>{t('restTimer.exerciseRest.default', { time: formatDuration(defaultSec) })}</option>
-        <option value={REST_OFF}>{t('restTimer.exerciseRest.none')}</option>
-        {REST_OPTIONS.map((option) => (
-          <option key={option} value={option}>
-            {formatDuration(option)}
-          </option>
-        ))}
+        <optgroup label={t('restTimer.exerciseRest.heading')}>
+          <option value={DEFAULT_VALUE}>{t('restTimer.exerciseRest.default', { time: formatDuration(defaultSec) })}</option>
+          <option value={REST_OFF}>{t('restTimer.exerciseRest.none')}</option>
+          {REST_OPTIONS.map((option) => (
+            <option key={option} value={option}>
+              {formatDuration(option)}
+            </option>
+          ))}
+        </optgroup>
       </select>
     </label>
   )

@@ -40,7 +40,7 @@ export function LastWorkoutCard({ workout, unit, canRepeat, onRepeat }: LastWork
       </div>
       <Link to={`/history/${workout.session.id}`} className="flex items-center gap-3 px-4 pb-4">
         <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-          <span className="truncate text-lg font-semibold">{workoutDisplayName(workout.session)}</span>
+          <span className="line-clamp-2 text-lg font-semibold leading-snug">{workoutDisplayName(workout.session)}</span>
           <span className="text-sm text-muted-foreground">{describeWorkout(workout, unit)}</span>
           {shownNames.length > 0 && (
             <span className="flex text-sm text-muted-foreground">

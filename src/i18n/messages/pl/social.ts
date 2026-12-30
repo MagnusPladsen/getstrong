@@ -124,7 +124,7 @@ export const social: Widen<Messages['social']> = {
     label: 'Znajdź osoby po nazwie użytkownika',
     placeholder: 'Nazwa użytkownika',
     clear: 'Wyczyść wyszukiwanie',
-    hint: 'Wpisz co najmniej 2 litery. Wystarczy podobna pisownia.',
+    hint: 'Wpisz co najmniej 2 litery. Wystarczy podobna pisownia. Widać tylko osoby z profilem publicznym.',
     searching: 'Szukam…',
     offline: 'Jesteś offline. Wyszukiwanie zadziała, gdy wrócisz do sieci.',
     resultsLabel: 'Znalezione osoby',

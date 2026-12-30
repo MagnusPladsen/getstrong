@@ -1,15 +1,12 @@
-import { useLiveQuery } from 'dexie-react-hooks'
 import { CalendarCheck, ChevronRight, Flame, LifeBuoy, Settings, Share2, Users, type LucideIcon } from 'lucide-react'
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { Link } from 'react-router'
-import { db } from '@/db/db'
 import { t } from '@/i18n/translate'
 import { shareText } from '@/lib/share-text'
-import type { WeightUnit } from '@/lib/units'
+import { useWeightUnit } from '@/lib/use-weight-unit'
 import { cn } from '@/lib/utils'
 import { startOfWeek } from '@/progress/weekly-muscle-sets'
-import { getSetting } from '@/settings/settings-repo'
-import { loadXpInput, useXpProfile } from '@/xp/load-xp'
+import { useXpData } from '@/xp/load-xp'
 import { dayNumber, type XpProfile } from '@/xp/xp-engine'
 import { closestAchievements, goalFromAchievement, weekdayLetters, type UpNextGoal } from './xp-format'
 import { buildWeekRecap } from './week-recap'
@@ -29,6 +26,7 @@ interface ShareMessage {
 function profileLinks(): { to: string; label: string; description: string; Icon: LucideIcon }[] {
   return [
     { to: '/friends', label: t('profile.links.friends'), description: t('profile.links.friendsHint'), Icon: Users },
+    { to: '/settings', label: t('profile.settings'), description: t('profile.links.settingsHint'), Icon: Settings },
     { to: '/help', label: t('profile.links.help'), description: t('profile.links.helpHint'), Icon: LifeBuoy },
   ]
 }
@@ -150,14 +148,15 @@ function AchievementsPreview({ profile }: { profile: XpProfile }) {
 }
 
 export default function ProfilePage() {
-  const profile = useXpProfile()
-  const unit = useLiveQuery(() => getSetting<WeightUnit>(db, 'unit', 'kg'), [])
+  const data = useXpData()
+  const unit = useWeightUnit()
   const [shareMessage, setShareMessage] = useState<ShareMessage>()
   const auth = useAuth()
   const requestCount = useIncomingRequestCount()
   const [now] = useState(() => Date.now())
-  const recap = useLiveQuery(async () => (profile ? buildWeekRecap((await loadXpInput(db, now)).workouts, profile, now) : undefined), [profile, now])
-  if (!profile || !unit) return null
+  const recap = useMemo(() => (data ? buildWeekRecap(data.workouts, data.profile, now) : undefined), [data, now])
+  if (!data) return null
+  const { profile } = data
 
   async function handleShare() {
     const mine = auth.status === 'signedIn' ? await getMyProfile().catch(() => null) : null

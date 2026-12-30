@@ -1,17 +1,17 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { formatWeekStreak } from '@/lib/format-totals'
-import { Flame } from 'lucide-react'
+import { Flame, Play } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router'
 import { db } from '@/db/db'
-import type { Template } from '@/db/types'
 import type { WeightUnit } from '@/lib/units'
 import { cn } from '@/lib/utils'
 import { getActiveSession } from '@/session/session-repo'
+import ElapsedTimer from '@/session/ElapsedTimer'
 import { useStartWorkout } from '@/session/use-start-workout'
-import { listTemplates } from '@/templates/template-repo'
+import { useWorkoutStatus, type WorkoutStatus } from '@/session/use-workout-status'
+import { StartWorkoutSheet } from '@/workout/StartWorkoutSheet'
 import { getSetting } from '@/settings/settings-repo'
-import { templateDisplayName } from '@/templates/template-display-name'
 import { t } from '@/i18n/translate'
 import { useXpProfile } from '@/xp/load-xp'
 import { FriendActivityCard } from '@/social/FriendActivityCard'
@@ -21,11 +21,11 @@ import { LastWorkoutCard } from './LastWorkoutCard'
 import { NotificationBell } from '@/social/NotificationBell'
 import { StartTips } from './StartTips'
 import { WhatsNewBanner } from './WhatsNewBanner'
-import { greetingFor, pickQuickTemplates } from './home-data'
+import { greetingFor } from './home-data'
 import { listRecentWorkouts } from './recent-workouts'
 import { useRepeatWorkout } from './use-repeat-workout'
 
-const QUICK_TEMPLATE_COUNT = 3
+const MAIN_CLASS = 'mx-auto flex max-w-xl flex-col gap-6 p-4 lg:max-w-3xl'
 
 /** Opening the app mid-workout lands on the workout, once per app launch. */
 let hasCheckedLaunch = false
@@ -33,9 +33,8 @@ let hasCheckedLaunch = false
 const RESUMED_ON_LAUNCH = { isResumedOnLaunch: true }
 
 async function loadHome() {
-  const [active, templates, sessions, recentWorkouts, unit] = await Promise.all([
+  const [active, sessions, recentWorkouts, unit] = await Promise.all([
     getActiveSession(db),
-    listTemplates(db),
     db.sessions.toArray(),
     listRecentWorkouts(db, 1),
     getSetting<WeightUnit>(db, 'unit', 'kg'),
@@ -43,7 +42,6 @@ async function loadHome() {
   return {
     activeName: active?.name,
     hasWorkouts: sessions.some((session) => session.endedAt !== undefined),
-    quickTemplates: pickQuickTemplates(templates, sessions, QUICK_TEMPLATE_COUNT),
     lastWorkout: recentWorkouts.at(0),
     unit,
   }
@@ -74,45 +72,40 @@ function WeekCard() {
   )
 }
 
-interface StartCardProps {
-  activeName: string | undefined
-  quickTemplates: Template[]
-  onStartEmpty: () => void
-  onOpenTemplate: (templateId: string) => void
+/** Home's main button. It opens the chooser: empty, from a template, or repeat a past workout. */
+function StartButton({ onStart }: { onStart: () => void }) {
+  return (
+    <button
+      type="button"
+      aria-haspopup="dialog"
+      aria-label={t('home.start.button')}
+      onClick={onStart}
+      className="flex min-h-16 flex-col items-center justify-center gap-0.5 rounded-xl bg-primary px-4 py-2 text-primary-foreground active:opacity-90"
+    >
+      <span className="text-lg font-bold">{t('home.start.button')}</span>
+      <span className="text-sm opacity-80">{t('home.start.hint')}</span>
+    </button>
+  )
 }
 
-function StartCard({ activeName, quickTemplates, onStartEmpty, onOpenTemplate }: StartCardProps) {
-  if (activeName !== undefined) return null
+/** Takes the Start button's place while a workout is open, so the top of Home always leads to the workout. */
+function ResumeCard({ status }: { status: WorkoutStatus }) {
   return (
-    <section aria-label={t('home.start.label')} className="flex flex-col gap-2">
-      <button type="button" onClick={onStartEmpty} className="min-h-14 rounded-xl bg-primary px-4 font-semibold text-primary-foreground">
-        {t('home.start.button')}
-      </button>
-      {quickTemplates.length > 0 && (
-        <div className="flex items-center justify-between gap-3">
-          <p className="text-sm text-muted-foreground">{t('home.start.fromTemplate')}</p>
-          <Link to="/templates" className="flex min-h-11 shrink-0 items-center text-sm font-medium text-primary">
-            {t('home.start.allTemplates')}
-          </Link>
-        </div>
-      )}
-      {quickTemplates.length > 0 && (
-        <ul className="-mx-4 flex snap-x scroll-px-4 gap-2 overflow-x-auto px-4 scrollbar-none">
-          {quickTemplates.map((template) => (
-            <li key={template.id} className="min-w-[9.5rem] flex-1 snap-start">
-              <button
-                type="button"
-                onClick={() => onOpenTemplate(template.id)}
-                className="flex h-full min-h-16 w-full flex-col justify-center gap-0.5 rounded-xl border border-border bg-card px-4 py-2 text-left active:bg-secondary"
-              >
-                <span className="line-clamp-2 text-sm font-medium leading-snug">{templateDisplayName(template)}</span>
-                <span className="text-xs text-muted-foreground">{t('templates.exerciseCount', { count: template.exercises.length })}</span>
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
-    </section>
+    <Link
+      to="/workout"
+      aria-label={t('home.start.resumeNamed', { name: status.name })}
+      className="flex min-h-16 items-center gap-3 rounded-xl border border-primary/50 bg-card py-2 pl-4 pr-3 active:bg-secondary"
+    >
+      <span className="flex min-w-0 flex-1 flex-col">
+        <span className="text-sm font-medium text-primary">{t('home.start.resumeTitle')}</span>
+        <span className="truncate text-lg font-semibold">{status.name}</span>
+      </span>
+      <ElapsedTimer startedAt={status.startedAt} className="font-display text-lg font-bold tabular-nums" />
+      <span className="flex min-h-11 shrink-0 items-center gap-1.5 rounded-full bg-primary px-4 font-bold text-primary-foreground">
+        <Play aria-hidden="true" className="size-4 fill-current" />
+        {t('home.start.resume')}
+      </span>
+    </Link>
   )
 }
 
@@ -122,8 +115,16 @@ export default function HomePage() {
   const { key: locationKey } = useLocation()
   const home = useLiveQuery(loadHome, [])
   const [greeting] = useState(() => greetingFor(new Date()))
-  const { requestStart, openTemplate, dialog } = useStartWorkout(() => void navigate('/workout'))
+  const { requestStart, dialog } = useStartWorkout(() => void navigate('/workout'))
   const repeatWorkout = useRepeatWorkout()
+  const workoutStatus = useWorkoutStatus()
+  const [isChoosingStart, setIsChoosingStart] = useState(false)
+
+  /** Closes the chooser first, so the warm-up question or the workout never opens underneath it. */
+  function chooseStart(start: () => void) {
+    setIsChoosingStart(false)
+    start()
+  }
 
   useEffect(() => {
     if (home === undefined || hasCheckedLaunch) return
@@ -132,21 +133,20 @@ export default function HomePage() {
     if (isAppLaunch && home.activeName !== undefined) void navigate('/workout', { replace: true, state: RESUMED_ON_LAUNCH })
   }, [home, navigate, locationKey])
 
-  if (home === undefined) return null
+  const header = (
+    <header className="flex items-center justify-between gap-3">
+      <h1 className="text-2xl font-bold">{greeting}</h1>
+      <NotificationBell />
+    </header>
+  )
+  // The greeting shows at once; the cards wait for the database so they never jump around.
+  if (home === undefined || workoutStatus === undefined) return <main className={MAIN_CLASS}>{header}</main>
   const { lastWorkout } = home
 
   return (
-    <main className="mx-auto flex max-w-xl flex-col gap-6 p-4 lg:max-w-3xl">
-      <header className="flex items-center justify-between gap-3">
-        <h1 className="text-2xl font-bold">{greeting}</h1>
-        <NotificationBell />
-      </header>
-      <StartCard
-        activeName={home.activeName}
-        quickTemplates={home.quickTemplates}
-        onStartEmpty={() => requestStart()}
-        onOpenTemplate={openTemplate}
-      />
+    <main className={MAIN_CLASS}>
+      {header}
+      {workoutStatus ? <ResumeCard status={workoutStatus} /> : <StartButton onStart={() => setIsChoosingStart(true)} />}
       {!home.hasWorkouts && <HowItWorksCard />}
       {lastWorkout && (
         <LastWorkoutCard
@@ -161,6 +161,14 @@ export default function HomePage() {
       <LastWeekCard />
       <FriendActivityCard />
       <StartTips />
+      {isChoosingStart && (
+        <StartWorkoutSheet
+          onStartEmpty={() => chooseStart(() => requestStart())}
+          onStartTemplate={(templateId) => chooseStart(() => requestStart(templateId))}
+          onRepeat={(sessionId) => chooseStart(() => repeatWorkout(sessionId))}
+          onClose={() => setIsChoosingStart(false)}
+        />
+      )}
       {dialog}
     </main>
   )

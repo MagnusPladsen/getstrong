@@ -67,6 +67,9 @@ const EQUIPMENT_KEYS: Readonly<Record<string, EquipmentKey>> = {
   other: 'otherEquipment',
 }
 
+/** The equipment values a new exercise can pick from, most common first. */
+export const BUILT_IN_EQUIPMENT: readonly string[] = ['barbell', 'dumbbell', 'machine', 'cable', 'body only', 'kettlebells', 'e-z curl bar', 'other']
+
 /** Names for the built-in equipment in the active language; custom equipment is shown as typed, capitalised. */
 export function formatEquipmentLabel(equipment: string): string {
   const key = Object.hasOwn(EQUIPMENT_KEYS, equipment) ? EQUIPMENT_KEYS[equipment] : undefined

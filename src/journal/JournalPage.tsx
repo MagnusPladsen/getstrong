@@ -85,7 +85,14 @@ function JournalHistory({ entries, unit, today }: { entries: JournalEntry[]; uni
 export default function JournalPage() {
   const journal = useLiveQuery(loadJournal, [])
   const today = useToday()
-  if (journal === undefined) return null
+  if (journal === undefined) {
+    return (
+      <main className="mx-auto flex max-w-xl flex-col gap-6 p-4">
+        <BackButton fallback="/progress?tab=body" label={t('progress.page.title')} />
+        <h1 className="text-2xl font-bold">{t('journal.page.title')}</h1>
+      </main>
+    )
+  }
 
   const todayEntry = journal.entries.find((entry) => entry.date === today)
   const hasTodayNote = todayEntry !== undefined && hasNoteContent(todayEntry)

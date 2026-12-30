@@ -1,4 +1,4 @@
-import { Play, Plus } from 'lucide-react'
+import { Dumbbell, Play } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Link, useLocation } from 'react-router'
 import { CountBadge } from '@/components/CountBadge'
@@ -12,6 +12,8 @@ interface TabDefinition {
   path: string
   /** Other routes that belong to this tab, e.g. History under Workout. */
   alsoActiveOn?: string[]
+  /** Routes under this tab's path that belong to another tab. */
+  notActiveOn?: string[]
   /** The raised round button in the middle of the phone tab bar. */
   isCentre?: boolean
   icon: ReactNode
@@ -34,6 +36,9 @@ function TabIcon({ children }: { children: ReactNode }) {
     </svg>
   )
 }
+
+/** Opened from Progress and leading back to it, although their address starts with /profile. */
+const PROGRESS_PAGES_UNDER_PROFILE = ['/profile/lifted', '/profile/records']
 
 const TABS: TabDefinition[] = [
   {
@@ -68,6 +73,7 @@ const TABS: TabDefinition[] = [
   {
     labelKey: 'app.tabs.progress',
     path: '/progress',
+    alsoActiveOn: PROGRESS_PAGES_UNDER_PROFILE,
     icon: (
       <TabIcon>
         <path d="M4 20V10M10 20V4M16 20v-7M22 20H2" />
@@ -77,6 +83,7 @@ const TABS: TabDefinition[] = [
   {
     labelKey: 'app.tabs.profile',
     path: '/profile',
+    notActiveOn: PROGRESS_PAGES_UNDER_PROFILE,
     icon: (
       <TabIcon>
         <circle cx="12" cy="8" r="4" />
@@ -92,12 +99,14 @@ function isUnder(pathname: string, prefix: string): boolean {
 
 function isTabActive(tab: TabDefinition, pathname: string): boolean {
   if (tab.path === '/') return pathname === '/'
+  if (tab.notActiveOn?.some((prefix) => isUnder(pathname, prefix))) return false
   return [tab.path, ...(tab.alsoActiveOn ?? [])].some((prefix) => isUnder(pathname, prefix))
 }
 
 /** The phone's centre button: a raised accent circle that starts a workout, or resumes the one that is open. */
 function CentreButtonIcon({ isRunning, isActive }: { isRunning: boolean; isActive: boolean }) {
-  const Icon = isRunning ? Play : Plus
+  // A dumbbell, not a plus: the plus at the top of Exercises already means "new exercise".
+  const Icon = isRunning ? Play : Dumbbell
   return (
     <span aria-hidden="true" className="relative h-6 w-14 lg:hidden">
       <span
@@ -106,7 +115,7 @@ function CentreButtonIcon({ isRunning, isActive }: { isRunning: boolean; isActiv
           isActive ? 'shadow-[0_0_18px_color-mix(in_srgb,var(--gs-accent)_45%,transparent)]' : 'shadow-[0_4px_12px_rgb(0_0_0/0.35)]',
         )}
       >
-        <Icon className={cn(isRunning ? 'size-6 translate-x-0.5 fill-current' : 'size-7')} strokeWidth={2.5} />
+        <Icon className={cn(isRunning ? 'size-6 translate-x-0.5 fill-current' : 'size-7')} strokeWidth={isRunning ? 2.5 : 2.25} />
       </span>
     </span>
   )

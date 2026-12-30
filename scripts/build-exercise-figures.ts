@@ -5,6 +5,8 @@ import { drawFigure, type Figure, type Limbs, type Point, type Pose } from './ex
 
 const POSES_DIR = new URL('./exercise-figures/poses/', import.meta.url).pathname
 const OUTPUT_DIR = new URL('../public/exercise-figures/', import.meta.url).pathname
+/** The same figures in light colours, for the light themes. */
+const LIGHT_DIR = join(OUTPUT_DIR, 'light')
 const INDEX_PATH = new URL('../src/exercises/exercise-figures.json', import.meta.url).pathname
 /** Bone lengths may change this much between the two poses (foreshortening) before the check warns. */
 const MAX_LENGTH_CHANGE = 0.35
@@ -33,8 +35,9 @@ function checkFigure(figure: Figure): string[] {
   const problems: string[] = []
   if (!names.has(figure.id)) problems.push('id is not in the exercise seed')
   for (const pose of figure.poses) {
-    const points = JSON.stringify(pose.body).match(/-?\d+(\.\d+)?/g)?.map(Number) ?? []
-    if (points.some((value) => value < -60 || value > 200)) problems.push(`${pose.label}: a body point is outside 0–200`)
+    const { head, neck, hip, near, far } = pose.body
+    const points = [head, neck, hip, ...[near, far].flatMap((limbs) => (limbs ? [limbs.shoulder, limbs.elbow, limbs.hand, limbs.fist, limbs.hip, limbs.knee, limbs.ankle] : []))]
+    if (points.some((point) => point?.some((value) => value < -60 || value > 200))) problems.push(`${pose.label}: a body point is outside -60–200`)
   }
   for (const side of ['near', 'far'] as const) {
     const [first, second] = figure.poses.map((pose) => bones(pose, side))
@@ -60,7 +63,7 @@ function writeSheet(ids: string[]): void {
   writeFileSync(sheetPath, `<!doctype html><meta charset="utf-8"><style>body{margin:0;padding:16px;background:#0b0b0c;color:#d4d4d8;font:13px system-ui;display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px}figure{margin:0}img{width:100%}small{color:#71717a}</style>${cards}`)
 }
 
-mkdirSync(OUTPUT_DIR, { recursive: true })
+mkdirSync(LIGHT_DIR, { recursive: true })
 const files = readdirSync(POSES_DIR).filter((file) => file.endsWith('.json'))
 const built: string[] = []
 let problemCount = 0
@@ -72,7 +75,8 @@ for (const file of files) {
     console.warn(`${figure.id}: ${problem}`)
   }
   const svgPath = join(OUTPUT_DIR, `${figure.id}.svg`)
-  writeFileSync(svgPath, drawFigure(figure, names.get(figure.id) ?? figure.id))
+  writeFileSync(svgPath, drawFigure(figure, 'dark'))
+  writeFileSync(join(LIGHT_DIR, `${figure.id}.svg`), drawFigure(figure, 'light'))
   renderPng(svgPath, figure.id)
   built.push(figure.id)
 }

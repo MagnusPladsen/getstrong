@@ -16,6 +16,8 @@ export interface Limbs {
   knee?: Point
   ankle?: Point
   toes?: Toes
+  /** Degrees the heel is lifted, turning the shoe about the ankle so the toes point down (calf raises). Side-view shoes only. */
+  footAngle?: number
 }
 
 export interface Body {
@@ -61,83 +63,194 @@ export interface Figure {
   poses: [Pose, Pose]
 }
 
-/** Plain colours: the figure brings its own dark card, so it reads the same in light and dark mode. */
-const COLORS = {
-  card: '#161618',
-  floor: '#2a2a2e',
-  shadow: '#0b0b0c',
-  body: '#d4d4d8',
-  arm: '#b4b4bb',
-  farLeg: '#71717a',
-  farArm: '#5f5f67',
-  metal: '#a1a1aa',
-  iron: '#71717a',
-  ironDark: '#27272a',
-  equipment: '#3f3f46',
-  equipmentEdge: '#52525b',
-  accent: '#b6f23f',
+export type Variant = 'dark' | 'light'
+
+type ColorKey = 'card' | 'cardEdge' | 'floor' | 'shadow' | 'body' | 'arm' | 'farLeg' | 'farArm' | 'metal' | 'iron' | 'ironDark' | 'equipment' | 'equipmentEdge' | 'accent'
+
+/**
+ * Fixed colours, one set per variant. A figure is loaded as an image, so the app's theme colours cannot
+ * reach inside it: each file brings its own tile, dark for dark themes and light for light themes.
+ */
+const PALETTES: Record<Variant, Record<ColorKey, string>> = {
+  dark: {
+    card: '#161618',
+    cardEdge: '#26262b',
+    floor: '#2a2a2e',
+    shadow: '#0b0b0c',
+    body: '#d4d4d8',
+    arm: '#b4b4bb',
+    farLeg: '#71717a',
+    farArm: '#5f5f67',
+    metal: '#a1a1aa',
+    iron: '#71717a',
+    ironDark: '#27272a',
+    equipment: '#3f3f46',
+    equipmentEdge: '#52525b',
+    accent: '#b6f23f',
+  },
+  light: {
+    card: '#f4f4f5',
+    cardEdge: '#e0e0e4',
+    floor: '#cfcfd5',
+    shadow: '#e2e2e6',
+    body: '#3f3f46',
+    arm: '#5a5a63',
+    farLeg: '#a1a1aa',
+    farArm: '#b1b1b9',
+    metal: '#71717a',
+    iron: '#8e8e98',
+    ironDark: '#dcdce0',
+    equipment: '#c3c3ca',
+    equipmentEdge: '#a8a8b1',
+    accent: '#3f8f0b',
+  },
+}
+
+/** Short class names for the output: `b` fills with the body colour, `s-b` strokes with it. */
+const CLASS_NAMES: Record<ColorKey, string> = {
+  card: 'c',
+  cardEdge: 'ce',
+  floor: 'fl',
+  shadow: 'sh',
+  body: 'b',
+  arm: 'a',
+  farLeg: 'l2',
+  farArm: 'a2',
+  metal: 'm',
+  iron: 'i',
+  ironDark: 'id',
+  equipment: 'e',
+  equipmentEdge: 'ee',
+  accent: 'x',
+}
+
+function styleSheet(variant: Variant): string {
+  const rules = (Object.keys(CLASS_NAMES) as ColorKey[]).map((key) => `.${CLASS_NAMES[key]}{fill:${PALETTES[variant][key]}}.s-${CLASS_NAMES[key]}{stroke:${PALETTES[variant][key]}}`)
+  return `<style>${rules.join('')}</style>`
+}
+
+/** Swaps the readable colour keys the drawing code writes in `class` for their short names. */
+function shortenClasses(svg: string): string {
+  const short = (token: string) => (token.startsWith('s-') ? `s-${CLASS_NAMES[token.slice(2) as ColorKey]}` : CLASS_NAMES[token as ColorKey])
+  return svg.replace(/class="([^"]+)"/g, (_match, tokens: string) => `class="${tokens.split(' ').map(short).join(' ')}"`)
 }
 
 const EDGE = 3.5
+/** A joint folded tighter than this (degrees) gets a dark crease line. */
+const CREASE_ANGLE = 100
 const round = (value: number) => Math.round(value * 10) / 10
 
-function taper(from: Point, to: Point, startWidth: number, endWidth: number, color: string): string {
+/** A straight limb part as one rounded shape: `startWidth` wide at `from`, `endWidth` wide at `to`. */
+function taper(from: Point, to: Point, startWidth: number, endWidth: number, color: ColorKey): string {
   const [dx, dy] = [to[0] - from[0], to[1] - from[1]]
-  const length = Math.hypot(dx, dy) || 1
+  const length = Math.hypot(dx, dy)
+  const [r1, r2] = [round(startWidth / 2), round(endWidth / 2)]
+  if (length < 0.5) return `<circle cx="${from[0]}" cy="${from[1]}" r="${Math.max(r1, r2)}" class="${color}"/>`
   const [nx, ny] = [-dy / length, dx / length]
-  const [r1, r2] = [startWidth / 2, endWidth / 2]
-  const corners: Point[] = [
-    [from[0] + nx * r1, from[1] + ny * r1],
-    [to[0] + nx * r2, to[1] + ny * r2],
-    [to[0] - nx * r2, to[1] - ny * r2],
-    [from[0] - nx * r1, from[1] - ny * r1],
-  ]
-  const points = corners.map(([x, y]) => `${round(x)},${round(y)}`).join(' ')
-  return `<polygon points="${points}" fill="${color}"/><circle cx="${from[0]}" cy="${from[1]}" r="${round(r1)}" fill="${color}"/><circle cx="${to[0]}" cy="${to[1]}" r="${round(r2)}" fill="${color}"/>`
+  const at = (point: Point, radius: number, side: number) => `${round(point[0] + nx * radius * side)} ${round(point[1] + ny * radius * side)}`
+  const d = `M${at(from, r1, 1)}L${at(to, r2, 1)}A${r2} ${r2} 0 0 0 ${at(to, r2, -1)}L${at(from, r1, -1)}A${r1} ${r1} 0 0 0 ${at(from, r1, 1)}Z`
+  return `<path d="${d}" class="${color}"/>`
 }
 
 /** A limb segment with a dark edge so overlapping parts stay readable. */
-function segment(from: Point, to: Point, startWidth: number, endWidth: number, color: string, hasEdge = true): string {
-  const edge = hasEdge ? taper(from, to, startWidth + EDGE, endWidth + EDGE, COLORS.card) : ''
+function segment(from: Point, to: Point, startWidth: number, endWidth: number, color: ColorKey, hasEdge = true): string {
+  const edge = hasEdge ? taper(from, to, startWidth + EDGE, endWidth + EDGE, 'card') : ''
   return edge + taper(from, to, startWidth, endWidth, color)
 }
 
-function shoe(ankle: Point, toes: Toes, color: string): string {
+/** Interior angle at `joint`, in degrees: 180 is a straight limb, small is folded. */
+function jointAngle(from: Point, joint: Point, to: Point): number {
+  const [ax, ay] = [from[0] - joint[0], from[1] - joint[1]]
+  const [bx, by] = [to[0] - joint[0], to[1] - joint[1]]
+  const cos = (ax * bx + ay * by) / ((Math.hypot(ax, ay) || 1) * (Math.hypot(bx, by) || 1))
+  return (Math.acos(Math.max(-1, Math.min(1, cos))) * 180) / Math.PI
+}
+
+/**
+ * Two segments meeting at a joint, drawn as one smooth shape. The dark crease between them only appears
+ * when the joint folds past `CREASE_ANGLE`, so a straight arm or leg is one clean line and a folded one
+ * still shows which part lies on top.
+ */
+function limb(root: Point, joint: Point, tip: Point, widths: [number, number, number, number], color: ColorKey): string {
+  const [rootWidth, jointWidth, lowerWidth, tipWidth] = widths
+  if (jointAngle(root, joint, tip) < CREASE_ANGLE) return segment(root, joint, rootWidth, jointWidth, color) + segment(joint, tip, lowerWidth, tipWidth, color)
+  return (
+    taper(root, joint, rootWidth + EDGE, jointWidth + EDGE, 'card') +
+    taper(joint, tip, lowerWidth + EDGE, tipWidth + EDGE, 'card') +
+    taper(root, joint, rootWidth, jointWidth, color) +
+    taper(joint, tip, lowerWidth, tipWidth, color)
+  )
+}
+
+function shoe(ankle: Point, toes: Toes, color: ColorKey, footAngle = 0): string {
   if (toes === 'none') return ''
   const [x, y] = ankle
-  if (toes === 'front') return `<rect x="${x - 7}" y="${y - 3}" width="14" height="10" rx="4.5" fill="${color}" stroke="${COLORS.card}" stroke-width="2"/>`
-  if (toes === 'up') return `<rect x="${x - 4}" y="${y - 22}" width="9" height="22" rx="4" fill="${color}" stroke="${COLORS.card}" stroke-width="2"/>`
+  if (toes === 'front') return `<rect x="${x - 7}" y="${y - 3}" width="14" height="10" rx="4.5" class="${color} s-card" stroke-width="2"/>`
+  if (toes === 'up') return `<rect x="${x - 4}" y="${y - 22}" width="9" height="22" rx="4" class="${color} s-card" stroke-width="2"/>`
   const direction = toes === 'right' ? 1 : -1
   const d = `M${x - 6 * direction} ${y + 1} q0 -5 ${6 * direction} -5 l${4 * direction} 0 q${4 * direction} 0 ${8 * direction} 4 l${6 * direction} 3 q${3 * direction} 1 ${3 * direction} 4 l0 1 l${-27 * direction} 0 z`
-  return `<path d="${d}" fill="${color}" stroke="${COLORS.card}" stroke-width="2"/>`
+  const turn = footAngle ? ` transform="rotate(${footAngle * direction} ${x} ${y})"` : ''
+  return `<path d="${d}" class="${color} s-card" stroke-width="2" stroke-linejoin="round"${turn}/>`
 }
 
-function leg(hip: Point, limbs: Limbs, color: string): string {
-  if (!limbs.knee || !limbs.ankle) return ''
-  return segment(limbs.hip ?? hip, limbs.knee, 18, 13, color) + segment(limbs.knee, limbs.ankle, 12.5, 8.5, color) + shoe(limbs.ankle, limbs.toes ?? 'right', color)
+const THIGH: [number, number] = [18, 13]
+const SHIN: [number, number] = [12.5, 8.5]
+
+/**
+ * A leg in two layers: the dark edge of the thigh, and everything else. The near leg's thigh edge can
+ * then go under the torso fill, so hip and trunk read as one body instead of a doll's ball joint.
+ */
+function leg(hip: Point, limbs: Limbs, color: ColorKey): { thighEdge: string; rest: string } {
+  if (!limbs.knee || !limbs.ankle) return { thighEdge: '', rest: '' }
+  const root = limbs.hip ?? hip
+  const thighEdge = taper(root, limbs.knee, THIGH[0] + EDGE, THIGH[1] + EDGE, 'card')
+  const thigh = taper(root, limbs.knee, THIGH[0], THIGH[1], color)
+  const shinEdge = taper(limbs.knee, limbs.ankle, SHIN[0] + EDGE, SHIN[1] + EDGE, 'card')
+  const shin = taper(limbs.knee, limbs.ankle, SHIN[0], SHIN[1], color)
+  const isCreased = jointAngle(root, limbs.knee, limbs.ankle) < CREASE_ANGLE
+  const legFill = isCreased ? thigh + shinEdge + shin : shinEdge + thigh + shin
+  return { thighEdge, rest: legFill + shoe(limbs.ankle, limbs.toes ?? 'right', color, limbs.footAngle) }
 }
 
-function arm(limbs: Limbs, color: string): string {
+function arm(limbs: Limbs, color: ColorKey): string {
   if (!limbs.shoulder || !limbs.elbow || !limbs.hand) return ''
   const wrist = limbs.fist ? segment(limbs.hand, limbs.fist, 7, 8, color) : ''
   const [x, y] = limbs.fist ?? limbs.hand
   return (
-    segment(limbs.shoulder, limbs.elbow, 11, 8.5, color) +
-    segment(limbs.elbow, limbs.hand, 8.5, 6.5, color) +
+    limb(limbs.shoulder, limbs.elbow, limbs.hand, [11, 8.5, 8.5, 6.5], color) +
     wrist +
-    `<circle cx="${x}" cy="${y}" r="5.5" fill="${color}" stroke="${COLORS.card}" stroke-width="2"/>`
+    `<circle cx="${x}" cy="${y}" r="5.5" class="${color} s-card" stroke-width="2"/>`
   )
 }
 
-function torso(neck: Point, hip: Point): string {
+/** The trunk, from neck to hip; `underFill` is drawn between its dark edge and its fill. */
+function torso(neck: Point, hip: Point, underFill = ''): string {
   const chest: Point = [round(neck[0] * 0.55 + hip[0] * 0.45), round(neck[1] * 0.55 + hip[1] * 0.45)]
-  return segment(neck, chest, 23, 19, COLORS.body) + segment(chest, hip, 19, 18, COLORS.body, false)
+  return (
+    taper(neck, chest, 23 + EDGE, 19 + EDGE, 'card') +
+    taper(chest, hip, 19 + EDGE, 18 + EDGE, 'card') +
+    underFill +
+    taper(neck, chest, 23, 19, 'body') +
+    taper(chest, hip, 19, 18, 'body')
+  )
+}
+
+/** A hip folded tighter than this (degrees) keeps the thigh's dark edge over the torso. */
+const HIP_CREASE_ANGLE = 55
+const HIP_MERGE_DISTANCE = 8
+
+/** Whether the near thigh starts at the trunk's hip and is open enough to be drawn as one shape with it. */
+function isHipMerged(body: Body): boolean {
+  if (!body.near.knee) return false
+  const root = body.near.hip ?? body.hip
+  const isAtHip = Math.hypot(root[0] - body.hip[0], root[1] - body.hip[1]) <= HIP_MERGE_DISTANCE
+  return isAtHip && jointAngle(body.neck, root, body.near.knee) >= HIP_CREASE_ANGLE
 }
 
 function head(center: Point, neck: Point): string {
   return (
-    segment(neck, center, 9, 8, COLORS.body) +
-    `<circle cx="${center[0]}" cy="${center[1]}" r="13" fill="${COLORS.card}"/><circle cx="${center[0]}" cy="${center[1]}" r="11.5" fill="${COLORS.body}"/>`
+    segment(neck, center, 9, 8, 'body') +
+    `<circle cx="${center[0]}" cy="${center[1]}" r="13" class="card"/><circle cx="${center[0]}" cy="${center[1]}" r="11.5" class="body"/>`
   )
 }
 
@@ -145,67 +258,116 @@ function rotated(at: Point, angle: number | undefined, inner: string): string {
   return angle ? `<g transform="rotate(${angle} ${at[0]} ${at[1]})">${inner}</g>` : inner
 }
 
+/** End point of each sub-path in a motion `d`, which only uses M, L, Q and A (either case). */
+function subPaths(d: string): { d: string; start: Point; points: Point[] }[] {
+  const result: { d: string; start: Point; points: Point[] }[] = []
+  let current: Point = [0, 0]
+  for (const command of d.match(/[a-zA-Z][^a-zA-Z]*/g) ?? []) {
+    const letter = command[0]
+    const numbers = command.slice(1).match(/-?\d*\.?\d+/g)?.map(Number) ?? []
+    const [x, y] = numbers.slice(-2)
+    const isRelative = letter === letter.toLowerCase()
+    const start = current
+    current = isRelative ? [current[0] + x, current[1] + y] : [x, y]
+    if (letter.toLowerCase() === 'm') result.push({ d: '', start: current, points: [current] })
+    else {
+      const last = result[result.length - 1]
+      // A relative command is rewritten from an explicit start, so each sub-path stands alone.
+      last.d += last.d ? command : `M${round(start[0])} ${round(start[1])} ${command}`
+      last.points.push(current)
+    }
+  }
+  return result
+}
+
+const ARROW_LENGTH = 9
+const ARROW_HALF_WIDTH = 5
+const ARROW_OVERSHOOT = 2.5
+
+/**
+ * A lime dashed line for the movement, ending in a solid arrow head. Poses write the head as a last
+ * sub-path of two short lines (`m… l… l…`, wing, tip, wing); only its tip and direction are used, so
+ * every arrow head has the same size and shape.
+ */
+function motion(d: string): string {
+  const parts = subPaths(d)
+  const head = parts.length > 1 && parts[parts.length - 1].points.length === 3 ? parts.pop() : undefined
+  const shaft = parts.map((part) => part.d).join(' ')
+  const line = `<path d="${shaft}" fill="none" class="s-accent" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="3 5.5"/>`
+  if (!head) return line
+  const [wingA, end, wingB] = head.points
+  const [dx, dy] = [end[0] - (wingA[0] + wingB[0]) / 2, end[1] - (wingA[1] + wingB[1]) / 2]
+  const length = Math.hypot(dx, dy) || 1
+  const [ux, uy] = [dx / length, dy / length]
+  // The head reaches a little past the line's end, so the last dash never pokes out of its point.
+  const tip: Point = [end[0] + ux * ARROW_OVERSHOOT, end[1] + uy * ARROW_OVERSHOOT]
+  const base: Point = [tip[0] - ux * ARROW_LENGTH, tip[1] - uy * ARROW_LENGTH]
+  const corners: Point[] = [tip, [base[0] - uy * ARROW_HALF_WIDTH, base[1] + ux * ARROW_HALF_WIDTH], [base[0] + uy * ARROW_HALF_WIDTH, base[1] - ux * ARROW_HALF_WIDTH]]
+  const points = corners.map(([x, y]) => `${round(x)},${round(y)}`).join(' ')
+  return `${line}<polygon points="${points}" class="accent s-card" stroke-width="1.5" stroke-linejoin="round" paint-order="stroke"/>`
+}
+
 function drawEquipment(item: Equipment): string {
   switch (item.type) {
     case 'plate': {
       const [x, y] = item.at
-      if (item.ghost) return `<circle cx="${x}" cy="${y}" r="22" fill="none" stroke="${COLORS.iron}" stroke-width="2" stroke-dasharray="4 5" opacity="0.6"/>`
-      return `<circle cx="${x}" cy="${y}" r="23" fill="${COLORS.ironDark}" stroke="${COLORS.iron}" stroke-width="3"/><circle cx="${x}" cy="${y}" r="14" fill="none" stroke="${COLORS.equipment}" stroke-width="3"/><circle cx="${x}" cy="${y}" r="5" fill="${COLORS.metal}"/>`
+      if (item.ghost) return `<circle cx="${x}" cy="${y}" r="22" fill="none" class="s-iron" stroke-width="2" stroke-dasharray="4 5" opacity="0.6"/>`
+      return `<circle cx="${x}" cy="${y}" r="23" class="ironDark s-iron" stroke-width="3"/><circle cx="${x}" cy="${y}" r="14" fill="none" class="s-equipment" stroke-width="3"/><circle cx="${x}" cy="${y}" r="5" class="metal"/>`
     }
     case 'dumbbell': {
       const [x, y] = item.at
-      const tone = item.far ? COLORS.equipmentEdge : COLORS.metal
+      const tone = item.far ? 'equipmentEdge' : 'metal'
       return rotated(
         item.at,
         item.angle,
-        `<rect x="${x - 11}" y="${y - 2.5}" width="22" height="5" rx="2" fill="${tone}"/><rect x="${x - 17}" y="${y - 9}" width="8" height="18" rx="2.5" fill="${COLORS.ironDark}" stroke="${tone}" stroke-width="2"/><rect x="${x + 9}" y="${y - 9}" width="8" height="18" rx="2.5" fill="${COLORS.ironDark}" stroke="${tone}" stroke-width="2"/>`,
+        `<rect x="${x - 11}" y="${y - 2.5}" width="22" height="5" rx="2" class="${tone}"/><rect x="${x - 17}" y="${y - 9}" width="8" height="18" rx="2.5" class="ironDark s-${tone}" stroke-width="2"/><rect x="${x + 9}" y="${y - 9}" width="8" height="18" rx="2.5" class="ironDark s-${tone}" stroke-width="2"/>`,
       )
     }
     case 'kettlebell': {
       const [x, y] = item.at
-      return `<path d="M${x - 7} ${y - 4} q0 -12 7 -12 q7 0 7 12" fill="none" stroke="${COLORS.metal}" stroke-width="4" stroke-linecap="round"/><circle cx="${x}" cy="${y + 8}" r="12" fill="${COLORS.ironDark}" stroke="${COLORS.iron}" stroke-width="2.5"/>`
+      return `<path d="M${x - 7} ${y - 4} q0 -12 7 -12 q7 0 7 12" fill="none" class="s-metal" stroke-width="4" stroke-linecap="round"/><circle cx="${x}" cy="${y + 8}" r="12" class="ironDark s-iron" stroke-width="2.5"/>`
     }
     case 'bar':
-      return `<line x1="${item.from[0]}" y1="${item.from[1]}" x2="${item.to[0]}" y2="${item.to[1]}" stroke="${COLORS.metal}" stroke-width="5" stroke-linecap="round"/>`
+      return `<line x1="${item.from[0]}" y1="${item.from[1]}" x2="${item.to[0]}" y2="${item.to[1]}" class="s-metal" stroke-width="5" stroke-linecap="round"/>`
     case 'cable':
-      return `<line x1="${item.from[0]}" y1="${item.from[1]}" x2="${item.to[0]}" y2="${item.to[1]}" stroke="${COLORS.iron}" stroke-width="2"/>`
+      return `<line x1="${item.from[0]}" y1="${item.from[1]}" x2="${item.to[0]}" y2="${item.to[1]}" class="s-iron" stroke-width="2"/>`
     case 'pulley': {
       const [x, y] = item.at
-      return `<circle cx="${x}" cy="${y}" r="7" fill="${COLORS.ironDark}" stroke="${COLORS.iron}" stroke-width="2.5"/><circle cx="${x}" cy="${y}" r="2" fill="${COLORS.metal}"/>`
+      return `<circle cx="${x}" cy="${y}" r="7" class="ironDark s-iron" stroke-width="2.5"/><circle cx="${x}" cy="${y}" r="2" class="metal"/>`
     }
     case 'bench': {
       const [x, y] = item.at
       const height = item.height ?? 26
-      const top = rotated(item.at, item.angle, `<rect x="${x}" y="${y - 11}" width="${item.width}" height="11" rx="5" fill="${COLORS.equipment}" stroke="${COLORS.equipmentEdge}" stroke-width="2"/>`)
+      const top = rotated(item.at, item.angle, `<rect x="${x}" y="${y - 11}" width="${item.width}" height="11" rx="5" class="equipment s-equipmentEdge" stroke-width="2"/>`)
       const legs = [x + 10, x + item.width - 18]
-        .map((legX) => `<rect x="${legX}" y="${y}" width="8" height="${height}" rx="2" fill="${COLORS.equipment}"/><rect x="${legX - 8}" y="${y + height - 4}" width="24" height="5" rx="2" fill="${COLORS.equipment}"/>`)
+        .map((legX) => `<rect x="${legX}" y="${y}" width="8" height="${height}" rx="2" class="equipment"/><rect x="${legX - 8}" y="${y + height - 4}" width="24" height="5" rx="2" class="equipment"/>`)
         .join('')
       return legs + top
     }
     case 'pad': {
       const [x, y] = item.at
-      return rotated(item.at, item.angle, `<rect x="${x}" y="${y}" width="${item.width}" height="${item.height}" rx="5" fill="${COLORS.equipment}" stroke="${COLORS.equipmentEdge}" stroke-width="2"/>`)
+      return rotated(item.at, item.angle, `<rect x="${x}" y="${y}" width="${item.width}" height="${item.height}" rx="5" class="equipment s-equipmentEdge" stroke-width="2"/>`)
     }
     case 'frame': {
       const points = item.points.map(([x, y]) => `${x},${y}`).join(' ')
-      return `<polyline points="${points}" fill="none" stroke="${COLORS.equipment}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>`
+      return `<polyline points="${points}" fill="none" class="s-equipment" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>`
     }
     case 'mat': {
       const [x, y] = item.at
-      return `<rect x="${x}" y="${y - 4}" width="${item.width}" height="4" rx="2" fill="${COLORS.equipment}"/>`
+      return `<rect x="${x}" y="${y - 4}" width="${item.width}" height="4" rx="2" class="equipment"/>`
     }
     case 'box': {
       const [x, y] = item.at
-      return `<rect x="${x}" y="${y}" width="${item.width}" height="${item.height}" rx="4" fill="${COLORS.equipment}" stroke="${COLORS.equipmentEdge}" stroke-width="2"/>`
+      return `<rect x="${x}" y="${y}" width="${item.width}" height="${item.height}" rx="4" class="equipment s-equipmentEdge" stroke-width="2"/>`
     }
     case 'ball': {
       const [x, y] = item.at
-      return `<circle cx="${x}" cy="${y}" r="${item.radius ?? 12}" fill="${COLORS.ironDark}" stroke="${COLORS.iron}" stroke-width="2.5"/>`
+      return `<circle cx="${x}" cy="${y}" r="${item.radius ?? 12}" class="ironDark s-iron" stroke-width="2.5"/>`
     }
     case 'motion':
-      return `<path d="${item.d}" fill="none" stroke="${COLORS.accent}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="3 5" opacity="0.85"/>`
+      return motion(item.d)
     case 'path':
-      return `<line x1="${item.from[0]}" y1="${item.from[1]}" x2="${item.to[0]}" y2="${item.to[1]}" stroke="${COLORS.accent}" stroke-width="2" stroke-dasharray="3 5" opacity="0.7"/>`
+      return `<line x1="${item.from[0]}" y1="${item.from[1]}" x2="${item.to[0]}" y2="${item.to[1]}" class="s-accent" stroke-width="2" stroke-dasharray="3 5" opacity="0.7"/>`
   }
 }
 
@@ -214,8 +376,25 @@ function layerOf(item: Equipment): Layer {
   return item.layer ?? (item.type === 'plate' || item.type === 'bench' || item.type === 'pad' || item.type === 'frame' || item.type === 'mat' || item.type === 'box' ? 'back' : 'front')
 }
 
-function ground(y: number): string {
-  return `<ellipse cx="100" cy="${y + 3}" rx="46" ry="5" fill="${COLORS.shadow}" opacity="0.9"/><line x1="24" y1="${y}" x2="176" y2="${y}" stroke="${COLORS.floor}" stroke-width="2"/>`
+/** Every joint of the body, for finding where the person stands. */
+function bodyPoints(body: Body): Point[] {
+  const limbPoints = [body.near, body.far].flatMap((limbs) => (limbs ? [limbs.shoulder, limbs.elbow, limbs.hand, limbs.hip, limbs.knee, limbs.ankle] : []))
+  return [body.head, body.neck, body.hip, ...limbPoints].filter((point): point is Point => point !== undefined)
+}
+
+/** The shadow sits just under the floor line and stays inside the tile. */
+const SHADOW_DROP = 2
+const SHADOW_HEIGHT = 3
+const SHADOW_MIN_RADIUS = 34
+const SHADOW_MAX_RADIUS = 66
+
+/** The floor line and a soft shadow under the person, as wide as the pose. */
+function ground(y: number, body: Body): string {
+  const xs = bodyPoints(body).map(([x]) => x)
+  const [left, right] = [Math.min(...xs), Math.max(...xs)]
+  const radius = Math.max(SHADOW_MIN_RADIUS, Math.min(SHADOW_MAX_RADIUS, (right - left) / 2 + 14))
+  const center = Math.max(24 + radius, Math.min(176 - radius, (left + right) / 2))
+  return `<ellipse cx="${round(center)}" cy="${y + SHADOW_DROP}" rx="${round(radius)}" ry="${SHADOW_HEIGHT}" class="shadow"/><line x1="24" y1="${y}" x2="176" y2="${y}" class="s-floor" stroke-width="2" stroke-linecap="round"/>`
 }
 
 /** Front-view torso: a rounded shape from the two shoulders down to the two hips. */
@@ -225,48 +404,59 @@ function frontTorso(neck: Point, body: Body): string {
   const nearHip = body.near.hip ?? [body.hip[0] + 9, body.hip[1]]
   const farHip = body.far?.hip ?? [body.hip[0] - 9, body.hip[1]]
   const points = [far, near, nearHip, farHip].map(([x, y]) => `${x},${y}`).join(' ')
-  const outline = (width: number, color: string) => `<polygon points="${points}" fill="${color}" stroke="${color}" stroke-width="${width}" stroke-linejoin="round"/>`
-  return outline(14 + EDGE, COLORS.card) + outline(14, COLORS.body)
+  const outline = (width: number, color: ColorKey) => `<polygon points="${points}" class="${color} s-${color}" stroke-width="${width}" stroke-linejoin="round"/>`
+  return outline(14 + EDGE, 'card') + outline(14, 'body')
 }
 
 function drawFrontBody(body: Body): string {
-  const legs = [body.far, body.near].map((limbs) => (limbs ? leg(body.hip, { toes: 'front', ...limbs }, COLORS.body) : '')).join('')
-  const arms = [body.far, body.near].map((limbs) => (limbs ? arm(limbs, COLORS.arm) : '')).join('')
+  const legs = [body.far, body.near].map((limbs) => { const parts = limbs ? leg(body.hip, { toes: 'front', ...limbs }, 'body') : undefined; return parts ? parts.thighEdge + parts.rest : '' }).join('')
+  const arms = [body.far, body.near].map((limbs) => (limbs ? arm(limbs, 'arm') : '')).join('')
   return legs + frontTorso(body.neck, body) + head(body.head, body.neck) + arms
+}
+
+function layerDrawer(pose: Pose): (layer: Layer) => string {
+  const equipment = pose.equipment ?? []
+  return (layer) => equipment.filter((item) => layerOf(item) === layer).map(drawEquipment).join('')
+}
+
+function drawFrontPose(pose: Pose): string {
+  const inLayer = layerDrawer(pose)
+  return [pose.ground === undefined ? '' : ground(pose.ground, pose.body), inLayer('back'), inLayer('middle'), drawFrontBody(pose.body), inLayer('front')].join('')
+}
+
+function drawSidePose(pose: Pose): string {
+  const { body } = pose
+  const inLayer = layerDrawer(pose)
+  const farLeg = body.far ? leg(body.hip, body.far, 'farLeg') : { thighEdge: '', rest: '' }
+  const nearLeg = leg(body.hip, body.near, 'body')
+  const isMerged = isHipMerged(body)
+  return [
+    pose.ground === undefined ? '' : ground(pose.ground, body),
+    inLayer('back'),
+    body.far ? arm(body.far, 'farArm') : '',
+    farLeg.thighEdge + farLeg.rest,
+    torso(body.neck, body.hip, isMerged ? nearLeg.thighEdge : ''),
+    inLayer('middle'),
+    (isMerged ? '' : nearLeg.thighEdge) + nearLeg.rest,
+    head(body.head, body.neck),
+    arm(body.near, 'arm'),
+    inLayer('front'),
+  ].join('')
 }
 
 /** One pose drawn in a 200×200 box, back to front. */
 export function drawPose(pose: Pose): string {
-  const { body } = pose
-  const equipment = pose.equipment ?? []
-  const inLayer = (layer: Layer) => equipment.filter((item) => layerOf(item) === layer).map(drawEquipment).join('')
-  const parts = pose.view === 'front'
-    ? [pose.ground === undefined ? '' : ground(pose.ground), inLayer('back'), inLayer('middle'), drawFrontBody(body), inLayer('front')].join('')
-    : [
-    pose.ground === undefined ? '' : ground(pose.ground),
-    inLayer('back'),
-    body.far ? arm(body.far, COLORS.farArm) : '',
-    body.far ? leg(body.hip, body.far, COLORS.farLeg) : '',
-    torso(body.neck, body.hip),
-    inLayer('middle'),
-    leg(body.hip, body.near, COLORS.body),
-    head(body.head, body.neck),
-    arm(body.near, COLORS.arm),
-    inLayer('front'),
-  ].join('')
+  const parts = pose.view === 'front' ? drawFrontPose(pose) : drawSidePose(pose)
   if (!pose.scale || pose.scale === 1) return parts
   const [cx, cy] = [100, pose.ground ?? 100]
   return `<g transform="translate(${cx} ${cy}) scale(${pose.scale}) translate(${-cx} ${-cy})">${parts}</g>`
 }
 
-const frame = () => `<rect x="4" y="4" width="192" height="192" rx="16" fill="${COLORS.card}"/>`
+const frame = () => `<rect x="4.5" y="4.5" width="191" height="191" rx="16" class="card s-cardEdge"/>`
 
-/** Start and end side by side, 400×200, as a standalone SVG file. */
-export function drawFigure(figure: Figure, name: string): string {
+/** Start and end side by side, 400×200, as a standalone SVG file in the dark or the light colours. */
+export function drawFigure(figure: Figure, variant: Variant = 'dark'): string {
   const [start, end] = figure.poses
-  const label = `${name}: ${start.label}, then ${end.label}`.replace(/[<>&"]/g, '')
-  return (
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 200" role="img" aria-label="${label}">` +
-    `<g>${frame()}${drawPose(start)}</g><g transform="translate(200 0)">${frame()}${drawPose(end)}</g></svg>\n`
-  )
+  const drawing = `<g>${frame()}${drawPose(start)}</g><g transform="translate(200 0)">${frame()}${drawPose(end)}</g>`
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 200">${styleSheet(variant)}${shortenClasses(drawing)}</svg>\n`
 }

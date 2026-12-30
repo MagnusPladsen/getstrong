@@ -1,27 +1,23 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { CalendarClock, Check, CopyCheck, CopyPlus, Pencil, RotateCcw } from 'lucide-react'
+import { CalendarClock, Check, CopyCheck, CopyPlus, Pencil, Plus, RotateCcw } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { db } from '@/db/db'
-import type { Template } from '@/db/types'
+import type { Exercise, Template } from '@/db/types'
 import type { WeightUnit } from '@/lib/units'
 import { loadSessionRecords, type ExerciseRecords } from '@/progress/personal-records'
 import { PersonalRecordsSection } from '@/progress/PersonalRecordsSection'
 import SessionCommentField from '@/session/SessionCommentField'
 import ExerciseCard from '@/session/ExerciseCard'
-import {
-  calculateVolumeKg,
-  getActiveSession,
-  getSessionDetail,
-  startSession,
-  type SessionDetail,
-} from '@/session/session-repo'
+import ExercisePicker from '@/session/ExercisePicker'
+import { addExerciseToSession, calculateVolumeKg, getSessionDetail, type SessionDetail } from '@/session/session-repo'
 import { buildSupersetLabels } from '@/session/superset'
 import { getSetting } from '@/settings/settings-repo'
 import { SaveAsTemplateSheet } from '@/templates/SaveAsTemplateSheet'
 import { loadSessionTemplateDraft } from '@/templates/template-from-session'
 import { formatDurationMinutes, formatSessionDay, formatVolume } from './format-session'
 import { BackButton } from '@/components/BackButton'
+import { useRepeatWorkout } from '@/home/use-repeat-workout'
 import { confirmDeleteWorkout } from './delete-workout'
 import { EditSessionForm } from './EditSessionForm'
 import { SessionExerciseView } from './SessionExerciseView'
@@ -65,6 +61,8 @@ async function loadSession(sessionId: string): Promise<LoadedSession> {
   }
 }
 
+const MAIN_CLASS = 'mx-auto flex max-w-xl flex-col gap-6 p-4 lg:max-w-2xl'
+
 const ACTION_CLASS =
   'flex min-h-12 min-w-0 items-center justify-center gap-2 rounded-xl border border-border bg-card px-2 text-left text-sm leading-tight font-semibold active:bg-secondary'
 
@@ -84,10 +82,14 @@ export default function SessionDetailPage() {
   const { sessionId = '' } = useParams()
   const navigate = useNavigate()
   const loaded = useLiveQuery(() => loadSession(sessionId), [sessionId])
+  const repeatWorkout = useRepeatWorkout()
   const [isEditingDetails, setIsEditingDetails] = useState(false)
   const [isEditMode, setIsEditMode] = useState(false)
   const [isSavingTemplate, setIsSavingTemplate] = useState(false)
-  if (loaded === undefined) return null
+  const [isPickingExercise, setIsPickingExercise] = useState(false)
+  const backButton = <BackButton fallback="/history" label={t('history.detail.back')} />
+  // The way back shows at once, so a slow phone never leaves a blank screen.
+  if (loaded === undefined) return <main className={MAIN_CLASS}>{backButton}</main>
   if (loaded.status !== 'finished') return <NotFound isActive={loaded.status === 'active'} />
   const { detail, unit, showRpe, records, savedAs } = loaded
   const { session } = detail
@@ -96,19 +98,9 @@ export default function SessionDetailPage() {
   const hasSets = detail.exercises.some((entry) => entry.sets.length > 0)
 
   async function handleDelete() {
-    if (await confirmDeleteWorkout(session.id)) navigate('/history')
-  }
-
-  async function handleRepeat() {
-    if (await getActiveSession(db)) {
-      showToast({
-        message: t('history.detail.finishFirst'),
-        action: { label: t('history.detail.openWorkout'), onSelect: () => void navigate('/workout') },
-      })
-      return
-    }
-    await startSession(db, { repeatSessionId: session.id })
-    navigate('/workout')
+    if (!(await confirmDeleteWorkout(session.id))) return
+    showToast(t('history.list.deleted'))
+    navigate('/history')
   }
 
   async function handleShare() {
@@ -117,51 +109,69 @@ export default function SessionDetailPage() {
     if (outcome === 'failed') showToast(t('history.detail.shareFailed'))
   }
 
+  async function handleAddExercise(exercise: Exercise) {
+    setIsPickingExercise(false)
+    await addExerciseToSession(db, session.id, exercise.id)
+    showToast(t('history.detail.exerciseAdded', { name: exercise.name }))
+  }
+
+  function handleDetailsDone(isSaved: boolean) {
+    setIsEditingDetails(false)
+    if (isSaved) showToast(t('history.detail.detailsSaved'))
+  }
+
   return (
-    <main className="mx-auto flex max-w-xl flex-col gap-6 p-4 lg:max-w-2xl">
-      <BackButton fallback="/history" label={t('history.detail.back')} />
+    <main className={MAIN_CLASS}>
       <div className="flex flex-col gap-4">
-        {isEditingDetails ? (
-          <EditSessionForm session={session} onDone={() => setIsEditingDetails(false)} />
-        ) : (
-          <header className="flex items-start gap-2">
-            <div className="flex min-w-0 flex-1 flex-col gap-1">
-              <h1 className="pt-1 text-2xl font-bold [overflow-wrap:anywhere]">{workoutDisplayName(session)}</h1>
-              <p className="text-sm text-muted-foreground">
-                {formatSessionDay(session.startedAt)} · {formatDurationMinutes((session.endedAt ?? session.startedAt) - session.startedAt)} ·{' '}
-                {formatVolume(volumeKg, unit)}
-              </p>
+        <div className="flex items-center justify-between gap-2">
+          {backButton}
+          {!isEditingDetails && (
+            <div className="flex shrink-0 items-center gap-2">
+              <button
+                type="button"
+                aria-label={isEditMode ? t('history.detail.doneEditing') : t('history.detail.edit')}
+                onClick={() => setIsEditMode((current) => !current)}
+                className={cn(
+                  'flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border px-4 text-sm font-semibold',
+                  isEditMode ? 'border-primary bg-primary text-primary-foreground' : 'border-border active:bg-secondary',
+                )}
+              >
+                {isEditMode ? <Check aria-hidden="true" className="size-4" /> : <Pencil aria-hidden="true" className="size-4" />}
+                {isEditMode ? t('history.detail.doneShort') : t('history.detail.editShort')}
+              </button>
+              <PastWorkoutExtras
+                sessionId={session.id}
+                unit={unit}
+                onShare={() => void handleShare()}
+                onEditDetails={() => setIsEditingDetails(true)}
+                onDelete={() => void handleDelete()}
+              />
             </div>
-            <button
-              type="button"
-              aria-label={isEditMode ? t('history.detail.doneEditing') : t('history.detail.edit')}
-              onClick={() => setIsEditMode((current) => !current)}
-              className={cn(
-                'flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border px-4 text-sm font-semibold',
-                isEditMode ? 'border-primary bg-primary text-primary-foreground' : 'border-border active:bg-secondary',
-              )}
-            >
-              {isEditMode ? <Check aria-hidden="true" className="size-4" /> : <Pencil aria-hidden="true" className="size-4" />}
-              {isEditMode ? t('history.detail.doneShort') : t('history.detail.editShort')}
-            </button>
-            <PastWorkoutExtras
-              sessionId={session.id}
-              unit={unit}
-              onShare={() => void handleShare()}
-              onEditDetails={() => setIsEditingDetails(true)}
-              onDelete={() => void handleDelete()}
-            />
+          )}
+        </div>
+        {isEditingDetails ? (
+          <EditSessionForm session={session} onDone={handleDetailsDone} />
+        ) : (
+          <header className="flex flex-col gap-1">
+            <h1 className="text-2xl font-bold [overflow-wrap:anywhere]">{workoutDisplayName(session)}</h1>
+            <p className="text-sm text-muted-foreground">
+              {formatSessionDay(session.startedAt)} · {formatDurationMinutes((session.endedAt ?? session.startedAt) - session.startedAt)} ·{' '}
+              {formatVolume(volumeKg, unit)}
+            </p>
           </header>
         )}
         {isEditMode && !isEditingDetails && (
-          <button type="button" onClick={() => setIsEditingDetails(true)} className={ACTION_CLASS}>
-            <CalendarClock aria-hidden="true" className="size-5 shrink-0" />
-            {t('history.detail.editDetails')}
-          </button>
+          <div className="flex flex-col gap-2">
+            <p className="text-sm text-muted-foreground">{t('history.detail.editHint')}</p>
+            <button type="button" onClick={() => setIsEditingDetails(true)} className={ACTION_CLASS}>
+              <CalendarClock aria-hidden="true" className="size-5 shrink-0" />
+              {t('history.detail.editDetails')}
+            </button>
+          </div>
         )}
         {!isEditMode && !isEditingDetails && (
           <div className="grid grid-cols-2 gap-2">
-            <button type="button" onClick={() => void handleRepeat()} className={ACTION_CLASS}>
+            <button type="button" onClick={() => repeatWorkout(session.id)} className={ACTION_CLASS}>
               <RotateCcw aria-hidden="true" className="size-5 shrink-0" />
               {t('history.detail.repeat')}
             </button>
@@ -196,6 +206,14 @@ export default function SessionDetailPage() {
               supersetLabel={supersetLabels.get(entry.sessionExercise.id)}
             />
           ))}
+          <button
+            type="button"
+            onClick={() => setIsPickingExercise(true)}
+            className="flex min-h-12 items-center justify-center gap-2 rounded-xl border border-dashed border-primary font-semibold text-primary"
+          >
+            <Plus aria-hidden="true" className="size-5" />
+            {t('history.detail.addExercise')}
+          </button>
           <SessionCommentField session={session} />
         </>
       ) : (
@@ -218,6 +236,7 @@ export default function SessionDetailPage() {
       <button type="button" onClick={() => void handleDelete()} className="min-h-11 self-center text-sm text-destructive underline">
         {t('history.detail.delete')}
       </button>
+      {isPickingExercise && <ExercisePicker onPick={(exercise) => void handleAddExercise(exercise)} onClose={() => setIsPickingExercise(false)} />}
       {isSavingTemplate && (
         <SaveAsTemplateSheet sessionId={session.id} onClose={() => setIsSavingTemplate(false)} />
       )}

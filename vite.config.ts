@@ -1,4 +1,5 @@
 /// <reference types="vitest/config" />
+import { execSync } from 'node:child_process'
 import path from 'node:path'
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
@@ -27,7 +28,19 @@ function preloadFirstPaintFonts(): Plugin {
   }
 }
 
+/** The build day and commit, shown on the What's new page so a person can tell support which build they run. */
+function appVersion(): string {
+  let commit = process.env.VERCEL_GIT_COMMIT_SHA?.slice(0, 7)
+  try {
+    commit ??= execSync('git rev-parse --short HEAD', { stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim()
+  } catch {
+    // No git here (a source archive, some CI images): the date alone still helps.
+  }
+  return `${new Date().toISOString().slice(0, 10)} · ${commit || 'dev'}`
+}
+
 export default defineConfig({
+  define: { __APP_VERSION__: JSON.stringify(appVersion()) },
   // NEXT_PUBLIC_ is the Vercel Supabase integration's public prefix; secret keys have no public prefix and stay server-side.
   envPrefix: ['VITE_', 'NEXT_PUBLIC_'],
   plugins: [

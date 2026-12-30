@@ -2,10 +2,11 @@ import type { JournalEntry } from '@/db/types'
 import { intlLocale, t } from '@/i18n/translate'
 import { kgToDisplay, type WeightUnit } from '@/lib/units'
 import { totalProtein } from '@/nutrition/protein'
+import { dateFormat } from '@/progress/intl-cache'
 
 export function formatJournalDay(dateKey: string): string {
   const [year, month, day] = dateKey.split('-').map(Number)
-  const dayFormat = new Intl.DateTimeFormat(intlLocale(), { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })
+  const dayFormat = dateFormat({ weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })
   return dayFormat.format(new Date(year, month - 1, day)).replace(',', '')
 }
 

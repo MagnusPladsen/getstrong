@@ -77,9 +77,30 @@ test('should show all-time totals and workouts per week on the overview', async 
   await toggleSetDone(db, set.id)
   await finishSession(db, session.id)
   renderProgress()
-  expect(await screen.findByRole('link', { name: /Lifted all time ›/ })).toHaveAttribute('href', '/profile/lifted')
-  expect(screen.getByRole('link', { name: /Records ›/ })).toHaveAttribute('href', '/profile/records')
+  expect(await screen.findByRole('link', { name: /Lifted all time/ })).toHaveAttribute('href', '/profile/lifted')
+  expect(screen.getByRole('link', { name: /Records/ })).toHaveAttribute('href', '/profile/records')
   expect(screen.getByRole('region', { name: 'Workouts per week' })).toBeInTheDocument()
+})
+
+test('should show one training chart and switch what it shows', async () => {
+  const session = await startSession(db, {})
+  await addExerciseToSession(db, session.id, bench.id, { sets: 1, warmupSets: 0 })
+  const set = (await getSessionDetail(db, session.id)).exercises[0].sets[0]
+  await updateSet(db, set.id, { weightKg: 100, reps: 5 })
+  await toggleSetDone(db, set.id)
+  await finishSession(db, session.id)
+  renderProgress()
+  expect(await screen.findByRole('region', { name: 'Workouts' })).toBeInTheDocument()
+  expect(screen.queryByRole('region', { name: 'Volume lifted' })).not.toBeInTheDocument()
+  await userEvent.click(screen.getByRole('button', { name: 'Volume' }))
+  expect(screen.getByRole('region', { name: 'Volume lifted' })).toBeInTheDocument()
+  expect(screen.getByRole('button', { name: 'Volume' })).toHaveAttribute('aria-pressed', 'true')
+})
+
+test('should show the title and tabs before the workouts are read', () => {
+  renderProgress()
+  expect(screen.getByRole('heading', { name: 'Progress' })).toBeInTheDocument()
+  expect(screen.getByRole('tab', { name: 'Exercises' })).toBeInTheDocument()
 })
 
 test('should offer to open the running workout instead of starting one', async () => {

@@ -1,14 +1,15 @@
-import { intlLocale, t } from '@/i18n/translate'
+import { t } from '@/i18n/translate'
 import { formatDuration } from '@/lib/parse-number'
 import { kgToDisplay, type WeightUnit } from '@/lib/units'
 import type { ProgressMetric } from './progress-data'
+import { numberFormat } from './intl-cache'
 
 export function metricLabel(metric: ProgressMetric): string {
   return t(`progress.metrics.${metric}`)
 }
 
 function formatNumber(value: number, maximumFractionDigits: number): string {
-  return new Intl.NumberFormat(intlLocale(), { maximumFractionDigits }).format(value)
+  return numberFormat({ maximumFractionDigits }).format(value)
 }
 
 function formatDistance(meters: number): string {

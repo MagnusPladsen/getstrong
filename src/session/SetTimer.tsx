@@ -72,7 +72,7 @@ export function SetTimer({ exerciseName, sets, onComplete }: SetTimerProps) {
       className="flex min-h-14 items-center gap-3 rounded-lg border border-border bg-background px-3 py-2"
     >
       <Timer aria-hidden="true" className="size-5 shrink-0 text-primary" />
-      <span className="flex flex-1 flex-col">
+      <span className="flex min-w-0 flex-1 flex-col">
         <span className="text-xs text-muted-foreground">
           {setLabel}
         </span>
@@ -81,11 +81,12 @@ export function SetTimer({ exerciseName, sets, onComplete }: SetTimerProps) {
       {startedAt === undefined ? (
         <button
           type="button"
+          aria-label={isWarmup ? t('session.setTimer.startWarmup') : t('session.setTimer.startSet', { number: setNumber })}
           onClick={handleStart}
-          className="flex min-h-11 items-center gap-1.5 rounded-full bg-primary px-4 text-sm font-bold text-primary-foreground"
+          className="flex min-h-11 shrink-0 items-center gap-1.5 rounded-full bg-primary px-5 text-sm font-bold whitespace-nowrap text-primary-foreground"
         >
           <Play aria-hidden="true" className="size-4" />
-          {isWarmup ? t('session.setTimer.startWarmup') : t('session.setTimer.startSet', { number: setNumber })}
+          {t('session.setTimer.start')}
         </button>
       ) : (
         <>
@@ -100,7 +101,7 @@ export function SetTimer({ exerciseName, sets, onComplete }: SetTimerProps) {
           <button
             type="button"
             onClick={handleStop}
-            className="flex min-h-11 items-center gap-1.5 rounded-full border border-primary px-4 text-sm font-bold text-primary"
+            className="flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border border-primary px-4 text-sm font-bold whitespace-nowrap text-primary"
           >
             <Square aria-hidden="true" className="size-4" />
             {t('session.setTimer.done')}
