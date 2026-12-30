@@ -154,7 +154,7 @@ describe('a weight in each hand, seen from the side', () => {
         if (gap !== undefined) expect(gap, `${figure.id}: ${pose.label}`).toBeGreaterThanOrEqual(MIN_WEIGHT_PAIR_GAP)
       }
     }
-  })
+  }, SLOW_TEST_MS)
 
   test('should measure nothing for a front view or a single weight', () => {
     expect(weightPairGap(figureOf('Side_Lateral_Raise').poses[0])).toBeUndefined()

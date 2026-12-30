@@ -4,6 +4,9 @@ import { drawFigure, drawPose, type Figure, type Pose } from './figure'
 import { detectMoving, isMovingName, movingSegments, namedSegments, type Segment } from './moving'
 import { PLAIN_TONES, tonesOf } from './tones'
 
+/** A test that draws or measures every figure: slow on a busy machine. */
+const SLOW_TEST_MS = 30_000
+
 const POSES_DIR = join(__dirname, 'poses')
 const figures = new Map(
   readdirSync(POSES_DIR)
@@ -94,11 +97,11 @@ describe('moving parts of an exercise figure', () => {
 
       expect([...detectMoving([end, start])].sort()).toEqual([...detectMoving([start, end])].sort())
     }
-  })
+  }, SLOW_TEST_MS)
 
   test('should find nothing between a pose and itself', () => {
     for (const figure of figures.values()) expect(detectMoving([figure.poses[0], figure.poses[0]]).size).toBe(0)
-  })
+  }, SLOW_TEST_MS)
 })
 
 describe('moving parts named in a pose file', () => {
@@ -116,7 +119,7 @@ describe('moving parts named in a pose file', () => {
   test('should only name parts of the body in every pose file', () => {
     for (const figure of figures.values()) for (const name of figure.moving ?? []) expect(isMovingName(name), `${figure.id}: ${name}`).toBe(true)
     expect(isMovingName('elbow')).toBe(false)
-  })
+  }, SLOW_TEST_MS)
 })
 
 describe('tones of the moving and the still parts', () => {

@@ -283,7 +283,7 @@ describe('every figure', () => {
     for (const figure of figures.values()) figure.poses.forEach((pose, index) => tight.push(...tightGear(pose, figure.poses[1 - index]).map((side) => `${figure.id}: ${side}`)))
 
     expect(tight).toEqual([])
-  })
+  }, SLOW_TEST_MS)
 
   test('should measure a plate with its rim, and a smaller plate as smaller', () => {
     const [start, end] = figureOf('Barbell_Squat').poses
@@ -306,7 +306,7 @@ describe('every figure', () => {
     }
 
     expect(small).toEqual([])
-  })
+  }, SLOW_TEST_MS)
 
   test('should put no arrow on a hold', () => {
     for (const id of ['Plank', 'Side_Bridge', 'gs_Wall_Sit', 'gs_Hollow_Hold']) {
@@ -321,7 +321,7 @@ describe('every figure', () => {
     for (const figure of figures.values()) figure.poses.forEach((pose, index) => tight.push(...tightSides(pose, figure.poses[1 - index]).map((side) => `${figure.id}: ${side}`)))
 
     expect(tight).toEqual([])
-  })
+  }, SLOW_TEST_MS)
 
   test('should measure the person as drawn, scale applied', () => {
     const [start, end] = figureOf('Barbell_Squat').poses

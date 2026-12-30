@@ -6,6 +6,9 @@ import { MIN_ARROW_HEAD_GAP, MIN_ARROW_LINE_GAP, MIN_PRIMARY_AREA, arrowGaps, fl
 import curlPoses from './poses/Dumbbell_Bicep_Curl.json'
 import squatPoses from './poses/Barbell_Squat.json'
 
+/** A test that draws or measures every figure: slow on a busy machine. */
+const SLOW_TEST_MS = 30_000
+
 const curl = curlPoses as unknown as Figure
 const squat = squatPoses as unknown as Figure
 const POSES_DIR = join(__dirname, 'poses')
@@ -143,7 +146,7 @@ describe('every exercise figure', () => {
     })
 
     expect(hidden).toEqual([])
-  }, 30_000)
+  }, SLOW_TEST_MS)
 
   const headNotes = (kind: 'errors' | 'warnings') =>
     figures.flatMap((figure) => {
@@ -153,11 +156,11 @@ describe('every exercise figure', () => {
 
   test('should never draw the head over a near arm', () => {
     expect(headNotes('errors')).toEqual([])
-  })
+  }, SLOW_TEST_MS)
 
   test('should keep the head readable behind the arms', () => {
     expect(headNotes('warnings')).toEqual([])
-  })
+  }, SLOW_TEST_MS)
 
   test('should keep every motion arrow clear of the person and the equipment', () => {
     const crowded = figures.flatMap((figure) => {
@@ -169,5 +172,5 @@ describe('every exercise figure', () => {
     })
 
     expect(crowded).toEqual([])
-  })
+  }, SLOW_TEST_MS)
 })
