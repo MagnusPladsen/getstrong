@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { ActionSheet } from './ActionSheet'
 import { BottomSheet } from './BottomSheet'
@@ -106,4 +106,54 @@ test('should give focus back to the opener on close, unless something else took 
   screen.getByRole('textbox', { name: 'Note' }).focus()
   second.unmount()
   expect(screen.getByRole('textbox', { name: 'Note' })).toHaveFocus()
+})
+
+test('should take the focus when it opens and keep Tab inside the sheet', async () => {
+  const user = userEvent.setup()
+  render(
+    <>
+      <button type="button">Behind</button>
+      <BottomSheet title="Menu" onClose={() => {}}>
+        <button type="button">First</button>
+        <button type="button">Last</button>
+      </BottomSheet>
+    </>,
+  )
+  expect(screen.getByRole('dialog', { name: 'Menu' })).toHaveFocus()
+  await user.tab()
+  expect(screen.getByRole('button', { name: 'First' })).toHaveFocus()
+  await user.tab()
+  expect(screen.getByRole('button', { name: 'Last' })).toHaveFocus()
+  await user.tab()
+  expect(screen.getByRole('button', { name: 'First' })).toHaveFocus()
+  await user.tab({ shift: true })
+  expect(screen.getByRole('button', { name: 'Last' })).toHaveFocus()
+})
+
+test('should leave Tab to the sheet on top when one sheet opens another', async () => {
+  const user = userEvent.setup()
+  render(
+    <>
+      <BottomSheet title="Under" onClose={() => {}}>
+        <button type="button">Under button</button>
+      </BottomSheet>
+      <BottomSheet title="Top" onClose={() => {}}>
+        <button type="button">Top one</button>
+        <button type="button">Top two</button>
+      </BottomSheet>
+    </>,
+  )
+  await user.tab()
+  expect(screen.getByRole('button', { name: 'Top one' })).toHaveFocus()
+  await user.tab()
+  await user.tab()
+  expect(screen.getByRole('button', { name: 'Top one' })).toHaveFocus()
+})
+
+test('ActionSheet should name itself, mark the current choice and offer Cancel', () => {
+  render(<ActionSheet title="Set 2" onClose={() => {}} groups={[[{ label: 'Warm-up', isSelected: true, onSelect: () => {} }, { label: 'Normal', isSelected: false, onSelect: () => {} }]]} />)
+  const sheet = screen.getByRole('dialog', { name: 'Set 2' })
+  expect(within(sheet).getByRole('button', { name: 'Warm-up' })).toHaveAttribute('aria-pressed', 'true')
+  expect(within(sheet).getByRole('button', { name: 'Normal' })).toHaveAttribute('aria-pressed', 'false')
+  expect(within(sheet).getByRole('button', { name: 'Cancel' })).toBeInTheDocument()
 })

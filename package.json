@@ -10,6 +10,7 @@
     "seed:build": "bun scripts/build-exercise-seed.ts",
     "thumbs:build": "bun scripts/build-exercise-thumbs.ts",
     "figures:build": "bun scripts/build-exercise-figures.ts",
+    "articles:build": "bun src/help/build-article-summaries.ts",
     "test": "vitest run",
     "preview": "vite preview",
     "icons:build": "pwa-assets-generator"

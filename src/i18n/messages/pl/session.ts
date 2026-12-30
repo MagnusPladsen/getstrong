@@ -31,7 +31,7 @@ export const session: Widen<Messages['session']> = {
     mute: 'Wycisz',
     done: 'Gotowe',
   },
-  picker: { addTitle: 'Dodaj ćwiczenie', close: 'Zamknij', search: 'Szukaj ćwiczeń', replaceTitle: 'Zamień: {name}' },
+  picker: { backToSearch: 'Wróć do wyszukiwania', createAndAdd: 'Utwórz i dodaj', addTitle: 'Dodaj ćwiczenie', close: 'Zamknij', search: 'Szukaj ćwiczeń', replaceTitle: 'Zamień: {name}' },
   hint: {
     label: 'Sugestia',
     apply: 'Zastosuj',
@@ -98,6 +98,8 @@ export const session: Widen<Messages['session']> = {
     done: 'Gotowe',
   },
   exerciseMenu: {
+    showFigure: 'Pokaż rysunek',
+    hideFigure: 'Ukryj rysunek',
     label: 'Opcje: {name}',
     reorder: 'Zmień kolejność',
     moveUp: 'Przesuń w górę',
@@ -109,6 +111,13 @@ export const session: Widen<Messages['session']> = {
     replace: 'Zamień ćwiczenie',
     remove: 'Usuń ćwiczenie',
   },
+  figurePreview: {
+    hide: 'Ukryj rysunek: {name}',
+  },
+  howToHint: {
+    text: 'Dotknij {label}, aby zobaczyć ruch i mięśnie, które pracują',
+    dismiss: '{hint}. Ukryj wskazówkę',
+  },
   exerciseCard: {
     plates: 'Talerze: {name}',
     platesShort: 'Talerze',
@@ -117,6 +126,7 @@ export const session: Widen<Messages['session']> = {
     notePlaceholder: 'Notatka do tego treningu',
     setsCaption: 'Serie: {name}',
     setRemoved: 'Usunięto serię',
+    setNotSaved: 'Nie udało się zapisać serii. Spróbuj ponownie.',
     undo: 'Cofnij',
     addSet: 'Dodaj serię',
   },

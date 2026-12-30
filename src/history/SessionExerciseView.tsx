@@ -1,5 +1,6 @@
 import { ChevronRight } from 'lucide-react'
 import { Link } from 'react-router'
+import { HowToButton } from '@/exercises/HowToButton'
 import type { Exercise, SessionExercise, SetEntry } from '@/db/types'
 import { t } from '@/i18n/translate'
 import type { WeightUnit } from '@/lib/units'
@@ -27,8 +28,9 @@ export function SessionExerciseView({ sessionExercise, exercise, sets, unit, sho
           <span className="min-w-0">{exercise.name}</span>
           <ChevronRight aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
         </Link>
-        {supersetLabel && <span className="shrink-0 text-xs font-medium text-muted-foreground">{supersetLabel}</span>}
+        <HowToButton exercise={exercise} size="sm" isShort className="-my-2" />
       </div>
+      {supersetLabel && <p className="-mt-1 text-xs font-medium text-muted-foreground">{supersetLabel}</p>}
       {note && <p className="text-sm text-muted-foreground">{note}</p>}
       {doneSets.length === 0 ? (
         <p className="text-sm text-muted-foreground">{t('history.exercise.noSets')}</p>

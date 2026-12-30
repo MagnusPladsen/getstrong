@@ -9,6 +9,7 @@ import { playRestAlert, unlockRestAudio } from '@/rest-timer/rest-alert'
 import RestTimerProvider from '@/rest-timer/RestTimerProvider'
 import { claimRestFinish, useRestTimer } from '@/rest-timer/use-rest-timer'
 import { setSetting } from '@/settings/settings-repo'
+import { ToastHost } from '@/components/ToastHost'
 import ActiveSessionPage from './ActiveSessionPage'
 import { addExerciseToSession, addSet, startSession, toggleSetDone } from './session-repo'
 
@@ -181,6 +182,8 @@ test('finish removes untouched rows and navigates to the finish screen', async (
   await user.type(screen.getByRole('textbox', { name: 'Set 1 Reps' }), '8')
   await user.click(screen.getByRole('button', { name: 'Mark set 1 done' }))
   await screen.findByRole('button', { name: 'Mark set 1 not done' })
+  // The tick shows before it is stored; the header's set count follows the stored value.
+  await screen.findByText('1 of 2 sets')
 
   await user.click(screen.getByRole('button', { name: 'Finish' }))
   expect(await answerConfirm(user, 'confirm')).toBe('Finish workout? 1 unticked set will be removed.')
@@ -322,6 +325,32 @@ test('the done button unlocks audio synchronously, before the toggle resolves', 
   const [firstUnlockOrder] = vi.mocked(unlockRestAudio).mock.invocationCallOrder
   const [toggleOrder] = vi.mocked(toggleSetDone).mock.invocationCallOrder
   expect(firstUnlockOrder).toBeLessThan(toggleOrder)
+})
+
+test('a tick shows before the write has finished, and a failed write puts it back with a toast', async () => {
+  const user = userEvent.setup()
+  await startWithBench()
+  render(
+    <MemoryRouter>
+      <RestTimerProvider>
+        <ActiveSessionPage />
+        <ToastHost />
+      </RestTimerProvider>
+    </MemoryRouter>,
+  )
+  await screen.findByRole('textbox', { name: 'Set 1 kg' })
+  let failWrite: (error: Error) => void = () => {}
+  vi.mocked(toggleSetDone).mockReturnValueOnce(new Promise((_resolve, reject) => (failWrite = reject)))
+  vi.spyOn(console, 'error').mockImplementation(() => {})
+  await user.click(screen.getByRole('button', { name: 'Mark set 1 done' }))
+  expect(screen.getByRole('button', { name: 'Mark set 1 not done' })).toHaveAttribute('aria-pressed', 'true')
+
+  failWrite(new Error('disk full'))
+  expect(await screen.findByText('Could not save the set. Try again.')).toBeInTheDocument()
+  expect(screen.getByRole('button', { name: 'Mark set 1 done' })).toHaveAttribute('aria-pressed', 'false')
+  expect((await db.sets.toArray()).every((set) => !set.done)).toBe(true)
+  expect(screen.queryByRole('region', { name: 'Rest timer' })).not.toBeInTheDocument()
+  vi.mocked(console.error).mockRestore()
 })
 
 test('a rest that finishes after navigating to another tab still alerts', async () => {

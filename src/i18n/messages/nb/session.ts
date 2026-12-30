@@ -31,7 +31,7 @@ export const session: Widen<Messages['session']> = {
     mute: 'Slå av',
     done: 'Ferdig',
   },
-  picker: { addTitle: 'Legg til øvelse', close: 'Lukk', search: 'Søk i øvelser', replaceTitle: 'Bytt ut {name}' },
+  picker: { backToSearch: 'Tilbake til søket', createAndAdd: 'Lag og legg til', addTitle: 'Legg til øvelse', close: 'Lukk', search: 'Søk i øvelser', replaceTitle: 'Bytt ut {name}' },
   hint: {
     label: 'Forslag',
     apply: 'Bruk',
@@ -91,6 +91,8 @@ export const session: Widen<Messages['session']> = {
     done: 'Ferdig',
   },
   exerciseMenu: {
+    showFigure: 'Vis tegningen',
+    hideFigure: 'Skjul tegningen',
     label: 'Valg for {name}',
     reorder: 'Endre rekkefølge',
     moveUp: 'Flytt opp',
@@ -102,6 +104,13 @@ export const session: Widen<Messages['session']> = {
     replace: 'Bytt ut øvelse',
     remove: 'Fjern øvelse',
   },
+  figurePreview: {
+    hide: 'Skjul tegningen av {name}',
+  },
+  howToHint: {
+    text: 'Trykk på {label} for å se bevegelsen og musklene den trener',
+    dismiss: '{hint}. Skjul tipset',
+  },
   exerciseCard: {
     plates: 'Skiver for {name}',
     platesShort: 'Skiver',
@@ -110,6 +119,7 @@ export const session: Widen<Messages['session']> = {
     notePlaceholder: 'Notat for denne økta',
     setsCaption: 'Sett i {name}',
     setRemoved: 'Sett fjernet',
+    setNotSaved: 'Kunne ikke lagre settet. Prøv igjen.',
     undo: 'Angre',
     addSet: 'Legg til sett',
   },

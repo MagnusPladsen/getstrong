@@ -72,21 +72,21 @@
       "label": "bent at the hips, upper body hanging down",
       "ground": 190,
       "body": {
-        "head": [119, 165],
-        "neck": [114, 148],
+        "head": [144, 157],
+        "neck": [135, 142],
         "hip": [109, 97],
         "near": {
-          "shoulder": [113, 139],
-          "elbow": [109, 110],
-          "hand": [104, 138],
+          "shoulder": [130, 134],
+          "elbow": [106, 116],
+          "hand": [127, 127],
           "knee": [81, 126],
           "ankle": [50, 146],
           "toes": "right"
         },
         "far": {
-          "shoulder": [108, 139],
-          "elbow": [113, 110],
-          "hand": [101, 136],
+          "shoulder": [125, 134],
+          "elbow": [103, 119],
+          "hand": [123, 125],
           "hip": [104, 97],
           "knee": [76, 126],
           "ankle": [45, 146],
@@ -135,7 +135,7 @@
         },
         {
           "type": "motion",
-          "d": "M168 72 A 62 62 0 0 1 150 150 m-2 -7 l2 7 l6 -4"
+          "d": "M176 74 A 66 66 0 0 1 166 140 m-1.5 -7 l1.5 7 l6 -3.5"
         }
       ]
     }

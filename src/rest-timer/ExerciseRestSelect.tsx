@@ -26,7 +26,7 @@ export function ExerciseRestSelect({ exerciseId, exerciseName, customSec, defaul
   return (
     <label
       className={cn(
-        'relative flex h-10 shrink-0 items-center gap-1.5 rounded-full border border-border bg-secondary px-2.5 text-sm font-medium tabular-nums whitespace-nowrap',
+        'relative flex h-10 shrink-0 items-center gap-1.5 rounded-full border border-border bg-secondary px-2.5 text-sm font-medium tabular-nums whitespace-nowrap max-[359px]:px-2',
         customSec === undefined ? 'text-muted-foreground' : 'text-primary',
       )}
     >

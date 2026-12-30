@@ -38,7 +38,7 @@ export default function StreakPage() {
         {stats.map((stat) => (
           <div key={stat.label} className="flex flex-col justify-between gap-1 rounded-2xl bg-card p-3">
             <p className="text-xs text-muted-foreground">{stat.label}</p>
-            <p className="font-display text-xl font-bold">{stat.value}</p>
+            <p className="font-display text-xl font-bold whitespace-nowrap max-[359px]:text-lg">{stat.value}</p>
           </div>
         ))}
       </section>

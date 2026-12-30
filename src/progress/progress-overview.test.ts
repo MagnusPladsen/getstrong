@@ -1,4 +1,5 @@
-import type { Exercise, SetEntry } from '@/db/types'
+import type { Exercise, Session, SetEntry } from '@/db/types'
+import { computeXpProfile } from '@/xp/xp-engine'
 import { buildLiftSeries, buildOverview, listTrained, trendOver, type ProgressHistory } from './progress-overview'
 
 const DAY = 86_400_000
@@ -83,8 +84,42 @@ describe('buildOverview', () => {
     expect(buildOverview(historyOf([{ daysAgo: 30, kg: 85 }, { daysAgo: 1, kg: 90 }]), '4w', now).buckets).toHaveLength(5)
   })
 
-  it('should count this week and every workout', () => {
-    expect(buildOverview(history, '3m', now)).toMatchObject({ thisWeekWorkouts: 1, totalWorkouts: 6 })
+  it('should count every workout in the total', () => {
+    expect(buildOverview(history, '3m', now).totalWorkouts).toBe(6)
+  })
+
+  describe('this week against the goal', () => {
+    /** A finished workout started `daysAgo` days back with this many completed bench sets. */
+    function workout(id: string, daysAgo: number, setCount: number) {
+      const startedAt = now - daysAgo * DAY
+      const sets = Array.from({ length: setCount }, (_, order): SetEntry => ({ id: `${id}-${order}`, sessionId: id, sessionExerciseId: `${id}-bench`, exerciseId: bench.id, order, weightKg: 60, reps: 5, done: true }))
+      return { session: { id, startedAt, endedAt: startedAt + 3_600_000 }, sets }
+    }
+    const workouts = [workout('full', 1, 3), workout('short', 0.5, 2), workout('last-week', 6, 4)]
+    const week: ProgressHistory = {
+      ...history,
+      sessions: workouts.map(({ session }) => ({ id: session.id, startedAt: session.startedAt, volumeKg: 0, minutes: 60 })).sort((first, second) => first.startedAt - second.startedAt),
+      sets: workouts.flatMap(({ sets }) => sets),
+    }
+
+    it('should leave out a workout with fewer than three completed sets, and last week', () => {
+      expect(buildOverview(week, '4w', now).thisWeekWorkouts).toBe(1)
+    })
+
+    it('should still chart every finished workout of the week', () => {
+      expect(buildOverview(week, '4w', now).buckets.at(-1)?.workouts).toBe(2)
+    })
+
+    it('should agree with the XP profile that Home and Profile show', () => {
+      const profile = computeXpProfile({
+        workouts: workouts.map(({ session, sets }) => ({ session: { ...session, name: '', comment: '' } as unknown as Session, entries: [{ exercise: bench, sets }] })),
+        sources: { templates: [], exercises: [bench], journal: [] },
+        weeklyGoal: 3,
+        now,
+      })
+      expect(buildOverview(week, '4w', now).thisWeekWorkouts).toBe(profile.thisWeekWorkouts)
+      expect(profile.thisWeekWorkouts).toBe(1)
+    })
   })
 
   it('should show the most trained lifts with their change, or the pinned ones in pin order', () => {

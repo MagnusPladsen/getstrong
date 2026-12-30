@@ -1,8 +1,15 @@
 import { ExerciseSummary } from '@/exercises/ExerciseSummary'
-import { BookOpen, X } from 'lucide-react'
+import { ChevronLeft, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import type { Exercise, MuscleGroup } from '@/db/types'
 import { ExerciseInfoSheet } from '@/exercises/ExerciseInfoSheet'
+import { HowToChip } from '@/exercises/HowToButton'
+import ExerciseForm from '@/exercises/ExerciseForm'
+import { createCustomExercise, type CustomExerciseInput } from '@/exercises/exercise-repo'
+import { NoMatches } from '@/exercises/NoMatches'
+import { showToast } from '@/lib/toast'
+import { db } from '@/db/db'
+import { MUSCLE_GROUPS } from '@/db/types'
 import { ExerciseSectionList, ExerciseSortSelect } from '@/exercises/ExerciseSectionList'
 import GroupChips from '@/exercises/GroupChips'
 import { t } from '@/i18n/translate'
@@ -25,21 +32,31 @@ function withoutExercise(arranged: ArrangedExercises, exerciseId: string): Arran
   return { ...arranged, sections }
 }
 
-/** A small labelled pill that opens the how-to sheet, so it is clear what the tap shows before you pick. */
-function AboutButton({ exercise, onOpen }: { exercise: Exercise; onOpen: () => void }) {
+interface NewExerciseStepProps {
+  name: string
+  onBack: () => void
+  onCreated: (exercise: Exercise) => void
+}
+
+/** Makes the exercise that the search did not find, without leaving the picker, and picks it once it is saved. */
+function NewExerciseStep({ name, onBack, onCreated }: NewExerciseStepProps) {
+  async function handleSubmit(input: CustomExerciseInput) {
+    const exercise = await createCustomExercise(db, input)
+    showToast(t('exercises.form.created', { name: exercise.name }))
+    onCreated(exercise)
+  }
   return (
-    <button
-      type="button"
-      aria-label={t('exercises.info.about', { name: exercise.name })}
-      aria-haspopup="dialog"
-      onClick={onOpen}
-      className="group flex min-h-11 shrink-0 items-center"
-    >
-      <span className="flex h-9 items-center gap-1 rounded-full border border-border bg-secondary px-2.5 text-xs font-medium whitespace-nowrap group-active:bg-muted">
-        <BookOpen aria-hidden="true" className="size-4 text-primary" />
-        {t('exercises.info.howTo')}
-      </span>
-    </button>
+    <>
+      <button type="button" onClick={onBack} className="-ml-2 flex min-h-11 items-center gap-1 self-start rounded-full px-2 text-muted-foreground">
+        <ChevronLeft aria-hidden="true" className="size-5" />
+        {t('session.picker.backToSearch')}
+      </button>
+      <ExerciseForm
+        initialValue={{ name, group: MUSCLE_GROUPS[0], equipment: '', primaryMuscles: [], secondaryMuscles: [], setType: 'weight_reps' }}
+        submitLabel={t('session.picker.createAndAdd')}
+        onSubmit={handleSubmit}
+      />
+    </>
   )
 }
 
@@ -51,8 +68,16 @@ export default function ExercisePicker({ onPick, onClose, title = t('session.pic
   const allArranged = useArrangedExercises(query, { group: groupFilter.group, muscle: groupFilter.muscle })
   const arranged = allArranged && excludeExerciseId ? withoutExercise(allArranged, excludeExerciseId) : allArranged
 
+  /** Set while the person makes a new exercise from a search that found nothing. */
+  const [newExerciseName, setNewExerciseName] = useState<string>()
   const [infoExercise, setInfoExercise] = useState<Exercise | undefined>()
   const isInfoOpenRef = useRef(false)
+
+  function clearFilters() {
+    setQuery('')
+    groupFilter.selectGroup(undefined)
+  }
+
   useEffect(() => {
     isInfoOpenRef.current = infoExercise !== undefined
   }, [infoExercise])
@@ -74,7 +99,7 @@ export default function ExercisePicker({ onPick, onClose, title = t('session.pic
     >
       <div role="dialog" aria-modal="true" aria-label={title} className="flex w-full flex-col gap-3 overflow-y-auto bg-background p-4 pt-[calc(1rem+env(safe-area-inset-top))] pb-[calc(1rem+env(safe-area-inset-bottom))] lg:max-h-[85vh] lg:max-w-xl lg:rounded-2xl lg:border lg:border-border lg:p-6 lg:shadow-lg">
         <header className="flex items-center justify-between">
-          <h2 className="text-xl font-bold">{title}</h2>
+          <h2 className="text-xl font-bold">{newExerciseName === undefined ? title : t('exercises.form.newTitle')}</h2>
           <button
             type="button"
             aria-label={t('session.picker.close')}
@@ -84,6 +109,8 @@ export default function ExercisePicker({ onPick, onClose, title = t('session.pic
             <X aria-hidden="true" />
           </button>
         </header>
+        {newExerciseName === undefined ? (
+          <>
         <input
           type="search"
           autoFocus={hasMouse}
@@ -98,6 +125,7 @@ export default function ExercisePicker({ onPick, onClose, title = t('session.pic
         {arranged && (
           <ExerciseSectionList
             arranged={arranged}
+            emptyState={<NoMatches query={query} onClear={clearFilters} onCreate={setNewExerciseName} />}
             renderExercise={(exercise) => (
               <div className="flex items-center gap-1">
                 <button
@@ -107,10 +135,14 @@ export default function ExercisePicker({ onPick, onClose, title = t('session.pic
                 >
                   <ExerciseSummary exercise={exercise} />
                 </button>
-                <AboutButton exercise={exercise} onOpen={() => setInfoExercise(exercise)} />
+                <HowToChip exerciseName={exercise.name} size="sm" isShort onOpen={() => setInfoExercise(exercise)} />
               </div>
             )}
           />
+        )}
+          </>
+        ) : (
+          <NewExerciseStep name={newExerciseName} onBack={() => setNewExerciseName(undefined)} onCreated={onPick} />
         )}
       </div>
       {infoExercise && <ExerciseInfoSheet exercise={infoExercise} initialTab="howTo" onClose={() => setInfoExercise(undefined)} />}

@@ -58,7 +58,6 @@ export const exercises = {
     muscles: 'Muscles',
     howToLabel: 'How to do {name}',
     musclesLabel: 'Muscles worked by {name}',
-    about: 'About {name}',
     tabs: 'What to show',
     tabHowTo: 'How to do it',
     tabMuscles: 'Muscles',

@@ -47,6 +47,8 @@ The push service lives in `push-worker/`: a Cloudflare Worker with one Durable O
 
 Exercise data and thumbnail photos are adapted from [free-exercise-db](https://github.com/yuhonas/free-exercise-db), which is public domain. Rebuild thumbnails with `bun run thumbs:build`.
 
+Other generated files: `bun run figures:build` redraws the exercise figures (see `docs/exercise-figures.md`), and `bun run articles:build` writes the article summaries (`src/help/article-summaries.ts`) after an article's title, summary, group or slug changes.
+
 ## License
 
 [MIT](LICENSE)

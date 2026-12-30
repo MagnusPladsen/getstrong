@@ -57,13 +57,14 @@ test('should open on the overview tab with the other tabs one tap away', async (
 })
 
 /** Finishes one bench workout that started `daysAgo` days ago. */
-async function logBench(weightKg: number, daysAgo = 0) {
+async function logBench(weightKg: number, daysAgo = 0, setCount = 1) {
   const startedAt = Date.now() - daysAgo * 86_400_000 - 3_600_000
   const session = await startSession(db, { now: startedAt })
-  await addExerciseToSession(db, session.id, bench.id, { sets: 1, warmupSets: 0 })
-  const set = (await getSessionDetail(db, session.id)).exercises[0].sets[0]
-  await updateSet(db, set.id, { weightKg, reps: 5 })
-  await toggleSetDone(db, set.id)
+  await addExerciseToSession(db, session.id, bench.id, { sets: setCount, warmupSets: 0 })
+  for (const set of (await getSessionDetail(db, session.id)).exercises[0].sets) {
+    await updateSet(db, set.id, { weightKg, reps: 5 })
+    await toggleSetDone(db, set.id)
+  }
   await finishSession(db, session.id, startedAt + 3_000_000)
 }
 
@@ -81,6 +82,8 @@ test('should pin a lift from the exercises tab and show it first there and on th
 })
 
 test('should lead the overview with this week against the weekly goal', async () => {
+  await logBench(100, 0, 3)
+  // A workout of one set does not count toward the goal, here or on Home and Profile.
   await logBench(100)
   renderProgress()
   const week = await screen.findByRole('region', { name: 'This week' })

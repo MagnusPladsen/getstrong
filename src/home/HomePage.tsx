@@ -21,6 +21,7 @@ import { LastWorkoutCard } from './LastWorkoutCard'
 import { NotificationBell } from '@/social/NotificationBell'
 import { StartTips } from './StartTips'
 import { greetingFor } from './home-data'
+import { readWeekSnapshot, saveWeekSnapshot } from './home-snapshot'
 import { listRecentWorkouts } from './recent-workouts'
 import { useRepeatWorkout } from './use-repeat-workout'
 
@@ -46,22 +47,41 @@ async function loadHome() {
   }
 }
 
+const WEEK_CARD_CLASS = 'flex flex-col gap-3 rounded-2xl bg-card p-4'
+
+/** Keeps the week card's room on a first visit, before there are numbers to show, so nothing below it moves. */
+function WeekCardPlaceholder() {
+  return (
+    <div aria-hidden="true" data-week-card="placeholder" className={WEEK_CARD_CLASS}>
+      <span className="flex flex-col">
+        <span className="font-medium">{t('home.week.title')}</span>
+        <span className="invisible text-sm">&nbsp;</span>
+      </span>
+      <span className="h-2 rounded-full bg-secondary" />
+    </div>
+  )
+}
+
+/** This week against the weekly goal. Draws from the last visit's numbers until the workouts have been read. */
 function WeekCard() {
   const profile = useXpProfile()
-  if (!profile) return null
-  const percent = Math.min(100, Math.round((profile.thisWeekWorkouts / Math.max(1, profile.weeklyGoal)) * 100))
+  const [snapshot] = useState(() => readWeekSnapshot())
+  useEffect(() => {
+    if (profile) saveWeekSnapshot(profile)
+  }, [profile])
+  const week = profile ? { done: profile.thisWeekWorkouts, goal: profile.weeklyGoal, streak: profile.currentWeekStreak } : snapshot
+  if (!week) return <WeekCardPlaceholder />
+  const percent = Math.min(100, Math.round((week.done / Math.max(1, week.goal)) * 100))
   return (
-    <Link to="/profile/streak" className="flex flex-col gap-3 rounded-2xl bg-card p-4 hover:bg-secondary">
+    <Link to="/profile/streak" className={cn(WEEK_CARD_CLASS, 'hover:bg-secondary')}>
       <span className="flex items-center justify-between gap-3">
         <span className="flex shrink-0 flex-col">
           <span className="font-medium">{t('home.week.title')}</span>
-          <span className="text-sm text-muted-foreground">
-            {t('home.week.progress', { done: profile.thisWeekWorkouts, count: profile.weeklyGoal })}
-          </span>
+          <span className="text-sm text-muted-foreground">{t('home.week.progress', { done: week.done, count: week.goal })}</span>
         </span>
-        <span className="flex min-w-0 items-center gap-1 text-right text-sm font-semibold">
-          <Flame aria-hidden="true" className={cn('size-5 shrink-0', profile.currentWeekStreak > 0 ? 'fill-primary text-primary' : 'text-muted-foreground')} />
-          {formatWeekStreak(profile.currentWeekStreak)}
+        <span className="flex min-w-0 items-center gap-1 text-right text-sm font-semibold text-balance">
+          <Flame aria-hidden="true" className={cn('size-5 shrink-0', week.streak > 0 ? 'fill-primary text-primary' : 'text-muted-foreground')} />
+          {formatWeekStreak(week.streak)}
         </span>
       </span>
       <span aria-hidden="true" className="h-2 overflow-hidden rounded-full bg-secondary">
@@ -82,7 +102,7 @@ function StartButton({ onStart }: { onStart: () => void }) {
       className="flex min-h-16 flex-col items-center justify-center gap-0.5 rounded-xl bg-primary px-4 py-2 text-primary-foreground active:opacity-90"
     >
       <span className="text-lg font-bold">{t('home.start.button')}</span>
-      <span className="text-sm opacity-80">{t('home.start.hint')}</span>
+      <span className="text-sm opacity-90">{t('home.start.hint')}</span>
     </button>
   )
 }
@@ -96,10 +116,11 @@ function ResumeCard({ status }: { status: WorkoutStatus }) {
       className="flex min-h-16 items-center gap-3 rounded-xl border border-primary/50 bg-card py-2 pl-4 pr-3 active:bg-secondary"
     >
       <span className="flex min-w-0 flex-1 flex-col">
-        <span className="text-sm font-medium text-primary">{t('home.start.resumeTitle')}</span>
+        <span className="truncate text-sm font-medium text-primary">{t('home.start.resumeTitle')}</span>
         <span className="truncate text-lg font-semibold">{status.name}</span>
       </span>
-      <ElapsedTimer startedAt={status.startedAt} className="font-display text-lg font-bold tabular-nums" />
+      {/* On a narrow phone the name needs the room; the bar above the tabs shows the clock too. */}
+      <ElapsedTimer startedAt={status.startedAt} className="font-display text-lg font-bold tabular-nums max-[359px]:hidden" />
       <span className="flex min-h-11 shrink-0 items-center gap-1.5 rounded-full bg-primary px-4 font-bold text-primary-foreground">
         <Play aria-hidden="true" className="size-4 fill-current" />
         {t('home.start.resume')}

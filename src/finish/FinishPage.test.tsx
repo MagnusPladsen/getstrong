@@ -155,3 +155,14 @@ test('should only offer a new template when a built-in template was changed', as
   expect((await db.templates.toArray()).map((template) => template.name).sort()).toEqual(['Push Day', 'Push Day 2'])
   expect((await db.templates.get(templateId))?.exercises).toEqual([{ exerciseId: 'bench', sets: 3 }])
 })
+
+test('should publish the Done bar height while the page is open, so toasts rise above the bar', async () => {
+  const sessionId = await finishWorkout({ extra: [['bench', 3]] })
+  const { unmount } = renderFinish(sessionId)
+  await screen.findByRole('link', { name: 'Done' })
+  expect(document.documentElement.style.getPropertyValue('--gs-finish-bar-height')).toBe('0px')
+  const toastRegion = document.querySelector('[aria-live="polite"][aria-atomic="true"]') as HTMLElement
+  expect(toastRegion.style.bottom).toContain('var(--gs-finish-bar-height, 0px)')
+  unmount()
+  expect(document.documentElement.style.getPropertyValue('--gs-finish-bar-height')).toBe('')
+})

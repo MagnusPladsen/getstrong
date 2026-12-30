@@ -316,7 +316,6 @@ export function OverviewPanel({ history, range, onRangeChange }: OverviewPanelPr
           <PeriodCard overview={overview} unit={unit} weeklyGoal={history.weeklyGoal} />
         </>
       )}
-      <LiftsCard lifts={overview.lifts} unit={unit} />
       {overview.muscles.length > 0 && <MuscleBalance counts={overview.muscles} isAverage={range !== '1w'} />}
       {profile && !isEarly && <PeriodRecords profile={profile} from={overview.period.from} unit={unit} />}
       {!isEarly && (
@@ -326,6 +325,8 @@ export function OverviewPanel({ history, range, onRangeChange }: OverviewPanelPr
         </Card>
       )}
       {profile && <AllTimeTotals profile={profile} unit={unit} />}
+      {/* Single lifts come last: this page is about training as a whole, each lift has its own tab and page. */}
+      <LiftsCard lifts={overview.lifts} unit={unit} />
     </>
   )
 }

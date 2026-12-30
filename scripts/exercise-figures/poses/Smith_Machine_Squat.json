@@ -10,7 +10,7 @@
         "far": { "hip": [95, 104], "knee": [98, 145], "ankle": [95, 180], "toes": "right" }
       },
       "equipment": [
-        { "type": "frame", "points": [[109.4, 190], [80.2, 14]] },
+        { "type": "frame", "points": [[108.9, 187], [80.2, 14]] },
         { "type": "plate", "at": [87.5, 58] }
       ]
     },
@@ -23,7 +23,7 @@
         "far": { "hip": [77, 139], "knee": [117, 147], "ankle": [95, 180], "toes": "right" }
       },
       "equipment": [
-        { "type": "frame", "points": [[109.4, 190], [80.2, 14]] },
+        { "type": "frame", "points": [[108.9, 187], [80.2, 14]] },
         { "type": "plate", "at": [87.5, 58], "ghost": true },
         { "type": "plate", "at": [93.2, 92.3] }
       ]

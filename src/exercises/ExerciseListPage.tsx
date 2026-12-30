@@ -1,4 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
+import { NoMatches } from './NoMatches'
 import { ArchiveRestore, ChevronDown, Plus } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
@@ -59,30 +60,6 @@ function ArchivedExercises() {
         ))}
       </ul>
     </details>
-  )
-}
-
-interface NoMatchesProps {
-  query: string
-  onClear: () => void
-}
-
-/** Nothing matched: say what was searched, and offer to clear the filters or create the exercise. */
-function NoMatches({ query, onClear }: NoMatchesProps) {
-  const name = query.trim()
-  const buttonClass = 'flex min-h-11 items-center justify-center rounded-full px-5 font-medium'
-  return (
-    <div className="flex flex-col items-center gap-3 py-8 text-center">
-      <p>{name ? t('exercises.list.emptyFor', { query: name }) : t('exercises.list.emptyFiltered')}</p>
-      <button type="button" onClick={onClear} className={`${buttonClass} border border-border`}>
-        {t('exercises.list.clearFilters')}
-      </button>
-      {name && (
-        <Link to={`/exercises/new?name=${encodeURIComponent(name)}`} className={`${buttonClass} bg-primary text-primary-foreground`}>
-          {t('exercises.list.createNamed', { name })}
-        </Link>
-      )}
-    </div>
   )
 }
 
@@ -147,7 +124,7 @@ export default function ExerciseListPage() {
           arranged={arranged}
           listClassName="lg:grid lg:grid-cols-2 lg:gap-x-8"
           swipeToArchive={{ label: t('exercises.list.archive'), onArchive: archiveWithUndo }}
-          emptyState={<NoMatches query={query} onClear={clearFilters} />}
+          emptyState={<NoMatches query={query} onClear={clearFilters} createTo={(name) => `/exercises/new?name=${encodeURIComponent(name)}`} />}
           renderExercise={(exercise) => (
             <Link to={`/exercises/${exercise.id}`} className="flex min-h-16 items-center gap-3 py-2 active:opacity-70">
               <ExerciseSummary exercise={exercise} />

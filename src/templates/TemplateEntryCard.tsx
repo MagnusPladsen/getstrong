@@ -1,6 +1,7 @@
 import { Link2, Minus, Plus, Trash2, Unlink } from 'lucide-react'
 import type { ReactNode } from 'react'
-import type { Muscle } from '@/db/types'
+import type { Exercise, Muscle } from '@/db/types'
+import { HowToButton } from '@/exercises/HowToButton'
 import { ExerciseThumb } from '@/exercises/ExerciseThumb'
 import { SwipeToDelete } from '@/gestures/SwipeToDelete'
 import { t } from '@/i18n/translate'
@@ -51,6 +52,8 @@ interface TemplateEntryCardProps {
   entry: TemplateEntry
   name: string
   muscles?: Muscle[]
+  /** The exercise itself, once it is known, for the how-to button. */
+  exercise?: Exercise
   /** The drag grip from the sortable list. */
   handle: ReactNode
   supersetLabel?: string
@@ -69,6 +72,7 @@ export function TemplateEntryCard({
   entry,
   name,
   muscles,
+  exercise,
   handle,
   supersetLabel,
   isLinkedToNext,
@@ -87,8 +91,9 @@ export function TemplateEntryCard({
       <div className="flex flex-col py-1.5 pl-3 pr-1">
         {supersetLabel && <p className="pt-1 text-xs font-bold uppercase tracking-wide text-primary">{supersetLabel}</p>}
         <div className="flex items-center gap-3">
-          <ExerciseThumb exerciseId={entry.exerciseId} name={name} muscles={muscles} />
+          <ExerciseThumb exerciseId={entry.exerciseId} name={name} muscles={muscles} className={exercise ? 'max-[359px]:hidden' : undefined} />
           <span className="min-w-0 flex-1 py-1 font-semibold leading-snug [overflow-wrap:anywhere]">{name}</span>
+          {exercise && <HowToButton exercise={exercise} size="sm" isShort />}
           {handle}
         </div>
         <div className="flex flex-wrap items-center justify-between gap-x-3 pr-2">

@@ -4,7 +4,7 @@ import { setToastListener, type Toast } from '@/lib/toast'
 const DEFAULT_DURATION_MS = 4000
 const ACTION_DURATION_MS = 6000
 
-/** Renders `showToast` messages above the tab bar, workout bar and rest timer. Mount once near the app root. */
+/** Renders `showToast` messages above the tab bar, workout bar, rest timer and the finish page's Done bar. Mount once near the app root. */
 export function ToastHost() {
   const [toast, setToast] = useState<Toast>()
 
@@ -27,7 +27,7 @@ export function ToastHost() {
       className="pointer-events-none fixed inset-x-0 z-[65] flex justify-center px-4 lg:left-[var(--gs-sidebar-width)]"
       style={{
         bottom:
-          'calc(var(--gs-tab-bar-height) + var(--gs-rest-banner-height, 0px) + var(--gs-workout-bar-height, 0px) + env(safe-area-inset-bottom) + 12px)',
+          'calc(var(--gs-tab-bar-height) + var(--gs-rest-banner-height, 0px) + var(--gs-workout-bar-height, 0px) + var(--gs-finish-bar-height, 0px) + env(safe-area-inset-bottom) + 12px)',
       }}
     >
       {toast && (

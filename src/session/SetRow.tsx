@@ -290,7 +290,8 @@ interface SetRowProps {
   unit: WeightUnit
   previous?: SetEntry
   onSave: (patch: SetPatch) => void
-  onToggleDone: () => void
+  /** Ticks or unticks the set. Resolving to `false` means it was not saved, and the row goes back to the stored state. */
+  onToggleDone: () => void | boolean | Promise<void | boolean>
   onMove: (direction: MoveDirection) => void
   onRemove: () => void
   onKindChange: (kind: SetKind) => void
@@ -340,9 +341,33 @@ function PreviousCell({ text, showRpe }: PreviousCellProps) {
   )
 }
 
+/**
+ * The done state to draw. A tap shows at once, before the database has answered; after that the row follows
+ * the stored value again. A write that fails puts the row back.
+ */
+function useOptimisticDone(storedDone: boolean, onToggleDone: SetRowProps['onToggleDone']) {
+  const [pendingDone, setPendingDone] = useState<boolean>()
+  const isDone = pendingDone ?? storedDone
+
+  // The stored value has caught up with the tap: from here on the row follows it again.
+  if (pendingDone !== undefined && pendingDone === storedDone) setPendingDone(undefined)
+
+  function toggleDone() {
+    setPendingDone(!isDone)
+    void Promise.resolve(onToggleDone()).then(
+      (isSaved) => {
+        if (isSaved === false) setPendingDone(undefined)
+      },
+      () => setPendingDone(undefined),
+    )
+  }
+
+  return { isDone, toggleDone }
+}
+
 /** One set: its number, last time's numbers, the fields to fill in and the tick. Swipe it left to remove it. */
 export default function SetRow({
-  set,
+  set: storedSet,
   badge,
   setType,
   unit,
@@ -355,16 +380,20 @@ export default function SetRow({
   showRpe = false,
   onRpeChange,
   describedBy,
-  isNext = false,
+  isNext: isNextStored = false,
 }: SetRowProps) {
   const [isSheetOpen, setIsSheetOpen] = useState(false)
+  const { isDone, toggleDone } = useOptimisticDone(storedSet.done, onToggleDone)
+  const set = isDone === storedSet.done ? storedSet : { ...storedSet, done: isDone }
+  // A set ticked a moment ago is no longer the one to do next, even before the workout has caught up.
+  const isNext = isNextStored && !isDone
   const setNumber = set.order + 1
   const fields = getSetFields(setType, unit)
   const kind = getSetKind(set)
 
   /** Enter or Done on the last field ticks the set, like the tick button. A set that is already done stays done. */
   function tickIfOpen() {
-    if (!set.done) onToggleDone()
+    if (!set.done) toggleDone()
   }
 
   return (
@@ -410,7 +439,7 @@ export default function SetRow({
               aria-pressed={set.done}
               aria-current={isNext ? 'step' : undefined}
               aria-describedby={describedBy}
-              onClick={onToggleDone}
+              onClick={toggleDone}
               className={cn(
                 'flex size-11 items-center justify-center rounded-xl border-2 transition-colors duration-150',
                 set.done

@@ -60,7 +60,7 @@ export function StartChoices({ choices, popularTemplateIds, isWide = false, onSt
         <Plus aria-hidden="true" className="size-6 shrink-0" strokeWidth={2.5} />
         <span className="flex min-w-0 flex-col">
           <span className="font-bold">{t('workout.start.empty')}</span>
-          <span className="text-sm opacity-80">{t('workout.start.emptyHint')}</span>
+          <span className="text-sm opacity-90">{t('workout.start.emptyHint')}</span>
         </span>
       </button>
       <ChoiceSection title={t('workout.start.templatesTitle')} linkTo="/templates" linkLabel={t('workout.start.allTemplates', { count: choices.templateTotal })}>

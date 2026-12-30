@@ -28,7 +28,7 @@ export const session = {
     mute: 'Mute',
     done: 'Done',
   },
-  picker: { addTitle: 'Add exercise', close: 'Close', search: 'Search exercises', replaceTitle: 'Replace {name}' },
+  picker: { backToSearch: 'Back to search', createAndAdd: 'Create and add', addTitle: 'Add exercise', close: 'Close', search: 'Search exercises', replaceTitle: 'Replace {name}' },
   hint: {
     label: 'Suggestion',
     apply: 'Apply',
@@ -88,6 +88,8 @@ export const session = {
     done: 'Done',
   },
   exerciseMenu: {
+    showFigure: 'Show the drawing',
+    hideFigure: 'Hide the drawing',
     label: '{name} options',
     reorder: 'Reorder exercises',
     moveUp: 'Move up',
@@ -99,6 +101,13 @@ export const session = {
     replace: 'Replace exercise',
     remove: 'Remove exercise',
   },
+  figurePreview: {
+    hide: 'Hide the drawing of {name}',
+  },
+  howToHint: {
+    text: 'Tap {label} to see the movement and the muscles it works',
+    dismiss: '{hint}. Hide this tip',
+  },
   exerciseCard: {
     plates: 'Plates for {name}',
     platesShort: 'Plates',
@@ -107,6 +116,7 @@ export const session = {
     notePlaceholder: 'Note for this workout',
     setsCaption: '{name} sets',
     setRemoved: 'Set removed',
+    setNotSaved: 'Could not save the set. Try again.',
     undo: 'Undo',
     addSet: 'Add set',
   },

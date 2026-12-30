@@ -61,7 +61,6 @@ export const exercises: Widen<Messages['exercises']> = {
     muscles: 'Mięśnie',
     howToLabel: 'Technika: {name}',
     musclesLabel: 'Mięśnie pracujące: {name}',
-    about: 'O ćwiczeniu: {name}',
     tabs: 'Co pokazać',
     tabHowTo: 'Jak wykonać',
     tabMuscles: 'Mięśnie',

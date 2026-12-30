@@ -3,7 +3,7 @@
  * do not have to load every article's text. Run it after changing an article's title, summary,
  * group or slug, or after adding or removing an article:
  *
- *   bun src/help/build-article-summaries.ts
+ *   bun run articles:build
  */
 import { writeFileSync } from 'node:fs'
 import { LOCALES, type Locale } from '../i18n/locales'

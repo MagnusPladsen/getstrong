@@ -1,12 +1,5 @@
 import { t } from '@/i18n/translate'
-import { THEMES } from '@/theme/themes'
-import { readStoredTheme } from '@/theme/use-theme'
-
-/** Figures are image files with their own tile: dark themes show the dark set, light themes the light set. */
-function figureUrl(exerciseId: string): string {
-  const folder = THEMES[readStoredTheme()].isLight ? 'light/' : ''
-  return `/exercise-figures/${folder}${exerciseId}.svg`
-}
+import { figureUrl } from './figure-url'
 
 /** The drawn start and end positions of an exercise, side by side. */
 export function ExerciseFigure({ exerciseId, name }: { exerciseId: string; name: string }) {

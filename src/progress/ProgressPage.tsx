@@ -44,7 +44,7 @@ function readTab(value: string | null): ProgressTab {
 
 function ProgressTabs({ selected, onSelect }: { selected: ProgressTab; onSelect: (tab: ProgressTab) => void }) {
   return (
-    <div role="tablist" aria-label={t('progress.page.tabsLabel')} className="grid grid-cols-3 gap-1 rounded-full bg-card p-1">
+    <div role="tablist" aria-label={t('progress.page.tabsLabel')} className="grid grid-cols-3 gap-1 rounded-full bg-card p-1 max-[359px]:flex">
       {TABS.map((tab) => (
         <button
           key={tab}
@@ -54,7 +54,7 @@ function ProgressTabs({ selected, onSelect }: { selected: ProgressTab; onSelect:
           aria-selected={tab === selected}
           aria-controls="progress-panel"
           onClick={() => onSelect(tab)}
-          className={cn('min-h-11 rounded-full text-sm font-semibold transition-colors', tab === selected ? 'bg-secondary text-foreground' : 'text-muted-foreground')}
+          className={cn('min-h-11 rounded-full text-sm font-semibold whitespace-nowrap transition-colors max-[359px]:flex-auto max-[359px]:px-2', tab === selected ? 'bg-secondary text-foreground' : 'text-muted-foreground')}
         >
           {t(`progress.page.tabs.${tab}`)}
         </button>

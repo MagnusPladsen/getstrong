@@ -1,4 +1,4 @@
-import { Disc3, Pin, Plus } from 'lucide-react'
+import { Disc3, Pin, Play, Plus } from 'lucide-react'
 import { confirmAction } from '@/lib/confirm-action'
 import { useId, useRef, useState, type RefObject } from 'react'
 import { flushSync } from 'react-dom'
@@ -35,10 +35,14 @@ import { buildSetBadges } from './set-kind'
 import SetRow, { SetTableHeader } from './SetRow'
 import { SetTimer } from './SetTimer'
 import { ExerciseInfoButtons } from '@/exercises/ExerciseInfoButtons'
+import type { ExerciseInfoTab } from '@/exercises/ExerciseInfoSheet'
 import { ExerciseThumb } from '@/exercises/ExerciseThumb'
+import { setFigurePreviewHidden, useIsFigurePreviewHidden } from '@/exercises/figure-preview-setting'
+import { readHowToContent } from '@/exercises/how-to-content'
+import { FigurePreview } from './FigurePreview'
 
 const TIMED_SET_TYPES = new Set<SetType>(['time', 'distance_time'])
-/** The look of the small labelled buttons under the exercise name, matching the How to and Muscles buttons. */
+/** The look of the quiet labelled buttons under the exercise name, matching the Muscles button. */
 const CHIP_CLASS =
   'flex h-10 shrink-0 items-center gap-1.5 rounded-full border border-border bg-secondary px-2.5 text-sm font-medium whitespace-nowrap active:bg-muted'
 
@@ -146,6 +150,7 @@ export default function ExerciseCard({
 }: ExerciseCardProps) {
   const [isEditingNote, setIsEditingNote] = useState(false)
   const [isPlateSheetOpen, setIsPlateSheetOpen] = useState(false)
+  const [infoTab, setInfoTab] = useState<ExerciseInfoTab>()
   const captionId = useId()
   const noteFieldRef = useRef<HTMLTextAreaElement>(null)
   const hasNote = sessionExercise.note.trim() !== ''
@@ -153,6 +158,10 @@ export default function ExerciseCard({
   const headingId = `exercise-${sessionExercise.id}`
   const isNoteVisible = isEditingNote || hasNote
   const badges = buildSetBadges(sets)
+  const hasFigure = readHowToContent(exercise).hasFigure
+  const isFigureHidden = useIsFigurePreviewHidden()
+  // Only the exercise you are on shows its drawing, so the workout stays short and the sets stay near the top.
+  const isFigurePreviewShown = hasFigure && !isFigureHidden && sets.some((set) => set.id === nextSetId)
 
   async function handleTimedSet(setId: string, durationSec: number) {
     await updateSet(db, setId, { durationSec })
@@ -166,11 +175,20 @@ export default function ExerciseCard({
     noteFieldRef.current?.focus()
   }
 
-  async function handleToggleDone(set: SetEntry) {
+  /** Saves the tick. The row already shows it; `false` tells the row to go back when saving failed. */
+  async function handleToggleDone(set: SetEntry): Promise<boolean> {
     unlockRestAudio()
     haptic(set.done ? 'light' : 'success')
-    const toggled = await toggleSetDone(db, set.id)
-    if (toggled.done) onSetCompleted?.(toggled)
+    try {
+      const toggled = await toggleSetDone(db, set.id)
+      if (toggled.done) onSetCompleted?.(toggled)
+      return true
+    } catch (error) {
+      console.error('Saving the set failed', error)
+      haptic('warning')
+      showToast(t('session.exerciseCard.setNotSaved'))
+      return false
+    }
   }
 
   return (
@@ -182,12 +200,28 @@ export default function ExerciseCard({
       )}
     >
       <header className="flex items-center gap-3">
-        <ExerciseThumb exerciseId={exercise.id} name={exercise.name} muscles={exercise.primaryMuscles} className="size-12" />
-        <div className="flex min-w-0 flex-1 flex-col">
-          {supersetLabel && (
-            <p className="text-xs font-bold uppercase tracking-wide text-primary">{supersetLabel}</p>
-          )}
-          <h2 id={headingId} className="text-lg font-bold leading-tight">{exercise.name}</h2>
+        {/* The picture and the name open the how-to sheet too. Screen readers and keyboards use the chip below, which does the same. */}
+        <div className="relative flex min-w-0 flex-1 items-center gap-3">
+          <span className="relative shrink-0">
+            <ExerciseThumb exerciseId={exercise.id} name={exercise.name} muscles={exercise.primaryMuscles} className="size-12" />
+            <span aria-hidden="true" className="absolute -right-1.5 -bottom-1.5 flex size-5 items-center justify-center rounded-full bg-primary text-primary-foreground ring-2 ring-card">
+              <Play className="size-2.5 fill-current" />
+            </span>
+          </span>
+          <div className="flex min-w-0 flex-1 flex-col">
+            {supersetLabel && (
+              <p className="text-xs font-bold uppercase tracking-wide text-primary">{supersetLabel}</p>
+            )}
+            <h2 id={headingId} className="text-lg font-bold leading-tight">{exercise.name}</h2>
+          </div>
+          <button
+            type="button"
+            data-how-to-header
+            tabIndex={-1}
+            aria-hidden="true"
+            onClick={() => setInfoTab('howTo')}
+            className="absolute -inset-1 rounded-xl active:bg-foreground/5"
+          />
         </div>
         <OverflowMenu
           label={t('session.exerciseMenu.label', { name: exercise.name })}
@@ -206,34 +240,39 @@ export default function ExerciseCard({
             ...(supersetLabel
               ? [{ label: t('session.exerciseMenu.leaveSuperset'), onSelect: () => void leaveSuperset(db, sessionExercise.id) }]
               : []),
+            ...(hasFigure
+              ? [{ label: t(isFigureHidden ? 'session.exerciseMenu.showFigure' : 'session.exerciseMenu.hideFigure'), onSelect: () => setFigurePreviewHidden(!isFigureHidden) }]
+              : []),
             ...(onReplace ? [{ label: t('session.exerciseMenu.replace'), onSelect: onReplace }] : []),
             { label: t('session.exerciseMenu.remove'), isDestructive: true, onSelect: () => void confirmRemoveExercise(exercise, sessionExercise.id) },
           ]}
         />
       </header>
       <div className="-mx-3 flex items-center gap-1.5 overflow-x-auto px-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-        {rest && (
-          <ExerciseRestSelect
-            exerciseId={exercise.id}
-            exerciseName={exercise.name}
-            customSec={rest.customSec}
-            defaultSec={rest.defaultSec}
-          />
-        )}
-        {hasPlates && (
-          <button
-            type="button"
-            aria-label={t('session.exerciseCard.plates', { name: exercise.name })}
-            aria-haspopup="dialog"
-            onClick={() => setIsPlateSheetOpen(true)}
-            className={CHIP_CLASS}
-          >
-            <Disc3 aria-hidden="true" className="size-4 text-primary" />
-            {t('session.exerciseCard.platesShort')}
-          </button>
-        )}
-        <ExerciseInfoButtons exercise={exercise} size="sm" className="contents [&>button]:px-2.5" />
+        <ExerciseInfoButtons exercise={exercise} size="sm" className="contents" openTab={infoTab} onOpenTabChange={setInfoTab}>
+          {rest && (
+            <ExerciseRestSelect
+              exerciseId={exercise.id}
+              exerciseName={exercise.name}
+              customSec={rest.customSec}
+              defaultSec={rest.defaultSec}
+            />
+          )}
+          {hasPlates && (
+            <button
+              type="button"
+              aria-label={t('session.exerciseCard.plates', { name: exercise.name })}
+              aria-haspopup="dialog"
+              onClick={() => setIsPlateSheetOpen(true)}
+              className={CHIP_CLASS}
+            >
+              <Disc3 aria-hidden="true" className="size-4 text-muted-foreground" />
+              {t('session.exerciseCard.platesShort')}
+            </button>
+          )}
+        </ExerciseInfoButtons>
       </div>
+      {isFigurePreviewShown && <FigurePreview exerciseId={exercise.id} exerciseName={exercise.name} onOpen={() => setInfoTab('howTo')} />}
       {isPlateSheetOpen && (
         <PlateSheet
           initialWeight={kgToDisplay(findPlateWeightKg(sets), unit)}
@@ -266,7 +305,7 @@ export default function ExerciseCard({
               unit={unit}
               previous={previousSets[index]}
               onSave={(patch) => void updateSet(db, set.id, patch)}
-              onToggleDone={() => void handleToggleDone(set)}
+              onToggleDone={() => handleToggleDone(set)}
               onMove={(direction) => void moveSet(db, set.id, direction)}
               onRemove={() => void removeSetWithUndo(set.id)}
               onKindChange={(kind) => void setSetKind(db, set.id, kind)}

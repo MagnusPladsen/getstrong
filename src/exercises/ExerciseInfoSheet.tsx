@@ -1,6 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { ChevronRight, NotebookPen, Pin, X } from 'lucide-react'
-import { useId, useState } from 'react'
+import { useEffect, useId, useState } from 'react'
 import { Link } from 'react-router'
 import { BottomSheet } from '@/components/BottomSheet'
 import { db } from '@/db/db'
@@ -10,6 +10,7 @@ import { cn } from '@/lib/utils'
 import { getStickyNote } from '@/session/notes-repo'
 import { ExerciseHowTo } from './ExerciseHowTo'
 import { readHowToContent } from './how-to-content'
+import { markHowToSeen } from './how-to-seen'
 import { ExerciseThumb } from './ExerciseThumb'
 import { ExerciseMuscles } from './MuscleDiagram'
 import { formatEquipmentLabel, formatMuscleLabel } from './muscles'
@@ -103,6 +104,8 @@ export function ExerciseInfoSheet({ exercise, initialTab, onClose }: ExerciseInf
   const [tab, setTab] = useState(initialTab)
   const idPrefix = useId()
   const headingId = `${idPrefix}-name`
+  // Once the sheet has been found, the hint that points to it is no longer needed.
+  useEffect(markHowToSeen, [])
 
   return (
     <BottomSheet onClose={onClose} labelledBy={headingId} className={SHEET_CLASS}>

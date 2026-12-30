@@ -9,6 +9,7 @@ import { saveFile } from '@/lib/save-file'
 import { formatDurationMinutes, formatVolume } from '@/history/format-session'
 import { shareText } from '@/lib/share-text'
 import { showToast } from '@/lib/toast'
+import { usePublishedHeight } from '@/lib/use-published-height'
 import type { WeightUnit } from '@/lib/units'
 import { t } from '@/i18n/translate'
 import { cn } from '@/lib/utils'
@@ -69,15 +70,22 @@ function buildTiles(data: FinishData, unit: WeightUnit): Tile[] {
   ]
 }
 
+/** The Done bar's height, so toasts on this page rise above it instead of covering it. */
+const BAR_HEIGHT_VARIABLE = '--gs-finish-bar-height'
+
 /** Done, always in reach: a bar fixed above the tab bar (and clear of its raised centre button), outside the clipped page. */
 function DoneBar({ sessionId }: { sessionId: string }) {
+  const barRef = usePublishedHeight<HTMLDivElement>(BAR_HEIGHT_VARIABLE)
   return (
     <div
-      className="pointer-events-none fixed inset-x-0 z-30 bg-gradient-to-t from-background from-70% to-transparent px-4 pt-6 pb-[calc(var(--gs-tab-bar-overhang)+0.5rem)] lg:left-[var(--gs-sidebar-width)] lg:pb-4"
+      ref={barRef}
+      className="pointer-events-none fixed inset-x-0 z-30 bg-background px-4 pb-[calc(var(--gs-tab-bar-overhang)+0.5rem)] lg:left-[var(--gs-sidebar-width)] lg:pb-4"
       style={{
         bottom: 'calc(var(--gs-tab-bar-height) + var(--gs-rest-banner-height, 0px) + var(--gs-workout-bar-height, 0px) + env(safe-area-inset-bottom))',
       }}
     >
+      {/* The fade above the bar is not part of its height, so a toast sits just over the button. */}
+      <span aria-hidden="true" className="absolute inset-x-0 bottom-full h-6 bg-gradient-to-t from-background to-transparent" />
       <Link
         to={`/history/${sessionId}`}
         replace

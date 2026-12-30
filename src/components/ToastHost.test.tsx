@@ -33,3 +33,16 @@ test('should replace the toast that is showing with a newer one', () => {
   expect(screen.queryByText('First')).not.toBeInTheDocument()
   expect(screen.getByText('Second')).toBeInTheDocument()
 })
+
+test('should announce through one polite live region that is there before the first toast', () => {
+  const { container } = render(<ToastHost />)
+  const regions = container.querySelectorAll('[aria-live]')
+  expect(regions).toHaveLength(1)
+  expect(regions[0]).toHaveAttribute('aria-live', 'polite')
+  expect(regions[0]).toHaveAttribute('aria-atomic', 'true')
+  expect(regions[0]).toBeEmptyDOMElement()
+  act(() => showToast('Copied'))
+  expect(container.querySelectorAll('[aria-live]')).toHaveLength(1)
+  expect(regions[0]).toHaveTextContent('Copied')
+  expect(screen.getAllByText('Copied')).toHaveLength(1)
+})

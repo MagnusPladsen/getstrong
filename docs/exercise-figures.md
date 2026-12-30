@@ -22,18 +22,19 @@ bun scripts/build-exercise-figures.ts Barbell_Squat --png /tmp/figures
 - `--sheet <file.html>` writes one page with every figure, for reviewing many at once.
 - The build warns when a body point leaves the -60–200 range or a bone changes length by more than 35 % between the two poses. A warning is a hint, not a failure: lying and overhead poses foreshorten for real.
 
-## The look (v5)
+## The look (v6)
 
-A flat, athletic person in greys: no face, no gradients, no muscle colouring. The body is worked out from the joints, so every figure gets it without any work in the pose.
+A flat, athletic man in greys: no face, no gradients, no muscle colouring. The body is worked out from the joints, so every figure gets it without any work in the pose. The build is one set of constants at the top of `body.ts` (limb profiles, `TRUNK`, `HEAD`, `HAIR`, the front-view shapes): change it there and rebuild everything.
 
-- **Trunk (side view).** One shape around the `hip`→`neck` line: a deep rib cage with the chest in front and the shoulder blade behind, a waist, and a pelvis that hangs behind the hip joint so the glutes stand out. It is clearly deeper than a thigh. The neck is thick and runs into the trapezius.
-- **Shoulder.** The deltoid is a rounded cap centred on the `shoulder` joint, drawn over the top of the arm with its own dark edge. It overlaps the trunk, the arm grows out of it, and it turns with the arm (hanging, forward, overhead, pulled back). The far shoulder shows as a darker cap behind the trunk.
+- **Trunk (side view).** One shape around the `hip`→`neck` line: a deep chest with a flat front, a broad upper back, a nearly straight waist and a thick neck that runs into the trapezius. The pelvis is close to a circle around the hip joint, so it looks the same however far the hip folds.
+- **Glutes.** A disc behind the hip joint, placed half way between the back of the trunk and the back of the near thigh. It slides round the hip as the hip folds, so the seat is a round curve in a stand, a hip hinge and a deep squat, never a corner.
+- **Shoulder.** The deltoid is a rounded cap centred on the `shoulder` joint, drawn over the top of the arm with its own dark edge. It overlaps the trunk, the arm grows out of it, and it turns with the arm (hanging, forward, overhead, pulled back). The far shoulder shows as a darker cap behind the trunk. Two cases drop the line between cap and upper arm and draw them as one shape: an elbow folded tighter than about 64° (hands on a bar on the upper back), and an upper arm that is short on the page because it points at the viewer (the cap and the arm are also drawn a little smaller then).
 - **Limbs.** Each part is a closed shape with a different curve on each side: biceps and triceps, a forearm that is thick below the elbow, a quad sweep and a flatter hamstring, a calf high on the lower leg. The curves swap sides by themselves when the person faces left or the limb points up or back. A joint only gets a dark crease when it is folded sharply.
-- **Head.** A slightly egg-shaped head with a small nose and chin, and short hair over the crown and the back, so you can tell where the person looks. When the near arm is lifted beside the head (press lockout, dead hang, hands behind the head) the head is drawn over the arm.
-- **Hands and feet.** A fist when the hand is on a plate, bar, handle, dumbbell or kettlebell (drawn over the handle, so the hand wraps it), a flat hand when it is planted on the floor, a relaxed mitten otherwise. Trainers with a heel, a toe box and a sole.
-- **Clothes.** Darker shorts over the pelvis and the top of the thighs. They also hide the hip joint, so trunk and thigh read as one body.
+- **Head.** A slightly egg-shaped head with a small nose, a chin and a square jaw, and a short men's haircut: hair over the top and the upper back of the skull, a sideburn in front of the ear, the nape bare. When the near arm is lifted beside the head (press lockout, dead hang, hands behind the head) the head is drawn over the arm.
+- **Hands and feet.** A fist when the hand is on a plate, bar, handle, dumbbell or kettlebell (drawn over the handle, so the hand wraps it) and when it rests against the head, a flat hand when it is planted on the floor, a relaxed mitten otherwise. Trainers with a heel, a toe box and a sole.
+- **Clothes.** Darker training shorts over the pelvis and the top half of the thighs, a little looser than the leg. They also hide the hip joint, so trunk and thigh read as one body.
 - **Depth.** Near-side arm slightly darker than the trunk, far-side limbs darker still and behind the body. Every part has the same dark edge (the tile colour as a stroke under the fill), which is what keeps an arm in front of the chest readable at phone size (a pose is about 170 px wide in the app).
-- **Front view.** Shoulders wider than the hips, a trapezius slope from the neck, a tapered waist; the shoulder is part of the upper arm there.
+- **Front view.** Shoulders clearly wider than the hips, a trapezius slope from a thick neck, lats under the armpit and a waist that tapers only slightly; the shoulder is part of the upper arm there. The head has a hair cap over the top down to the temples, with the neck visible below the jaw. Arms are drawn over the trunk with their dark edge; when a forearm passes over the middle of the head (arms pressed up at the viewer in a fly) the head is drawn on top instead. With the legs together a seam line keeps the two legs of the shorts apart.
 - Equipment in dark iron greys. Lime is used only for movement cues: a `motion` arc on the end pose, and a dashed `ghost` plate where the bar started when the bar travels more than about 25 px.
 - The person **faces right** (toes point right) unless the exercise needs otherwise. Two poses only: start = where a rep begins, end = the hardest point.
 - Every figure is built twice from the same pose: dark colours for dark themes, light colours for light themes. `ExerciseFigure.tsx` picks the folder from the theme. The file is loaded as an image, so the app's theme colours cannot reach inside it; all colours live in the two palettes in `figure.ts`, and each file carries the ones it uses in one small `<style>` block.
@@ -128,9 +129,13 @@ Set `"view": "front"` on both poses when the movement goes sideways (lateral rai
 - Torso: built from the two `shoulder`s and the two leg `hip`s. Keep the shoulders about 34 px apart and the hips about 18: narrower shoulders pull the arms onto the chest. Standing: shoulders at `[117, 61]` / `[83, 61]`, hips `[109, 104]` / `[91, 104]`, head `[100, 34]`, neck `[100, 52]`.
 - Feet default to `toes: "front"` (a small front-facing shoe).
 - Lying exercises (flyes) can be drawn **from above**: the same front-view body with no `ground`, over a bench drawn as a long `pad` under the torso.
+- Keep the head upright and the chin above the shoulder line, also when the person leans toward the viewer: `head` about 16–18 px above `neck`. A head placed below the neck is drawn upside down.
 - Reference: `Side_Lateral_Raise.json`.
 
 ## Known limits and workarounds
+
+- **Upper arm pointing at the viewer** (upright rows, face pulls). Do not draw the elbow behind the body. Put it a little forward and up from the shoulder (about 14 px away) and let the forearm hang to the hands: a three-quarter cue that keeps the arm readable.
+- **Hands behind the head** (crunches, sit-ups). Put `hand` within about 10 px of `head`, so the head covers it; a hand further out reads as a ponytail.
 
 - **Ankles.** Shoes tilt with `footAngle` (see above). Wrists bend with `fist`.
 - **Tilted `bench` keeps upright legs.** For incline and decline benches, use a rotated `pad` for the top and `frame` lines for the legs and struts.

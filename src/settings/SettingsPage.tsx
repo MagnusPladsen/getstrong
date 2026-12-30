@@ -167,7 +167,7 @@ const WEEKLY_GOAL_OPTIONS = [1, 2, 3, 4, 5, 6, 7]
 
 function WeeklyGoalSelect({ goal }: { goal: number }) {
   return (
-    <label className="flex items-center justify-between gap-3">
+    <label className="flex items-center justify-between gap-3 max-[359px]:flex-col max-[359px]:items-stretch max-[359px]:gap-2">
       <span className="flex flex-col">
         {t('settings.weeklyGoal.label')}
         <span className="text-sm text-muted-foreground">{t('settings.weeklyGoal.hint')}</span>

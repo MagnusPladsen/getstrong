@@ -215,7 +215,7 @@ test('should tick the set when Enter is pressed on the last field, after saving 
   const user = userEvent.setup()
   const calls: string[] = []
   const onSave = vi.fn(() => calls.push('save'))
-  const onToggleDone = vi.fn(() => calls.push('tick'))
+  const onToggleDone = vi.fn(() => void calls.push('tick'))
   renderRow('weight_reps', { weightKg: 80, reps: 5 }, { onSave, onToggleDone })
   await user.click(screen.getByRole('textbox', { name: 'Set 1 kg' }))
   await user.keyboard('{Enter}')
@@ -276,4 +276,76 @@ test('should show last time’s distance and time on a line each', () => {
   renderRow('distance_time', {}, { previous: { ...baseSet, id: 'old', distanceM: 2100, durationSec: 600, done: true } })
   expect(screen.getByText('2.1 km')).toBeInTheDocument()
   expect(screen.getByText('10:00')).toBeInTheDocument()
+})
+
+describe('optimistic tick', () => {
+  function deferred() {
+    let resolve: (isSaved: boolean) => void = () => {}
+    let reject: (error: Error) => void = () => {}
+    const promise = new Promise<boolean>((onResolve, onReject) => {
+      resolve = onResolve
+      reject = onReject
+    })
+    return { promise, resolve, reject }
+  }
+
+  const tickButton = () => screen.getByRole('button', { name: /Mark set 1/ })
+
+  test('shows the tick at once, before the write has finished', async () => {
+    const write = deferred()
+    renderRow('weight_reps', {}, { onToggleDone: () => write.promise })
+    await userEvent.click(tickButton())
+    expect(tickButton()).toHaveAttribute('aria-pressed', 'true')
+    expect(tickButton()).toHaveAccessibleName('Mark set 1 not done')
+  })
+
+  test('goes back when the write reports a failure', async () => {
+    const write = deferred()
+    renderRow('weight_reps', {}, { onToggleDone: () => write.promise })
+    await userEvent.click(tickButton())
+    write.resolve(false)
+    await waitFor(() => expect(tickButton()).toHaveAttribute('aria-pressed', 'false'))
+  })
+
+  test('goes back when the write throws', async () => {
+    const write = deferred()
+    renderRow('weight_reps', {}, { onToggleDone: () => write.promise })
+    await userEvent.click(tickButton())
+    write.reject(new Error('disk full'))
+    await waitFor(() => expect(tickButton()).toHaveAttribute('aria-pressed', 'false'))
+  })
+
+  test('unticks at once and then follows the stored value', async () => {
+    const onToggleDone = vi.fn(() => new Promise<boolean>(() => {}))
+    const row = (done: boolean) => (
+      <div role="table">
+        <div role="rowgroup">
+          <SetRow set={{ ...baseSet, done }} setType="weight_reps" unit="kg" badge="1" onSave={() => {}} onToggleDone={onToggleDone} onMove={() => {}} onRemove={() => {}} onKindChange={() => {}} />
+        </div>
+      </div>
+    )
+    const { rerender } = render(row(true))
+    await userEvent.click(tickButton())
+    expect(tickButton()).toHaveAttribute('aria-pressed', 'false')
+    rerender(row(false))
+    expect(tickButton()).toHaveAttribute('aria-pressed', 'false')
+    // A later change from elsewhere (another tab, sync) is followed, not masked by the old tap.
+    rerender(row(true))
+    expect(tickButton()).toHaveAttribute('aria-pressed', 'true')
+  })
+
+  test('a ticked row stops being the next set right away', async () => {
+    renderRow('weight_reps', {}, { isNext: true, onToggleDone: () => new Promise<boolean>(() => {}) })
+    expect(tickButton()).toHaveAttribute('aria-current', 'step')
+    await userEvent.click(tickButton())
+    expect(tickButton()).not.toHaveAttribute('aria-current')
+  })
+
+  test('Enter on the last field ticks at once too', async () => {
+    const onToggleDone = vi.fn(() => new Promise<boolean>(() => {}))
+    renderRow('weight_reps', {}, { onToggleDone })
+    await userEvent.type(screen.getByRole('textbox', { name: 'Set 1 Reps' }), '8{Enter}')
+    expect(onToggleDone).toHaveBeenCalledTimes(1)
+    expect(tickButton()).toHaveAttribute('aria-pressed', 'true')
+  })
 })

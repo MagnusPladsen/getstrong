@@ -8,6 +8,8 @@ const DISMISS_PX = 120
 const DISMISS_FRACTION = 0.3
 const FLICK_PX_PER_MS = 0.5
 const SETTLE_MS = 200
+/** What Tab can land on inside a sheet. */
+const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]'
 
 let openSheetCount = 0
 
@@ -173,6 +175,33 @@ export function BottomSheet({
       if (isFocusClaimed) return
       if (previouslyFocused instanceof HTMLElement && previouslyFocused.isConnected) previouslyFocused.focus({ preventScroll: true })
     }
+  }, [])
+
+  // Tab stays inside the sheet: the page behind it is covered and must not take the cursor.
+  useEffect(() => {
+    const panel = panelRef.current
+    if (!panel) return
+    function handleTab(event: KeyboardEvent) {
+      if (event.key !== 'Tab' || !panel) return
+      // A sheet opened from this one sits later in the page and handles its own Tab.
+      const sheets = document.querySelectorAll('[role="dialog"][aria-modal="true"], [role="alertdialog"][aria-modal="true"]')
+      if (sheets[sheets.length - 1] !== panel) return
+      const stops = [...panel.querySelectorAll<HTMLElement>(FOCUSABLE)].filter((element) => element.tabIndex >= 0)
+      const active = document.activeElement
+      const isOutside = !panel.contains(active) || active === panel
+      const isAtEnd = active === stops[event.shiftKey ? 0 : stops.length - 1]
+      if (!isOutside && !isAtEnd) return
+      event.preventDefault()
+      // A hidden control refuses the cursor, so try them in order until one takes it.
+      const candidates = event.shiftKey ? stops.reverse() : stops
+      const hasLanded = candidates.some((element) => {
+        element.focus()
+        return document.activeElement === element
+      })
+      if (!hasLanded) panel.focus({ preventScroll: true })
+    }
+    document.addEventListener('keydown', handleTab)
+    return () => document.removeEventListener('keydown', handleTab)
   }, [])
 
   useEffect(() => {

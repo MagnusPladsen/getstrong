@@ -156,6 +156,7 @@ function EntryList({ list, exercises }: EntryListProps) {
             entry={row.entry}
             name={nameOf(row)}
             muscles={exercises.byId.get(row.entry.exerciseId)?.primaryMuscles}
+            exercise={exercises.byId.get(row.entry.exerciseId)}
             handle={handle}
             supersetLabel={supersetLabels[index]}
             isLinkedToNext={isLinkedToNext}

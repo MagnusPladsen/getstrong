@@ -25,16 +25,16 @@
       "ground": 190,
       "body": {
         "head": [100, 34], "neck": [100, 52], "hip": [100, 104],
-        "near": { "shoulder": [117, 61], "elbow": [123, 90], "hand": [104, 113], "hip": [109, 104], "knee": [112, 145], "ankle": [114, 180] },
-        "far": { "shoulder": [83, 61], "elbow": [77, 90], "hand": [96, 113], "hip": [91, 104], "knee": [88, 145], "ankle": [86, 180] }
+        "near": { "shoulder": [117, 61], "elbow": [128, 86], "hand": [105, 108], "hip": [109, 104], "knee": [112, 145], "ankle": [114, 180] },
+        "far": { "shoulder": [83, 61], "elbow": [72, 86], "hand": [95, 108], "hip": [91, 104], "knee": [88, 145], "ankle": [86, 180] }
       },
       "equipment": [
         { "type": "frame", "points": [[16, 16], [16, 190]] },
         { "type": "frame", "points": [[184, 16], [184, 190]] },
         { "type": "pulley", "at": [22, 24], "layer": "back" },
         { "type": "pulley", "at": [178, 24], "layer": "back" },
-        { "type": "cable", "from": [104, 113], "to": [178, 24], "layer": "back" },
-        { "type": "cable", "from": [96, 113], "to": [22, 24], "layer": "back" },
+        { "type": "cable", "from": [105, 108], "to": [178, 24], "layer": "back" },
+        { "type": "cable", "from": [95, 108], "to": [22, 24], "layer": "back" },
         { "type": "motion", "d": "M152 62 q16 36 -26 52 m7 2 l-7 -2 l3 -7" },
         { "type": "motion", "d": "M48 62 q-16 36 26 52 m-7 2 l7 -2 l-3 -7" }
       ]

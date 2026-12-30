@@ -3,7 +3,7 @@ import { useVerticalSwipe } from '@/lib/use-vertical-swipe'
 import { requestSync } from '@/sync/use-sync'
 import { confirmAction } from '@/lib/confirm-action'
 import { ChevronDown, Dumbbell, Flag, Plus } from 'lucide-react'
-import { useEffect, useState, type HTMLAttributes } from 'react'
+import { Fragment, useEffect, useState, type HTMLAttributes } from 'react'
 import { useLocation, useNavigate } from 'react-router'
 import { db } from '@/db/db'
 import type { Exercise, SetEntry, SetType } from '@/db/types'
@@ -19,6 +19,7 @@ import ElapsedTimer from './ElapsedTimer'
 import { WaterReminder } from './WaterReminder'
 import { WATER_REMINDER_SETTING } from './water-reminder'
 import ExerciseCard from './ExerciseCard'
+import { HowToHint } from './HowToHint'
 import { buildSupersetLabels, canLinkWithNext, isLastInSuperset } from './superset'
 import ExercisePicker from './ExercisePicker'
 import { getStickyNote } from './notes-repo'
@@ -269,9 +270,9 @@ function WorkoutBody({ workout, onFinish, onSetCompleted }: WorkoutBodyProps) {
           <p className="text-sm text-muted-foreground">{t('session.page.emptyText')}</p>
         </div>
       )}
-      {detail.exercises.map((entry) => (
+      {detail.exercises.map((entry, index) => (
+        <Fragment key={entry.sessionExercise.id}>
         <ExerciseCard
-          key={entry.sessionExercise.id}
           sessionExercise={entry.sessionExercise}
           exercise={entry.exercise}
           sets={entry.sets}
@@ -288,6 +289,8 @@ function WorkoutBody({ workout, onFinish, onSetCompleted }: WorkoutBodyProps) {
           onReplace={() => void handleReplace(entry.sessionExercise.id, entry.exercise, entry.sets)}
           onReorder={detail.exercises.length > 1 ? () => setIsReordering(true) : undefined}
         />
+        {index === 0 && <HowToHint />}
+        </Fragment>
       ))}
       <button
         type="button"
