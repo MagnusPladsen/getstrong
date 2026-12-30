@@ -22,7 +22,7 @@ it('should list every entry, grouped under its release date', () => {
   renderPage()
   expect(screen.getAllByRole('listitem')).toHaveLength(WHATS_NEW.length)
   expect(screen.getAllByRole('region')).toHaveLength(groupByRelease().length)
-  expect(screen.getByRole('region', { name: '29 December 2026' })).toBeInTheDocument()
+  expect(screen.getByRole('region', { name: '30 December 2026' })).toBeInTheDocument()
 })
 
 it('should link each line to the place it is about', () => {
