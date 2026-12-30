@@ -211,3 +211,22 @@ describe('saveBackup', () => {
     expect(clicked).toEqual([expectedFileName()])
   })
 })
+
+describe('target reps in templates', () => {
+  it('should come back from a backup as they were saved', async () => {
+    const exercises = [{ exerciseId: 'custom-1', sets: 3, warmupSets: 1, reps: 8, repsTo: 12 }, { exerciseId: 'custom-1', sets: 2 }]
+    await source.exercises.add(customExercise)
+    await source.templates.add({ id: 't-reps', name: 'Push', exercises, isDefault: false, archived: false, updatedAt: 4 })
+    const json = JSON.stringify(await exportData(source))
+    expect(JSON.parse(json).tables.templates[0].exercises).toEqual(exercises)
+    await importData(target, json)
+    expect((await target.templates.get('t-reps'))?.exercises).toEqual(exercises)
+  })
+
+  it('should read a backup made before target reps existed', async () => {
+    const templates = [{ id: 't-old', name: 'Old', exercises: [{ exerciseId: 'custom-1', sets: 3 }], isDefault: false, archived: false, updatedAt: 1 }]
+    const tables = { ...Object.fromEntries(source.tables.map((table) => [table.name, [] as unknown[]])), templates }
+    await importData(target, validBackup({ tables }))
+    expect((await target.templates.get('t-old'))?.exercises).toEqual([{ exerciseId: 'custom-1', sets: 3 }])
+  })
+})

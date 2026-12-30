@@ -169,6 +169,7 @@ export const exercises: Widen<Messages['exercises']> = {
     quadriceps: 'Forside lår',
   },
   equipmentNames: {
+    bands: 'Treningsstrikk',
     barbell: 'Stang',
     bodyweight: 'Kroppsvekt',
     cable: 'Kabel',

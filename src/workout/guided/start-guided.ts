@@ -11,6 +11,7 @@ export function toPlanEntry(item: PlanItem): PlanEntry {
   if (item.warmupSets > 0) entry.warmupSets = item.warmupSets
   if (item.durationSec !== undefined) entry.durationSec = item.durationSec
   if (item.repsLow !== undefined) entry.reps = item.repsLow
+  if (item.repsLow !== undefined && item.repsHigh !== undefined && item.repsHigh > item.repsLow) entry.repsTo = item.repsHigh
   return entry
 }
 
@@ -32,13 +33,10 @@ export async function startGuidedWorkout(db: GetStrongDb, name: string, items: r
   return session
 }
 
-/** Saves a suggested plan as one of the person's own templates. Templates hold sets, not reps. */
+/** Saves a suggested plan as one of the person's own templates, with its sets and target reps. */
 export async function savePlanAsTemplate(db: GetStrongDb, name: string, items: readonly PlanItem[]): Promise<Template> {
   const template = await createTemplate(db, name)
-  const exercises = items.map((item) => {
-    const { reps: _reps, ...entry } = toPlanEntry(item)
-    return entry
-  })
+  const exercises = items.map(toPlanEntry)
   await updateTemplate(db, template.id, { exercises })
   return { ...template, exercises }
 }

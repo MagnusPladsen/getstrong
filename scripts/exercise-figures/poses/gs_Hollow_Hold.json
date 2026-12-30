@@ -1,0 +1,63 @@
+{
+  "id": "gs_Hollow_Hold",
+  "poses": [
+    {
+      "label": "lying flat on the back, arms stretched out behind the head, legs straight",
+      "ground": 172,
+      "scale": 0.9,
+      "body": {
+        "head": [37, 156.5],
+        "neck": [54, 160.1],
+        "hip": [106, 161],
+        "near": {
+          "shoulder": [64, 160.3],
+          "elbow": [34.6, 166.0],
+          "hand": [5.8, 169.5],
+          "knee": [147.0, 161.0],
+          "ankle": [183.0, 161.0],
+          "toes": "right",
+          "footAngle": -60
+        },
+        "far": {
+          "shoulder": [68, 157.3],
+          "elbow": [38.6, 163.0],
+          "hand": [9.8, 166.5],
+          "knee": [151.0, 158.0],
+          "ankle": [187.0, 158.0],
+          "toes": "right",
+          "footAngle": -60,
+          "hip": [110, 158]
+        }
+      }
+    },
+    {
+      "label": "shoulders, arms and legs lifted a little, lower back pressed into the floor",
+      "ground": 172,
+      "scale": 0.9,
+      "body": {
+        "head": [40.3, 140.9],
+        "neck": [55.1, 150.2],
+        "hip": [106, 161],
+        "near": {
+          "shoulder": [63.9, 152.1],
+          "elbow": [33.9, 152.1],
+          "hand": [5.1, 149.1],
+          "knee": [145.8, 151.1],
+          "ankle": [180.7, 142.4],
+          "toes": "right",
+          "footAngle": -60
+        },
+        "far": {
+          "shoulder": [67.9, 149.1],
+          "elbow": [37.9, 149.1],
+          "hand": [9.1, 146.1],
+          "knee": [149.8, 148.1],
+          "ankle": [184.7, 139.4],
+          "toes": "right",
+          "footAngle": -60,
+          "hip": [110, 158]
+        }
+      }
+    }
+  ]
+}

@@ -1,13 +1,16 @@
 import { Link2, Minus, Plus, Trash2, Unlink } from 'lucide-react'
-import type { ReactNode } from 'react'
+import { useId, useState, type ReactNode } from 'react'
 import type { Exercise, Muscle } from '@/db/types'
 import { HowToButton } from '@/exercises/HowToButton'
 import { ExerciseThumb } from '@/exercises/ExerciseThumb'
 import { SwipeToDelete } from '@/gestures/SwipeToDelete'
 import { t } from '@/i18n/translate'
 import { cn } from '@/lib/utils'
-import { MAX_TEMPLATE_SETS, MIN_TEMPLATE_SETS } from './template-repo'
+import { MAX_TARGET_REPS, MAX_TEMPLATE_SETS, MIN_TEMPLATE_SETS } from './template-repo'
 import type { TemplateEntry } from './use-template-rows'
+
+/** Exercises counted in reps. Timed and distance exercises have no rep target. */
+const REP_SET_TYPES: ReadonlySet<string> = new Set(['weight_reps', 'bodyweight_reps'])
 
 const STEP_BUTTON = 'flex size-11 shrink-0 items-center justify-center rounded-full active:bg-muted disabled:opacity-30'
 
@@ -48,6 +51,74 @@ function WarmupSwitch({ isOn, onChange }: WarmupSwitchProps) {
   )
 }
 
+const REPS_INPUT = 'h-11 w-14 rounded-xl border border-border bg-background text-center text-base font-semibold tabular-nums'
+
+/** Reads a typed rep count: empty or anything out of range means none. */
+function parseReps(text: string): number | undefined {
+  const value = Number(text)
+  return /^\d+$/.test(text.trim()) && value >= 1 && value <= MAX_TARGET_REPS ? value : undefined
+}
+
+interface TargetRepsProps {
+  name: string
+  reps?: number
+  repsTo?: number
+  onChange: (reps: number | undefined, repsTo: number | undefined) => void
+}
+
+/** The reps to aim for in each working set: one number, or a range such as 8 to 12. Both fields may stay empty. */
+function TargetReps({ name, reps, repsTo, onChange }: TargetRepsProps) {
+  const labelId = useId()
+  // While a field is being typed in, the typed text shows; otherwise the stored target does (also after Undo or a sync).
+  const [draft, setDraft] = useState<{ low: string; high: string }>()
+  const stored = { low: reps === undefined ? '' : String(reps), high: repsTo === undefined ? '' : String(repsTo) }
+  const { low, high } = draft ?? stored
+  const setLow = (text: string) => setDraft({ low: text, high })
+  const setHigh = (text: string) => setDraft({ low, high: text })
+  const commit = () => {
+    if (!draft) return
+    const nextLow = parseReps(draft.low)
+    const nextHigh = parseReps(draft.high)
+    setDraft(undefined)
+    // A range that runs backwards or a lone top number is tidied by the caller before it is saved.
+    onChange(nextLow, nextHigh)
+  }
+  return (
+    <div role="group" aria-labelledby={labelId} className="flex min-h-11 flex-wrap items-center gap-x-2 gap-y-1 pr-2 pt-1 text-sm">
+      <span id={labelId} className="mr-auto">
+        {t('templates.editor.targetReps')}
+      </span>
+      <input
+        inputMode="numeric"
+        pattern="[0-9]*"
+        maxLength={3}
+        value={low}
+        placeholder={NO_TARGET}
+        aria-label={t('templates.editor.targetRepsFrom', { name })}
+        onChange={(event) => setLow(event.target.value)}
+        onBlur={commit}
+        className={REPS_INPUT}
+      />
+      <span aria-hidden="true" className="text-muted-foreground">
+        {t('templates.editor.targetRepsTo')}
+      </span>
+      <input
+        inputMode="numeric"
+        pattern="[0-9]*"
+        maxLength={3}
+        value={high}
+        placeholder={NO_TARGET}
+        aria-label={t('templates.editor.targetRepsUpTo', { name })}
+        onChange={(event) => setHigh(event.target.value)}
+        onBlur={commit}
+        className={REPS_INPUT}
+      />
+    </div>
+  )
+}
+
+const NO_TARGET = '\u2013'
+
 interface TemplateEntryCardProps {
   entry: TemplateEntry
   name: string
@@ -61,6 +132,7 @@ interface TemplateEntryCardProps {
   isLinkedToNext?: boolean
   onSetsChange: (sets: number) => void
   onWarmupChange: (isOn: boolean) => void
+  onTargetRepsChange: (reps: number | undefined, repsTo: number | undefined) => void
   onToggleSuperset: () => void
   onRemove: () => void
   /** Called when the card has been swiped away; the caller removes it once the slide has played. */
@@ -78,6 +150,7 @@ export function TemplateEntryCard({
   isLinkedToNext,
   onSetsChange,
   onWarmupChange,
+  onTargetRepsChange,
   onToggleSuperset,
   onRemove,
   onSwipedAway,
@@ -100,6 +173,7 @@ export function TemplateEntryCard({
           <SetStepper sets={entry.sets} onChange={onSetsChange} />
           <WarmupSwitch isOn={(entry.warmupSets ?? 0) > 0} onChange={onWarmupChange} />
         </div>
+        {exercise && REP_SET_TYPES.has(exercise.setType) && <TargetReps name={name} reps={entry.reps} repsTo={entry.repsTo} onChange={onTargetRepsChange} />}
         <div className="flex items-center justify-between gap-2 pr-1">
           {isLinkedToNext === undefined ? (
             <span />

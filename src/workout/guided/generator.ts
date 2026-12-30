@@ -1,5 +1,5 @@
 import type { Exercise } from '@/db/types'
-import { GUIDED_TARGETS, traitsOf, type ExerciseTraits, type GuidedEquipment, type GuidedLevel, type GuidedTarget } from './exercise-traits'
+import { fitsEquipment, GUIDED_TARGETS, traitsOf, type ExerciseTraits, type GuidedEquipment, type GuidedLevel, type GuidedTarget } from './exercise-traits'
 
 /*
  * HOW START WITH HELP BUILDS A WORKOUT
@@ -7,12 +7,16 @@ import { GUIDED_TARGETS, traitsOf, type ExerciseTraits, type GuidedEquipment, ty
  * The rules a careful coach would follow, in the order the code applies them.
  *
  *  1. Pool. Only exercises that are not archived, are not cardio, fit the chosen equipment and fit the level.
+ *     Equipment is taken at its word: a person ticks what they have (dumbbells, a bench, resistance bands,
+ *     a pull-up bar) or "Gym" for everything. Floor exercises always fit. A dumbbell bench press needs dumbbells
+ *     and a bench; pull-ups, chin-ups and hanging leg raises need a bar to hang from.
  *     A beginner gets level 1 only (machines, cables, dumbbell basics, bodyweight basics): no free barbell
  *     squat, deadlift or bench, no pull-ups or dips. Intermediate adds those. Technical lifts (front squat,
  *     push press, good morning, sumo deadlift) are for advanced plans only. Custom exercises join the pool
  *     when their muscles and equipment fit.
  *  2. Size. Time and level set how many exercises (30 min: 4 to 5, 45 min: 5 to 6, 60 min: 6 to 7), and no
- *     area gets more than its share (4 for chest, back and legs, 3 for the others).
+ *     area gets more than its share (4 for chest, back and legs, 3 for the others, 2 for biceps or triceps
+ *     when they share the plan with another area).
  *  3. Cover every chosen area first. Walk the chosen areas in coach order (legs, back, chest, core, shoulders,
  *     glutes, biceps, triceps) and give each one its main lift, unless a lift already picked works it as a
  *     helping muscle (a bench press covers triceps). So four exercises can cover a whole body.
@@ -23,12 +27,15 @@ import { GUIDED_TARGETS, traitsOf, type ExerciseTraits, type GuidedEquipment, ty
  *  6. Never two near-identical exercises: a movement pattern (flat press, curl, squat) is used once per plan,
  *     and a close cousin (a second kind of row) loses to a different family while one is free.
  *     After a deadlift, a row with the chest or a hand supported is preferred over a bent-over row.
+ *     At most two back exercises done lying face down on the floor, and one when there are weights to row with.
  *  7. Among the exercises that fit a place, prefer ones the person starred, ones they have done before, ones
  *     with a how-to drawing, the common lifts most programmes are built on, and kit that suits the level (machines for beginners, free weights later).
- *     A small seeded random nudge breaks ties, so Shuffle gives another valid plan and the same seed the same plan.
+ *     A beginner, and a person who answered "I am not sure", get the common lifts almost always: safe, easy and good comes first.
+ *     A small seeded random nudge breaks ties, so "Try another plan" gives another valid plan and the same seed the same plan.
  *  8. Order: heavy compound lifts first, other compounds, then isolation one area at a time, core last.
  *  9. Sets, reps and rest by type and level: heavy compounds 5 to 10 reps with 2 to 3 minutes of rest, other
  *     compounds 8 to 12, isolation 10 to 15 with about a minute, core 10 to 20 reps or a timed hold.
+ *     Air squats and glute bridges get 12 to 15 reps: without a load, fewer do little.
  *     Beginners do 2 to 3 sets, intermediate 3, advanced 3 to 4. The first heavy lift gets a warm-up set.
  * 10. The plan must fit the time. What goes first matters least: sets from the end, then extra exercises no
  *     chosen area depends on, then rest gets shorter, then compounds drop to 2 sets. A 30 minute plan keeps at
@@ -42,7 +49,10 @@ export interface GuidedPlanInput {
   targets: readonly GuidedTarget[]
   level: GuidedLevel
   minutes: GuidedMinutes
-  equipment: GuidedEquipment
+  /** What the person has. Empty means bodyweight on the floor only. */
+  equipment: readonly GuidedEquipment[]
+  /** "I am not sure": keep to the well-known, simple exercises only. */
+  isEasy?: boolean
   /** The person's exercise library. Archived ones are ignored. */
   exercises: readonly Exercise[]
   favoriteIds?: ReadonlySet<string>
@@ -77,7 +87,6 @@ export interface GuidedPlan {
 }
 
 const LEVEL_RANK: Readonly<Record<GuidedLevel, number>> = { beginner: 1, intermediate: 2, advanced: 3 }
-const EQUIPMENT_RANK: Readonly<Record<GuidedEquipment, number>> = { bodyweight: 0, dumbbells: 1, gym: 2 }
 
 const EXERCISE_COUNTS: Readonly<Record<GuidedMinutes, Record<GuidedLevel, number>>> = {
   30: { beginner: 4, intermediate: 5, advanced: 5 },
@@ -95,24 +104,29 @@ const SLOT_ORDER: readonly GuidedTarget[] = [
   'legs', 'glutes', 'back', 'chest', 'biceps', 'triceps', 'shoulders', 'biceps', 'triceps', 'glutes', 'core', 'legs', 'back', 'chest',
 ]
 
+/** Arms share a plan with bigger areas: two direct exercises each is plenty, a third curl is not. */
+const SMALL_TARGETS: ReadonlySet<GuidedTarget> = new Set(['biceps', 'triceps'])
+const MAX_SHARED_SMALL_TARGET = 2
+
 /** Areas that big lifts for another area train well enough to count as covered when places are few. */
 const HELPED_TARGETS: ReadonlySet<GuidedTarget> = new Set(['shoulders', 'glutes', 'biceps', 'triceps'])
 
 /** Per area, which movement patterns to look for in its first, second, third... place. */
 const PATTERN_ORDER: Readonly<Record<GuidedTarget, readonly (readonly string[])[]>> = {
-  chest: [['press-flat', 'pushup'], ['press-incline', 'pushup-decline', 'pushup-incline'], ['fly'], ['press-decline', 'pushup-incline', 'pushup-decline']],
+  chest: [['press-flat', 'pushup'], ['press-incline', 'pushup-decline', 'pushup-incline', 'pushup-wide'], ['fly'], ['press-decline', 'pushup-incline', 'pushup-decline', 'pushup-wide', 'pushup-knee']],
   back: [
-    ['row-machine', 'row-free', 'row-body', 'pulldown', 'pullup'],
-    ['pulldown', 'pullup', 'row-machine', 'row-free', 'row-body'],
-    ['back-extension', 'pulldown-straight', 'hinge'],
-    ['shrug', 'pulldown-straight', 'row-machine', 'row-free'],
+    ['row-machine', 'row-free', 'row-body', 'pulldown', 'pullup', 'prone-pull'],
+    ['pulldown', 'pullup', 'row-machine', 'row-free', 'row-body', 'prone-pull'],
+    ['back-extension', 'pulldown-straight', 'hinge', 'prone-raise'],
+    ['shrug', 'pulldown-straight', 'row-machine', 'row-free', 'prone-raise', 'back-extension'],
+    ['bird-dog'],
   ],
   shoulders: [['ohp'], ['lateral-raise'], ['rear-delt'], ['front-raise', 'upright-row']],
   biceps: [['curl'], ['curl-hammer'], ['curl-supported']],
   triceps: [['pushdown'], ['triceps-overhead', 'triceps-lying'], ['triceps-press', 'triceps-kickback']],
-  legs: [['squat', 'leg-press'], ['hinge'], ['lunge', 'leg-press', 'squat'], ['leg-curl', 'leg-extension'], ['calf', 'leg-extension', 'leg-curl', 'adduction']],
-  glutes: [['hip-thrust'], ['glute-kickback', 'abduction'], ['abduction', 'glute-kickback', 'flutter-kick']],
-  core: [['plank', 'dead-bug', 'crunch'], ['leg-raise', 'crunch', 'bicycle-crunch'], ['rotation', 'side-plank', 'anti-rotation', 'oblique-crunch', 'climber', 'rollout']],
+  legs: [['squat', 'leg-press'], ['hinge'], ['lunge', 'leg-press', 'squat'], ['leg-curl', 'leg-extension', 'wall-sit'], ['calf', 'leg-extension', 'leg-curl', 'adduction']],
+  glutes: [['hip-thrust'], ['glute-kickback', 'abduction'], ['abduction', 'glute-kickback', 'flutter-kick', 'hip-thrust-single']],
+  core: [['plank', 'dead-bug', 'crunch', 'hollow'], ['leg-raise', 'crunch', 'bicycle-crunch'], ['rotation', 'side-plank', 'anti-rotation', 'oblique-crunch', 'climber', 'rollout']],
 }
 
 const SCORE = {
@@ -121,6 +135,8 @@ const SCORE = {
   doneCap: 4.5,
   figure: 2,
   staple: 2,
+  /** For a beginner the well-known lift wins over everything but a favourite. */
+  easyStaple: 7,
   usedFamily: -6,
   jitter: 2.5,
   /** Swapping: how much a replacement of the same pattern, family or kind is preferred. */
@@ -130,10 +146,10 @@ const SCORE = {
 }
 
 /** Kit that suits a beginner: guided paths first. */
-const BEGINNER_KIT_SCORE: Readonly<Record<string, number>> = { machine: 2, cable: 1, 'body only': 1, dumbbell: 0.5, kettlebells: 0.5 }
+const BEGINNER_KIT_SCORE: Readonly<Record<string, number>> = { machine: 3.5, cable: 3, 'body only': 1, bands: 1, dumbbell: 0.5, kettlebells: 0.5 }
 const PRACTISED_COMPOUND_SCORE: Readonly<Record<GuidedLevel, number>> = { beginner: 0, intermediate: 1.5, advanced: 2.5 }
 const TECHNICAL_COMPOUND_SCORE = 1.5
-/** With weights at hand, a plain push-up or air squat is a weaker pick than its loaded version. */
+/** With weights at hand, a plain push-up, air squat or band curl is a weaker pick than its loaded version. */
 const BODYWEIGHT_WITH_KIT_SCORE = -4
 const ADVANCED_HEAVY_SCORE = 1
 
@@ -167,12 +183,22 @@ const HOLD_SEC: ByLevel<number> = { beginner: 30, intermediate: 45, advanced: 60
 const REST_SEC = {
   heavy: { beginner: 120, intermediate: 150, advanced: 180 },
   compound: { beginner: 90, intermediate: 120, advanced: 120 },
+  /** Push-ups, air squats and lunges: lighter than a loaded lift, so the breath comes back sooner. */
+  bodyweight: { beginner: 60, intermediate: 75, advanced: 90 },
   isolation: { beginner: 60, intermediate: 60, advanced: 75 },
   core: { beginner: 45, intermediate: 45, advanced: 60 },
 } satisfies Record<string, ByLevel<number>>
 
-/** Pull-ups and dips on bars: a few hard reps, not a set of 12. */
-const HARD_BODYWEIGHT_IDS: ReadonlySet<string> = new Set(['Pullups', 'Chin-Up', 'Dips_-_Triceps_Version'])
+/** Pull-ups, dips on bars and diamond push-ups: a few hard reps, not a set of 12. */
+const HARD_BODYWEIGHT_IDS: ReadonlySet<string> = new Set(['Pullups', 'Chin-Up', 'Dips_-_Triceps_Version', 'gs_Diamond_Push_Up'])
+
+/** Light floor moves without a load: more reps, or the set is over before it does anything. */
+const EASY_BODYWEIGHT_IDS: ReadonlySet<string> = new Set(['Bodyweight_Squat', 'gs_Glute_Bridge'])
+const EASY_BODYWEIGHT_REPS: RepRange = [12, 15]
+
+/** Back work lying face down on the floor. They feel alike, so a plan holds two at most, and one when there are weights to row with. */
+const FLOOR_BACK_IDS: ReadonlySet<string> = new Set(['Superman', 'gs_Superman_Pull', 'gs_Reverse_Snow_Angel'])
+const MAX_FLOOR_BACK = { withWeights: 1, without: 2 }
 
 const WORK_SEC_PER_SET = 40
 const WARMUP_SET_SEC = 75
@@ -208,19 +234,25 @@ function jitterFor(seed: number, exerciseId: string): number {
 
 function buildPool(input: GuidedPlanInput): Candidate[] {
   const maxLevel = LEVEL_RANK[input.level]
-  const maxKit = EQUIPMENT_RANK[input.equipment]
   return input.exercises.flatMap((exercise) => {
     if (exercise.archived) return []
     const traits = traitsOf(exercise)
-    if (!traits || traits.level > maxLevel || EQUIPMENT_RANK[traits.needs] > maxKit) return []
+    if (!traits || traits.level > maxLevel || (traits.isBeginnerOnly && input.level !== 'beginner')) return []
+    if (!fitsEquipment(traits.needs, input.equipment)) return []
+    if (input.isEasy && !traits.isStaple) return []
     return [{ exercise, traits }]
   })
 }
 
+/** True when loaded versions of the basic lifts are at hand, so a plain push-up or air squat is the weaker pick. */
+function hasWeights(equipment: readonly GuidedEquipment[]): boolean {
+  return equipment.includes('gym') || equipment.includes('dumbbells')
+}
+
 function tasteScore(candidate: Candidate, input: GuidedPlanInput): number {
   const { exercise, traits } = candidate
-  const isPlainBodyweight = traits.needs === 'bodyweight' && traits.kind !== 'core' && !HARD_BODYWEIGHT_IDS.has(exercise.id)
-  const kit = isPlainBodyweight && input.equipment !== 'bodyweight' ? BODYWEIGHT_WITH_KIT_SCORE : 0
+  const isPlainBodyweight = traits.needs.every((kit) => kit === 'bench' || kit === 'bands') && traits.kind !== 'core'
+  const kit = isPlainBodyweight && hasWeights(input.equipment) ? BODYWEIGHT_WITH_KIT_SCORE : 0
   if (input.level === 'beginner') return kit + (BEGINNER_KIT_SCORE[exercise.equipment] ?? 0)
   if (traits.kind !== 'compound') return kit
   return kit + practisedScore(traits, input.level)
@@ -231,6 +263,11 @@ function practisedScore(traits: ExerciseTraits, level: GuidedLevel): number {
   return practised + (level === 'advanced' && traits.isHeavy ? ADVANCED_HEAVY_SCORE : 0)
 }
 
+/** A beginner, and a person who is not sure what to pick, get the lifts everybody knows. */
+function stapleScore(input: GuidedPlanInput): number {
+  return input.isEasy || input.level === 'beginner' ? SCORE.easyStaple : SCORE.staple
+}
+
 function baseScore(candidate: Candidate, input: GuidedPlanInput): number {
   const { id } = candidate.exercise
   const done = Math.min(SCORE.doneCap, (input.doneCounts?.get(id) ?? 0) * SCORE.perTimeDone)
@@ -238,7 +275,7 @@ function baseScore(candidate: Candidate, input: GuidedPlanInput): number {
     (input.favoriteIds?.has(id) ? SCORE.favorite : 0) +
     done +
     (input.figureIds?.has(id) ? SCORE.figure : 0) +
-    (candidate.traits.isStaple ? SCORE.staple : 0) +
+    (candidate.traits.isStaple ? stapleScore(input) : 0) +
     tasteScore(candidate, input) +
     jitterFor(input.seed, id)
   )
@@ -283,7 +320,10 @@ function pickFor(target: GuidedTarget, pool: Candidate[], state: PickState, inpu
   const usedIds = new Set(state.picked.map((entry) => entry.exercise.id))
   const usedPatterns = new Set(state.picked.map((entry) => entry.traits.pattern))
   const usedFamilies = new Set(state.picked.map((entry) => entry.traits.family))
-  const isFree = (candidate: Candidate) => !usedIds.has(candidate.exercise.id) && !usedPatterns.has(candidate.traits.pattern)
+  const maxFloorBack = hasWeights(input.equipment) ? MAX_FLOOR_BACK.withWeights : MAX_FLOOR_BACK.without
+  const hasFloorBack = state.picked.filter((entry) => FLOOR_BACK_IDS.has(entry.exercise.id)).length >= maxFloorBack
+  const isFree = (candidate: Candidate) =>
+    !usedIds.has(candidate.exercise.id) && !usedPatterns.has(candidate.traits.pattern) && !(hasFloorBack && FLOOR_BACK_IDS.has(candidate.exercise.id))
   const direct = pool.filter((candidate) => candidate.traits.target === target && isFree(candidate))
   const scores = new Map<string, number>()
   const score = (candidate: Candidate) => baseScore(candidate, input) + (usedFamilies.has(candidate.traits.family) ? SCORE.usedFamily : 0)
@@ -333,6 +373,7 @@ function pickExercises(input: GuidedPlanInput, pool: Candidate[], count: number)
     const place = placesUsed.get(target) ?? 0
     placesUsed.set(target, place + 1)
     if (place < (state.countByTarget.get(target) ?? 0)) continue
+    if (chosen.size > 1 && SMALL_TARGETS.has(target) && (state.countByTarget.get(target) ?? 0) >= MAX_SHARED_SMALL_TARGET) continue
     const candidate = pickFor(target, pool, state, input)
     if (candidate) addPick(state, target, candidate)
   }
@@ -344,12 +385,14 @@ function repRange(exercise: Exercise, traits: ExerciseTraits, level: GuidedLevel
   if (traits.pattern === 'calf') return REPS.calf[level]
   if (traits.kind === 'isolation') return REPS.isolation[level]
   if (HARD_BODYWEIGHT_IDS.has(exercise.id)) return REPS.hardBodyweight[level]
+  if (EASY_BODYWEIGHT_IDS.has(exercise.id)) return EASY_BODYWEIGHT_REPS
   if (exercise.setType === 'bodyweight_reps') return REPS.bodyweightCompound[level]
   return traits.isHeavy ? REPS.heavy[level] : REPS.compound[level]
 }
 
-function restFor(traits: ExerciseTraits, level: GuidedLevel): number {
+function restFor(exercise: Exercise, traits: ExerciseTraits, level: GuidedLevel): number {
   if (traits.kind !== 'compound') return REST_SEC[traits.kind][level]
+  if (exercise.setType === 'bodyweight_reps' && !HARD_BODYWEIGHT_IDS.has(exercise.id)) return REST_SEC.bodyweight[level]
   return traits.isHeavy ? REST_SEC.heavy[level] : REST_SEC.compound[level]
 }
 
@@ -363,7 +406,7 @@ export function buildPlanItem(exercise: Exercise, level: GuidedLevel): PlanItem 
     kind,
     sets: exercise.setType === 'distance_time' ? 1 : SETS[kind][level],
     warmupSets: 0,
-    restSec: traits ? restFor(traits, level) : REST_SEC.isolation[level],
+    restSec: traits ? restFor(exercise, traits, level) : REST_SEC.isolation[level],
   }
   if (exercise.setType === 'time') return { ...item, durationSec: HOLD_SEC[level] }
   if (exercise.setType === 'distance_time' || exercise.setType === 'weight_distance') return item

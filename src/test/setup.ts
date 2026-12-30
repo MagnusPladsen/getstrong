@@ -42,3 +42,7 @@ if (typeof window !== 'undefined') window.scrollTo = () => undefined
 
 /** Data the app keeps in memory for a whole launch would otherwise leak from one test into the next. */
 afterEach(resetLaunchCaches)
+
+// The body drawing loads on demand in the app. Tests get it up front, so a figure is there on the first render.
+const { loadBodyDrawing } = await import('@/exercises/body-drawing-loader')
+await loadBodyDrawing()

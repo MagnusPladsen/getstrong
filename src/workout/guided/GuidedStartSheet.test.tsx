@@ -1,4 +1,4 @@
-import { render, screen, waitFor, within } from '@testing-library/react'
+import { cleanup, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
 import { ConfirmHost } from '@/components/ConfirmHost'
@@ -31,11 +31,18 @@ function renderSheet() {
 }
 
 const button = (name: string | RegExp) => screen.getByRole('button', { name })
+const planSummary = () => document.querySelector('[data-plan-summary]')
 const planRows = () => within(screen.getByRole('list', { name: 'Exercises in the plan' })).getAllByRole('listitem')
 const rowNames = () => planRows().map((row) => within(row).getByRole('button', { name: /^Swap / }).getAttribute('aria-label')!.replace('Swap ', ''))
 
-async function goToPlan(user: ReturnType<typeof userEvent.setup>, preset = 'Full body') {
+/** Picks a quick pick and goes on to step 2. */
+async function goToFit(user: ReturnType<typeof userEvent.setup>, preset = 'Full body') {
   await user.click(await screen.findByRole('button', { name: preset }))
+  await user.click(button('Next'))
+}
+
+async function goToPlan(user: ReturnType<typeof userEvent.setup>, preset = 'Full body') {
+  await goToFit(user, preset)
   await waitFor(() => expect(button('Show my plan')).toBeEnabled())
   await user.click(button('Show my plan'))
   await screen.findByRole('list', { name: 'Exercises in the plan' })
@@ -62,14 +69,53 @@ describe('step 1, muscles', () => {
     expect(button('Chest')).toHaveAttribute('aria-pressed', 'false')
   })
 
-  it('should go straight on when a quick pick is tapped, and show it pressed after Back', async () => {
+  it('should stay on the muscle step when a quick pick is tapped, light its muscles and go on with Next', async () => {
     const user = renderSheet()
     await user.click(await screen.findByRole('button', { name: 'Push' }))
-    expect(screen.getByRole('heading', { name: 'Your level' })).toBeInTheDocument()
-    expect(screen.getByText('You train: Push')).toBeInTheDocument()
-    await user.click(button('Back'))
+    expect(screen.getByRole('heading', { name: 'What do you want to train?' })).toBeInTheDocument()
     expect(button('Push')).toHaveAttribute('aria-pressed', 'true')
     expect(['Chest', 'Shoulders', 'Triceps', 'Back'].map((name) => button(name).getAttribute('aria-pressed'))).toEqual(['true', 'true', 'true', 'false'])
+    expect(screen.getByRole('img', { name: 'Picked: chest, shoulders and triceps' })).toBeInTheDocument()
+    await user.click(button('Next'))
+    expect(screen.getByRole('heading', { name: 'Level and equipment' })).toBeInTheDocument()
+    expect(screen.getByText('You train: Push')).toBeInTheDocument()
+  })
+
+  it('should offer "I am not sure" first, light the whole body and clear other picks', async () => {
+    const user = renderSheet()
+    await user.click(await screen.findByRole('button', { name: 'Chest' }))
+    const unsure = button(/^I am not sure/)
+    expect(unsure).toHaveTextContent('Get an easy workout for the whole body')
+    expect(unsure.compareDocumentPosition(button('Full body')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    await user.click(unsure)
+    expect(unsure).toHaveAttribute('aria-pressed', 'true')
+    expect(button('Full body')).toHaveAttribute('aria-pressed', 'false')
+    expect(['Chest', 'Back', 'Legs', 'Core'].map((name) => button(name).getAttribute('aria-pressed'))).toEqual(['true', 'true', 'true', 'true'])
+    await user.click(button('Back'))
+    expect(unsure).toHaveAttribute('aria-pressed', 'false')
+    expect(button('Chest')).toHaveAttribute('aria-pressed', 'true')
+  })
+
+  it('should take "I am not sure" back on a second tap', async () => {
+    const user = renderSheet()
+    await user.click(await screen.findByRole('button', { name: /^I am not sure/ }))
+    await user.click(button(/^I am not sure/))
+    expect(button('Pick at least one muscle')).toBeDisabled()
+  })
+
+  it('should pick a muscle when it is tapped on the body', async () => {
+    const user = renderSheet()
+    await screen.findByRole('button', { name: 'Chest' })
+    const diagram = screen.getByRole('img', { name: 'No muscles picked' })
+    await user.click(diagram.querySelector('[data-slug="chest"]')!)
+    expect(button('Chest')).toHaveAttribute('aria-pressed', 'true')
+    await user.click(screen.getByRole('img', { name: 'Picked: chest' }).querySelector('[data-slug="chest"]')!)
+    expect(button('Chest')).toHaveAttribute('aria-pressed', 'false')
+  })
+
+  it('should link to the Help article about how this works', async () => {
+    renderSheet()
+    expect(await screen.findByRole('link', { name: 'How this works' })).toHaveAttribute('href', '/articles/start-with-help')
   })
 
   it('should light the Full body quick pick when every muscle is picked by hand', async () => {
@@ -86,36 +132,59 @@ describe('step 1, muscles', () => {
 })
 
 describe('step 2, level and fit', () => {
-  it('should start a first-time person on Beginner, 45 min, Full gym', async () => {
+  it('should start a first-time person on Beginner, 45 min, Gym', async () => {
     const user = renderSheet()
-    await user.click(await screen.findByRole('button', { name: 'Full body' }))
+    await goToFit(user)
     expect(button(/^Beginner/)).toHaveAttribute('aria-pressed', 'true')
     expect(button('45 min')).toHaveAttribute('aria-pressed', 'true')
-    expect(button('Full gym')).toHaveAttribute('aria-pressed', 'true')
+    expect(button(/^Gym/)).toHaveAttribute('aria-pressed', 'true')
   })
 
   it('should describe each level in one line', async () => {
     const user = renderSheet()
-    await user.click(await screen.findByRole('button', { name: 'Full body' }))
+    await goToFit(user)
     expect(button(/^Intermediate/)).toHaveTextContent('You train most weeks and know the main lifts')
   })
 
   it('should remember level, time and equipment for next time', async () => {
     const user = renderSheet()
-    await user.click(await screen.findByRole('button', { name: 'Full body' }))
+    await goToFit(user)
     await user.click(button(/^Advanced/))
     await user.click(button('60 min'))
     await user.click(button('Dumbbells'))
-    await waitFor(async () => expect(await loadGuidedFit(db)).toEqual({ level: 'advanced', minutes: 60, equipment: 'dumbbells' }))
+    await user.click(button('Pull-up bar'))
+    await waitFor(async () => expect(await loadGuidedFit(db)).toEqual({ level: 'advanced', minutes: 60, equipment: ['dumbbells', 'pullup-bar'] }))
+  })
+
+  it('should let a person tick several things at home, and treat Gym as everything', async () => {
+    const user = renderSheet()
+    await goToFit(user)
+    await user.click(button('Dumbbells'))
+    expect(button(/^Gym/)).toHaveAttribute('aria-pressed', 'false')
+    await user.click(button('Bench'))
+    await user.click(button('Resistance bands'))
+    expect(['Dumbbells', 'Bench', 'Resistance bands', 'Pull-up bar'].map((name) => button(name).getAttribute('aria-pressed'))).toEqual(['true', 'true', 'true', 'false'])
+    expect(screen.getByText('Bodyweight exercises are always included.')).toBeInTheDocument()
+    await user.click(button(/^Gym/))
+    expect(['Dumbbells', 'Bench', 'Resistance bands'].map((name) => button(name).getAttribute('aria-pressed'))).toEqual(['false', 'false', 'false'])
+    await waitFor(async () => expect((await loadGuidedFit(db)).equipment).toEqual(['gym']))
+  })
+
+  it('should read the single equipment choice an older version stored', async () => {
+    await db.settings.put({ key: 'guidedStart', value: { level: 'intermediate', minutes: 30, equipment: 'dumbbells' } })
+    expect(await loadGuidedFit(db)).toEqual({ level: 'intermediate', minutes: 30, equipment: ['dumbbells', 'bench'] })
+    await db.settings.put({ key: 'guidedStart', value: { equipment: 'bodyweight' } })
+    expect((await loadGuidedFit(db)).equipment).toEqual([])
   })
 
   it('should show last time’s choices as chosen', async () => {
-    await saveGuidedFit(db, { level: 'intermediate', minutes: 30, equipment: 'bodyweight' })
+    await saveGuidedFit(db, { level: 'intermediate', minutes: 30, equipment: ['bands'] })
     const user = renderSheet()
-    await user.click(await screen.findByRole('button', { name: 'Full body' }))
+    await goToFit(user)
     await waitFor(() => expect(button(/^Intermediate/)).toHaveAttribute('aria-pressed', 'true'))
     expect(button('30 min')).toHaveAttribute('aria-pressed', 'true')
-    expect(button('Bodyweight')).toHaveAttribute('aria-pressed', 'true')
+    expect(button('Resistance bands')).toHaveAttribute('aria-pressed', 'true')
+    expect(button(/^Gym/)).toHaveAttribute('aria-pressed', 'false')
   })
 })
 
@@ -124,14 +193,14 @@ describe('step 3, the plan', () => {
     const user = renderSheet()
     await goToPlan(user)
     expect(screen.getByRole('heading', { name: 'Full body' })).toBeInTheDocument()
-    expect(screen.getByText(/^5 exercises · about \d+ min$/)).toBeInTheDocument()
+    expect(planSummary()).toHaveTextContent(/^Recommended plan · 5 exercises · about \d+ min$/)
     expect(planRows()).toHaveLength(5)
     expect(planRows()[0]).toHaveTextContent(/3 × \d+ to \d+ · Legs/)
     expect(screen.getByText(/Start light and learn the movement first\./)).toBeInTheDocument()
   })
 
   it('should leave the beginner line out for other levels', async () => {
-    await saveGuidedFit(db, { level: 'advanced', minutes: 45, equipment: 'gym' })
+    await saveGuidedFit(db, { level: 'advanced', minutes: 45, equipment: ['gym'] })
     const user = renderSheet()
     await goToPlan(user)
     expect(screen.queryByText(/Start light/)).not.toBeInTheDocument()
@@ -159,13 +228,49 @@ describe('step 3, the plan', () => {
     expect(new Set(seen).size).toBe(4)
   })
 
-  it('should shuffle to another plan', async () => {
+  it('should give another plan that fits, and bring the recommended one back', async () => {
     const user = renderSheet()
     await goToPlan(user, 'Upper body')
-    const before = rowNames()
-    await user.click(button('Shuffle'))
-    expect(rowNames()).not.toEqual(before)
-    expect(rowNames()).toHaveLength(before.length)
+    const recommended = rowNames()
+    expect(screen.queryByRole('button', { name: 'Back to recommended' })).not.toBeInTheDocument()
+    await user.click(button('Try another plan'))
+    expect(rowNames()).not.toEqual(recommended)
+    expect(rowNames()).toHaveLength(recommended.length)
+    expect(planSummary()).toHaveTextContent(/^Another plan that fits/)
+    await user.click(button('Back to recommended'))
+    expect(rowNames()).toEqual(recommended)
+    expect(planSummary()).toHaveTextContent(/^Recommended plan/)
+  })
+
+  it('should recommend the same plan on every visit with the same answers', async () => {
+    const first = renderSheet()
+    await goToPlan(first, 'Upper body')
+    const recommended = rowNames()
+    cleanup()
+    const second = renderSheet()
+    await goToPlan(second, 'Upper body')
+    expect(rowNames()).toEqual(recommended)
+  })
+
+  it('should go back to level and equipment with the choices kept', async () => {
+    await saveGuidedFit(db, { level: 'intermediate', minutes: 60, equipment: ['dumbbells', 'bench'] })
+    const user = renderSheet()
+    await goToPlan(user, 'Push')
+    await user.click(button('Change level or equipment'))
+    expect(screen.getByRole('heading', { name: 'Level and equipment' })).toBeInTheDocument()
+    expect(button(/^Intermediate/)).toHaveAttribute('aria-pressed', 'true')
+    expect(button('Dumbbells')).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByText('You train: Push')).toBeInTheDocument()
+  })
+
+  it('should build the "I am not sure" plan from simple exercises for the whole body', async () => {
+    const user = renderSheet()
+    await user.click(await screen.findByRole('button', { name: /^I am not sure/ }))
+    await user.click(button('Next'))
+    await waitFor(() => expect(button('Show my plan')).toBeEnabled())
+    await user.click(button('Show my plan'))
+    expect(screen.getByRole('heading', { name: 'Full body' })).toBeInTheDocument()
+    expect(rowNames()).toEqual(['Leg Press', 'Lat Pulldown', 'Machine Bench Press', 'Machine Shoulder (Military) Press', 'Ab Crunch Machine'])
   })
 
   it('should remove a row from its menu and bring it back with Undo', async () => {
@@ -210,9 +315,10 @@ describe('step 3, the plan', () => {
     expect(await db.sets.where('sessionId').equals(session.id).count()).toBeGreaterThanOrEqual(10)
   })
 
-  it('should take four taps from the open flow to a started workout with a quick pick and the defaults', async () => {
+  it('should take four taps from the open flow to a started workout with "I am not sure" and the defaults', async () => {
     const user = renderSheet()
-    await user.click(await screen.findByRole('button', { name: 'Full body' }))
+    await user.click(await screen.findByRole('button', { name: /^I am not sure/ }))
+    await user.click(button('Next'))
     await waitFor(() => expect(button('Show my plan')).toBeEnabled())
     await user.click(button('Show my plan'))
     await user.click(button('Start workout'))
@@ -229,6 +335,7 @@ describe('step 3, the plan', () => {
     await user.type(nameField, 'Monday legs')
     await user.click(button('Save template'))
     expect(await screen.findByText('Saved as a template')).toBeInTheDocument()
+    expect(button('View')).toBeInTheDocument()
     const [template] = await db.templates.toArray()
     expect([template.name, template.isDefault, template.exercises.length]).toEqual(['Monday legs', false, 5])
     expect(await db.sessions.count()).toBe(0)
@@ -248,21 +355,32 @@ describe('step 3, the plan', () => {
   it('should say so and lead back when no exercise fits', async () => {
     await db.exercises.clear()
     const user = renderSheet()
-    await user.click(await screen.findByRole('button', { name: 'Full body' }))
+    await goToFit(user)
     await waitFor(() => expect(button('Show my plan')).toBeEnabled())
     await user.click(button('Show my plan'))
     expect(screen.getByText('No exercise fits these choices. Try other equipment.')).toBeInTheDocument()
     expect(button('Start workout')).toBeDisabled()
     await user.click(button('Change level or equipment'))
-    expect(screen.getByRole('heading', { name: 'Your level' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Level and equipment' })).toBeInTheDocument()
   })
 
   it('should say why a plan is short when little fits the equipment', async () => {
-    await saveGuidedFit(db, { level: 'beginner', minutes: 45, equipment: 'bodyweight' })
+    await saveGuidedFit(db, { level: 'beginner', minutes: 45, equipment: [] })
     const user = renderSheet()
-    await goToPlan(user, 'Pull')
+    await user.click(await screen.findByRole('button', { name: 'Core' }))
+    await user.click(button('Next'))
+    await waitFor(() => expect(button('Show my plan')).toBeEnabled())
+    await user.click(button('Show my plan'))
     expect(screen.getByText('Only a few exercises fit this equipment, so the plan is short.')).toBeInTheDocument()
     expect(button('Change level or equipment')).toBeInTheDocument()
+  })
+
+  it('should say which muscle nothing fits, with bodyweight only', async () => {
+    await saveGuidedFit(db, { level: 'beginner', minutes: 45, equipment: [] })
+    const user = renderSheet()
+    await goToPlan(user, 'Pull')
+    expect(screen.getByText('Nothing fits biceps with this equipment.')).toBeInTheDocument()
+    expect(planRows().length).toBeGreaterThanOrEqual(3)
   })
 
   it('should ask before closing a plan, and start nothing', async () => {
@@ -279,9 +397,9 @@ describe('step 3, the plan', () => {
 describe('getting around', () => {
   it('should move the cursor to each step’s heading and announce the step', async () => {
     const user = renderSheet()
-    await user.click(await screen.findByRole('button', { name: 'Upper body' }))
-    expect(screen.getByRole('heading', { name: 'Your level' })).toHaveFocus()
-    expect(screen.getByText('Step 2 of 3. Your level')).toHaveAttribute('aria-live', 'polite')
+    await goToFit(user, 'Upper body')
+    expect(screen.getByRole('heading', { name: 'Level and equipment' })).toHaveFocus()
+    expect(screen.getByText('Step 2 of 3. Level and equipment')).toHaveAttribute('aria-live', 'polite')
     await user.click(button('Back'))
     expect(screen.getByRole('heading', { name: 'What do you want to train?' })).toHaveFocus()
   })
@@ -332,6 +450,8 @@ describe('getting around', () => {
     const suggestion = await screen.findByRole('button', { name: /You have not trained legs for 6 days/ })
     expect(suggestion).toHaveTextContent('Train lower body')
     await user.click(suggestion)
+    expect(button('Lower body')).toHaveAttribute('aria-pressed', 'true')
+    await user.click(button('Next'))
     expect(screen.getByText('You train: Lower body')).toBeInTheDocument()
   })
 })

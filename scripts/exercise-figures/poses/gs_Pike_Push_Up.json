@@ -1,0 +1,61 @@
+{
+  "id": "gs_Pike_Push_Up",
+  "poses": [
+    {
+      "label": "hips high, arms and legs straight, body in an upside-down V",
+      "ground": 190,
+      "body": {
+        "head": [108.9, 157.2],
+        "neck": [115.8, 141.1],
+        "hip": [88.5, 96.8],
+        "near": {
+          "shoulder": [111.1, 133.4],
+          "elbow": [126.8, 158.9],
+          "hand": [142, 183.6],
+          "knee": [72.3, 134.4],
+          "ankle": [58, 167.5],
+          "toes": "right",
+          "footAngle": 70
+        },
+        "far": {
+          "shoulder": [106.1, 133.4],
+          "elbow": [121.8, 158.9],
+          "hand": [137, 183.6],
+          "knee": [67.3, 134.4],
+          "ankle": [53, 167.5],
+          "toes": "right",
+          "footAngle": 70,
+          "hip": [83.5, 96.8]
+        }
+      }
+    },
+    {
+      "label": "elbows bent, the top of the head lowered towards the floor in front of the hands",
+      "ground": 190,
+      "body": {
+        "head": [156.6, 159.6],
+        "neck": [140.2, 153.4],
+        "hip": [110.2, 110.9],
+        "near": {
+          "shoulder": [135, 146],
+          "elbow": [116.6, 169.7],
+          "hand": [142, 183.6],
+          "knee": [82.4, 141.0],
+          "ankle": [58, 167.5],
+          "toes": "right",
+          "footAngle": 70
+        },
+        "far": {
+          "shoulder": [130, 146],
+          "elbow": [111.6, 169.7],
+          "hand": [137, 183.6],
+          "knee": [77.4, 141.0],
+          "ankle": [53, 167.5],
+          "toes": "right",
+          "footAngle": 70,
+          "hip": [105.2, 110.9]
+        }
+      }
+    }
+  ]
+}

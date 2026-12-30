@@ -67,6 +67,7 @@ type EquipmentKey = keyof Messages['exercises']['equipmentNames']
 
 /** Equipment values stored on built-in exercises, mapped to their message keys. */
 const EQUIPMENT_KEYS: Readonly<Record<string, EquipmentKey>> = {
+  bands: 'bands',
   barbell: 'barbell',
   'body only': 'bodyweight',
   cable: 'cable',
@@ -78,7 +79,7 @@ const EQUIPMENT_KEYS: Readonly<Record<string, EquipmentKey>> = {
 }
 
 /** The equipment values a new exercise can pick from, most common first. */
-export const BUILT_IN_EQUIPMENT: readonly string[] = ['barbell', 'dumbbell', 'machine', 'cable', 'body only', 'kettlebells', 'e-z curl bar', 'other']
+export const BUILT_IN_EQUIPMENT: readonly string[] = ['barbell', 'dumbbell', 'machine', 'cable', 'body only', 'kettlebells', 'bands', 'e-z curl bar', 'other']
 
 /** Names for the built-in equipment in the active language; custom equipment is shown as typed, capitalised. */
 export function formatEquipmentLabel(equipment: string): string {

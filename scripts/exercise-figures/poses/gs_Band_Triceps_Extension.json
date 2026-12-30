@@ -1,0 +1,79 @@
+{
+  "id": "gs_Band_Triceps_Extension",
+  "poses": [
+    {
+      "label": "standing on the band, elbows pointing up, hands holding it behind the head",
+      "ground": 190,
+      "scale": 0.85,
+      "body": {
+        "head": [110, 38.5],
+        "neck": [101, 52.5],
+        "hip": [100, 104],
+        "near": {
+          "shoulder": [99, 60],
+          "elbow": [83.5, 34.3],
+          "hand": [68, 58.8],
+          "knee": [106, 145],
+          "ankle": [100, 180],
+          "toes": "right"
+        },
+        "far": {
+          "shoulder": [94, 60],
+          "elbow": [78.5, 34.3],
+          "hand": [63, 58.8],
+          "knee": [101, 145],
+          "ankle": [95, 180],
+          "toes": "right",
+          "hip": [95, 104]
+        }
+      },
+      "equipment": [
+        {
+          "type": "cable",
+          "from": [92, 186],
+          "to": [68, 58.8],
+          "layer": "back"
+        }
+      ]
+    },
+    {
+      "label": "arms straightened, hands above the head, band stretched",
+      "ground": 190,
+      "scale": 0.85,
+      "body": {
+        "head": [110, 38.5],
+        "neck": [101, 52.5],
+        "hip": [100, 104],
+        "near": {
+          "shoulder": [99, 60],
+          "elbow": [86, 33],
+          "hand": [80, 4.6],
+          "knee": [106, 145],
+          "ankle": [100, 180],
+          "toes": "right"
+        },
+        "far": {
+          "shoulder": [94, 60],
+          "elbow": [81, 33],
+          "hand": [75, 4.6],
+          "knee": [101, 145],
+          "ankle": [95, 180],
+          "toes": "right",
+          "hip": [95, 104]
+        }
+      },
+      "equipment": [
+        {
+          "type": "cable",
+          "from": [92, 186],
+          "to": [80, 4.6],
+          "layer": "back"
+        },
+        {
+          "type": "motion",
+          "d": "M50 54 Q44 24 58 4 M58.5 11.7 L58 4 L50.6 6.2"
+        }
+      ]
+    }
+  ]
+}

@@ -53,6 +53,7 @@
           rootStyle.setProperty('--gs-surface', paint.surface)
           rootStyle.setProperty('--gs-border', paint.border)
           rootStyle.colorScheme = paint.scheme === 'light' ? 'light' : 'dark'
+          if (paint.scheme === 'light') rootStyle.setProperty('--gs-status-bar', '#0A0A0A')
           document.querySelector('meta[name="theme-color"]').setAttribute('content', paint.bg)
         }
       } catch (error) {
@@ -64,6 +65,20 @@
       body {
         margin: 0;
         background-color: var(--gs-bg, #0a0a0a);
+      }
+      /*
+        An installed iPhone app draws its clock and battery in white over the page. On a light theme
+        this dark band behind them keeps them readable (src/theme/apply-theme.ts sets the colour).
+        Dark themes leave the colour unset, so the band is see-through there.
+      */
+      body::before {
+        content: '';
+        position: fixed;
+        inset: 0 0 auto 0;
+        z-index: 70;
+        height: env(safe-area-inset-top);
+        background-color: var(--gs-status-bar, transparent);
+        pointer-events: none;
       }
       .gs-boot-nav {
         position: fixed;

@@ -632,5 +632,195 @@
    "Unieś ręce bokiem, aż będą mniej więcej na wysokości barków.",
    "Zatrzymaj się na chwilę i powoli opuść poduszki do pozycji wyjściowej."
   ]
+ },
+ "gs_Bodyweight_Lunge": {
+  "name": "Wykroki bez obciążenia",
+  "instructions": [
+   "Stań prosto ze stopami na szerokość bioder i dłońmi na biodrach.",
+   "Zrób długi krok w przód jedną nogą.",
+   "Opuść się prosto w dół, aż oba kolana ugną się do około 90 stopni, a tylne kolano znajdzie się tuż nad podłogą.",
+   "Odepchnij się przednią stopą i wróć do pozycji wyjściowej.",
+   "Zmieniaj nogę co powtórzenie albo najpierw skończ jedną stronę."
+  ]
+ },
+ "gs_Reverse_Lunge": {
+  "name": "Wykroki w tył",
+  "instructions": [
+   "Stań prosto ze stopami na szerokość bioder i dłońmi na biodrach.",
+   "Zrób długi krok w tył jedną nogą i stań na przedniej części stopy.",
+   "Opuść się prosto w dół, aż tylne kolano znajdzie się tuż nad podłogą. Większość ciężaru trzymaj na przedniej pięcie.",
+   "Odepchnij się przednią piętą, wstań i dostaw tylną stopę z powrotem.",
+   "Zmieniaj nogę co powtórzenie albo najpierw skończ jedną stronę."
+  ]
+ },
+ "gs_Glute_Bridge": {
+  "name": "Glute bridge",
+  "instructions": [
+   "Połóż się na plecach z ugiętymi kolanami i stopami płasko na podłodze, na szerokość bioder.",
+   "Ułóż ręce na podłodze wzdłuż ciała.",
+   "Odepchnij się piętami i unieś biodra, aż ciało utworzy prostą linię od barków do kolan.",
+   "Na górze spnij pośladki na sekundę. Nie wyginaj odcinka lędźwiowego.",
+   "Powoli opuść biodra na podłogę."
+  ]
+ },
+ "gs_Single_Leg_Glute_Bridge": {
+  "name": "Glute bridge na jednej nodze",
+  "instructions": [
+   "Połóż się na plecach z ugiętymi kolanami i stopami płasko na podłodze.",
+   "Wyprostuj jedną nogę tak, żeby jej udo było w linii z drugim udem.",
+   "Odepchnij się piętą stojącą na podłodze i unieś biodra, aż ciało utworzy prostą linię od barków do kolana.",
+   "Trzymaj biodra równo. Nie pozwól, żeby jedna strona opadała.",
+   "Opuść się powoli. Zrób wszystkie powtórzenia na jednej nodze, potem zmień stronę."
+  ]
+ },
+ "gs_Wall_Sit": {
+  "name": "Krzesełko przy ścianie",
+  "instructions": [
+   "Stań plecami do ściany i przesuń stopy o mniej więcej dwa kroki w przód.",
+   "Zsuń się po ścianie, aż uda będą równoległe do podłogi, a kolana nad kostkami.",
+   "Dociśnij całe plecy do ściany i nie opieraj dłoni na udach.",
+   "Utrzymaj pozycję i oddychaj równo.",
+   "Odepchnij się piętami i wsuń się z powrotem w górę."
+  ]
+ },
+ "gs_Bodyweight_Calf_Raise": {
+  "name": "Wspięcia na palce bez obciążenia",
+  "instructions": [
+   "Stań prosto ze stopami na szerokość bioder. Jeśli trzeba, oprzyj dłoń o ścianę dla równowagi.",
+   "Odepchnij się przednią częścią stóp i unieś pięty tak wysoko, jak dasz radę.",
+   "Zatrzymaj się na sekundę na górze.",
+   "Powoli opuść pięty na podłogę.",
+   "Rób jedną nogą naraz, żeby utrudnić ćwiczenie."
+  ]
+ },
+ "gs_Knee_Push_Up": {
+  "name": "Pompki na kolanach",
+  "instructions": [
+   "Uklęknij na podłodze i ustaw dłonie trochę szerzej niż barki.",
+   "Przesuń dłonie do przodu, aż ciało utworzy prostą linię od głowy do kolan.",
+   "Ugnij łokcie i opuść klatkę piersiową tuż nad podłogę.",
+   "Odepchnij się od podłogi, aż ręce będą proste.",
+   "Przez cały czas trzymaj biodra w linii. Nie pozwól, żeby opadały albo unosiły się."
+  ]
+ },
+ "gs_Pike_Push_Up": {
+  "name": "Pompki pike",
+  "instructions": [
+   "Zacznij w pozycji do pompki i podejdź stopami w stronę dłoni, aż biodra będą wysoko, a ciało utworzy odwróconą literę V.",
+   "Trzymaj nogi i ręce proste i patrz na stopy.",
+   "Ugnij łokcie i opuść czubek głowy w stronę podłogi, trochę przed dłonie.",
+   "Wypchnij się z powrotem, aż ręce będą proste.",
+   "Ugnij lekko kolana albo nie schodź tak nisko, żeby ułatwić ćwiczenie."
+  ]
+ },
+ "gs_Diamond_Push_Up": {
+  "name": "Pompki diamentowe",
+  "instructions": [
+   "Przyjmij pozycję do pompki z dłońmi złączonymi pod klatką piersiową, tak żeby kciuki i palce wskazujące się stykały.",
+   "Trzymaj ciało w prostej linii od głowy do pięt.",
+   "Opuść klatkę piersiową w stronę dłoni i trzymaj łokcie blisko tułowia.",
+   "Wypchnij się z powrotem, aż ręce będą proste.",
+   "Zejdź na kolana, jeśli nie możesz utrzymać prostego ciała."
+  ]
+ },
+ "gs_Superman_Pull": {
+  "name": "Superman ze ściąganiem rąk",
+  "instructions": [
+   "Połóż się przodem z rękami wyciągniętymi przed siebie.",
+   "Unieś lekko klatkę piersiową i ręce nad podłogę i patrz w dół, żeby szyja była długa.",
+   "Ściągnij łokcie w dół i w tył w stronę żeber, jak przy ściąganiu drążka do klatki.",
+   "Ściągnij łopatki na sekundę.",
+   "Wyciągnij ręce znów w przód, nie dotykając nimi podłogi."
+  ]
+ },
+ "gs_Reverse_Snow_Angel": {
+  "name": "Odwrócony aniołek",
+  "instructions": [
+   "Połóż się przodem z rękami wzdłuż ciała i dłońmi skierowanymi w dół.",
+   "Unieś lekko klatkę piersiową i dłonie nad podłogę i ściągnij łopatki.",
+   "Prowadź proste ręce bokiem w górę, aż dłonie znajdą się nad głową.",
+   "Tą samą drogą wróć rękami do bioder.",
+   "Przez cały czas trzymaj ręce nad podłogą i ruszaj się powoli."
+  ]
+ },
+ "gs_Bird_Dog": {
+  "name": "Bird dog",
+  "instructions": [
+   "Zacznij w klęku podpartym z dłońmi pod barkami i kolanami pod biodrami.",
+   "Napnij brzuch i trzymaj plecy płasko.",
+   "Wyciągnij jedną rękę w przód, a przeciwną nogę w tył, aż będą w linii z tułowiem.",
+   "Zatrzymaj się na sekundę, nie pozwalając biodrom się obracać.",
+   "Wróć do pozycji wyjściowej i zmień stronę."
+  ]
+ },
+ "gs_Hollow_Hold": {
+  "name": "Hollow hold",
+  "instructions": [
+   "Połóż się na plecach z rękami wyciągniętymi za głowę i prostymi nogami.",
+   "Dociśnij odcinek lędźwiowy do podłogi.",
+   "Unieś lekko barki, ręce i nogi nad podłogę, tak żeby ciało utworzyło płytki łuk.",
+   "Utrzymaj pozycję i trzymaj lędźwie przy podłodze.",
+   "Ugnij kolana albo trzymaj ręce wzdłuż ciała, żeby ułatwić ćwiczenie."
+  ]
+ },
+ "gs_Lying_Leg_Raise": {
+  "name": "Unoszenie nóg w leżeniu",
+  "instructions": [
+   "Połóż się na plecach z prostymi nogami i dłońmi na podłodze przy biodrach.",
+   "Dociśnij odcinek lędźwiowy do podłogi.",
+   "Trzymaj nogi proste i złączone i unieś je, aż będą skierowane w sufit.",
+   "Powoli opuść je, aż pięty znajdą się tuż nad podłogą.",
+   "Zatrzymaj się wyżej, jeśli lędźwie zaczynają się odrywać."
+  ]
+ },
+ "gs_Band_Row": {
+  "name": "Wiosłowanie z gumą",
+  "instructions": [
+   "Usiądź na podłodze z nogami przed sobą i lekko ugiętymi kolanami.",
+   "Załóż gumę o środek stóp i chwyć po jednym końcu w każdą dłoń.",
+   "Usiądź prosto z wyprostowanymi rękami i lekko napiętą gumą.",
+   "Przyciągnij dłonie do pasa i ściągnij łopatki.",
+   "Powoli wyprostuj ręce. Nie odchylaj się, żeby sobie pomóc."
+  ]
+ },
+ "gs_Band_Pull_Apart": {
+  "name": "Rozciąganie gumy przed klatką",
+  "instructions": [
+   "Stań prosto i trzymaj gumę przed klatką piersiową w prostych rękach, dłonie na szerokość barków.",
+   "Rozciągnij gumę, prowadząc dłonie na boki, aż dotknie klatki.",
+   "Ściągnij łopatki na sekundę.",
+   "Powoli złącz dłonie z powrotem.",
+   "Trzymaj ręce proste, a barki nisko, z dala od uszu."
+  ]
+ },
+ "gs_Band_Curl": {
+  "name": "Uginanie ramion z gumą",
+  "instructions": [
+   "Stań na środku gumy ze stopami na szerokość bioder i chwyć po jednym końcu w każdą dłoń.",
+   "Opuść proste ręce, dłonie skierowane do przodu.",
+   "Trzymaj łokcie przy tułowiu i ugnij ręce, prowadząc dłonie do barków.",
+   "Na górze napnij bicepsy na sekundę.",
+   "Powoli opuść dłonie, aż ręce będą proste."
+  ]
+ },
+ "gs_Band_Triceps_Extension": {
+  "name": "Prostowanie ramion nad głową z gumą",
+  "instructions": [
+   "Stań jedną stopą na końcu gumy, a drugi koniec chwyć obiema dłońmi za głową.",
+   "Skieruj łokcie w sufit i trzymaj je blisko głowy.",
+   "Wyprostuj ręce, aż dłonie znajdą się nad głową.",
+   "Powoli opuść dłonie z powrotem za głowę.",
+   "Trzymaj ramiona nieruchomo. Poruszają się tylko przedramiona."
+  ]
+ },
+ "gs_Band_Shoulder_Press": {
+  "name": "Wyciskanie nad głowę z gumą",
+  "instructions": [
+   "Stań na środku gumy ze stopami na szerokość bioder.",
+   "Chwyć po jednym końcu w każdą dłoń na wysokości barków, dłonie skierowane do przodu, guma za rękami.",
+   "Wyciśnij dłonie prosto w górę, aż ręce będą proste.",
+   "Powoli opuść je z powrotem do barków.",
+   "Napnij brzuch, żeby nie wyginać odcinka lędźwiowego."
+  ]
  }
 }

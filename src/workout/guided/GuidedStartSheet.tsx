@@ -2,6 +2,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { ChevronLeft, X } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
+import { useNavigate } from 'react-router'
 import { BottomSheet } from '@/components/BottomSheet'
 import { db } from '@/db/db'
 import type { Exercise } from '@/db/types'
@@ -14,7 +15,7 @@ import { showToast } from '@/lib/toast'
 import { cn } from '@/lib/utils'
 import ExercisePicker from '@/session/ExercisePicker'
 import { getActiveSession } from '@/session/session-repo'
-import type { GuidedTarget } from './exercise-traits'
+import { GUIDED_TARGETS, type GuidedTarget } from './exercise-traits'
 import { FitStep } from './FitStep'
 import { buildPlanItem, estimateMinutes, generatePlan, replacePlanItem, shufflePlan, swapOptions, type GuidedPlan, type GuidedPlanInput, type PlanItem } from './generator'
 import { loadGuidedData } from './guided-data'
@@ -60,24 +61,19 @@ function StepDots({ step }: { step: Step }) {
   )
 }
 
-/** True when this sheet is the topmost dialog, so a key press is meant for it. */
-function isTopDialog(container: HTMLElement | null): boolean {
-  const dialogs = document.querySelectorAll('[aria-modal="true"]')
-  const top = dialogs[dialogs.length - 1]
-  return !!container && !!top && top.contains(container)
-}
-
 /**
  * Start with help: three short steps (what to train, level and fit, the plan) that end in a workout
  * with fitting exercises already added.
  */
 export function GuidedStartSheet({ onClose, onStarted }: GuidedStartSheetProps) {
+  const navigate = useNavigate()
   const data = useLiveQuery(() => loadGuidedData(db), [])
   const storedFit = useLiveQuery(() => loadGuidedFit(db), [])
   const [chosenFit, setChosenFit] = useState<GuidedFit>()
   const fit = chosenFit ?? storedFit ?? DEFAULT_GUIDED_FIT
   const [step, setStep] = useState<Step>(1)
   const [targets, setTargets] = useState<ReadonlySet<GuidedTarget>>(new Set())
+  const [isUnsure, setIsUnsure] = useState(false)
   const [seed, setSeed] = useState(FIRST_SEED)
   const [rows, setRows] = useState<PlanRow[]>([])
   const [uncovered, setUncovered] = useState<GuidedTarget[]>([])
@@ -108,7 +104,7 @@ export function GuidedStartSheet({ onClose, onStarted }: GuidedStartSheetProps) 
 
   function planInput(chosenTargets: ReadonlySet<GuidedTarget>, seedValue: number): GuidedPlanInput | undefined {
     if (!data) return undefined
-    return { targets: orderedTargets(chosenTargets), ...fit, exercises: data.exercises, favoriteIds: data.favoriteIds, doneCounts: data.doneCounts, figureIds: FIGURE_IDS, seed: seedValue }
+    return { targets: orderedTargets(chosenTargets), ...fit, isEasy: isUnsure, exercises: data.exercises, favoriteIds: data.favoriteIds, doneCounts: data.doneCounts, figureIds: FIGURE_IDS, seed: seedValue }
   }
 
   function toRows(planItems: readonly PlanItem[]): PlanRow[] {
@@ -120,18 +116,26 @@ export function GuidedStartSheet({ onClose, onStarted }: GuidedStartSheetProps) 
     setSeed(seedValue)
     setRows(toRows(plan.items))
     setUncovered(plan.uncovered)
-    setIsShortPlan(fit.equipment !== 'gym' && plan.items.length > 0 && plan.estimatedMinutes <= fit.minutes * SHORT_PLAN_SHARE)
+    setIsShortPlan(!fit.equipment.includes('gym') && plan.items.length > 0 && plan.estimatedMinutes <= fit.minutes * SHORT_PLAN_SHARE)
   }
 
   function handleToggle(target: GuidedTarget) {
     const next = new Set(targets)
     if (!next.delete(target)) next.add(target)
     setTargets(next)
+    setIsUnsure(false)
   }
 
+  /** A quick pick lights its areas up and stays on this step: the person sees what it means and goes on with Next. */
   function handlePreset(preset: PresetId) {
     setTargets(new Set(PRESET_TARGETS[preset]))
-    goToStep(2)
+    setIsUnsure(false)
+  }
+
+  /** "I am not sure" is the whole body with the simple, well-known exercises. Tapping it again takes it back. */
+  function handleUnsure() {
+    setTargets(isUnsure ? new Set() : new Set(GUIDED_TARGETS))
+    setIsUnsure(!isUnsure)
   }
 
   function handleFitChange(next: GuidedFit) {
@@ -154,6 +158,14 @@ export function GuidedStartSheet({ onClose, onStarted }: GuidedStartSheetProps) 
     showPlan(next.plan, next.seed)
     haptic('light')
     setAnnouncement(t('workout.guided.plan.shuffled', { count: next.plan.items.length }))
+  }
+
+  function handleRecommended() {
+    const input = planInput(targets, FIRST_SEED)
+    if (!input) return
+    const plan = generatePlan(input)
+    showPlan(plan, FIRST_SEED)
+    setAnnouncement(t('workout.guided.plan.recommendedShown', { count: plan.items.length }))
   }
 
   function replaceRow(key: number, exercise: Exercise) {
@@ -229,9 +241,15 @@ export function GuidedStartSheet({ onClose, onStarted }: GuidedStartSheetProps) 
   }
 
   async function handleSave(name: string) {
-    await savePlanAsTemplate(db, name, items)
+    const template = await savePlanAsTemplate(db, name, items)
     setOverlay(undefined)
-    showToast(t('workout.guided.plan.saved'))
+    showToast({ message: t('workout.guided.plan.saved'), action: { label: t('workout.guided.plan.savedView'), onSelect: () => viewTemplate(template.id) } })
+  }
+
+  /** "View" on the saved toast: the sheet gives way to the template, which now holds the plan. */
+  function viewTemplate(templateId: string) {
+    onClose()
+    void navigate(`/templates/${templateId}`)
   }
 
   /** Closing with a plan on screen asks first: the plan is not kept anywhere. */
@@ -257,23 +275,9 @@ export function GuidedStartSheet({ onClose, onStarted }: GuidedStartSheetProps) 
     }
   }, [step])
 
-  const requestCloseRef = useRef(requestClose)
-  useEffect(() => {
-    requestCloseRef.current = requestClose
-  })
-  const hasOverlay = overlay !== undefined
-  useEffect(() => {
-    function handleKeyDown(event: KeyboardEvent) {
-      if (event.key !== 'Escape' || hasOverlay || !isTopDialog(bodyRef.current)) return
-      void requestCloseRef.current()
-    }
-    window.addEventListener('keydown', handleKeyDown)
-    return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [hasOverlay])
-
   const titleId = 'guided-step-title'
   return (
-    <BottomSheet labelledBy={titleId} onClose={() => void requestClose()} isDismissable={false} className={SHEET_CLASS}>
+    <BottomSheet labelledBy={titleId} onClose={() => void requestClose()} onEscape={() => void requestClose()} isDismissable={false} className={SHEET_CLASS}>
       <header className="flex items-center gap-1 px-2 pb-2">
         {step > 1 ? (
           <button type="button" aria-label={t('common.back')} onClick={() => goToStep((step - 1) as Step)} className={HEADER_BUTTON_CLASS}>
@@ -290,11 +294,11 @@ export function GuidedStartSheet({ onClose, onStarted }: GuidedStartSheetProps) 
       <p aria-live="polite" className="sr-only">
         {announcement}
       </p>
-      <div ref={bodyRef} className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto overscroll-contain px-4 pb-4">
-        <h2 id={titleId} ref={headingRef} tabIndex={-1} className="text-2xl font-bold outline-none">
+      <div ref={bodyRef} className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto overscroll-contain px-4 pb-4 [@media(max-height:619px)]:gap-2">
+        <h2 id={titleId} ref={headingRef} tabIndex={-1} className="text-2xl font-bold outline-none [@media(max-height:619px)]:text-xl">
           {step === STEP_COUNT && rows.length > 0 ? describeTargets(targets) : t(STEP_TITLE_KEYS[step])}
         </h2>
-        {step === 1 && <MuscleStep targets={targets} suggestion={data?.suggestion} onToggle={handleToggle} onPreset={handlePreset} />}
+        {step === 1 && <MuscleStep targets={targets} isUnsure={isUnsure} suggestion={data?.suggestion} onToggle={handleToggle} onPreset={handlePreset} onUnsure={handleUnsure} />}
         {step === 2 && <FitStep fit={fit} training={describeTargets(targets)} onChange={handleFitChange} />}
         {step === 3 && (
           <PlanStep
@@ -304,6 +308,8 @@ export function GuidedStartSheet({ onClose, onStarted }: GuidedStartSheetProps) 
             uncovered={uncovered}
             isShort={isShortPlan}
             isBeginner={fit.level === 'beginner'}
+            isRecommended={seed === FIRST_SEED}
+            onRecommended={handleRecommended}
             onShuffle={handleShuffle}
             onSwap={handleSwap}
             onPickOther={(key) => setOverlay({ kind: 'pick', key })}
@@ -315,7 +321,14 @@ export function GuidedStartSheet({ onClose, onStarted }: GuidedStartSheetProps) 
           />
         )}
       </div>
-      <footer ref={footerRef} className="flex flex-col gap-1 border-t border-border px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] lg:pb-3">
+      <footer
+        ref={footerRef}
+        className={cn(
+          'flex flex-col gap-1 border-t border-border px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] lg:pb-3',
+          // A short phone puts Save beside Start, so the plan keeps four rows in view.
+          step === STEP_COUNT && '[@media(max-height:619px)]:flex-row-reverse [@media(max-height:619px)]:items-center [@media(max-height:619px)]:gap-2',
+        )}
+      >
         {step === 1 && (
           <button type="button" disabled={targets.size === 0} onClick={() => goToStep(2)} className={PRIMARY_BUTTON_CLASS}>
             {targets.size === 0 ? t('workout.guided.muscles.pickFirst') : t('workout.guided.next')}
@@ -328,10 +341,10 @@ export function GuidedStartSheet({ onClose, onStarted }: GuidedStartSheetProps) 
         )}
         {step === 3 && (
           <>
-            <button type="button" disabled={rows.length === 0 || isStarting} onClick={() => void handleStart()} className={PRIMARY_BUTTON_CLASS}>
+            <button type="button" disabled={rows.length === 0 || isStarting} onClick={() => void handleStart()} className={cn(PRIMARY_BUTTON_CLASS, '[@media(max-height:619px)]:flex-1 [@media(max-height:619px)]:px-2 [@media(max-height:619px)]:text-base')}>
               {t('workout.guided.plan.start')}
             </button>
-            <button type="button" disabled={rows.length === 0} onClick={() => setOverlay({ kind: 'save' })} className="min-h-11 rounded-xl font-semibold text-primary disabled:opacity-40">
+            <button type="button" disabled={rows.length === 0} onClick={() => setOverlay({ kind: 'save' })} className="min-h-11 rounded-xl font-semibold leading-tight text-primary disabled:opacity-40 [@media(max-height:619px)]:px-1 [@media(max-height:619px)]:text-sm">
               {t('workout.guided.plan.save')}
             </button>
           </>

@@ -52,7 +52,8 @@ test('adds an exercise through the picker, changes sets and reorders with the ke
 
   await user.click(screen.getByRole('button', { name: 'Add exercise' }))
   const picker = screen.getByRole('dialog')
-  await user.click(await within(picker).findByRole('button', { name: /^Back Squat/ }))
+  // The row in the list: the suggestion above it carries its reason after a full stop.
+  await user.click(await within(picker).findByRole('button', { name: /^Back Squat(?!\.)/ }))
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   expect(await screen.findByText('Added Back Squat')).toBeInTheDocument()
 
@@ -164,4 +165,37 @@ test('shows a not-found state for a missing template', async () => {
     </MemoryRouter>,
   )
   expect(await screen.findByText('Template not found')).toBeInTheDocument()
+})
+
+describe('target reps', () => {
+  it('should save a rep range typed on an exercise and show it again', async () => {
+    const user = userEvent.setup()
+    renderEditor()
+    const from = await screen.findByRole('textbox', { name: 'Target reps for Push Press' })
+    expect(from).toHaveValue('')
+    await user.type(from, '8')
+    await user.type(screen.getByRole('textbox', { name: 'Top of the rep range for Push Press' }), '12')
+    await user.tab()
+    await waitFor(async () => expect((await db.templates.get('upper'))?.exercises).toEqual([{ exerciseId: 'press', sets: 3, reps: 8, repsTo: 12 }]))
+  })
+
+  it('should show the target a template already has, and clear it when the fields are emptied', async () => {
+    await db.templates.update('upper', { exercises: [{ exerciseId: 'press', sets: 3, reps: 10 }] })
+    const user = userEvent.setup()
+    renderEditor()
+    const from = await screen.findByRole('textbox', { name: 'Target reps for Push Press' })
+    await waitFor(() => expect(from).toHaveValue('10'))
+    await user.clear(from)
+    await user.tab()
+    await waitFor(async () => expect((await db.templates.get('upper'))?.exercises).toEqual([{ exerciseId: 'press', sets: 3 }]))
+  })
+
+  it('should leave a template without targets untouched when nothing is typed', async () => {
+    const user = userEvent.setup()
+    renderEditor()
+    const from = await screen.findByRole('textbox', { name: 'Target reps for Push Press' })
+    await user.click(from)
+    await user.tab()
+    expect(await db.templates.get('upper')).toMatchObject({ exercises: [{ exerciseId: 'press', sets: 3 }], updatedAt: 1 })
+  })
 })

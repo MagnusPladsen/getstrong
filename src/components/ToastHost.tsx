@@ -24,11 +24,7 @@ export function ToastHost() {
     <div
       aria-live="polite"
       aria-atomic="true"
-      className="pointer-events-none fixed inset-x-0 z-[65] flex justify-center px-4 lg:left-[var(--gs-sidebar-width)]"
-      style={{
-        bottom:
-          'calc(var(--gs-tab-bar-height) + var(--gs-rest-banner-height, 0px) + var(--gs-workout-bar-height, 0px) + var(--gs-finish-bar-height, 0px) + env(safe-area-inset-bottom) + 12px)',
-      }}
+      className="gs-toast-host pointer-events-none fixed inset-x-0 z-[65] flex justify-center px-4 lg:left-[var(--gs-sidebar-width)]"
     >
       {toast && (
         <div

@@ -7,7 +7,7 @@ import { generatePlan } from './generator'
 import { savePlanAsTemplate, startGuidedWorkout, toPlanEntry } from './start-guided'
 
 const library = seed as Exercise[]
-const plan = generatePlan({ targets: ['legs', 'core'], level: 'intermediate', minutes: 45, equipment: 'gym', exercises: library, seed: 1 })
+const plan = generatePlan({ targets: ['legs', 'core'], level: 'intermediate', minutes: 45, equipment: ['gym'], exercises: library, seed: 1 })
 
 let db: GetStrongDb
 let dbCount = 0
@@ -24,7 +24,7 @@ async function setsOf(sessionId: string, exerciseId: string) {
 
 describe('toPlanEntry', () => {
   it('should count warm-up sets as sets, the way templates do', () => {
-    expect(toPlanEntry({ exerciseId: 'Barbell_Squat', target: 'legs', kind: 'compound', sets: 3, warmupSets: 1, repsLow: 6, repsHigh: 8, restSec: 150 })).toEqual({ exerciseId: 'Barbell_Squat', sets: 4, warmupSets: 1, reps: 6 })
+    expect(toPlanEntry({ exerciseId: 'Barbell_Squat', target: 'legs', kind: 'compound', sets: 3, warmupSets: 1, repsLow: 6, repsHigh: 8, restSec: 150 })).toEqual({ exerciseId: 'Barbell_Squat', sets: 4, warmupSets: 1, reps: 6, repsTo: 8 })
   })
 })
 
@@ -76,6 +76,19 @@ describe('savePlanAsTemplate', () => {
     const template = await savePlanAsTemplate(db, 'My leg day', plan.items)
     const stored = await db.templates.get(template.id)
     expect([stored?.name, stored?.isDefault]).toEqual(['My leg day', false])
-    expect(stored?.exercises).toEqual(plan.items.map((item) => ({ exerciseId: item.exerciseId, sets: item.sets + item.warmupSets, ...(item.warmupSets > 0 ? { warmupSets: item.warmupSets } : {}), ...(item.durationSec === undefined ? {} : { durationSec: item.durationSec }) })))
+    expect(stored?.exercises).toEqual(plan.items.map(toPlanEntry))
+    expect(stored?.exercises.map((entry) => entry.sets)).toEqual(plan.items.map((item) => item.sets + item.warmupSets))
+  })
+})
+
+describe('a suggested plan saved as a template', () => {
+  it('should keep the suggested reps as the target', async () => {
+    const template = await savePlanAsTemplate(db, 'My leg day', plan.items)
+    const withReps = plan.items.filter((item) => item.repsLow !== undefined)
+    expect(withReps.length).toBeGreaterThan(0)
+    for (const item of withReps) {
+      const entry = template.exercises.find((candidate) => candidate.exerciseId === item.exerciseId)
+      expect([entry?.reps, entry?.repsTo]).toEqual([item.repsLow, item.repsHigh])
+    }
   })
 })

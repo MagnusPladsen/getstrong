@@ -1246,7 +1246,7 @@
       "shoulders"
     ],
     "instructions": [
-      "Stand holding a light kettlebell by the horns close to your chest. This will be your starting position.",
+      "Stand holding a light kettlebell or dumbbell close to your chest. This will be your starting position.",
       "Squat down between your legs until your hamstrings are on your calves. Keep your chest and head up and your back straight.",
       "At the bottom position, pause and use your elbows to push your knees out. Return to the starting position, and repeat for 10-20 repetitions."
     ],
@@ -1300,6 +1300,183 @@
     "isAssisted": true
   },
   {
+    "id": "gs_Band_Curl",
+    "name": "Band Curl",
+    "group": "arms",
+    "equipment": "bands",
+    "primaryMuscles": [
+      "biceps"
+    ],
+    "secondaryMuscles": [
+      "forearms"
+    ],
+    "instructions": [
+      "Stand on the middle of the band with your feet hip-width apart and hold one end in each hand.",
+      "Let your arms hang straight with your palms facing forward.",
+      "Keep your elbows at your sides and curl your hands up to your shoulders.",
+      "Squeeze your biceps at the top for a second.",
+      "Lower your hands slowly until your arms are straight."
+    ],
+    "setType": "bodyweight_reps",
+    "isCustom": false,
+    "archived": false
+  },
+  {
+    "id": "gs_Band_Pull_Apart",
+    "name": "Band Pull-Apart",
+    "group": "shoulders",
+    "equipment": "bands",
+    "primaryMuscles": [
+      "shoulders"
+    ],
+    "secondaryMuscles": [
+      "middle_back",
+      "traps"
+    ],
+    "instructions": [
+      "Stand tall and hold the band in front of your chest with straight arms, hands shoulder-width apart.",
+      "Pull the band apart by moving your hands out to the sides until it touches your chest.",
+      "Squeeze your shoulder blades together for a second.",
+      "Bring your hands back together slowly.",
+      "Keep your arms straight and your shoulders down, away from your ears."
+    ],
+    "setType": "bodyweight_reps",
+    "isCustom": false,
+    "archived": false
+  },
+  {
+    "id": "gs_Band_Row",
+    "name": "Band Row",
+    "group": "back",
+    "equipment": "bands",
+    "primaryMuscles": [
+      "middle_back"
+    ],
+    "secondaryMuscles": [
+      "lats",
+      "biceps"
+    ],
+    "instructions": [
+      "Sit on the floor with your legs out in front and your knees a little bent.",
+      "Loop the band around the middle of your feet and hold one end in each hand.",
+      "Sit tall with your arms straight and the band lightly stretched.",
+      "Pull your hands to your waist and squeeze your shoulder blades together.",
+      "Let your arms straighten slowly. Do not lean back to help."
+    ],
+    "setType": "bodyweight_reps",
+    "isCustom": false,
+    "archived": false
+  },
+  {
+    "id": "gs_Band_Shoulder_Press",
+    "name": "Band Shoulder Press",
+    "group": "shoulders",
+    "equipment": "bands",
+    "primaryMuscles": [
+      "shoulders"
+    ],
+    "secondaryMuscles": [
+      "triceps"
+    ],
+    "instructions": [
+      "Stand on the middle of the band with your feet hip-width apart.",
+      "Hold one end in each hand at shoulder height, with your palms facing forward and the band behind your arms.",
+      "Press your hands straight up until your arms are straight.",
+      "Lower them slowly back to your shoulders.",
+      "Tighten your stomach so your lower back does not arch."
+    ],
+    "setType": "bodyweight_reps",
+    "isCustom": false,
+    "archived": false
+  },
+  {
+    "id": "gs_Band_Triceps_Extension",
+    "name": "Band Overhead Triceps Extension",
+    "group": "arms",
+    "equipment": "bands",
+    "primaryMuscles": [
+      "triceps"
+    ],
+    "secondaryMuscles": [],
+    "instructions": [
+      "Stand on one end of the band with one foot and hold the other end with both hands behind your head.",
+      "Point your elbows at the ceiling and keep them close to your head.",
+      "Straighten your arms until your hands are above your head.",
+      "Lower your hands slowly behind your head again.",
+      "Keep your upper arms still. Only your forearms move."
+    ],
+    "setType": "bodyweight_reps",
+    "isCustom": false,
+    "archived": false
+  },
+  {
+    "id": "gs_Bird_Dog",
+    "name": "Bird Dog",
+    "group": "back",
+    "equipment": "body only",
+    "primaryMuscles": [
+      "lower_back"
+    ],
+    "secondaryMuscles": [
+      "glutes",
+      "abdominals",
+      "shoulders"
+    ],
+    "instructions": [
+      "Start on your hands and knees with your hands under your shoulders and your knees under your hips.",
+      "Brace your stomach and keep your back flat.",
+      "Reach one arm forward and the opposite leg back until both are level with your body.",
+      "Hold for a second without letting your hips turn.",
+      "Return to the start and switch sides."
+    ],
+    "setType": "bodyweight_reps",
+    "isCustom": false,
+    "archived": false
+  },
+  {
+    "id": "gs_Bodyweight_Calf_Raise",
+    "name": "Bodyweight Calf Raise",
+    "group": "legs",
+    "equipment": "body only",
+    "primaryMuscles": [
+      "calves"
+    ],
+    "secondaryMuscles": [],
+    "instructions": [
+      "Stand tall with your feet hip-width apart. Rest a hand on a wall for balance if you need to.",
+      "Push through the balls of your feet and lift your heels as high as you can.",
+      "Pause for a second at the top.",
+      "Lower your heels slowly back to the floor.",
+      "Do one leg at a time to make it harder."
+    ],
+    "setType": "bodyweight_reps",
+    "isCustom": false,
+    "archived": false
+  },
+  {
+    "id": "gs_Bodyweight_Lunge",
+    "name": "Bodyweight Lunge",
+    "group": "legs",
+    "equipment": "body only",
+    "primaryMuscles": [
+      "quadriceps"
+    ],
+    "secondaryMuscles": [
+      "glutes",
+      "hamstrings"
+    ],
+    "instructions": [
+      "Stand tall with your feet hip-width apart and your hands on your hips.",
+      "Take a long step forward with one leg.",
+      "Lower straight down until both knees are bent to about 90 degrees and your back knee is just above the floor.",
+      "Push off the front foot to step back to the start.",
+      "Switch legs each rep, or finish one side first."
+    ],
+    "setType": "bodyweight_reps",
+    "isCustom": false,
+    "archived": false
+  },
+  {
     "id": "gs_Bulgarian_Split_Squat",
     "name": "Bulgarian Split Squat",
     "group": "legs",
@@ -1322,6 +1499,114 @@
     "archived": false
   },
   {
+    "id": "gs_Diamond_Push_Up",
+    "name": "Diamond Push-Up",
+    "group": "arms",
+    "equipment": "body only",
+    "primaryMuscles": [
+      "triceps"
+    ],
+    "secondaryMuscles": [
+      "chest",
+      "shoulders"
+    ],
+    "instructions": [
+      "Get into a push-up position with your hands together under your chest, thumbs and index fingers touching.",
+      "Keep your body straight from head to heels.",
+      "Lower your chest towards your hands and keep your elbows close to your sides.",
+      "Push back up until your arms are straight.",
+      "Drop to your knees if you cannot keep your body straight."
+    ],
+    "setType": "bodyweight_reps",
+    "isCustom": false,
+    "archived": false
+  },
+  {
+    "id": "gs_Glute_Bridge",
+    "name": "Glute Bridge",
+    "group": "legs",
+    "equipment": "body only",
+    "primaryMuscles": [
+      "glutes"
+    ],
+    "secondaryMuscles": [
+      "hamstrings"
+    ],
+    "instructions": [
+      "Lie on your back with your knees bent and your feet flat on the floor, hip-width apart.",
+      "Rest your arms on the floor by your sides.",
+      "Push through your heels and lift your hips until your body is straight from shoulders to knees.",
+      "Squeeze your glutes at the top for a second. Do not arch your lower back.",
+      "Lower your hips slowly back to the floor."
+    ],
+    "setType": "bodyweight_reps",
+    "isCustom": false,
+    "archived": false
+  },
+  {
+    "id": "gs_Hollow_Hold",
+    "name": "Hollow Hold",
+    "group": "core",
+    "equipment": "body only",
+    "primaryMuscles": [
+      "abdominals"
+    ],
+    "secondaryMuscles": [],
+    "instructions": [
+      "Lie on your back with your arms stretched out behind your head and your legs straight.",
+      "Press your lower back into the floor.",
+      "Lift your shoulders, arms and legs a little off the floor, so your body makes a shallow curve.",
+      "Hold the position and keep your lower back down.",
+      "Bend your knees or keep your arms by your sides to make it easier."
+    ],
+    "setType": "time",
+    "isCustom": false,
+    "archived": false
+  },
+  {
+    "id": "gs_Knee_Push_Up",
+    "name": "Knee Push-Up",
+    "group": "chest",
+    "equipment": "body only",
+    "primaryMuscles": [
+      "chest"
+    ],
+    "secondaryMuscles": [
+      "triceps",
+      "shoulders"
+    ],
+    "instructions": [
+      "Kneel on the floor and place your hands a little wider than your shoulders.",
+      "Walk your hands forward until your body is straight from head to knees.",
+      "Bend your elbows and lower your chest until it is just above the floor.",
+      "Push the floor away until your arms are straight.",
+      "Keep your hips in line the whole time. Do not let them sag or stick up."
+    ],
+    "setType": "bodyweight_reps",
+    "isCustom": false,
+    "archived": false
+  },
+  {
+    "id": "gs_Lying_Leg_Raise",
+    "name": "Lying Leg Raise",
+    "group": "core",
+    "equipment": "body only",
+    "primaryMuscles": [
+      "abdominals"
+    ],
+    "secondaryMuscles": [],
+    "instructions": [
+      "Lie on your back with your legs straight and your hands on the floor by your hips.",
+      "Press your lower back into the floor.",
+      "Keep your legs straight and together and raise them until they point at the ceiling.",
+      "Lower them slowly until your heels are just above the floor.",
+      "Stop higher up if your lower back starts to lift."
+    ],
+    "setType": "bodyweight_reps",
+    "isCustom": false,
+    "archived": false
+  },
+  {
     "id": "gs_Machine_Lateral_Raise",
     "name": "Machine Lateral Raise",
     "group": "shoulders",
@@ -1338,6 +1623,144 @@
       "Pause briefly, then lower the pads slowly back to the start."
     ],
     "setType": "weight_reps",
+    "isCustom": false,
+    "archived": false
+  },
+  {
+    "id": "gs_Pike_Push_Up",
+    "name": "Pike Push-Up",
+    "group": "shoulders",
+    "equipment": "body only",
+    "primaryMuscles": [
+      "shoulders"
+    ],
+    "secondaryMuscles": [
+      "triceps"
+    ],
+    "instructions": [
+      "Start in a push-up position, then walk your feet towards your hands until your hips are high and your body makes an upside-down V.",
+      "Keep your legs and arms straight and look at your feet.",
+      "Bend your elbows and lower the top of your head towards the floor, a little in front of your hands.",
+      "Push back up until your arms are straight.",
+      "Bend your knees a little or do not go as deep to make it easier."
+    ],
+    "setType": "bodyweight_reps",
+    "isCustom": false,
+    "archived": false
+  },
+  {
+    "id": "gs_Reverse_Lunge",
+    "name": "Reverse Lunge",
+    "group": "legs",
+    "equipment": "body only",
+    "primaryMuscles": [
+      "quadriceps"
+    ],
+    "secondaryMuscles": [
+      "glutes",
+      "hamstrings"
+    ],
+    "instructions": [
+      "Stand tall with your feet hip-width apart and your hands on your hips.",
+      "Take a long step back with one leg and land on the ball of that foot.",
+      "Lower straight down until your back knee is just above the floor. Keep most of your weight on the front heel.",
+      "Push through the front heel to stand up, and bring the back foot forward again.",
+      "Switch legs each rep, or finish one side first."
+    ],
+    "setType": "bodyweight_reps",
+    "isCustom": false,
+    "archived": false
+  },
+  {
+    "id": "gs_Reverse_Snow_Angel",
+    "name": "Reverse Snow Angel",
+    "group": "back",
+    "equipment": "body only",
+    "primaryMuscles": [
+      "middle_back"
+    ],
+    "secondaryMuscles": [
+      "shoulders",
+      "traps",
+      "lower_back"
+    ],
+    "instructions": [
+      "Lie face down with your arms by your sides and your palms facing down.",
+      "Lift your chest and hands a little off the floor and pull your shoulder blades together.",
+      "Sweep your straight arms out to the sides and up until your hands are above your head.",
+      "Sweep them back down to your hips the same way.",
+      "Keep your arms off the floor the whole time and move slowly."
+    ],
+    "setType": "bodyweight_reps",
+    "isCustom": false,
+    "archived": false
+  },
+  {
+    "id": "gs_Single_Leg_Glute_Bridge",
+    "name": "Single-Leg Glute Bridge",
+    "group": "legs",
+    "equipment": "body only",
+    "primaryMuscles": [
+      "glutes"
+    ],
+    "secondaryMuscles": [
+      "hamstrings",
+      "abdominals"
+    ],
+    "instructions": [
+      "Lie on your back with your knees bent and your feet flat on the floor.",
+      "Straighten one leg so its thigh is in line with the other thigh.",
+      "Push through the heel on the floor and lift your hips until your body is straight from shoulders to knee.",
+      "Keep your hips level. Do not let one side drop.",
+      "Lower slowly. Finish all reps on one leg, then switch sides."
+    ],
+    "setType": "bodyweight_reps",
+    "isCustom": false,
+    "archived": false
+  },
+  {
+    "id": "gs_Superman_Pull",
+    "name": "Superman Pull",
+    "group": "back",
+    "equipment": "body only",
+    "primaryMuscles": [
+      "lats"
+    ],
+    "secondaryMuscles": [
+      "middle_back",
+      "shoulders",
+      "lower_back"
+    ],
+    "instructions": [
+      "Lie face down with your arms stretched out in front of you.",
+      "Lift your chest and arms a little off the floor and look down, so your neck stays long.",
+      "Pull your elbows down and back towards your ribs, as if you were pulling a bar to your chest.",
+      "Squeeze your shoulder blades together for a second.",
+      "Reach forward again without letting your arms touch the floor."
+    ],
+    "setType": "bodyweight_reps",
+    "isCustom": false,
+    "archived": false
+  },
+  {
+    "id": "gs_Wall_Sit",
+    "name": "Wall Sit",
+    "group": "legs",
+    "equipment": "body only",
+    "primaryMuscles": [
+      "quadriceps"
+    ],
+    "secondaryMuscles": [
+      "glutes"
+    ],
+    "instructions": [
+      "Stand with your back against a wall and walk your feet about two steps forward.",
+      "Slide down the wall until your thighs are level with the floor and your knees are above your ankles.",
+      "Press your whole back into the wall and keep your hands off your thighs.",
+      "Hold the position and breathe steadily.",
+      "Push through your heels to slide back up."
+    ],
+    "setType": "time",
     "isCustom": false,
     "archived": false
   },

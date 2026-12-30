@@ -6,7 +6,7 @@ import { markWhatsNewSeen } from './first-run-store'
 import { WhatsNewList } from './WhatsNewList'
 
 /** A long list on launch is a wall of text; the rest is one tap away on the What's new page. */
-export const WHATS_NEW_SHEET_LIMIT = 14
+export const WHATS_NEW_SHEET_LIMIT = 15
 
 interface WhatsNewSheetProps {
   /** Entries this device has not been shown yet, newest first. */

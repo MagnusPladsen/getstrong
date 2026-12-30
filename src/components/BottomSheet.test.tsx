@@ -157,3 +157,70 @@ test('ActionSheet should name itself, mark the current choice and offer Cancel',
   expect(within(sheet).getByRole('button', { name: 'Normal' })).toHaveAttribute('aria-pressed', 'false')
   expect(within(sheet).getByRole('button', { name: 'Cancel' })).toBeInTheDocument()
 })
+
+test('should close only the sheet on top when Escape is pressed with two open', async () => {
+  const user = userEvent.setup()
+  const closeUnder = vi.fn()
+  const closeTop = vi.fn()
+  const { rerender } = render(
+    <>
+      <BottomSheet title="Under" onClose={closeUnder}>
+        <p>Under</p>
+      </BottomSheet>
+      <BottomSheet title="Top" onClose={closeTop}>
+        <p>Top</p>
+      </BottomSheet>
+    </>,
+  )
+  await user.keyboard('{Escape}')
+  expect([closeUnder.mock.calls.length, closeTop.mock.calls.length]).toEqual([0, 1])
+  rerender(
+    <BottomSheet title="Under" onClose={closeUnder}>
+      <p>Under</p>
+    </BottomSheet>,
+  )
+  await user.keyboard('{Escape}')
+  expect([closeUnder.mock.calls.length, closeTop.mock.calls.length]).toEqual([1, 1])
+})
+
+test('should keep Escape away from a sheet under one that cannot be dismissed', async () => {
+  const user = userEvent.setup()
+  const closeUnder = vi.fn()
+  render(
+    <>
+      <BottomSheet title="Under" onClose={closeUnder}>
+        <p>Under</p>
+      </BottomSheet>
+      <BottomSheet title="Top" onClose={() => {}} isDismissable={false}>
+        <p>Top</p>
+      </BottomSheet>
+    </>,
+  )
+  await user.keyboard('{Escape}')
+  expect(closeUnder).not.toHaveBeenCalled()
+})
+
+test('should hand Escape to onEscape, also on a sheet that cannot be dismissed, and only while it is on top', async () => {
+  const user = userEvent.setup()
+  const onEscape = vi.fn()
+  const onClose = vi.fn()
+  const { rerender } = render(
+    <BottomSheet title="Asks first" onClose={onClose} onEscape={onEscape} isDismissable={false}>
+      <p>Plan</p>
+    </BottomSheet>,
+  )
+  await user.keyboard('{Escape}')
+  expect([onEscape.mock.calls.length, onClose.mock.calls.length]).toEqual([1, 0])
+  rerender(
+    <>
+      <BottomSheet title="Asks first" onClose={onClose} onEscape={onEscape} isDismissable={false}>
+        <p>Plan</p>
+      </BottomSheet>
+      <BottomSheet title="Top" onClose={() => {}}>
+        <p>Top</p>
+      </BottomSheet>
+    </>,
+  )
+  await user.keyboard('{Escape}')
+  expect(onEscape).toHaveBeenCalledTimes(1)
+})

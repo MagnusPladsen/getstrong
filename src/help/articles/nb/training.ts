@@ -352,4 +352,62 @@ export const TRAINING_ARTICLES: HelpArticle[] = [
       { label: 'Murlasits, Kneffel & Thalib (2018) The physiological effects of concurrent strength and endurance training sequence: meta-analysis. Journal of Sports Sciences', url: 'https://doi.org/10.1080/02640414.2017.1364405' },
     ],
   },
+  {
+    slug: 'start-with-help',
+    category: 'training',
+    title: 'Start med hjelp: en økt laget for deg',
+    summary: 'Svar på to korte spørsmål og få en ferdig økt med øvelser som passer deg.',
+    isMentalHealth: false,
+    sections: [
+      {
+        heading: 'Hva det gjør',
+        paragraphs: [
+          'Start med hjelp lager en økt for deg. Du sier hva du vil trene, hvor vant du er med å løfte og hvilket utstyr du har. Appen velger øvelser, sett og reps.',
+          'Du finner det under Start økt. Det er tre steg: muskler, nivå og utstyr, og så planen.',
+        ],
+      },
+      {
+        heading: 'Hvis du ikke vet hva du skal trene',
+        paragraphs: [
+          'Trykk «Jeg er ikke sikker». Da får du en enkel økt for hele kroppen, laget bare av enkle, kjente øvelser. Det er et godt sted å begynne, og en god plan å gjenta de første ukene.',
+          'Du kan også trykke på et raskt valg som Overkropp eller Press, trykke på muskler på kroppen eller krysse dem av i lista. Velg så mange du vil.',
+        ],
+      },
+      {
+        heading: 'Nivå og utstyr',
+        paragraphs: [
+          'Nybegynner gir deg enkle øvelser som er lette å lære, som apparater og øvelser med kroppsvekt. Middels legger til frivekter. Erfaren legger til tunge løft med stang.',
+          'Trykk Treningssenter hvis du trener på senter. Hjemme krysser du av for det du har: manualer, benk, treningsstrikk eller pull-up-stang. Øvelser med kroppsvekt er alltid med. Planen bruker bare det du har krysset av.',
+          'Helt uten utstyr er noen muskler vanskelige å trene. Biceps er en av dem. Appen sier fra når ingenting passer en muskel.',
+        ],
+      },
+      {
+        heading: 'Hvordan planen settes sammen',
+        paragraphs: [
+          'Store øvelser som bruker flere muskler kommer først, mens du er uthvilt. Mindre øvelser kommer til slutt. Press og trekk balanseres, så skuldrene får jevn belastning.',
+          'De fleste øvelsene får 2 til 4 sett med 8 til 12 reps. Det bygger både styrke og muskler, og er lett å lære med. Tiden du velger bestemmer hvor mange øvelser du får.',
+          'Velg en vekt du klarer alle repsene med i god teknikk, med et par reps igjen. Trykk på et bilde for å se hvordan øvelsen gjøres.',
+        ],
+      },
+      {
+        heading: 'Samme svar, samme plan',
+        paragraphs: [
+          'De samme svarene gir alltid den samme anbefalte planen. Det er med vilje: når du gjentar en plan, lærer du løftene og ser tallene gå opp.',
+          'Vil du ha noe annet? Trykk «Prøv en annen plan» for en annen plan som passer de samme svarene. «Tilbake til anbefalt» henter den første tilbake. «Endre nivå» tar deg ett steg tilbake med valgene dine beholdt.',
+          'Du kan også bytte én øvelse, fjerne en, flytte den eller legge til din egen før du starter.',
+        ],
+      },
+      {
+        heading: 'Ta vare på en plan du liker',
+        paragraphs: [
+          'Trykk «Lagre som mal» for å beholde planen med sett og mål for reps. Neste gang starter du den fra malene dine med ett trykk.',
+          'Når du gjør en øvelse igjen, fyller appen inn vekt og reps fra forrige gang. Prøv å legge på litt når de siste settene kjennes lette.',
+        ],
+      },
+    ],
+    sources: [
+      { label: 'American College of Sports Medicine (2009) Progression models in resistance training for healthy adults. Med Sci Sports Exerc', url: 'https://doi.org/10.1249/MSS.0b013e3181915670' },
+      { label: 'Bull et al. (2020) WHO guidelines on physical activity and sedentary behaviour. Br J Sports Med', url: 'https://doi.org/10.1136/bjsports-2020-102955' },
+    ],
+  },
 ]

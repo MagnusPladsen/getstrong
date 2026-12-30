@@ -97,3 +97,20 @@ test('should set the rest colour when applying a theme', () => {
   expect(document.documentElement.style.getPropertyValue('--gs-rest')).toBe(THEMES.ember.colors.rest)
   applyTheme('volt', document.documentElement)
 })
+
+test('applyTheme puts a dark band behind the phone clock on every light theme, and none on dark themes', () => {
+  const band = () => document.documentElement.style.getPropertyValue('--gs-status-bar')
+  const names = Object.keys(THEMES) as (keyof typeof THEMES)[]
+  expect(names.filter((name) => THEMES[name].isLight).length).toBeGreaterThan(0)
+  for (const name of names) {
+    applyTheme(name, document.documentElement)
+    expect([name, band()]).toEqual([name, THEMES[name].isLight ? '#0A0A0A' : ''])
+  }
+})
+
+test('the first paint in index.html draws the same band for a light theme', async () => {
+  const { readFileSync } = await import('node:fs')
+  const html = readFileSync('index.html', 'utf8')
+  expect(html).toContain("if (paint.scheme === 'light') rootStyle.setProperty('--gs-status-bar', '#0A0A0A')")
+  expect(html).toMatch(/body::before \{[^}]*height: env\(safe-area-inset-top\);[^}]*background-color: var\(--gs-status-bar, transparent\);/)
+})

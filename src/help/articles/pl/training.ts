@@ -352,4 +352,62 @@ export const TRAINING_ARTICLES: HelpArticle[] = [
       { label: 'Murlasits, Kneffel & Thalib (2018) The physiological effects of concurrent strength and endurance training sequence: meta-analysis. Journal of Sports Sciences', url: 'https://doi.org/10.1080/02640414.2017.1364405' },
     ],
   },
+  {
+    slug: 'start-with-help',
+    category: 'training',
+    title: 'Zacznij z pomocą: trening ułożony dla ciebie',
+    summary: 'Odpowiedz na dwa krótkie pytania i dostań gotowy trening z ćwiczeniami, które do ciebie pasują.',
+    isMentalHealth: false,
+    sections: [
+      {
+        heading: 'Co to robi',
+        paragraphs: [
+          'Zacznij z pomocą układa dla ciebie trening. Mówisz, co chcesz trenować, jakie masz doświadczenie i jaki masz sprzęt. Aplikacja dobiera ćwiczenia, serie i powtórzenia.',
+          'Znajdziesz to pod przyciskiem Zacznij trening. Są trzy kroki: mięśnie, poziom i sprzęt, a potem plan.',
+        ],
+      },
+      {
+        heading: 'Jeśli nie wiesz, co trenować',
+        paragraphs: [
+          'Dotknij „Nie wiem, co wybrać”. Dostaniesz łatwy trening całego ciała, złożony tylko z prostych, znanych ćwiczeń. To dobry początek i dobry plan do powtarzania przez pierwsze tygodnie.',
+          'Możesz też dotknąć szybkiego wyboru, na przykład Góra ciała, dotknąć mięśni na sylwetce albo zaznaczyć je na liście. Wybierz tyle, ile chcesz.',
+        ],
+      },
+      {
+        heading: 'Poziom i sprzęt',
+        paragraphs: [
+          'Początkujący dostaje proste ćwiczenia, których łatwo się nauczyć, na przykład na maszynach i z masą ciała. Średni dodaje wolne ciężary. Zaawansowany dodaje ciężkie ćwiczenia ze sztangą.',
+          'Dotknij Siłownia, jeśli trenujesz na siłowni. W domu zaznacz to, co masz: hantle, ławkę, gumy oporowe albo drążek. Ćwiczenia z masą ciała są zawsze w planie. Plan używa tylko tego, co zaznaczysz.',
+          'Bez żadnego sprzętu niektóre mięśnie trudno trenować. Biceps jest jednym z nich. Aplikacja powie, gdy nic nie pasuje do mięśnia.',
+        ],
+      },
+      {
+        heading: 'Jak powstaje plan',
+        paragraphs: [
+          'Duże ćwiczenia, które angażują kilka mięśni, są na początku, gdy masz najwięcej sił. Mniejsze są na końcu. Pchanie i ciągnięcie są wyrównane, żeby barki pracowały równo.',
+          'Większość ćwiczeń ma 2 do 4 serii po 8 do 12 powtórzeń. Taki zakres buduje siłę i mięśnie i łatwo się na nim uczyć. Czas, który wybierzesz, decyduje o liczbie ćwiczeń.',
+          'Wybierz ciężar, z którym zrobisz wszystkie powtórzenia z dobrą techniką i zostanie ci zapas paru powtórzeń. Dotknij obrazka, żeby zobaczyć, jak wykonać ćwiczenie.',
+        ],
+      },
+      {
+        heading: 'Te same odpowiedzi, ten sam plan',
+        paragraphs: [
+          'Te same odpowiedzi zawsze dają ten sam polecany plan. To celowe: powtarzając plan, uczysz się ćwiczeń i widzisz, jak rosną wyniki.',
+          'Chcesz czegoś innego? Dotknij „Pokaż inny plan”, żeby dostać inny plan do tych samych odpowiedzi. „Wróć do polecanego” przywraca pierwszy. „Zmień poziom” cofa o krok i zachowuje twoje wybory.',
+          'Przed startem możesz też wymienić jedno ćwiczenie, usunąć je, przesunąć albo dodać własne.',
+        ],
+      },
+      {
+        heading: 'Zachowaj plan, który lubisz',
+        paragraphs: [
+          'Dotknij „Zapisz jako szablon”, żeby zachować plan z seriami i docelowymi powtórzeniami. Następnym razem zaczniesz go ze swoich szablonów jednym dotknięciem.',
+          'Gdy robisz ćwiczenie ponownie, aplikacja wpisuje ciężar i powtórzenia z poprzedniego razu. Spróbuj dodać trochę, gdy ostatnie serie są łatwe.',
+        ],
+      },
+    ],
+    sources: [
+      { label: 'American College of Sports Medicine (2009) Progression models in resistance training for healthy adults. Med Sci Sports Exerc', url: 'https://doi.org/10.1249/MSS.0b013e3181915670' },
+      { label: 'Bull et al. (2020) WHO guidelines on physical activity and sedentary behaviour. Br J Sports Med', url: 'https://doi.org/10.1136/bjsports-2020-102955' },
+    ],
+  },
 ]

@@ -7,6 +7,22 @@ import { templateDisplayName, workoutDisplayName } from './template-display-name
 
 export const MIN_TEMPLATE_SETS = 1
 export const MAX_TEMPLATE_SETS = 10
+export const MAX_TARGET_REPS = 100
+
+/**
+ * The target reps of an entry as they are stored: whole numbers from 1 to 100, `repsTo` only above `reps`.
+ * Anything else leaves the entry without that field.
+ */
+export function withTargetReps<Entry extends Template['exercises'][number]>(entry: Entry, reps: number | undefined, repsTo: number | undefined): Entry {
+  const { reps: _reps, repsTo: _repsTo, ...rest } = entry
+  const next = { ...rest } as Entry
+  const isValid = (value: number | undefined): value is number => value !== undefined && Number.isInteger(value) && value >= 1 && value <= MAX_TARGET_REPS
+  const low = isValid(reps) ? reps : isValid(repsTo) ? repsTo : undefined
+  if (low === undefined) return next
+  next.reps = low
+  if (isValid(repsTo) && repsTo > low) next.repsTo = repsTo
+  return next
+}
 
 function requireName(name: string): string {
   const trimmed = name.trim()
@@ -140,14 +156,16 @@ function isAddedWarmup(first: Template['exercises'][number] | undefined, templat
 
 /**
  * A workout's entries as `template` would store them: without the warm-up added at the start,
- * with set counts inside the limits, and with the planned duration each exercise already had.
+ * with set counts inside the limits, and with the planned duration and target reps each exercise already had.
  */
 export function sessionEntriesForTemplate(entries: Template['exercises'], template: Pick<Template, 'exercises'>): Template['exercises'] {
   const kept = isAddedWarmup(entries[0], template) ? entries.slice(1) : entries
-  const durations = new Map(template.exercises.map((entry) => [entry.exerciseId, entry.durationSec]))
+  const planned = new Map(template.exercises.map((entry) => [entry.exerciseId, entry]))
   return dropLoneSupersets(withTemplateSetLimits(kept)).map((entry) => {
-    const durationSec = entry.durationSec ?? durations.get(entry.exerciseId)
-    return durationSec === undefined ? entry : { ...entry, durationSec }
+    const before = planned.get(entry.exerciseId)
+    const durationSec = entry.durationSec ?? before?.durationSec
+    const next = withTargetReps(entry, entry.reps ?? before?.reps, entry.reps === undefined ? before?.repsTo : entry.repsTo)
+    return durationSec === undefined ? next : { ...next, durationSec }
   })
 }
 

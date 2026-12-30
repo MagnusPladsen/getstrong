@@ -54,6 +54,10 @@ export interface TemplateExercise {
   warmupSets?: number
   durationSec?: number
   supersetId?: string
+  /** Target reps for the working sets. With `repsTo`, the low end of a range such as 8 to 12. */
+  reps?: number
+  /** The high end of the target rep range. Only kept together with `reps`. */
+  repsTo?: number
 }
 
 export interface Template {

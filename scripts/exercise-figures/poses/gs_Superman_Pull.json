@@ -1,0 +1,65 @@
+{
+  "id": "gs_Superman_Pull",
+  "poses": [
+    {
+      "label": "face down, chest lifted, arms reaching forward off the floor",
+      "ground": 170,
+      "scale": 0.85,
+      "body": {
+        "head": [155.3, 132.6],
+        "neck": [144.5, 146.4],
+        "hip": [94, 159],
+        "near": {
+          "shoulder": [135.8, 148.6],
+          "elbow": [165.8, 147.0],
+          "hand": [194.6, 143.5],
+          "knee": [53.2, 163.3],
+          "ankle": [17.2, 162.0],
+          "toes": "left"
+        },
+        "far": {
+          "shoulder": [138.8, 145.6],
+          "elbow": [168.8, 144.0],
+          "hand": [197.6, 140.5],
+          "knee": [56.2, 160.3],
+          "ankle": [20.2, 159.0],
+          "toes": "left",
+          "hip": [97, 156]
+        }
+      }
+    },
+    {
+      "label": "elbows pulled down and back to the ribs, shoulder blades together",
+      "ground": 170,
+      "scale": 0.85,
+      "body": {
+        "head": [155.3, 132.6],
+        "neck": [144.5, 146.4],
+        "hip": [94, 159],
+        "near": {
+          "shoulder": [135.8, 148.6],
+          "elbow": [109.8, 133.6],
+          "hand": [138.2, 139.6],
+          "knee": [53.2, 163.3],
+          "ankle": [17.2, 162.0],
+          "toes": "left"
+        },
+        "far": {
+          "shoulder": [138.8, 145.6],
+          "elbow": [112.8, 130.6],
+          "hand": [141.2, 136.6],
+          "knee": [56.2, 160.3],
+          "ankle": [20.2, 159.0],
+          "toes": "left",
+          "hip": [97, 156]
+        }
+      },
+      "equipment": [
+        {
+          "type": "motion",
+          "d": "M198 126 Q180 106 154 106 M160.0 101.2 L154 106 L160.0 110.8"
+        }
+      ]
+    }
+  ]
+}

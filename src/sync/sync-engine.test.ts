@@ -167,3 +167,17 @@ describe('queueEverythingForUpload', () => {
     expect([...remote.rows.keys()]).toEqual(['sessions/old-workout'])
   })
 })
+
+describe('templates with target reps', () => {
+  it('should reach another device with the reps in the synced row', async () => {
+    const [phone, laptop] = [await newDevice(), await newDevice()]
+    const remote = new FakeRemote()
+    const exercises = [{ exerciseId: 'bench', sets: 3, reps: 8, repsTo: 12 }]
+    await phone.templates.add({ id: 't1', name: 'Push', isDefault: false, archived: false, exercises, updatedAt: 1 })
+    await settle()
+    await syncNow(phone, remote)
+    expect(remote.rows.get('templates/t1')?.data).toMatchObject({ exercises })
+    await syncNow(laptop, remote)
+    expect((await laptop.templates.get('t1'))?.exercises).toEqual(exercises)
+  })
+})

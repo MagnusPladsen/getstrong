@@ -1,0 +1,65 @@
+{
+  "id": "gs_Bodyweight_Calf_Raise",
+  "poses": [
+    {
+      "label": "standing tall, feet flat, hands on the hips",
+      "ground": 190,
+      "body": {
+        "head": [100.0, 34.5],
+        "neck": [100.0, 52.0],
+        "hip": [100, 104],
+        "near": {
+          "shoulder": [100.0, 61.0],
+          "elbow": [84.1, 86.4],
+          "hand": [107.0, 104.3],
+          "knee": [104.3, 144.8],
+          "ankle": [100.5, 180.6],
+          "toes": "right"
+        },
+        "far": {
+          "shoulder": [95.0, 61.0],
+          "elbow": [79.1, 86.4],
+          "hand": [102.0, 104.3],
+          "knee": [99.3, 144.8],
+          "ankle": [95.5, 180.6],
+          "toes": "right",
+          "hip": [95, 104]
+        }
+      }
+    },
+    {
+      "label": "up on the toes, heels lifted as high as possible",
+      "ground": 190,
+      "body": {
+        "head": [101.0, 27.5],
+        "neck": [101.0, 45.0],
+        "hip": [101, 97],
+        "near": {
+          "shoulder": [101.0, 54.0],
+          "elbow": [85.1, 79.4],
+          "hand": [108.0, 97.3],
+          "knee": [102.4, 138.0],
+          "ankle": [101.1, 174.0],
+          "toes": "right",
+          "footAngle": 30
+        },
+        "far": {
+          "shoulder": [96.0, 54.0],
+          "elbow": [80.1, 79.4],
+          "hand": [103.0, 97.3],
+          "knee": [97.4, 138.0],
+          "ankle": [96.1, 174.0],
+          "toes": "right",
+          "footAngle": 30,
+          "hip": [96, 97]
+        }
+      },
+      "equipment": [
+        {
+          "type": "motion",
+          "d": "M140 156 Q140.0 139.0 140 122 M144.8 128.0 L140 122 L135.2 128.0"
+        }
+      ]
+    }
+  ]
+}

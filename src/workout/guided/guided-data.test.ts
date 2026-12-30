@@ -84,17 +84,17 @@ describe('loadGuidedData', () => {
 
 describe('guided fit', () => {
   it('should start a first-time person as a beginner with 45 minutes in a gym', async () => {
-    expect(await loadGuidedFit(db)).toEqual({ level: 'beginner', minutes: 45, equipment: 'gym' })
+    expect(await loadGuidedFit(db)).toEqual({ level: 'beginner', minutes: 45, equipment: ['gym'] })
     expect(DEFAULT_GUIDED_FIT.level).toBe('beginner')
   })
 
   it('should remember the last choices', async () => {
-    await saveGuidedFit(db, { level: 'advanced', minutes: 60, equipment: 'dumbbells' })
-    expect(await loadGuidedFit(db)).toEqual({ level: 'advanced', minutes: 60, equipment: 'dumbbells' })
+    await saveGuidedFit(db, { level: 'advanced', minutes: 60, equipment: ['dumbbells'] })
+    expect(await loadGuidedFit(db)).toEqual({ level: 'advanced', minutes: 60, equipment: ['dumbbells'] })
   })
 
   it('should fall back per field when a stored value is not one of the options', async () => {
     await db.settings.put({ key: 'guidedStart', value: { level: 'expert', minutes: 60, equipment: 7 } })
-    expect(await loadGuidedFit(db)).toEqual({ level: 'beginner', minutes: 60, equipment: 'gym' })
+    expect(await loadGuidedFit(db)).toEqual({ level: 'beginner', minutes: 60, equipment: ['gym'] })
   })
 })

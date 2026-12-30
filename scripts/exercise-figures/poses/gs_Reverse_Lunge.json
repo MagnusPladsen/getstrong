@@ -1,0 +1,64 @@
+{
+  "id": "gs_Reverse_Lunge",
+  "poses": [
+    {
+      "label": "standing tall, hands on the hips",
+      "ground": 190,
+      "body": {
+        "head": [118.0, 34.5],
+        "neck": [118.0, 52.0],
+        "hip": [118, 104],
+        "near": {
+          "shoulder": [118.0, 61.0],
+          "elbow": [102.1, 86.4],
+          "hand": [125.0, 104.3],
+          "knee": [123.7, 144.6],
+          "ankle": [118.7, 180.2],
+          "toes": "right"
+        },
+        "far": {
+          "shoulder": [113.0, 61.0],
+          "elbow": [97.1, 86.4],
+          "hand": [120.0, 104.3],
+          "knee": [118.7, 144.6],
+          "ankle": [113.7, 180.2],
+          "toes": "right",
+          "hip": [113, 104]
+        }
+      }
+    },
+    {
+      "label": "long step back, front foot in place, back knee just above the floor",
+      "ground": 190,
+      "body": {
+        "head": [112.4, 68.5],
+        "neck": [111.8, 86.0],
+        "hip": [110, 138],
+        "near": {
+          "shoulder": [111.5, 95.0],
+          "elbow": [95.6, 120.4],
+          "hand": [118.5, 138.3],
+          "knee": [150.6, 143.7],
+          "ankle": [148.7, 179.7],
+          "toes": "right"
+        },
+        "far": {
+          "shoulder": [107.5, 95.0],
+          "elbow": [91.6, 120.4],
+          "hand": [114.5, 138.3],
+          "knee": [85.5, 173.5],
+          "ankle": [50.3, 166.0],
+          "toes": "right",
+          "footAngle": 70,
+          "hip": [106, 138]
+        }
+      },
+      "equipment": [
+        {
+          "type": "motion",
+          "d": "M84 112 Q64.0 112.0 44 112 M50.0 107.2 L44 112 L50.0 116.8"
+        }
+      ]
+    }
+  ]
+}

@@ -56,7 +56,9 @@ export const home: Widen<Messages['home']> = {
   },
   whatsNew: {
     items: {
-      startWithHelp: 'Zacznij z pomocą: wybierz mięśnie, poziom i czas, a dostaniesz gotowy trening. Ćwiczenia możesz zamieniać i losować.',
+      startWithHelp: 'Zacznij z pomocą: powiedz, co chcesz trenować, albo dotknij „Nie wiem, co wybrać”, potem podaj poziom i sprzęt. Dostaniesz gotowy trening, który możesz zmienić.',
+      bodyweightExercises: '19 nowych ćwiczeń do treningu w domu: ćwiczenia z masą ciała, takie jak wykroki, glute bridge i pompki na kolanach, oraz pięć z gumą oporową.',
+      suggestedExercises: 'Propozycje ćwiczeń: gdy dodajesz ćwiczenie do treningu lub szablonu, na górze listy widzisz kilka, które pasują do tego, co już tam jest, i do tego, co zwykle robisz.',
       startChooser: 'Zaczynając trening, wybierasz: pusty, z pomocą, z szablonu albo powtórka wcześniejszego.',
       swipeGestures: 'Przesuń serię w lewo, żeby ją usunąć. Dotknij liczby i wpisz nową, żeby ją zastąpić.',
       nextSet: 'Następna seria jest zaznaczona, a trening zajmuje cały ekran. Strzałka u góry go minimalizuje.',

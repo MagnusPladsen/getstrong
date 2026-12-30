@@ -632,5 +632,195 @@
    "Løft armene ut til sidene til de er omtrent i skulderhøyde.",
    "Hold et øyeblikk, og senk putene rolig tilbake til start."
   ]
+ },
+ "gs_Bodyweight_Lunge": {
+  "name": "Utfall uten vekt",
+  "instructions": [
+   "Stå rett med føttene i hoftebreddes avstand og hendene på hoftene.",
+   "Ta et langt skritt fram med ett bein.",
+   "Senk deg rett ned til begge knærne er bøyd omtrent 90 grader og bakre kne er rett over gulvet.",
+   "Skyv fra med fremre fot og gå tilbake til start.",
+   "Bytt bein for hver repetisjon, eller ta én side ferdig først."
+  ]
+ },
+ "gs_Reverse_Lunge": {
+  "name": "Utfall bakover",
+  "instructions": [
+   "Stå rett med føttene i hoftebreddes avstand og hendene på hoftene.",
+   "Ta et langt skritt bakover med ett bein og land på tåballen.",
+   "Senk deg rett ned til bakre kne er rett over gulvet. Hold mesteparten av vekten på fremre hæl.",
+   "Press gjennom fremre hæl for å reise deg, og sett bakre fot fram igjen.",
+   "Bytt bein for hver repetisjon, eller ta én side ferdig først."
+  ]
+ },
+ "gs_Glute_Bridge": {
+  "name": "Glute bridge",
+  "instructions": [
+   "Ligg på ryggen med bøyde knær og føttene flatt i gulvet, i hoftebreddes avstand.",
+   "La armene hvile på gulvet langs siden.",
+   "Press gjennom hælene og løft hoftene til kroppen er rett fra skuldre til knær.",
+   "Klem setemusklene på toppen i ett sekund. Ikke svai i korsryggen.",
+   "Senk hoftene rolig ned til gulvet."
+  ]
+ },
+ "gs_Single_Leg_Glute_Bridge": {
+  "name": "Glute bridge på ett bein",
+  "instructions": [
+   "Ligg på ryggen med bøyde knær og føttene flatt i gulvet.",
+   "Strekk ut ett bein så låret er på linje med det andre låret.",
+   "Press gjennom hælen som står i gulvet, og løft hoftene til kroppen er rett fra skuldre til kne.",
+   "Hold hoftene i vater. Ikke la den ene siden synke.",
+   "Senk rolig. Ta alle repetisjonene på ett bein, og bytt side."
+  ]
+ },
+ "gs_Wall_Sit": {
+  "name": "Veggsitt",
+  "instructions": [
+   "Stå med ryggen mot en vegg og flytt føttene omtrent to skritt fram.",
+   "Gli nedover veggen til lårene er parallelle med gulvet og knærne er rett over anklene.",
+   "Press hele ryggen mot veggen, og ikke støtt hendene på lårene.",
+   "Hold stillingen og pust jevnt.",
+   "Press gjennom hælene for å gli opp igjen."
+  ]
+ },
+ "gs_Bodyweight_Calf_Raise": {
+  "name": "Tåhev uten vekt",
+  "instructions": [
+   "Stå rett med føttene i hoftebreddes avstand. Støtt en hånd mot veggen for balansen om du trenger det.",
+   "Press gjennom tåballene og løft hælene så høyt du klarer.",
+   "Hold i ett sekund på toppen.",
+   "Senk hælene rolig ned til gulvet.",
+   "Ta ett bein om gangen for å gjøre det tyngre."
+  ]
+ },
+ "gs_Knee_Push_Up": {
+  "name": "Armhevinger på knærne",
+  "instructions": [
+   "Stå på knærne på gulvet og sett hendene litt bredere enn skuldrene.",
+   "Flytt hendene framover til kroppen er rett fra hode til knær.",
+   "Bøy albuene og senk brystet til det er rett over gulvet.",
+   "Skyv gulvet fra deg til armene er strake.",
+   "Hold hoftene på linje hele tiden. Ikke la dem synke eller stikke opp."
+  ]
+ },
+ "gs_Pike_Push_Up": {
+  "name": "Pike-armhevinger",
+  "instructions": [
+   "Start i armhevingsstilling, og gå med føttene mot hendene til hoftene er høyt oppe og kroppen danner en omvendt V.",
+   "Hold bein og armer strake, og se mot føttene.",
+   "Bøy albuene og senk toppen av hodet mot gulvet, litt foran hendene.",
+   "Skyv deg opp igjen til armene er strake.",
+   "Bøy knærne litt eller gå ikke like dypt for å gjøre det lettere."
+  ]
+ },
+ "gs_Diamond_Push_Up": {
+  "name": "Diamantarmhevinger",
+  "instructions": [
+   "Start i armhevingsstilling med hendene samlet under brystet, så tomler og pekefingre møtes.",
+   "Hold kroppen rett fra hode til hæler.",
+   "Senk brystet mot hendene, og hold albuene tett inntil kroppen.",
+   "Skyv deg opp igjen til armene er strake.",
+   "Gå ned på knærne hvis du ikke klarer å holde kroppen rett."
+  ]
+ },
+ "gs_Superman_Pull": {
+  "name": "Superman med nedtrekk",
+  "instructions": [
+   "Ligg på magen med armene strukket fram foran deg.",
+   "Løft brystet og armene litt fra gulvet, og se ned så nakken holder seg lang.",
+   "Trekk albuene ned og bakover mot ribbeina, som om du trakk en stang mot brystet.",
+   "Klem skulderbladene sammen i ett sekund.",
+   "Strekk armene fram igjen uten å la dem berøre gulvet."
+  ]
+ },
+ "gs_Reverse_Snow_Angel": {
+  "name": "Omvendt snøengel",
+  "instructions": [
+   "Ligg på magen med armene langs siden og håndflatene ned.",
+   "Løft brystet og hendene litt fra gulvet, og trekk skulderbladene sammen.",
+   "Før de strake armene ut til siden og opp til hendene er over hodet.",
+   "Før dem samme vei tilbake til hoftene.",
+   "Hold armene fra gulvet hele tiden, og beveg deg rolig."
+  ]
+ },
+ "gs_Bird_Dog": {
+  "name": "Bird dog",
+  "instructions": [
+   "Start på alle fire med hendene under skuldrene og knærne under hoftene.",
+   "Stram magen og hold ryggen flat.",
+   "Strekk én arm fram og motsatt bein bak til begge er på linje med kroppen.",
+   "Hold i ett sekund uten å la hoftene vri seg.",
+   "Gå tilbake til start og bytt side."
+  ]
+ },
+ "gs_Hollow_Hold": {
+  "name": "Hollow hold",
+  "instructions": [
+   "Ligg på ryggen med armene strukket bak hodet og beina strake.",
+   "Press korsryggen ned i gulvet.",
+   "Løft skuldre, armer og bein litt fra gulvet, så kroppen danner en slak bue.",
+   "Hold stillingen, og hold korsryggen nede.",
+   "Bøy knærne eller hold armene langs siden for å gjøre det lettere."
+  ]
+ },
+ "gs_Lying_Leg_Raise": {
+  "name": "Liggende beinhev",
+  "instructions": [
+   "Ligg på ryggen med strake bein og hendene i gulvet ved hoftene.",
+   "Press korsryggen ned i gulvet.",
+   "Hold beina strake og samlet, og løft dem til de peker mot taket.",
+   "Senk dem rolig til hælene er rett over gulvet.",
+   "Stopp høyere oppe hvis korsryggen begynner å løfte seg."
+  ]
+ },
+ "gs_Band_Row": {
+  "name": "Roing med strikk",
+  "instructions": [
+   "Sitt på gulvet med beina fram og lett bøyde knær.",
+   "Legg strikken rundt midten av føttene og hold én ende i hver hånd.",
+   "Sitt rett i ryggen med strake armer og strikken lett strukket.",
+   "Trekk hendene inn mot livet og klem skulderbladene sammen.",
+   "La armene strekke seg rolig ut igjen. Ikke len deg bakover for å hjelpe til."
+  ]
+ },
+ "gs_Band_Pull_Apart": {
+  "name": "Pull-apart med strikk",
+  "instructions": [
+   "Stå rett og hold strikken foran brystet med strake armer og hendene i skulderbredde.",
+   "Dra strikken fra hverandre ved å føre hendene ut til sidene til den treffer brystet.",
+   "Klem skulderbladene sammen i ett sekund.",
+   "Før hendene rolig sammen igjen.",
+   "Hold armene strake og skuldrene nede, bort fra ørene."
+  ]
+ },
+ "gs_Band_Curl": {
+  "name": "Bicepscurl med strikk",
+  "instructions": [
+   "Stå midt på strikken med føttene i hoftebreddes avstand og hold én ende i hver hånd.",
+   "La armene henge strake med håndflatene fram.",
+   "Hold albuene inntil siden og bøy hendene opp mot skuldrene.",
+   "Klem biceps på toppen i ett sekund.",
+   "Senk hendene rolig til armene er strake."
+  ]
+ },
+ "gs_Band_Triceps_Extension": {
+  "name": "Tricepspress over hodet med strikk",
+  "instructions": [
+   "Stå på den ene enden av strikken med én fot, og hold den andre enden med begge hender bak hodet.",
+   "La albuene peke mot taket, og hold dem tett inntil hodet.",
+   "Strekk armene til hendene er over hodet.",
+   "Senk hendene rolig ned bak hodet igjen.",
+   "Hold overarmene i ro. Bare underarmene beveger seg."
+  ]
+ },
+ "gs_Band_Shoulder_Press": {
+  "name": "Skulderpress med strikk",
+  "instructions": [
+   "Stå midt på strikken med føttene i hoftebreddes avstand.",
+   "Hold én ende i hver hånd i skulderhøyde, med håndflatene fram og strikken bak armene.",
+   "Press hendene rett opp til armene er strake.",
+   "Senk dem rolig ned til skuldrene igjen.",
+   "Stram magen så du ikke svaier i korsryggen."
+  ]
  }
 }

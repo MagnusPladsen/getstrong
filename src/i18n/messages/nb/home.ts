@@ -46,7 +46,9 @@ export const home: Widen<Messages['home']> = {
   },
   whatsNew: {
     items: {
-      startWithHelp: 'Start med hjelp: velg muskler, nivå og tid, og få en ferdig økt du kan bytte øvelser i og blande.',
+      startWithHelp: 'Start med hjelp: si hva du vil trene, eller trykk «Jeg er ikke sikker», og så nivået ditt og utstyret du har. Du får en ferdig økt du kan endre.',
+      bodyweightExercises: '19 nye øvelser for trening hjemme: øvelser med kroppsvekt som utfall, glute bridge og armhevinger på knærne, og fem med treningsstrikk.',
+      suggestedExercises: 'Forslag til øvelser: når du legger til en øvelse i en økt eller en mal, viser toppen av lista noen som passer til det som alt er der og det du pleier å gjøre.',
       startChooser: 'Start økt spør nå hvordan: tom økt, med hjelp, fra en mal eller gjenta en tidligere økt.',
       swipeGestures: 'Dra et sett mot venstre for å fjerne det. Trykk på et tall og skriv for å erstatte det.',
       nextSet: 'Neste sett er markert, og økten fyller hele skjermen. Pilen øverst minimerer den.',

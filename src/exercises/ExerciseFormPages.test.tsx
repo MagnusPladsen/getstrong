@@ -119,8 +119,9 @@ test('should offer the built-in equipment as a list and save the picked one', as
 })
 
 test('should keep equipment typed in an older version as a choice when editing', async () => {
-  await db.exercises.update('curl', { equipment: 'bands' })
+  await db.exercises.update('curl', { equipment: 'sandbag' })
   renderAt('/exercises/curl/edit')
-  expect(await screen.findByLabelText('Equipment')).toHaveValue('bands')
-  expect(screen.getByRole('option', { name: 'Bands' })).toBeInTheDocument()
+  expect(await screen.findByLabelText('Equipment')).toHaveValue('sandbag')
+  expect(screen.getByRole('option', { name: 'Sandbag' })).toBeInTheDocument()
+  expect(screen.getByRole('option', { name: 'Resistance band' })).toBeInTheDocument()
 })

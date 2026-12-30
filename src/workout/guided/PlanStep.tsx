@@ -1,5 +1,5 @@
 import { formatSets } from './format-sets'
-import { ArrowLeftRight, Ellipsis, Play, Plus, Shuffle } from 'lucide-react'
+import { ArrowLeftRight, Ellipsis, Play, Plus, Shuffle, SlidersHorizontal } from 'lucide-react'
 import { useState } from 'react'
 import { ActionSheet } from '@/components/ActionSheet'
 import type { Exercise } from '@/db/types'
@@ -25,6 +25,10 @@ interface PlanStepProps {
   /** The plan came out much shorter than the time asked for, because little fits the equipment. */
   isShort: boolean
   isBeginner: boolean
+  /** The first plan for these answers is on screen, not one from "Try another plan". */
+  isRecommended: boolean
+  /** Brings the first, recommended plan back. */
+  onRecommended: () => void
   onShuffle: () => void
   onSwap: (key: number) => void
   onPickOther: (key: number) => void
@@ -35,7 +39,13 @@ interface PlanStepProps {
   onChangeFit: () => void
 }
 
+/** Under 360px the icons go, so "Try another plan" and "Change level" still share one line. */
+const CHIP_BUTTON_CLASS =
+  'flex min-h-11 items-center gap-1.5 rounded-full border border-border bg-card px-3 text-sm font-semibold active:bg-secondary [@media(max-width:359px)]:px-2.5 [@media(max-width:359px)]:[&_svg]:hidden'
 const ICON_BUTTON_CLASS = 'flex size-11 shrink-0 items-center justify-center rounded-full text-muted-foreground active:bg-secondary'
+
+/** A 320px phone has no room for two icon buttons beside the name: Swap stays in the row's menu there. */
+const SWAP_BUTTON_CLASS = '[@media(max-width:359px)]:hidden'
 
 const NBSP = '\u00a0'
 
@@ -52,26 +62,26 @@ function PlanRowView({ row, exercise, onSwap, onHowTo, onRemove, onMore }: PlanR
   const detail = item.target ? `${sets} ·${NBSP}${t(`workout.guided.targets.${item.target}`)}` : sets
   return (
     <SwipeToDelete as="li" label={t('workout.guided.plan.remove')} onDelete={() => onRemove(key)} className="rounded-xl border border-border bg-card">
-      <div className="flex items-center gap-1 py-1 pl-2 pr-1">
+      <div className="flex items-center gap-1 py-0.5 pl-2 pr-1">
         <button
           type="button"
           data-how-to
           aria-haspopup="dialog"
           aria-label={t('exercises.info.howToLabel', { name: exercise.name })}
           onClick={() => onHowTo(exercise)}
-          className="relative flex min-h-13 shrink-0 items-center pr-1.5"
+          className="relative flex min-h-12 shrink-0 items-center pr-1.5"
         >
           <ExerciseThumb exerciseId={exercise.id} name={exercise.name} muscles={exercise.primaryMuscles} />
           <span aria-hidden="true" className="absolute right-0 bottom-0.5 flex size-5 items-center justify-center rounded-full bg-primary text-primary-foreground ring-2 ring-card">
             <Play className="size-2.5 translate-x-px fill-current" />
           </span>
         </button>
-        <div className="flex min-w-0 flex-1 flex-col py-1 pl-1">
-          <span className="font-semibold leading-snug">{exercise.name}</span>
+        <div className="flex min-w-0 flex-1 flex-col py-0.5 pl-1">
+          <span className="font-semibold leading-tight">{exercise.name}</span>
           <span className="text-sm text-muted-foreground tabular-nums">{detail}</span>
           {item.warmupSets > 0 && <span className="text-sm text-muted-foreground">{t('workout.guided.plan.warmup', { count: item.warmupSets })}</span>}
         </div>
-        <button type="button" aria-label={t('workout.guided.plan.swap', { name: exercise.name })} onClick={() => onSwap(key)} className={ICON_BUTTON_CLASS}>
+        <button type="button" aria-label={t('workout.guided.plan.swap', { name: exercise.name })} onClick={() => onSwap(key)} className={cn(ICON_BUTTON_CLASS, SWAP_BUTTON_CLASS)}>
           <ArrowLeftRight aria-hidden="true" className="size-5" />
         </button>
         <button type="button" aria-haspopup="dialog" aria-label={t('workout.guided.plan.more', { name: exercise.name })} onClick={onMore} className={cn(ICON_BUTTON_CLASS, '-ml-1.5')}>
@@ -83,32 +93,37 @@ function PlanRowView({ row, exercise, onSwap, onHowTo, onRemove, onMore }: PlanR
 }
 
 /** Step 3: the suggested workout. Every row can be swapped, moved or removed before the workout starts. */
-export function PlanStep({ rows, exerciseById, estimatedMinutes, uncovered, isShort, isBeginner, onShuffle, onSwap, onPickOther, onHowTo, onMove, onRemove, onAdd, onChangeFit }: PlanStepProps) {
+export function PlanStep({ rows, exerciseById, estimatedMinutes, uncovered, isShort, isBeginner, isRecommended, onRecommended, onShuffle, onSwap, onPickOther, onHowTo, onMove, onRemove, onAdd, onChangeFit }: PlanStepProps) {
   const [menuKey, setMenuKey] = useState<number>()
   const menuIndex = rows.findIndex((row) => row.key === menuKey)
   const menuExercise = menuIndex === -1 ? undefined : exerciseById.get(rows[menuIndex].item.exerciseId)
 
   return (
-    <div className="flex flex-col gap-3">
-      <div className="flex items-center justify-between gap-3">
-        <p className="text-sm text-muted-foreground">
-          {t('templates.exerciseCount', { count: rows.length })} · {t('workout.guided.plan.about', { count: estimatedMinutes })}
-        </p>
-        <button type="button" onClick={onShuffle} className="flex min-h-11 shrink-0 items-center gap-2 rounded-full border border-border bg-card px-4 text-sm font-semibold active:bg-secondary">
-          <Shuffle aria-hidden="true" className="size-4" />
+    <div className="flex flex-col gap-2">
+      <p data-plan-summary className="text-sm text-muted-foreground">
+        <span className="font-semibold text-foreground">{isRecommended ? t('workout.guided.plan.recommended') : t('workout.guided.plan.otherPlan')}</span>
+        {/* The list shows how many there are; a 320px phone keeps this to one line. */}
+        <span className="[@media(max-width:359px)]:hidden"> · {t('templates.exerciseCount', { count: rows.length })}</span> · {t('workout.guided.plan.about', { count: estimatedMinutes })}
+      </p>
+      <div className="flex flex-wrap gap-2 [@media(max-width:359px)]:gap-1.5">
+        <button type="button" onClick={onShuffle} className={CHIP_BUTTON_CLASS}>
+          <Shuffle aria-hidden="true" className="size-4 shrink-0" />
           {t('workout.guided.plan.shuffle')}
         </button>
+        <button type="button" aria-label={t('workout.guided.plan.changeFit')} onClick={onChangeFit} className={CHIP_BUTTON_CLASS}>
+          <SlidersHorizontal aria-hidden="true" className="size-4 shrink-0" />
+          {t('workout.guided.plan.changeLevel')}
+        </button>
+        {!isRecommended && (
+          <button type="button" onClick={onRecommended} className={cn(CHIP_BUTTON_CLASS, 'border-primary/60 text-primary')}>
+            {t('workout.guided.plan.backToRecommended')}
+          </button>
+        )}
       </div>
-      {isBeginner && rows.length > 0 && <p className="text-sm text-muted-foreground">{t('workout.guided.plan.beginnerTip')}</p>}
       {rows.length === 0 && <p className="rounded-xl border border-dashed border-border px-4 py-6 text-center text-muted-foreground">{t('workout.guided.plan.empty')}</p>}
       {rows.length > 0 && uncovered.length > 0 && <p className="text-sm text-muted-foreground">{t('workout.guided.plan.uncovered', { muscles: listTargets(uncovered) })}</p>}
       {rows.length > 0 && uncovered.length === 0 && isShort && <p className="text-sm text-muted-foreground">{t('workout.guided.plan.short')}</p>}
-      {(rows.length === 0 || uncovered.length > 0 || isShort) && (
-        <button type="button" onClick={onChangeFit} className="min-h-11 self-start rounded-full border border-border bg-card px-4 text-sm font-semibold active:bg-secondary">
-          {t('workout.guided.plan.changeFit')}
-        </button>
-      )}
-      <ol aria-label={t('workout.guided.plan.list')} className="flex flex-col gap-2">
+      <ol aria-label={t('workout.guided.plan.list')} className="flex flex-col gap-1.5">
         {rows.map((row) => {
           const exercise = exerciseById.get(row.item.exerciseId)
           if (!exercise) return null
@@ -119,7 +134,12 @@ export function PlanStep({ rows, exerciseById, estimatedMinutes, uncovered, isSh
         <Plus aria-hidden="true" className="size-4" />
         {t('workout.guided.plan.add')}
       </button>
-      {rows.length > 0 && <p className="text-center text-sm text-muted-foreground">{t('workout.guided.plan.howHint')}</p>}
+      {rows.length > 0 && (
+        <p className="text-center text-sm text-muted-foreground">
+          {isBeginner && `${t('workout.guided.plan.beginnerTip')} `}
+          {t('workout.guided.plan.howHint')}
+        </p>
+      )}
       {menuKey !== undefined && menuExercise && (
         <ActionSheet
           title={menuExercise.name}

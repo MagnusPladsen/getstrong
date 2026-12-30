@@ -1,0 +1,79 @@
+{
+  "id": "gs_Band_Shoulder_Press",
+  "poses": [
+    {
+      "label": "standing on the band, hands at shoulder height, band behind the arms",
+      "ground": 190,
+      "scale": 0.85,
+      "body": {
+        "head": [100, 34.5],
+        "neck": [100, 52],
+        "hip": [100, 104],
+        "near": {
+          "shoulder": [100, 61.5],
+          "elbow": [112, 89],
+          "hand": [114, 60],
+          "knee": [100, 145],
+          "ankle": [100, 180],
+          "toes": "right"
+        },
+        "far": {
+          "shoulder": [95, 61.5],
+          "elbow": [107, 89],
+          "hand": [109, 60],
+          "knee": [95, 145],
+          "ankle": [95, 180],
+          "toes": "right",
+          "hip": [95, 104]
+        }
+      },
+      "equipment": [
+        {
+          "type": "cable",
+          "from": [107, 186],
+          "to": [114, 60],
+          "layer": "front"
+        }
+      ]
+    },
+    {
+      "label": "hands pressed straight up overhead, band stretched",
+      "ground": 190,
+      "scale": 0.85,
+      "body": {
+        "head": [98, 34.5],
+        "neck": [100, 52],
+        "hip": [100, 104],
+        "near": {
+          "shoulder": [100, 61.5],
+          "elbow": [116.5, 36],
+          "hand": [114.5, 6.5],
+          "knee": [100, 145],
+          "ankle": [100, 180],
+          "toes": "right"
+        },
+        "far": {
+          "shoulder": [95, 61.5],
+          "elbow": [111.5, 36],
+          "hand": [109.5, 6.5],
+          "knee": [95, 145],
+          "ankle": [95, 180],
+          "toes": "right",
+          "hip": [95, 104]
+        }
+      },
+      "equipment": [
+        {
+          "type": "cable",
+          "from": [107, 186],
+          "to": [114.5, 6.5],
+          "layer": "front"
+        },
+        {
+          "type": "motion",
+          "d": "M140 62 Q140.0 38.0 140 14 M144.8 20.0 L140 14 L135.2 20.0"
+        }
+      ]
+    }
+  ]
+}

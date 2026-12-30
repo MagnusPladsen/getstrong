@@ -133,12 +133,24 @@ interface BottomSheetProps {
   className?: string
   /** Set false when closing must be a clear choice (the backdrop, Escape and a pull down do nothing). */
   isDismissable?: boolean
+  /**
+   * Called for Escape in place of `onClose`, also when the sheet is not dismissable: for a sheet that
+   * asks before it closes. Like every Escape here, it only fires while this sheet is the one on top.
+   */
+  onEscape?: () => void
+}
+
+/** True when `panel` is the dialog on top: the last one in the page, as each new one is added after the others. */
+function isTopDialog(panel: HTMLElement | null): boolean {
+  const dialogs = document.querySelectorAll('[aria-modal="true"]')
+  return panel !== null && dialogs[dialogs.length - 1] === panel
 }
 
 /**
  * A panel that slides up from the bottom edge on phones and sits centred on wide screens.
- * Pull it down, tap outside it or press Escape to close. It renders into `document.body`, so it is
- * never trapped inside a transformed or clipped parent.
+ * Pull it down, tap outside it or press Escape to close. With several sheets open, Escape closes
+ * only the one on top. It renders into `document.body`, so it is never trapped inside a transformed
+ * or clipped parent.
  */
 export function BottomSheet({
   onClose,
@@ -150,12 +162,15 @@ export function BottomSheet({
   role = 'dialog',
   className,
   isDismissable = true,
+  onEscape,
 }: BottomSheetProps) {
   const panelRef = useRef<HTMLDivElement>(null)
   const backdropRef = useRef<HTMLDivElement>(null)
   const onCloseRef = useRef(onClose)
+  const onEscapeRef = useRef(onEscape)
   useEffect(() => {
     onCloseRef.current = onClose
+    onEscapeRef.current = onEscape
   })
   useDragToDismiss({ panelRef, backdropRef, onDismiss: onClose, isEnabled: isDismissable })
 
@@ -184,8 +199,7 @@ export function BottomSheet({
     function handleTab(event: KeyboardEvent) {
       if (event.key !== 'Tab' || !panel) return
       // A sheet opened from this one sits later in the page and handles its own Tab.
-      const sheets = document.querySelectorAll('[role="dialog"][aria-modal="true"], [role="alertdialog"][aria-modal="true"]')
-      if (sheets[sheets.length - 1] !== panel) return
+      if (!isTopDialog(panel)) return
       const stops = [...panel.querySelectorAll<HTMLElement>(FOCUSABLE)].filter((element) => element.tabIndex >= 0)
       const active = document.activeElement
       const isOutside = !panel.contains(active) || active === panel
@@ -204,16 +218,18 @@ export function BottomSheet({
     return () => document.removeEventListener('keydown', handleTab)
   }, [])
 
+  const hasEscape = isDismissable || onEscape !== undefined
   useEffect(() => {
-    if (!isDismissable) return
+    if (!hasEscape) return
     function handleKeyDown(event: KeyboardEvent) {
-      if (event.key !== 'Escape') return
+      // A sheet opened from this one takes the key: one press closes one sheet.
+      if (event.key !== 'Escape' || !isTopDialog(panelRef.current)) return
       event.stopPropagation()
-      onCloseRef.current()
+      ;(onEscapeRef.current ?? onCloseRef.current)()
     }
     window.addEventListener('keydown', handleKeyDown)
     return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [isDismissable])
+  }, [hasEscape])
 
   return createPortal(
     <div

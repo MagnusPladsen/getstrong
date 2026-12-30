@@ -845,3 +845,33 @@ describe('restoreSet', () => {
     expect(after.map((set) => set.id)).toEqual(before.map((set) => set.id))
   })
 })
+
+describe('target reps from a template', () => {
+  it('should fill the target reps into the working sets of an exercise that is new to the person', async () => {
+    const bench = makeExercise('Bench')
+    const template = await seedTemplate([bench], { exercises: [{ exerciseId: bench.id, sets: 3, warmupSets: 1, reps: 8, repsTo: 12 }] })
+    const session = await startSession(db, { templateId: template.id })
+    const [{ sets }] = (await getSessionDetail(db, session.id)).exercises
+    expect(sets.map((set) => [set.kind ?? 'normal', set.reps, set.weightKg])).toEqual([['warmup', undefined, undefined], ['normal', 8, undefined], ['normal', 8, undefined]])
+    expect(sets.map((set) => set.isPrefilled === true)).toEqual([false, true, true])
+  })
+
+  it('should let last time win over the target reps', async () => {
+    const bench = makeExercise('Bench')
+    const template = await seedTemplate([bench], { exercises: [{ exerciseId: bench.id, sets: 2, reps: 8 }] })
+    const first = await startSession(db, { templateId: template.id })
+    for (const set of await db.sets.where('sessionId').equals(first.id).toArray()) await db.sets.update(set.id, { weightKg: 60, reps: 11, done: true })
+    await finishSession(db, first.id)
+    const second = await startSession(db, { templateId: template.id })
+    const [{ sets }] = (await getSessionDetail(db, second.id)).exercises
+    expect(sets.map((set) => [set.weightKg, set.reps])).toEqual([[60, 11], [60, 11]])
+  })
+
+  it('should leave the sets of a template without target reps empty, as before', async () => {
+    const bench = makeExercise('Bench')
+    const template = await seedTemplate([bench])
+    const session = await startSession(db, { templateId: template.id })
+    const [{ sets }] = (await getSessionDetail(db, session.id)).exercises
+    expect(sets.map((set) => set.reps)).toEqual([undefined, undefined])
+  })
+})

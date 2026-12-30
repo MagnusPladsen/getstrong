@@ -352,4 +352,62 @@ export const TRAINING_ARTICLES: HelpArticle[] = [
       { label: 'Murlasits, Kneffel & Thalib (2018) The physiological effects of concurrent strength and endurance training sequence: meta-analysis. Journal of Sports Sciences', url: 'https://doi.org/10.1080/02640414.2017.1364405' },
     ],
   },
+  {
+    slug: 'start-with-help',
+    category: 'training',
+    title: 'Start with help: a workout built for you',
+    summary: 'Answer two short questions and get a ready workout with exercises that fit you.',
+    isMentalHealth: false,
+    sections: [
+      {
+        heading: 'What it does',
+        paragraphs: [
+          'Start with help builds a workout for you. You say what you want to train, how used you are to lifting and what equipment you have. The app picks the exercises, sets and reps.',
+          'You find it under Start workout. It takes three steps: muscles, level and equipment, then the plan.',
+        ],
+      },
+      {
+        heading: 'If you are not sure what to train',
+        paragraphs: [
+          'Tap "I am not sure". You get an easy workout for the whole body, made only of simple, well-known exercises. It is a good place to begin, and a good plan to repeat for the first weeks.',
+          'You can also tap a quick pick such as Upper body or Push, tap muscles on the body, or tick them in the list. Pick as many as you like.',
+        ],
+      },
+      {
+        heading: 'Level and equipment',
+        paragraphs: [
+          'Beginner gives you simple exercises that are easy to learn, such as machines and bodyweight moves. Intermediate adds free weights. Advanced adds heavy barbell lifts.',
+          'Tap Gym if you train at a gym. At home, tick what you have: dumbbells, a bench, resistance bands or a pull-up bar. Bodyweight exercises are always included. The plan only uses things you ticked.',
+          'With no equipment at all, a few muscles are hard to train. Biceps is one. The app tells you when nothing fits a muscle.',
+        ],
+      },
+      {
+        heading: 'How the plan is put together',
+        paragraphs: [
+          'Big exercises that use several muscles come first, while you are fresh. Smaller exercises come last. Pushing and pulling are balanced, so your shoulders get even work.',
+          'Most exercises get 2 to 4 sets of 8 to 12 reps. That range builds both strength and muscle and is easy to learn with. The time you pick sets how many exercises you get.',
+          'Pick a weight you can lift for all the reps with good form, with a couple of reps to spare. Tap a picture to see how the exercise is done.',
+        ],
+      },
+      {
+        heading: 'Same answers, same plan',
+        paragraphs: [
+          'The same answers always give the same recommended plan. That is on purpose: repeating a plan is how you learn the lifts and see your numbers go up.',
+          'Want something else? Tap "Try another plan" for a different plan that fits the same answers. "Back to recommended" brings the first one back. "Change level" takes you back a step with your choices kept.',
+          'You can also swap one exercise, remove one, move it or add your own before you start.',
+        ],
+      },
+      {
+        heading: 'Keep a plan you like',
+        paragraphs: [
+          'Tap "Save as template" to keep the plan with its sets and target reps. Next time you can start it from your templates in one tap.',
+          'When you do an exercise again, the app fills in the weight and reps from last time. Try to add a little when the last sets feel easy.',
+        ],
+      },
+    ],
+    sources: [
+      { label: 'American College of Sports Medicine (2009) Progression models in resistance training for healthy adults. Med Sci Sports Exerc', url: 'https://doi.org/10.1249/MSS.0b013e3181915670' },
+      { label: 'Bull et al. (2020) WHO guidelines on physical activity and sedentary behaviour. Br J Sports Med', url: 'https://doi.org/10.1136/bjsports-2020-102955' },
+    ],
+  },
 ]

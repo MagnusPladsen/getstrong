@@ -21,7 +21,7 @@ import { useWorkoutStatus } from '@/session/use-workout-status'
 import { templateDisplayName } from './template-display-name'
 import { TemplateEntryCard } from './TemplateEntryCard'
 import { archiveWithUndo } from './archive-with-undo'
-import { discardUntouchedTemplate, duplicateTemplate, newTemplateName, updateTemplate } from './template-repo'
+import { discardUntouchedTemplate, duplicateTemplate, newTemplateName, updateTemplate, withTargetReps } from './template-repo'
 import { useTemplateRows, type TemplateEntry, type TemplateRow, type TemplateRows } from './use-template-rows'
 
 /** Lets a swiped card finish sliding out before it leaves the list. */
@@ -162,6 +162,9 @@ function EntryList({ list, exercises }: EntryListProps) {
             isLinkedToNext={isLinkedToNext}
             onSetsChange={(sets) => patchEntry(index, { sets })}
             onWarmupChange={(isOn) => patchEntry(index, { warmupSets: isOn ? 1 : 0 })}
+            onTargetRepsChange={(reps, repsTo) =>
+              list.updateEntries((entries) => entries.map((entry, at) => (at === index ? withTargetReps(entry, reps, repsTo) : entry)))
+            }
             onToggleSuperset={() =>
               list.updateEntries((entries) => (isLinkedToNext ? leaveEntrySuperset(entries, index + 1) : linkEntryWithNext(entries, index, newId)))
             }

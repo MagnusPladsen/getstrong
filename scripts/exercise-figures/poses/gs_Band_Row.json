@@ -1,0 +1,77 @@
+{
+  "id": "gs_Band_Row",
+  "poses": [
+    {
+      "label": "sitting on the floor, band around the feet, arms straight",
+      "ground": 188,
+      "body": {
+        "head": [72.5, 107.9],
+        "neck": [63.8, 123.1],
+        "hip": [46, 172],
+        "near": {
+          "shoulder": [60.7, 131.6],
+          "elbow": [87.2, 145.7],
+          "hand": [112.8, 159.3],
+          "knee": [86.8, 166],
+          "ankle": [122, 176],
+          "toes": "up"
+        },
+        "far": {
+          "shoulder": [55.7, 131.6],
+          "elbow": [82.2, 145.7],
+          "hand": [107.8, 159.3],
+          "knee": [81.9, 170],
+          "ankle": [118, 178],
+          "toes": "up",
+          "hip": [41, 172]
+        }
+      },
+      "equipment": [
+        {
+          "type": "cable",
+          "from": [131, 168],
+          "to": [112.8, 159.3],
+          "layer": "front"
+        }
+      ]
+    },
+    {
+      "label": "sitting tall, hands pulled to the waist, elbows back, band stretched",
+      "ground": 188,
+      "body": {
+        "head": [38.8, 103.4],
+        "neck": [40.6, 120.3],
+        "hip": [46, 172],
+        "near": {
+          "shoulder": [41.5, 129.2],
+          "elbow": [41.5, 159.2],
+          "hand": [70, 154],
+          "knee": [86.8, 166],
+          "ankle": [122, 176],
+          "toes": "up"
+        },
+        "far": {
+          "shoulder": [36.5, 129.2],
+          "elbow": [36.5, 159.2],
+          "hand": [65, 154],
+          "knee": [81.9, 170],
+          "ankle": [118, 178],
+          "toes": "up",
+          "hip": [41, 172]
+        }
+      },
+      "equipment": [
+        {
+          "type": "cable",
+          "from": [131, 168],
+          "to": [70, 154],
+          "layer": "front"
+        },
+        {
+          "type": "motion",
+          "d": "M124 140 Q104 132 84 134 M89.5 128.6 L84 134 L90.4 138.2"
+        }
+      ]
+    }
+  ]
+}

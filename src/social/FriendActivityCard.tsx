@@ -1,10 +1,11 @@
-import { useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router'
 import { useAuth } from '@/sync/use-auth'
 import { pickRecentFriendActivity } from './friend-activity'
 import { countIncomingRequests } from './incoming-requests'
 import { FriendActivityLink } from './FriendActivityLink'
 import { FriendRequestsLink } from './FriendRequestsLink'
+import { clearCachedFriends, readCachedFriends, writeCachedFriends } from './friends-cache'
 import { ReceivedHighFives } from './ReceivedHighFives'
 import { useFriends } from './use-friends'
 import { WeekRankLink } from './WeekBoard'
@@ -26,15 +27,30 @@ function QuietFriendsNudge({ hasFriends }: { hasFriends: boolean }) {
   )
 }
 
-/** Home: waiting friend requests, then the latest workout of up to two friends, or a nudge while they are quiet. */
+/**
+ * Home: waiting friend requests, then the latest workout of up to two friends, or a nudge while they are quiet.
+ * It draws at once from the list kept from the last visit and swaps in the fresh one when the network answers,
+ * so the card does not arrive late and push the page around.
+ */
 export function FriendActivityCard() {
   const auth = useAuth()
   const { state } = useFriends()
   const [now] = useState(() => Date.now())
-  if (auth.status !== 'signedIn' || state.status !== 'ready') return null
-  const active = pickRecentFriendActivity(state.friends, now)
-  const hasFriends = state.friends.some((friend) => friend.status === 'accepted')
-  const requestCount = countIncomingRequests(state.friends)
+  const userId = auth.status === 'signedIn' ? auth.userId : undefined
+  const cached = useMemo(() => (userId ? readCachedFriends(userId) : undefined), [userId])
+  const loaded = state.status === 'ready' ? state.friends : undefined
+  useEffect(() => {
+    if (userId && loaded) writeCachedFriends(userId, loaded)
+  }, [userId, loaded])
+  const isSignedOut = auth.status === 'signedOut'
+  useEffect(() => {
+    if (isSignedOut) clearCachedFriends()
+  }, [isSignedOut])
+  const friends = loaded ?? cached
+  if (auth.status !== 'signedIn' || !friends) return null
+  const active = pickRecentFriendActivity(friends, now)
+  const hasFriends = friends.some((friend) => friend.status === 'accepted')
+  const requestCount = countIncomingRequests(friends)
 
   return (
     <section aria-label={t('social.activityCard.title')} className="flex flex-col gap-2">
@@ -44,7 +60,7 @@ export function FriendActivityCard() {
       </div>
       {requestCount > 0 && <FriendRequestsLink count={requestCount} />}
       <ReceivedHighFives />
-      <WeekRankLink friends={state.friends} />
+      <WeekRankLink friends={friends} />
       {active.length === 0 ? (
         <QuietFriendsNudge hasFriends={hasFriends} />
       ) : (

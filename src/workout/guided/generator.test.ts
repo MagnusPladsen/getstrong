@@ -1,7 +1,7 @@
 import type { Exercise } from '@/db/types'
 import figureIds from '@/exercises/exercise-figures.json'
 import seed from '@/exercises/exercise-seed.json'
-import { GUIDED_TARGETS, isKnownBuiltIn, traitsOf, type GuidedEquipment, type GuidedLevel, type GuidedTarget } from './exercise-traits'
+import { fitsEquipment, GUIDED_TARGETS, isKnownBuiltIn, traitsOf, type GuidedEquipment, type GuidedLevel, type GuidedTarget } from './exercise-traits'
 import { buildPlanItem, estimateMinutes, generatePlan, replacePlanItem, shufflePlan, swapOptions, type GuidedMinutes, type GuidedPlan, type GuidedPlanInput } from './generator'
 import { PRESET_IDS, PRESET_TARGETS } from './presets'
 
@@ -9,12 +9,14 @@ const library = seed as Exercise[]
 const byId = new Map(library.map((exercise) => [exercise.id, exercise]))
 const LEVELS: GuidedLevel[] = ['beginner', 'intermediate', 'advanced']
 const MINUTES: GuidedMinutes[] = [30, 45, 60]
-const EQUIPMENT: GuidedEquipment[] = ['gym', 'dumbbells', 'bodyweight']
-const EQUIPMENT_RANK: Record<GuidedEquipment, number> = { bodyweight: 0, dumbbells: 1, gym: 2 }
+const GYM: GuidedEquipment[] = ['gym']
+const BODYWEIGHT: GuidedEquipment[] = []
+const DUMBBELLS_AND_BENCH: GuidedEquipment[] = ['dumbbells', 'bench']
+const EQUIPMENT: GuidedEquipment[][] = [GYM, DUMBBELLS_AND_BENCH, BODYWEIGHT, ['bands'], ['pullup-bar'], ['dumbbells'], ['dumbbells', 'bench', 'bands', 'pullup-bar']]
 const TARGET_SETS: GuidedTarget[][] = [...PRESET_IDS.map((id) => [...PRESET_TARGETS[id]]), ['chest', 'triceps'], ['legs', 'glutes'], ['core'], ['biceps'], ['shoulders', 'core']]
 
 function input(overrides: Partial<GuidedPlanInput> = {}): GuidedPlanInput {
-  return { targets: GUIDED_TARGETS, level: 'intermediate', minutes: 45, equipment: 'gym', exercises: library, figureIds: new Set(figureIds), seed: 1, ...overrides }
+  return { targets: GUIDED_TARGETS, level: 'intermediate', minutes: 45, equipment: GYM, exercises: library, figureIds: new Set(figureIds), seed: 1, ...overrides }
 }
 
 function traitsFor(plan: GuidedPlan) {
@@ -44,7 +46,7 @@ describe('exercise traits', () => {
   })
 
   it('should describe a custom exercise from its own muscles and equipment', () => {
-    expect(traitsOf(custom({ primaryMuscles: ['lats'], secondaryMuscles: ['biceps', 'middle_back'], equipment: 'Dumbbell' }))).toMatchObject({ target: 'back', kind: 'compound', level: 1, needs: 'dumbbells', side: 'pull' })
+    expect(traitsOf(custom({ primaryMuscles: ['lats'], secondaryMuscles: ['biceps', 'middle_back'], equipment: 'Dumbbell' }))).toMatchObject({ target: 'back', kind: 'compound', level: 1, needs: ['dumbbells'], side: 'pull' })
   })
 
   it('should leave out a custom exercise that names no muscle it could be picked for', () => {
@@ -64,7 +66,7 @@ describe('generatePlan', () => {
   })
 
   it('should cover every area with a gym, at any level and time', () => {
-    for (const combination of everyCombination().filter((entry) => entry.equipment === 'gym')) {
+    for (const combination of everyCombination().filter((entry) => entry.equipment === GYM)) {
       expect(generatePlan(combination).uncovered).toEqual([])
     }
   })
@@ -86,13 +88,106 @@ describe('generatePlan', () => {
 
   it('should only use equipment the person has', () => {
     for (const combination of everyCombination()) {
-      const needs = traitsFor(generatePlan(combination)).map((entry) => EQUIPMENT_RANK[entry.needs])
-      expect(Math.max(0, ...needs)).toBeLessThanOrEqual(EQUIPMENT_RANK[combination.equipment])
+      const plan = generatePlan(combination)
+      const unfit = plan.items.filter((item) => !fitsEquipment(traitsOf(byId.get(item.exerciseId)!)!.needs, combination.equipment))
+      expect([combination.equipment, unfit]).toEqual([combination.equipment, []])
+    }
+  })
+
+  it('should only offer pull-ups, chin-ups and hanging leg raises to a person with a bar to hang from', () => {
+    const needBar = ['Pullups', 'Chin-Up', 'Hanging_Leg_Raise']
+    for (const id of needBar) {
+      const { needs } = traitsOf(byId.get(id)!)!
+      expect([id, fitsEquipment(needs, DUMBBELLS_AND_BENCH), fitsEquipment(needs, BODYWEIGHT), fitsEquipment(needs, ['pullup-bar']), fitsEquipment(needs, GYM)]).toEqual([id, false, false, true, true])
+    }
+    for (const seedValue of [1, 2, 3, 4, 5]) {
+      const plan = generatePlan(input({ targets: ['back', 'biceps', 'core'], equipment: DUMBBELLS_AND_BENCH, seed: seedValue }))
+      expect(plan.items.filter((item) => needBar.includes(item.exerciseId))).toEqual([])
+    }
+    expect(generatePlan(input({ targets: ['back', 'biceps'], equipment: ['pullup-bar'] })).items.map((item) => item.exerciseId)).toContain('Pullups')
+  })
+
+  it('should know what the bench, dip bar and floor exercises need', () => {
+    const needsOf = (id: string) => traitsOf(byId.get(id)!)!.needs
+    expect(needsOf('Bench_Dips')).toEqual(['bench'])
+    expect(needsOf('Dips_-_Triceps_Version')).toEqual(['dip-bars'])
+    expect(needsOf('Dumbbell_Bench_Press')).toEqual(['dumbbells', 'bench'])
+    expect(needsOf('Inverted_Row')).toEqual(['barbell'])
+    expect(needsOf('gs_Band_Row')).toEqual(['bands'])
+    expect(needsOf('Pushups')).toEqual([])
+    expect(fitsEquipment(needsOf('Dumbbell_Bench_Press'), ['dumbbells'])).toBe(false)
+    expect(fitsEquipment(needsOf('Dumbbell_Bicep_Curl'), ['dumbbells'])).toBe(true)
+  })
+
+  it('should give a plan for every quick pick with bodyweight only', () => {
+    for (const preset of PRESET_IDS) {
+      for (const level of LEVELS) {
+        const plan = generatePlan(input({ targets: PRESET_TARGETS[preset], level, equipment: BODYWEIGHT }))
+        // Pulling without anything to pull on is floor work for the back, and a plan holds two of those at most.
+        expect([preset, level, plan.items.length >= (preset === 'pull' ? 3 : 4)]).toEqual([preset, level, true])
+        expect(plan.items.map((item) => byId.get(item.exerciseId)!.equipment).filter((equipment) => equipment !== 'body only' && equipment !== 'other')).toEqual([])
+      }
+    }
+  })
+
+  it('should train biceps at home once there are bands, dumbbells or a bar', () => {
+    expect(generatePlan(input({ targets: ['back', 'biceps'], equipment: BODYWEIGHT })).uncovered).toEqual(['biceps'])
+    for (const equipment of [['bands'], ['dumbbells'], ['pullup-bar']] as GuidedEquipment[][]) {
+      expect(generatePlan(input({ targets: ['back', 'biceps'], equipment })).uncovered).toEqual([])
+    }
+  })
+
+  it('should hold two floor exercises for the back at most, and one when there are dumbbells to row with', () => {
+    const floorBack = ['Superman', 'gs_Superman_Pull', 'gs_Reverse_Snow_Angel']
+    const count = (equipment: GuidedEquipment[], seedValue: number) =>
+      generatePlan(input({ targets: ['back', 'biceps'], minutes: 60, equipment, seed: seedValue })).items.filter((item) => floorBack.includes(item.exerciseId)).length
+    for (const seedValue of [1, 2, 3, 4, 5]) {
+      expect(count(BODYWEIGHT, seedValue)).toBeLessThanOrEqual(2)
+      expect(count(['bands'], seedValue)).toBeLessThanOrEqual(2)
+      expect(count(DUMBBELLS_AND_BENCH, seedValue)).toBeLessThanOrEqual(1)
+    }
+  })
+
+  it('should ask for more reps of an air squat or a glute bridge than of a loaded lift', () => {
+    const plan = generatePlan(input({ targets: ['legs', 'glutes'], level: 'beginner', equipment: BODYWEIGHT }))
+    const light = plan.items.filter((item) => ['Bodyweight_Squat', 'gs_Glute_Bridge'].includes(item.exerciseId))
+    expect(light.map((item) => [item.repsLow, item.repsHigh])).toEqual([[12, 15], [12, 15]])
+  })
+
+  it('should keep knee push-ups for beginners', () => {
+    for (const level of ['intermediate', 'advanced'] as GuidedLevel[]) {
+      for (const seedValue of [1, 2, 3, 4]) {
+        const plan = generatePlan(input({ targets: ['chest', 'shoulders', 'triceps'], level, equipment: BODYWEIGHT, seed: seedValue }))
+        expect(plan.items.map((item) => item.exerciseId)).not.toContain('gs_Knee_Push_Up')
+      }
+    }
+  })
+
+  it('should build an "I am not sure" plan from well-known exercises only', () => {
+    for (const equipment of EQUIPMENT) {
+      for (const level of LEVELS) {
+        const plan = generatePlan(input({ level, equipment, isEasy: true }))
+        expect([equipment, level, traitsFor(plan).filter((entry) => !entry.isStaple)]).toEqual([equipment, level, []])
+      }
+    }
+  })
+
+  it('should lean on well-known exercises for a beginner', () => {
+    for (const targets of TARGET_SETS) {
+      const traits = traitsFor(generatePlan(input({ targets, level: 'beginner' })))
+      expect(traits.filter((entry) => entry.isStaple).length).toBeGreaterThanOrEqual(traits.length - 1)
+    }
+  })
+
+  it('should give no more than two curls when biceps share the plan', () => {
+    for (const equipment of EQUIPMENT) {
+      const plan = generatePlan(input({ targets: ['back', 'biceps'], minutes: 60, equipment }))
+      expect(plan.items.filter((item) => item.target === 'biceps').length).toBeLessThanOrEqual(2)
     }
   })
 
   it('should use nothing but bodyweight moves for a bodyweight plan', () => {
-    const plan = generatePlan(input({ equipment: 'bodyweight', level: 'beginner' }))
+    const plan = generatePlan(input({ equipment: BODYWEIGHT, level: 'beginner' }))
     expect(plan.items.map((item) => byId.get(item.exerciseId)!.equipment).filter((equipment) => equipment !== 'body only' && equipment !== 'other')).toEqual([])
   })
 
@@ -160,7 +255,7 @@ describe('generatePlan', () => {
     for (const targets of [PRESET_TARGETS.upper, PRESET_TARGETS.full]) {
       for (const level of LEVELS) {
         for (const minutes of MINUTES) {
-          for (const equipment of ['gym', 'dumbbells'] as GuidedEquipment[]) {
+          for (const equipment of [GYM, DUMBBELLS_AND_BENCH]) {
             const sides = traitsFor(generatePlan(input({ targets, level, minutes, equipment }))).map((entry) => entry.side)
             const push = sides.filter((side) => side === 'push').length
             const pull = sides.filter((side) => side === 'pull').length
@@ -266,7 +361,7 @@ describe('shufflePlan', () => {
   })
 
   it('should keep the plan when the library has no second one', () => {
-    const one = input({ targets: ['chest'], exercises: [byId.get('Pushups')!], equipment: 'bodyweight' })
+    const one = input({ targets: ['chest'], exercises: [byId.get('Pushups')!], equipment: BODYWEIGHT })
     const current = generatePlan(one)
     expect(shufflePlan(one, current)).toEqual({ plan: current, seed: 1 })
   })
@@ -293,9 +388,9 @@ describe('swapOptions', () => {
   })
 
   it('should respect level and equipment', () => {
-    const beginner = input({ targets: ['legs'], level: 'beginner', equipment: 'dumbbells' })
+    const beginner = input({ targets: ['legs'], level: 'beginner', equipment: DUMBBELLS_AND_BENCH })
     const options = swapOptions(beginner, generatePlan(beginner).items, 0)
-    expect(options.every((exercise) => traitsOf(exercise)!.level === 1 && traitsOf(exercise)!.needs !== 'gym')).toBe(true)
+    expect(options.every((exercise) => traitsOf(exercise)!.level === 1 && fitsEquipment(traitsOf(exercise)!.needs, DUMBBELLS_AND_BENCH))).toBe(true)
   })
 })
 

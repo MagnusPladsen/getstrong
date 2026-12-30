@@ -5,7 +5,16 @@ export const GUIDED_TARGETS = ['chest', 'back', 'shoulders', 'biceps', 'triceps'
 export type GuidedTarget = (typeof GUIDED_TARGETS)[number]
 
 export type GuidedLevel = 'beginner' | 'intermediate' | 'advanced'
-export type GuidedEquipment = 'gym' | 'dumbbells' | 'bodyweight'
+/**
+ * What a person can say they have. `gym` is everything a gym has; the others are single things at home.
+ * Nothing chosen means bodyweight on the floor, which is always part of a plan.
+ */
+export type GuidedEquipment = 'gym' | 'dumbbells' | 'bench' | 'bands' | 'pullup-bar'
+/**
+ * A piece of kit an exercise cannot be done without. An exercise that needs none is done on the floor.
+ * `bench` is a flat or adjustable bench (a decline bench counts as `other`), `barbell` covers the rack, the EZ bar and the trap bar.
+ */
+export type Kit = 'pullup-bar' | 'bench' | 'dip-bars' | 'dumbbells' | 'kettlebell' | 'barbell' | 'cable' | 'machine' | 'bands' | 'other'
 export type ExerciseKind = 'compound' | 'isolation' | 'core'
 export type MovementSide = 'push' | 'pull' | 'none'
 
@@ -61,6 +70,8 @@ const PATTERNS = {
   pushup: { kind: 'compound', family: 'press' },
   'pushup-incline': { kind: 'compound', family: 'press' },
   'pushup-decline': { kind: 'compound', family: 'press-incline' },
+  'pushup-wide': { kind: 'compound', family: 'press' },
+  'pushup-knee': { kind: 'compound', family: 'press' },
   fly: { kind: 'isolation' },
   pullover: { kind: 'isolation' },
   'row-free': { kind: 'compound', family: 'row' },
@@ -69,6 +80,9 @@ const PATTERNS = {
   pulldown: { kind: 'compound', family: 'vertical-pull' },
   pullup: { kind: 'compound', family: 'vertical-pull' },
   'pulldown-straight': { kind: 'isolation' },
+  'prone-pull': { kind: 'isolation', family: 'vertical-pull' },
+  'prone-raise': { kind: 'isolation' },
+  'bird-dog': { kind: 'core' },
   shrug: { kind: 'isolation' },
   'back-extension': { kind: 'isolation' },
   ohp: { kind: 'compound' },
@@ -90,16 +104,19 @@ const PATTERNS = {
   hinge: { kind: 'compound' },
   'leg-curl': { kind: 'isolation' },
   'leg-extension': { kind: 'isolation' },
+  'wall-sit': { kind: 'isolation' },
   calf: { kind: 'isolation' },
   adduction: { kind: 'isolation' },
   abduction: { kind: 'isolation' },
   'hip-thrust': { kind: 'compound' },
+  'hip-thrust-single': { kind: 'compound' },
   'glute-kickback': { kind: 'isolation' },
   'flutter-kick': { kind: 'isolation' },
   crunch: { kind: 'core' },
   'oblique-crunch': { kind: 'core' },
   'leg-raise': { kind: 'core' },
   plank: { kind: 'core' },
+  hollow: { kind: 'core' },
   'side-plank': { kind: 'core' },
   rotation: { kind: 'core' },
   'anti-rotation': { kind: 'core' },
@@ -168,8 +185,27 @@ const BUILT_IN_PATTERNS: Readonly<Record<string, Pattern>> = {
   Goblet_Squat: 'squat',
   Good_Morning: 'hinge',
   gs_Assisted_Pull_Up_Machine: 'pulldown',
+  gs_Band_Curl: 'curl',
+  gs_Band_Pull_Apart: 'rear-delt',
+  gs_Band_Row: 'row-free',
+  gs_Band_Shoulder_Press: 'ohp',
+  gs_Band_Triceps_Extension: 'triceps-overhead',
+  gs_Bird_Dog: 'bird-dog',
+  gs_Bodyweight_Calf_Raise: 'calf',
+  gs_Bodyweight_Lunge: 'lunge',
   gs_Bulgarian_Split_Squat: 'lunge',
+  gs_Diamond_Push_Up: 'triceps-press',
+  gs_Glute_Bridge: 'hip-thrust',
+  gs_Hollow_Hold: 'hollow',
+  gs_Knee_Push_Up: 'pushup-knee',
+  gs_Lying_Leg_Raise: 'leg-raise',
   gs_Machine_Lateral_Raise: 'lateral-raise',
+  gs_Pike_Push_Up: 'ohp',
+  gs_Reverse_Lunge: 'lunge',
+  gs_Reverse_Snow_Angel: 'prone-raise',
+  gs_Single_Leg_Glute_Bridge: 'hip-thrust-single',
+  gs_Superman_Pull: 'prone-pull',
+  gs_Wall_Sit: 'wall-sit',
   Hack_Squat: 'squat',
   Hammer_Curls: 'curl-hammer',
   Hanging_Leg_Raise: 'leg-raise',
@@ -202,7 +238,7 @@ const BUILT_IN_PATTERNS: Readonly<Record<string, Pattern>> = {
   Preacher_Curl: 'curl-supported',
   Pullups: 'pullup',
   Push_Press: 'ohp',
-  'Push-Up_Wide': 'pushup',
+  'Push-Up_Wide': 'pushup-wide',
   Pushups: 'pushup',
   Rack_Pulls: 'hinge',
   Reverse_Barbell_Curl: 'curl-hammer',
@@ -289,6 +325,8 @@ const INTERMEDIATE_LIFTS: ReadonlySet<string> = new Set([
   'Dips_-_Triceps_Version',
   'EZ-Bar_Skullcrusher',
   'gs_Bulgarian_Split_Squat',
+  'gs_Diamond_Push_Up',
+  'gs_Single_Leg_Glute_Bridge',
   'Hanging_Leg_Raise',
   'Knee_Hip_Raise_On_Parallel_Bars',
   'Lying_Triceps_Press',
@@ -330,22 +368,87 @@ const STAPLES: ReadonlySet<string> = new Set([
   'Barbell_Bench_Press_-_Medium_Grip', 'Dumbbell_Bench_Press', 'Machine_Bench_Press', 'Pushups', 'Barbell_Incline_Bench_Press_-_Medium_Grip',
   'Incline_Dumbbell_Press', 'Incline_Push-Up', 'Cable_Crossover', 'Butterfly', 'Dumbbell_Flyes',
   'Bent_Over_Barbell_Row', 'One-Arm_Dumbbell_Row', 'Seated_Cable_Rows', 'Inverted_Row', 'Wide-Grip_Lat_Pulldown', 'Pullups',
-  'gs_Assisted_Pull_Up_Machine', 'Hyperextensions_Back_Extensions', 'Superman', 'Straight-Arm_Pulldown',
+  'Hyperextensions_Back_Extensions', 'Superman', 'Straight-Arm_Pulldown',
   'Standing_Military_Press', 'Dumbbell_Shoulder_Press', 'Machine_Shoulder_Military_Press', 'Side_Lateral_Raise', 'gs_Machine_Lateral_Raise',
   'Face_Pull', 'Reverse_Flyes', 'Reverse_Machine_Flyes',
   'Barbell_Curl', 'Dumbbell_Bicep_Curl', 'Machine_Bicep_Curl', 'Hammer_Curls', 'Incline_Dumbbell_Curl', 'Preacher_Curl',
   'Triceps_Pushdown_-_Rope_Attachment', 'Triceps_Pushdown', 'Cable_Rope_Overhead_Triceps_Extension', 'Standing_Dumbbell_Triceps_Extension',
   'EZ-Bar_Skullcrusher', 'Bench_Dips', 'Dips_-_Triceps_Version',
+  'gs_Bodyweight_Lunge', 'gs_Reverse_Lunge', 'gs_Glute_Bridge', 'gs_Bodyweight_Calf_Raise', 'gs_Wall_Sit', 'gs_Knee_Push_Up', 'gs_Pike_Push_Up', 'gs_Superman_Pull', 'gs_Single_Leg_Glute_Bridge',
+  'gs_Band_Row', 'gs_Band_Curl', 'gs_Band_Shoulder_Press', 'gs_Band_Pull_Apart', 'gs_Band_Triceps_Extension', 'gs_Lying_Leg_Raise',
   'Plank', 'Crunches', 'Dead_Bug', 'Ab_Crunch_Machine', 'Cable_Crunch', 'Hanging_Leg_Raise', 'Reverse_Crunch', 'Russian_Twist', 'Side_Bridge',
 ])
 
-/** Built-in exercises whose stored equipment does not say what you really need. */
-const EQUIPMENT_NEEDED: Readonly<Record<string, GuidedEquipment>> = {
-  'Decline_Push-Up': 'bodyweight',
-  Inverted_Row: 'bodyweight',
-  Mountain_Climbers: 'bodyweight',
-  Decline_Crunch: 'gym',
+/**
+ * Built-in exercises whose stored equipment does not say what you really need: a bar to hang from, a bench,
+ * dip bars. Everything else is read from the stored equipment by `kitFromEquipment`.
+ */
+const KIT_NEEDED: Readonly<Record<string, readonly Kit[]>> = {
+  // Stored as "body only", but not done on the floor.
+  Bench_Dips: ['bench'],
+  'Chin-Up': ['pullup-bar'],
+  Decline_Crunch: ['other'],
+  'Dips_-_Triceps_Version': ['dip-bars'],
+  Flat_Bench_Lying_Leg_Raise: ['bench'],
+  Flutter_Kicks: ['bench'],
+  Hanging_Leg_Raise: ['pullup-bar'],
+  'Incline_Push-Up': ['bench'],
+  Pullups: ['pullup-bar'],
+  // Stored as "other".
+  'Decline_Push-Up': ['bench'],
+  Hyperextensions_Back_Extensions: ['machine'],
+  Inverted_Row: ['barbell'],
+  Knee_Hip_Raise_On_Parallel_Bars: ['dip-bars'],
+  Mountain_Climbers: [],
+  Trap_Bar_Deadlift: ['barbell'],
+  // Dumbbell lifts that also need a bench.
+  Concentration_Curls: ['dumbbells', 'bench'],
+  Decline_Dumbbell_Bench_Press: ['dumbbells', 'other'],
+  Dumbbell_Bench_Press: ['dumbbells', 'bench'],
+  Dumbbell_Flyes: ['dumbbells', 'bench'],
+  Dumbbell_Step_Ups: ['dumbbells', 'bench'],
+  gs_Bulgarian_Split_Squat: ['dumbbells', 'bench'],
+  Incline_Dumbbell_Curl: ['dumbbells', 'bench'],
+  Incline_Dumbbell_Flyes: ['dumbbells', 'bench'],
+  Incline_Dumbbell_Press: ['dumbbells', 'bench'],
+  Reverse_Flyes: ['dumbbells', 'bench'],
+  'Straight-Arm_Dumbbell_Pullover': ['dumbbells', 'bench'],
+  // A goblet squat works the same with a dumbbell.
+  Goblet_Squat: ['dumbbells'],
 }
+
+const KIT_BY_EQUIPMENT: Readonly<Record<string, readonly Kit[]>> = {
+  'body only': [],
+  bodyweight: [],
+  none: [],
+  '': [],
+  dumbbell: ['dumbbells'],
+  dumbbells: ['dumbbells'],
+  kettlebell: ['kettlebell'],
+  kettlebells: ['kettlebell'],
+  barbell: ['barbell'],
+  'e-z curl bar': ['barbell'],
+  cable: ['cable'],
+  machine: ['machine'],
+  band: ['bands'],
+  'resistance bands': ['bands'],
+  bands: ['bands'],
+  'resistance band': ['bands'],
+}
+
+/**
+ * True when an exercise can be done with what the person has. Equipment is taken at its word: with nothing chosen
+ * only floor exercises fit, pull-ups need a bar to hang from, a dumbbell bench press needs dumbbells and a bench.
+ * "Gym" has everything.
+ */
+export function fitsEquipment(needs: readonly Kit[], equipment: readonly GuidedEquipment[]): boolean {
+  if (equipment.includes('gym')) return true
+  const atHand: readonly string[] = equipment
+  return needs.every((kit) => atHand.includes(kit))
+}
+
+/** Easier versions of a lift, which a plan only offers a beginner. The others do the lift in full. */
+const BEGINNER_ONLY: ReadonlySet<string> = new Set(['gs_Knee_Push_Up'])
 
 /** Where the generator counts an exercise when its first primary muscle would put it somewhere unhelpful. */
 const TARGET_OVERRIDES: Readonly<Record<string, GuidedTarget>> = {
@@ -354,6 +457,7 @@ const TARGET_OVERRIDES: Readonly<Record<string, GuidedTarget>> = {
 
 /** Helping muscles the stored data leaves out. */
 const EXTRA_SECONDARY_TARGETS: Readonly<Record<string, GuidedTarget[]>> = {
+  gs_Band_Pull_Apart: ['back'],
   Inverted_Row: ['biceps'],
   Leverage_High_Row: ['biceps'],
 }
@@ -376,20 +480,19 @@ export interface ExerciseTraits {
   side: MovementSide
   /** 1 fits a beginner, 2 needs some practice, 3 is a technical lift. */
   level: 1 | 2 | 3
-  needs: GuidedEquipment
+  /** Only offered to a beginner (knee push-ups). */
+  isBeginnerOnly: boolean
+  /** The kit this exercise cannot be done without. Empty for an exercise done on the floor. */
+  needs: readonly Kit[]
   /** Big barbell or plate-loaded lifts: fewer reps, longer rest, a warm-up set first. */
   isHeavy: boolean
   /** One of the common lifts a plan leans towards. A custom exercise counts: the person chose to have it. */
   isStaple: boolean
 }
 
-function needsOf(exercise: Exercise): GuidedEquipment {
-  const override = EQUIPMENT_NEEDED[exercise.id]
-  if (override) return override
-  const equipment = exercise.equipment.trim().toLowerCase()
-  if (equipment === 'body only' || equipment === 'bodyweight' || equipment === 'none') return 'bodyweight'
-  if (equipment === 'dumbbell' || equipment === 'dumbbells' || equipment === 'kettlebells' || equipment === 'kettlebell') return 'dumbbells'
-  return 'gym'
+function needsOf(exercise: Exercise): readonly Kit[] {
+  const known = exercise.isCustom ? undefined : KIT_NEEDED[exercise.id]
+  return known ?? KIT_BY_EQUIPMENT[exercise.equipment.trim().toLowerCase()] ?? ['other']
 }
 
 function levelOf(exerciseId: string): 1 | 2 | 3 {
@@ -443,6 +546,7 @@ export function traitsOf(exercise: Exercise): ExerciseTraits | undefined {
     kind,
     side: sideOf(target, pattern),
     level: builtInPattern ? levelOf(exercise.id) : 1,
+    isBeginnerOnly: !exercise.isCustom && BEGINNER_ONLY.has(exercise.id),
     needs: needsOf(exercise),
     isStaple: exercise.isCustom || STAPLES.has(exercise.id),
     isHeavy: kind === 'compound' && HEAVY_PATTERNS.has(pattern) && (HEAVY_EQUIPMENT.has(exercise.equipment) || pattern === 'leg-press'),

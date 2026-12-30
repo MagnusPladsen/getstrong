@@ -16,6 +16,7 @@ import {
   listTemplates,
   unarchiveTemplate,
   updateTemplate,
+  withTargetReps,
 } from './template-repo'
 
 let db: GetStrongDb
@@ -315,4 +316,54 @@ describe('discardUntouchedTemplate', () => {
 
 test('should know the new template placeholder name of every language', () => {
   expect([...PLACEHOLDER_NAMES].sort()).toEqual(LOCALES.map((locale) => messagesIn(locale).templates.newName).sort())
+})
+
+describe('target reps', () => {
+  const entry = { exerciseId: 'bench', sets: 3 }
+
+  it('should keep one number or a range', () => {
+    expect(withTargetReps(entry, 8, undefined)).toEqual({ ...entry, reps: 8 })
+    expect(withTargetReps(entry, 8, 12)).toEqual({ ...entry, reps: 8, repsTo: 12 })
+  })
+
+  it('should drop a range that does not go up, and take a lone top number as the target', () => {
+    expect(withTargetReps(entry, 10, 10)).toEqual({ ...entry, reps: 10 })
+    expect(withTargetReps(entry, 12, 8)).toEqual({ ...entry, reps: 12 })
+    expect(withTargetReps(entry, undefined, 12)).toEqual({ ...entry, reps: 12 })
+  })
+
+  it('should clear the target, and refuse numbers that make no sense', () => {
+    expect(withTargetReps({ ...entry, reps: 8, repsTo: 12 }, undefined, undefined)).toEqual(entry)
+    expect(withTargetReps(entry, 0, 500)).toEqual(entry)
+    expect(withTargetReps(entry, 2.5, undefined)).toEqual(entry)
+  })
+
+  it('should leave a template saved before target reps existed exactly as it was', async () => {
+    const old = { id: 'old', name: 'Old push', isDefault: false, archived: false, exercises: [{ exerciseId: 'bench', sets: 3, warmupSets: 1 }], updatedAt: 5 }
+    await db.templates.add(old)
+    db.close()
+    await db.open()
+    expect(await db.templates.get('old')).toEqual(old)
+    expect((await listTemplates(db)).map((template) => template.exercises)).toEqual([old.exercises])
+  })
+
+  it('should copy the target reps when a template is duplicated', async () => {
+    const template = await createTemplate(db, 'Push')
+    await updateTemplate(db, template.id, { exercises: [{ exerciseId: 'bench', sets: 3, reps: 8, repsTo: 12 }] })
+    expect((await duplicateTemplate(db, template.id)).exercises).toEqual([{ exerciseId: 'bench', sets: 3, reps: 8, repsTo: 12 }])
+  })
+
+  it('should keep the target reps when the template is updated from a workout', async () => {
+    const template = await createTemplate(db, 'Push')
+    await updateTemplate(db, template.id, { exercises: [{ exerciseId: 'bench', sets: 3, reps: 8, repsTo: 12 }] })
+    await seedFinishedSession([
+      { exerciseId: 'bench', kinds: ['normal', 'normal', 'normal', 'normal'] },
+      { exerciseId: 'fly', kinds: ['normal', 'normal'] },
+    ])
+    await updateTemplateFromSession(db, template.id, 'session')
+    expect((await db.templates.get(template.id))?.exercises).toEqual([
+      { exerciseId: 'bench', sets: 4, reps: 8, repsTo: 12 },
+      { exerciseId: 'fly', sets: 2 },
+    ])
+  })
 })

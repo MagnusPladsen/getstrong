@@ -1,0 +1,77 @@
+{
+  "id": "gs_Band_Curl",
+  "poses": [
+    {
+      "label": "standing on the band, arms straight down, an end in each hand",
+      "ground": 190,
+      "body": {
+        "head": [100, 34],
+        "neck": [100, 52],
+        "hip": [100, 104],
+        "near": {
+          "shoulder": [102, 62],
+          "elbow": [102, 94],
+          "hand": [103, 123],
+          "knee": [100, 145],
+          "ankle": [100, 180],
+          "toes": "right"
+        },
+        "far": {
+          "shoulder": [97, 62],
+          "elbow": [97, 94],
+          "hand": [98, 123],
+          "knee": [95, 145],
+          "ankle": [95, 180],
+          "toes": "right",
+          "hip": [95, 104]
+        }
+      },
+      "equipment": [
+        {
+          "type": "cable",
+          "from": [110, 186],
+          "to": [105, 123],
+          "layer": "front"
+        }
+      ]
+    },
+    {
+      "label": "elbows at the sides, hands curled up to the shoulders, band stretched",
+      "ground": 190,
+      "body": {
+        "head": [100, 34],
+        "neck": [100, 52],
+        "hip": [100, 104],
+        "near": {
+          "shoulder": [102, 62],
+          "elbow": [102, 94],
+          "hand": [119, 67],
+          "knee": [100, 145],
+          "ankle": [100, 180],
+          "toes": "right"
+        },
+        "far": {
+          "shoulder": [97, 62],
+          "elbow": [97, 94],
+          "hand": [114, 67],
+          "knee": [95, 145],
+          "ankle": [95, 180],
+          "toes": "right",
+          "hip": [95, 104]
+        }
+      },
+      "equipment": [
+        {
+          "type": "cable",
+          "from": [110, 186],
+          "to": [119, 67],
+          "layer": "front"
+        },
+        {
+          "type": "motion",
+          "d": "M150 126 Q158 96 144 78 M151.5 79.8 L144 78 L143.9 85.7"
+        }
+      ]
+    }
+  ]
+}

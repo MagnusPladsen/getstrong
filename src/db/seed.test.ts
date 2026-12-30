@@ -13,9 +13,9 @@ beforeEach(() => {
 })
 
 describe('seed data', () => {
-  test('contains 140 to 160 exercises with unique ids', () => {
+  test('contains 140 to 180 exercises with unique ids', () => {
     expect(seed.length).toBeGreaterThanOrEqual(140)
-    expect(seed.length).toBeLessThanOrEqual(160)
+    expect(seed.length).toBeLessThanOrEqual(180)
     expect(new Set(seed.map((exercise) => exercise.id)).size).toBe(seed.length)
   })
 

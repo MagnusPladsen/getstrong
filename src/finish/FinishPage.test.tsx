@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
@@ -162,7 +163,16 @@ test('should publish the Done bar height while the page is open, so toasts rise 
   await screen.findByRole('link', { name: 'Done' })
   expect(document.documentElement.style.getPropertyValue('--gs-finish-bar-height')).toBe('0px')
   const toastRegion = document.querySelector('[aria-live="polite"][aria-atomic="true"]') as HTMLElement
-  expect(toastRegion.style.bottom).toContain('var(--gs-finish-bar-height, 0px)')
+  // The toast's distance from the bottom edge is a rule in index.css that adds this height.
+  expect(toastRegion).toHaveClass('gs-toast-host')
+  const css = readFileSync('src/index.css', 'utf8')
+  const rules = [...css.matchAll(/\.gs-toast-host \{\s*bottom: ([^;]+);/g)].map((match) => match[1])
+  expect(rules).toHaveLength(2)
+  expect(rules.every((rule) => rule.includes('var(--gs-finish-bar-height, 0px)') && rule.includes('var(--gs-rest-banner-height, 0px)'))).toBe(true)
+  // In a full-screen workout the rest countdown already holds the room for the home indicator: it is not added twice.
+  expect(rules[0]).toContain('+ env(safe-area-inset-bottom) +')
+  expect(rules[1]).toContain('max(var(--gs-rest-banner-height, 0px), env(safe-area-inset-bottom))')
+  expect(rules[1]).not.toContain('+ env(safe-area-inset-bottom)')
   unmount()
   expect(document.documentElement.style.getPropertyValue('--gs-finish-bar-height')).toBe('')
 })

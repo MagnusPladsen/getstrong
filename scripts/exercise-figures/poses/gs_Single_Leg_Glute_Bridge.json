@@ -1,0 +1,77 @@
+{
+  "id": "gs_Single_Leg_Glute_Bridge",
+  "poses": [
+    {
+      "label": "lying on the back, one foot flat on the floor, the other leg held straight",
+      "ground": 176,
+      "body": {
+        "head": [34.5, 162],
+        "neck": [52, 163],
+        "hip": [104, 165],
+        "near": {
+          "shoulder": [61, 163],
+          "elbow": [90.8, 166.1],
+          "hand": [119.7, 168.1],
+          "knee": [130.4, 133.6],
+          "ankle": [153.6, 106.0],
+          "toes": "right",
+          "footAngle": -95
+        },
+        "far": {
+          "shoulder": [65, 160],
+          "elbow": [94.8, 163.1],
+          "hand": [123.7, 165.1],
+          "knee": [134.4, 130.6],
+          "ankle": [150, 163],
+          "toes": "right",
+          "hip": [108, 162]
+        }
+      },
+      "equipment": [
+        {
+          "type": "mat",
+          "at": [26, 176],
+          "width": 150
+        }
+      ]
+    },
+    {
+      "label": "the heel on the floor drives the hips up, the straight leg in line with the other thigh",
+      "ground": 176,
+      "body": {
+        "head": [34.5, 162],
+        "neck": [52, 163],
+        "hip": [99, 141],
+        "near": {
+          "shoulder": [60, 159.5],
+          "elbow": [89.1, 166.8],
+          "hand": [118.0, 168.8],
+          "knee": [139, 132],
+          "ankle": [174.1, 124.1],
+          "toes": "right",
+          "footAngle": -60
+        },
+        "far": {
+          "shoulder": [64, 156.5],
+          "elbow": [93.1, 163.8],
+          "hand": [122.0, 165.8],
+          "knee": [143, 129],
+          "ankle": [150, 163],
+          "toes": "right",
+          "hip": [103, 138]
+        }
+      },
+      "equipment": [
+        {
+          "type": "mat",
+          "at": [26, 176],
+          "width": 150
+        },
+        {
+          "type": "motion",
+          "d": "M92 118 Q92.0 105.0 92 92 M96.8 98.0 L92 92 L87.2 98.0"
+        }
+      ]
+    }
+  ]
+}

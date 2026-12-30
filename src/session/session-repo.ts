@@ -116,8 +116,8 @@ async function withExerciseFlags(db: GetStrongDb, entries: PlanEntry[]) {
   })
 }
 
-/** A template-style entry that may also say how many reps to fill in when the exercise is new to the person. */
-export type PlanEntry = TemplateExercise & { reps?: number }
+/** A template-style entry. Its `reps` fill in when the exercise is new to the person. */
+export type PlanEntry = TemplateExercise
 
 /** A ready list of exercises to start a workout with, when it comes from neither a template nor a past workout. */
 export interface StartPlan {

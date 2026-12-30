@@ -166,6 +166,7 @@ export const exercises = {
     quadriceps: 'Quads',
   },
   equipmentNames: {
+    bands: 'Resistance band',
     barbell: 'Barbell',
     bodyweight: 'Bodyweight',
     cable: 'Cable',

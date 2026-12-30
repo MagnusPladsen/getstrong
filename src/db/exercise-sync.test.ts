@@ -49,6 +49,15 @@ describe('EXERCISE_MERGES', () => {
 })
 
 describe('syncBuiltInExercises', () => {
+  it('should add the newer built-in exercises for a person who already has the older ones', async () => {
+    await db.settings.put({ key: SEED_VERSION_SETTING, value: EXERCISE_SEED_VERSION - 1 })
+    await syncBuiltInExercises(db)
+    const added = await db.exercises.bulkGet(['gs_Glute_Bridge', 'gs_Knee_Push_Up', 'gs_Superman_Pull', 'gs_Band_Row'])
+    expect(added.map((exercise) => exercise?.name)).toEqual(['Glute Bridge', 'Knee Push-Up', 'Superman Pull', 'Band Row'])
+    expect(added.every((exercise) => exercise?.isCustom === false)).toBe(true)
+    expect((await db.settings.get(SEED_VERSION_SETTING))?.value).toBe(EXERCISE_SEED_VERSION)
+  })
+
   it('should move logged sets from a merged exercise to the kept one', async () => {
     await db.sets.add(makeSet('Barbell_Full_Squat'))
     await syncBuiltInExercises(db)

@@ -248,7 +248,8 @@ export default function ExerciseCard({
           ]}
         />
       </header>
-      <div className="-mx-3 flex items-center gap-1.5 overflow-x-auto px-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+      {/* The chips wrap: with Plates there are four, and a row that scrolls sideways left the last one half off a phone screen. */}
+      <div className="flex flex-wrap items-center gap-1.5">
         <ExerciseInfoButtons exercise={exercise} size="sm" className="contents" openTab={infoTab} onOpenTabChange={setInfoTab}>
           {rest && (
             <ExerciseRestSelect
