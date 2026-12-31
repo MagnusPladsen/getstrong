@@ -359,3 +359,15 @@
 @keyframes gs-spin {
     to { transform: rotate(1turn); }
 }
+
+/*
+ * An installed iPhone app with a translucent status bar can open with a viewport that is short by the
+ * height of the status bar, which leaves the tab bar above the bottom edge until the first scroll. Making
+ * the page that much taller than the viewport is the known workaround. In a browser tab the rule does not
+ * apply, and where there is no top inset it adds nothing.
+ */
+@media (display-mode: standalone) {
+    html {
+        min-height: calc(100% + env(safe-area-inset-top));
+    }
+}
