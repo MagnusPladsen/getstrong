@@ -354,3 +354,13 @@
 @keyframes gs-spin {
     to { transform: rotate(1turn); }
 }
+
+/*
+ * An installed iPhone app can open with a viewport shorter than the screen, which leaves the tab bar above
+ * the bottom edge. `settle-standalone-viewport.ts` measures the gap; the bars move down by it until Safari
+ * measures again. `translate` is separate from `transform`, so it does not disturb their own motion.
+ */
+[data-tab-bar],
+.gs-rest-banner {
+    translate: 0 var(--gs-launch-gap, 0px);
+}
