@@ -59,8 +59,12 @@ function restoreOffset(offset: number): () => void {
   return stop
 }
 
-/** Window scroll that behaves like an app: new pages open at the top, Back returns to your place. Mount once, inside the router. */
-export function useScrollRestoration(): void {
+/**
+ * Window scroll that behaves like an app: new pages open at the top, Back returns to your place. Mount once, inside the router.
+ * While `isOverlayOpen` (the phone's workout drawer covers the page) the page under it keeps its place: opening and
+ * closing the overlay is not a page change.
+ */
+export function useScrollRestoration(isOverlayOpen = false): void {
   const location = useLocation()
   const navigationType = useNavigationType()
   const previous = useRef(location)
@@ -74,8 +78,10 @@ export function useScrollRestoration(): void {
   }, [])
 
   useLayoutEffect(() => {
+    if (isOverlayOpen) return
     const from = previous.current
-    if (from === location) return
+    // Back from the overlay to the page that was under it: nothing moved.
+    if (from === location || from.key === location.key) return
     previous.current = location
     shownKey.current = location.key
     const move = scrollMoveFor(from, location, navigationType)
@@ -84,7 +90,7 @@ export function useScrollRestoration(): void {
     savedOffsets.set(location.key, 0)
     if (move === 'smooth-top' && !prefersReducedMotion()) window.scrollTo({ top: 0, behavior: 'smooth' })
     else window.scrollTo(0, 0)
-  }, [location, navigationType])
+  }, [location, navigationType, isOverlayOpen])
 }
 
 /** Test helper: forget every saved offset. */

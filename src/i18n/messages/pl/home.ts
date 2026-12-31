@@ -66,6 +66,7 @@ export const home: Widen<Messages['home']> = {
       saveAsTemplate: 'Zapisz ukończony trening jako szablon, po zakończeniu albo z Historii.',
       exerciseInfo: 'Technika to teraz pierwszy przycisk przy każdym ćwiczeniu w treningu, z małym rysunkiem przy tym, które właśnie robisz.',
       pictureHowTo: 'Na listach ćwiczeń dotknij obrazka, aby zobaczyć, jak wykonać ćwiczenie. Plus po prawej stronie dodaje je do treningu.',
+      workoutDrawer: 'Trening zsuwa się do paska nad zakładkami i wraca na górę. Przeciągnij go albo dotknij paska.',
       friendSearch: 'Znajdź znajomych bez dokładnej nazwy. Wyszukiwarka znajduje podobną pisownię wśród osób z profilem publicznym.',
       appUpdates: 'Pasek informuje, gdy nowa wersja jest gotowa, a Ustawienia pokazują wersję aplikacji i przycisk do sprawdzenia aktualizacji.',
       englishSearch: 'Wyszukiwarka ćwiczeń znajduje też angielskie nazwy, więc „squat” i „bench press” dają wyniki.',

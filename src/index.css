@@ -215,10 +215,14 @@
         font-size: 1rem;
     }
 }
-/* A running workout fills the phone screen: the tab bar is hidden, so nothing keeps room for it. */
-:root[data-workout-full-screen] {
-    --gs-tab-bar-height: 0px;
-    --gs-tab-bar-overhang: 0px;
+/*
+ * A running workout fills the phone screen as a drawer over the app. The page under it keeps its size and its place
+ * (the tab bar only slides away), so nothing in it moves when the drawer comes down again; it just must not scroll meanwhile.
+ */
+@media (max-width: 1023.98px) {
+    :root[data-workout-full-screen] {
+        overflow: hidden;
+    }
 }
 /* The rest countdown sits on top of the tab bar (and the minimised-workout bar, when that shows). */
 .gs-rest-banner {
@@ -229,6 +233,14 @@
     :root[data-workout-full-screen] .gs-rest-banner {
         bottom: 0;
         padding-bottom: max(0.75rem, calc(0.25rem + env(safe-area-inset-bottom)));
+        /* Above the workout drawer, and it comes up from the edge the tab bar left by. */
+        z-index: 48;
+        animation: gs-banner-up 280ms cubic-bezier(0.2, 0.9, 0.3, 1) backwards;
+    }
+}
+@media (max-width: 1023.98px) and (prefers-reduced-motion: reduce) {
+    :root[data-workout-full-screen] .gs-rest-banner {
+        animation: none;
     }
 }
 /* Toasts sit 12px above whatever is fixed to the bottom edge: tab bar, workout bar, rest countdown, a page's own bar. */
@@ -311,6 +323,11 @@
 @keyframes gs-glow {
     0%, 100% { opacity: 0; }
     50% { opacity: 1; }
+}
+
+@keyframes gs-banner-up {
+    from { transform: translate3d(0, 100%, 0); }
+    to { transform: none; }
 }
 
 @keyframes gs-sheet-in {

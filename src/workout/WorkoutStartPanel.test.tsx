@@ -62,7 +62,8 @@ test('should show the running workout on the start tab', async () => {
   await startSession(db, {})
   renderWorkoutTab()
   expect(await screen.findByRole('button', { name: 'Finish' })).toBeInTheDocument()
-  expect(screen.getByRole('link', { name: 'Resume workout' })).toHaveAttribute('aria-current', 'page')
+  // The open workout drawer covers the phone's tab bar, so the tab is there but not reachable.
+  expect(screen.getByRole('link', { name: 'Resume workout', hidden: true })).toHaveAttribute('aria-current', 'page')
 })
 
 test('should order the ways to start: empty, with help, then a template or a repeat', async () => {

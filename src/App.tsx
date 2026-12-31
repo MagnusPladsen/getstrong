@@ -1,11 +1,14 @@
-import { Suspense, useEffect } from 'react'
-import { Route, Routes, useLocation } from 'react-router'
+import { Suspense, useEffect, useState } from 'react'
+import { Route, Routes, useLocation, type Location } from 'react-router'
 import { PageErrorBoundary } from '@/components/PageErrorBoundary'
 import TabBar from '@/components/TabBar'
 import { ConfirmHost } from '@/components/ConfirmHost'
 import { ToastHost } from '@/components/ToastHost'
 import { FirstRunHost } from '@/onboarding/FirstRunHost'
 import { ActiveWorkoutBar } from '@/session/ActiveWorkoutBar'
+import { WorkoutDrawer } from '@/session/WorkoutDrawer'
+import { WorkoutPresentationContext } from '@/session/drawer/presentation'
+import { useIsPhoneLayout } from '@/session/drawer/use-is-phone-layout'
 import { isWorkoutBarShown, useWorkoutStatus } from '@/session/use-workout-status'
 import { UpdateBanner } from '@/pwa/UpdateBanner'
 import { useSync } from '@/sync/use-sync'
@@ -51,13 +54,58 @@ const FriendsPage = lazyPage(() => import('@/social/FriendsPage'))
 const FriendActivityPage = lazyPage(() => import('@/social/FriendActivityPage'))
 const WhatsNewPage = lazyPage(() => import('@/onboarding/WhatsNewPage'))
 
+const WORKOUT_PATH = '/workout'
+/** What lies under a workout that was opened straight from a launch or a reload: there is no earlier page, so Home. */
+const HOME_UNDERLAY: Location = { pathname: '/', search: '', hash: '', state: null, key: 'workout-underlay' }
+/** Remembers the page under the drawer for this tab, so a reload with the workout open comes back over the same page. */
+const UNDERLAY_STORAGE_KEY = 'gs-workout-underlay'
+
+function readStoredUnderlay(): Location {
+  try {
+    const stored = JSON.parse(sessionStorage.getItem(UNDERLAY_STORAGE_KEY) ?? 'null') as { pathname?: unknown; search?: unknown } | null
+    if (typeof stored?.pathname !== 'string' || !stored.pathname.startsWith('/') || stored.pathname === WORKOUT_PATH) return HOME_UNDERLAY
+    return { ...HOME_UNDERLAY, pathname: stored.pathname, search: typeof stored.search === 'string' ? stored.search : '' }
+  } catch {
+    return HOME_UNDERLAY
+  }
+}
+
+function storeUnderlay({ pathname, search }: Location): void {
+  try {
+    sessionStorage.setItem(UNDERLAY_STORAGE_KEY, JSON.stringify({ pathname, search }))
+  } catch {
+    // Private mode or a full store: a reload then falls back to Home.
+  }
+}
+
+/**
+ * The page under the phone's workout drawer: the last page that was showing before the workout opened.
+ * It keeps rendering while the drawer is open, so the drawer slides over (and back down onto) the real app.
+ */
+function useUnderlayLocation(location: Location, isDrawerOpen: boolean): Location {
+  const [lastPage, setLastPage] = useState(readStoredUnderlay)
+  // The Workout tab's own page is never an underlay: with a workout running it is empty.
+  const isUnderlayCandidate = !isDrawerOpen && location.pathname !== WORKOUT_PATH
+  if (isUnderlayCandidate && lastPage !== location) setLastPage(location)
+  const { pathname, search } = lastPage
+  useEffect(() => storeUnderlay({ ...HOME_UNDERLAY, pathname, search }), [pathname, search])
+  return isDrawerOpen ? lastPage : location
+}
+
 export default function App() {
   useSync()
-  useScrollRestoration()
   const location = useLocation()
   const workoutStatus = useWorkoutStatus()
+  const isPhoneLayout = useIsPhoneLayout()
+  // A workout that was already open when the app loaded is shown where it was; one started later rises into place.
+  const [hasSeenNoWorkout, setHasSeenNoWorkout] = useState(false)
+  if (workoutStatus === null && !hasSeenNoWorkout) setHasSeenNoWorkout(true)
   /** A running workout fills the phone screen: no tab bar under it, the arrow at the top minimises it instead. */
-  const isWorkoutFullScreen = location.pathname === '/workout' && !!workoutStatus
+  const isWorkoutFullScreen = location.pathname === WORKOUT_PATH && !!workoutStatus
+  /** On a phone the workout is a drawer over the page you were on; on a wide screen it is the Workout page itself. */
+  const isDrawerOpen = isPhoneLayout && isWorkoutFullScreen
+  const pageLocation = useUnderlayLocation(location, isDrawerOpen)
+  useScrollRestoration(isDrawerOpen)
   // On the root element, because the rest banner and sheets sit outside this component's wrapper and read the same sizes.
   useEffect(() => {
     document.documentElement.toggleAttribute('data-workout-full-screen', isWorkoutFullScreen)
@@ -68,12 +116,21 @@ export default function App() {
       <div className="min-h-dvh bg-background pt-[var(--gs-safe-top)] lg:pl-[var(--gs-sidebar-width)] lg:pt-6 pb-[calc(var(--gs-tab-bar-height)+var(--gs-tab-bar-overhang)+var(--gs-rest-banner-height,0px)+var(--gs-workout-bar-height,0px)+env(safe-area-inset-bottom))] text-foreground">
         {/* The phone's clock and battery sit over the page (the status bar is see-through); this keeps scrolled text from showing behind them. */}
         <div aria-hidden="true" data-status-bar-cover className="pointer-events-none fixed inset-x-0 top-0 z-[45] h-[var(--gs-safe-top)] bg-background lg:hidden" />
-        {!isWorkoutFullScreen && <UpdateBanner className="mx-auto max-w-xl px-4 pt-3 lg:max-w-3xl" />}
-        <PageErrorBoundary resetKey={location.pathname}>
+        {/* The page under an open drawer is covered: it keeps its place but takes no taps, focus or screen reader. */}
+        <div data-app-page aria-hidden={isDrawerOpen || undefined} {...(isDrawerOpen ? { inert: '' } : {})}>
+        {(isPhoneLayout || !isWorkoutFullScreen) && <UpdateBanner className="mx-auto max-w-xl px-4 pt-3 lg:max-w-3xl" />}
+        <PageErrorBoundary resetKey={pageLocation.pathname}>
           <Suspense fallback={null}>
-            <Routes>
+            <Routes location={pageLocation}>
               <Route path="/" element={<HomePage />} />
-              <Route path="/workout" element={<ActiveSessionPage />} />
+              <Route
+                path="/workout"
+                element={
+                  <WorkoutPresentationContext.Provider value={isPhoneLayout ? 'start-only' : 'page'}>
+                    <ActiveSessionPage />
+                  </WorkoutPresentationContext.Provider>
+                }
+              />
               <Route path="/history" element={<HistoryPage />} />
               <Route path="/history/:sessionId" element={<SessionDetailPage />} />
               <Route path="/done/:sessionId" element={<FinishPage />} />
@@ -110,11 +167,20 @@ export default function App() {
             </Routes>
           </Suspense>
         </PageErrorBoundary>
+        </div>
         <ConfirmHost />
         <ToastHost />
         <FirstRunHost />
-        <ActiveWorkoutBar />
-        <TabBar isHiddenOnPhone={isWorkoutFullScreen} />
+        {isPhoneLayout ? (
+          <WorkoutDrawer status={workoutStatus} isRestored={!hasSeenNoWorkout}>
+            <Suspense fallback={null}>
+              <ActiveSessionPage />
+            </Suspense>
+          </WorkoutDrawer>
+        ) : (
+          <ActiveWorkoutBar />
+        )}
+        <TabBar isHiddenOnPhone={isDrawerOpen} />
       </div>
     </RestTimerProvider>
   )

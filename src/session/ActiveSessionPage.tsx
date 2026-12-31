@@ -4,7 +4,7 @@ import { requestSync } from '@/sync/use-sync'
 import { confirmAction } from '@/lib/confirm-action'
 import { ChevronDown, Dumbbell, Flag, Plus } from 'lucide-react'
 import { Fragment, useEffect, useState, type HTMLAttributes } from 'react'
-import { useLocation, useNavigate } from 'react-router'
+import { useNavigate } from 'react-router'
 import { db } from '@/db/db'
 import type { Exercise, SetEntry, SetType } from '@/db/types'
 import { formatVolume } from '@/history/format-session'
@@ -44,6 +44,9 @@ import { ReorderExercisesSheet } from './ReorderExercisesSheet'
 import { findNextSet } from './next-set'
 import { useNextSetScroll } from './use-next-set-scroll'
 import { useWorkoutStatus, type WorkoutStatus } from './use-workout-status'
+import { DRAG_ZONE_ATTRIBUTE } from './drawer/drawer-gesture'
+import { useWorkoutPresentation } from './drawer/presentation'
+import { useMinimizeWorkout } from './use-minimize-workout'
 
 const TIMED_SET_TYPES = new Set<SetType>(['time', 'distance_time'])
 
@@ -96,16 +99,6 @@ function countSetProgress(detail: SessionDetail): SetProgress {
   return { done: sets.filter((set) => set.done).length, total: sets.length }
 }
 
-function useMinimizeWorkout(): () => void {
-  const navigate = useNavigate()
-  const location = useLocation()
-  return () => {
-    const isFirstPage = location.key === 'default' || (location.state as { isResumedOnLaunch?: boolean } | null)?.isResumedOnLaunch === true
-    if (isFirstPage) void navigate('/', { replace: true })
-    else void navigate(-1)
-  }
-}
-
 interface WorkoutToolbarProps {
   startedAt: number
   progress: SetProgress
@@ -114,15 +107,30 @@ interface WorkoutToolbarProps {
   onMinimize: () => void
   /** Without it the Finish button is shown but switched off, while the workout is still loading. */
   onFinish?: () => void
-  /** Touch handlers for the swipe that minimises the workout. */
+  /** Touch handlers for the swipe that minimises the workout, where the workout is a page. */
   swipeHandlers?: HTMLAttributes<HTMLDivElement>
+  /** In the phone's drawer the toolbar is the part you drag: it shows a grab handle and the drawer follows the finger. */
+  isDrawerHandle?: boolean
 }
 
 /** Stays at the top while you scroll: minimise, the clock with the sets done under it, Finish and the progress line. */
-function WorkoutToolbar({ startedAt, progress, volumeText, onMinimize, onFinish, swipeHandlers }: WorkoutToolbarProps) {
+function WorkoutToolbar({ startedAt, progress, volumeText, onMinimize, onFinish, swipeHandlers, isDrawerHandle = false }: WorkoutToolbarProps) {
   const progressPercent = progress.total === 0 ? 0 : Math.round((progress.done / progress.total) * 100)
   return (
-    <div className="sticky top-0 z-30 -mx-4 -mt-[var(--gs-safe-top)] bg-background/95 px-4 pt-[calc(var(--gs-safe-top)+0.5rem)] backdrop-blur-sm lg:-mt-6 lg:pt-6">
+    <div
+      {...(isDrawerHandle ? { [DRAG_ZONE_ATTRIBUTE]: '' } : {})}
+      className={cn(
+        'sticky top-0 z-30 -mx-4 -mt-[var(--gs-safe-top)] bg-background/95 px-4 pt-[calc(var(--gs-safe-top)+0.5rem)] backdrop-blur-sm lg:-mt-6 lg:pt-6',
+        isDrawerHandle && 'touch-none',
+      )}
+    >
+      {isDrawerHandle && (
+        <span
+          aria-hidden="true"
+          data-testid="workout-drawer-handle"
+          className="absolute top-[calc(var(--gs-safe-top)+0.3125rem)] left-1/2 h-1 w-9 -translate-x-1/2 rounded-full bg-muted-foreground/50"
+        />
+      )}
       {/* Equal side columns keep the clock centred; when a long line under it needs the room, they give way instead of overlapping. */}
       <div {...swipeHandlers} className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 py-2">
         <button
@@ -360,6 +368,7 @@ function ActiveWorkoutScreen({ status, workout, onSetCompleted }: ActiveWorkoutS
   const restTimer = useRestTimerControls()
   const handleMinimize = useMinimizeWorkout()
   const minimizeSwipe = useVerticalSwipe('down', handleMinimize)
+  const isInDrawer = useWorkoutPresentation() === 'drawer'
   const session = workout?.detail.session
   const startedAt = session?.startedAt ?? status?.startedAt
   if (startedAt === undefined) return null
@@ -385,7 +394,8 @@ function ActiveWorkoutScreen({ status, workout, onSetCompleted }: ActiveWorkoutS
         volumeText={volumeKg > 0 && workout ? formatVolume(volumeKg, workout.unit) : undefined}
         onMinimize={handleMinimize}
         onFinish={workout ? () => void handleFinish() : undefined}
-        swipeHandlers={minimizeSwipe}
+        swipeHandlers={isInDrawer ? undefined : minimizeSwipe}
+        isDrawerHandle={isInDrawer}
       />
       <UpdateBanner />
       <h1 className="text-2xl font-bold">{session ? workoutDisplayName(session) : status?.name}</h1>
@@ -410,6 +420,11 @@ export default function ActiveSessionPage({ onSetCompleted }: ActiveSessionPageP
   useEffect(() => forgetExercisePasts, [])
   // The status is two quick reads, so it is known well before every exercise's history has loaded.
   const status = useWorkoutStatus()
-  if (workout === null || (workout === undefined && status === null)) return <WorkoutStartPanel />
+  const presentation = useWorkoutPresentation()
+  const hasNoWorkout = workout === null || (workout === undefined && status === null)
+  // On a phone the running workout is in the drawer: the tab's page only offers to start one, the drawer never does.
+  if (presentation === 'drawer') return hasNoWorkout ? null : <ActiveWorkoutScreen status={status} workout={workout} onSetCompleted={onSetCompleted} />
+  if (hasNoWorkout) return <WorkoutStartPanel />
+  if (presentation === 'start-only') return null
   return <ActiveWorkoutScreen status={status} workout={workout} onSetCompleted={onSetCompleted} />
 }

@@ -53,6 +53,7 @@ export const home = {
       saveAsTemplate: 'Save a finished workout as a template, when you finish or from History.',
       exerciseInfo: 'How to is now the first button on every exercise in a workout, with a small drawing on the one you are doing.',
       pictureHowTo: 'In exercise lists, tap the picture to see how an exercise is done. The plus at the end of a row adds it.',
+      workoutDrawer: 'Your workout slides down to a bar above the tabs and back up again. Drag it, or tap the bar.',
       friendSearch: 'Find friends without the exact username. Search finds close spellings of people with a public profile.',
       appUpdates: 'A bar tells you when a new version is ready, and Settings shows your app version with a button to check for updates.',
       englishSearch: 'Exercise search also finds the English name when the app is in Norwegian or Polish.',

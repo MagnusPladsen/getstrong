@@ -56,6 +56,7 @@ export const home: Widen<Messages['home']> = {
       saveAsTemplate: 'Lagre en fullført økt som mal, når du er ferdig eller fra Historikk.',
       exerciseInfo: 'Teknikk er nå den første knappen på hver øvelse i en økt, med en liten tegning på den du holder på med.',
       pictureHowTo: 'I øvelseslister trykker du på bildet for å se hvordan du gjør øvelsen. Plusstegnet til høyre legger den til.',
+      workoutDrawer: 'Økta glir ned til en linje over fanene og opp igjen. Dra den, eller trykk på linjen.',
       friendSearch: 'Finn venner uten det nøyaktige brukernavnet. Søket finner navn som ligner, blant dem med offentlig profil.',
       appUpdates: 'En linje sier fra når en ny versjon er klar, og Innstillinger viser appversjonen med en knapp for å se etter oppdatering.',
       englishSearch: 'Søk etter øvelser finner også det engelske navnet, så «squat» og «bench press» gir treff.',

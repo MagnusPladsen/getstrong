@@ -21,9 +21,10 @@ interface PullToRefreshProps {
   isDisabled?: boolean
 }
 
-/** True when the touch began in something that scrolls by itself and isn't at its top, or while a sheet is open. */
+/** True when the touch began in something that scrolls by itself and isn't at its top, or while a sheet or the workout drawer is open. */
 function isScrollTaken(target: EventTarget | null): boolean {
   if (window.scrollY > 0 || document.documentElement.style.overflow === 'hidden') return true
+  if (document.documentElement.hasAttribute('data-workout-full-screen')) return true
   let node = target instanceof HTMLElement ? target : null
   while (node && node !== document.body) {
     if (node.scrollTop > 0) return true

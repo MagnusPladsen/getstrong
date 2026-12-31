@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { NavigationType, useLocation, useNavigationType } from 'react-router'
+import { useWorkoutPresentation } from './drawer/presentation'
 
 /** The row `SetRow` marks as the set to do next. */
 const NEXT_SET_SELECTOR = '[data-next-set]'
@@ -18,8 +19,10 @@ export function useNextSetScroll(nextSetId: string | undefined, doneCount: numbe
   const location = useLocation()
   const navigationType = useNavigationType()
   const previousDoneCount = useRef<number>(undefined)
-  // Going back to this page restores the old scroll position instead.
-  const isReturning = navigationType === NavigationType.Pop && location.key !== FIRST_PAGE_KEY
+  // Going back to this page restores the old scroll position instead. The phone's drawer scrolls by itself and
+  // stays mounted, so nothing restores it: there the first look always goes to the next set.
+  const isInDrawer = useWorkoutPresentation() === 'drawer'
+  const isReturning = !isInDrawer && navigationType === NavigationType.Pop && location.key !== FIRST_PAGE_KEY
 
   useEffect(() => {
     const previous = previousDoneCount.current

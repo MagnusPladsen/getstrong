@@ -126,7 +126,10 @@ function CentreButtonIcon({ isRunning, isActive }: { isRunning: boolean; isActiv
 }
 
 interface TabBarProps {
-  /** A running workout takes the whole phone screen. The desktop sidebar always stays. */
+  /**
+   * The open workout drawer covers the phone's tab bar: it is not painted and takes no taps or focus.
+   * The drawer slides it away itself, so this only says where it rests. Never set on a wide screen: the sidebar always stays.
+   */
   isHiddenOnPhone?: boolean
 }
 
@@ -154,10 +157,13 @@ export default function TabBar({ isHiddenOnPhone = false }: TabBarProps) {
 
   return (
     <nav
+      data-tab-bar
       aria-label={t('app.navLabel')}
+      aria-hidden={isHiddenOnPhone || undefined}
+      {...(isHiddenOnPhone ? { inert: '' } : {})}
       className={cn(
-        'fixed inset-x-0 bottom-0 z-50 h-[var(--gs-tab-bar-height)] box-content border-t border-border bg-card pb-[env(safe-area-inset-bottom)] lg:inset-y-0 lg:right-auto lg:box-border lg:flex lg:h-auto lg:w-[var(--gs-sidebar-width)] lg:flex-col lg:gap-1 lg:border-t-0 lg:border-r lg:p-4',
-        isHiddenOnPhone ? 'hidden' : 'flex',
+        'fixed inset-x-0 bottom-0 z-50 flex h-[var(--gs-tab-bar-height)] box-content border-t border-border bg-card pb-[env(safe-area-inset-bottom)] lg:inset-y-0 lg:right-auto lg:box-border lg:flex lg:h-auto lg:w-[var(--gs-sidebar-width)] lg:flex-col lg:gap-1 lg:border-t-0 lg:border-r lg:p-4',
+        isHiddenOnPhone && 'invisible',
       )}
     >
       <span className="hidden px-3 pb-6 pt-2 font-display text-2xl font-bold text-primary lg:block">GetStrong</span>

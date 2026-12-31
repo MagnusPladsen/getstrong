@@ -211,7 +211,8 @@ test('should show what has been lifted so far next to the set count, once a set 
   await startWithBench()
   renderWorkout()
   await user.type(await screen.findByRole('textbox', { name: 'Set 1 kg' }), '60')
-  expect(screen.getByText('0 of 1 set')).toBeInTheDocument()
+  // The minimised bar under the open drawer carries the same count, so look in the workout itself.
+  expect(within(screen.getByRole('main')).getByText('0 of 1 set')).toBeInTheDocument()
   expect(screen.queryByText(/lifted so far/)).not.toBeInTheDocument()
 
   await user.type(screen.getByRole('textbox', { name: 'Set 1 Reps' }), '8{Enter}')
@@ -372,7 +373,9 @@ test('a rest that finishes after navigating to another tab still alerts', async 
   await db.settings.put({ key: 'activeRest', value: { startedAt, endsAt: startedAt + 800, durationSec: 1 } })
   renderWorkout()
   await screen.findByRole('region', { name: 'Rest timer' })
-  await user.click(within(screen.getByRole('navigation', { name: 'Main' })).getByRole('link', { name: 'Exercises' }))
+  // The open drawer covers the tab bar: minimise first, as a person would.
+  await user.click(screen.getByRole('button', { name: 'Minimize workout' }))
+  await user.click(within(await screen.findByRole('navigation', { name: 'Main' })).getByRole('link', { name: 'Exercises' }))
   await waitFor(() => expect(screen.queryByRole('button', { name: 'Finish' })).not.toBeInTheDocument())
   await waitFor(() => expect(playRestAlert).toHaveBeenCalledTimes(1), { timeout: 3000 })
 })
