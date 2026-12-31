@@ -29,6 +29,8 @@ export const SCRIM_MAX_OPACITY = 0.55
 export const FACE_FADE_END = 0.12
 /** The workout fades in between these two points, just as the bar goes, so the two are never both readable at once. */
 export const CONTENT_FADE_START = 0.06
+/** The sheet's surface is solid by this point; it shares the bend with the workout's fade so no extra keyframe is needed. */
+export const BACKING_FADE_END = CONTENT_FADE_START
 export const CONTENT_FADE_END = 0.22
 
 const SETTLE_MIN_MS = 200
@@ -122,6 +124,14 @@ export function sheetOffsetPx(progress: number, travelPx: number): number {
 /** The minimised bar on top of the sheet: solid when down, gone early in the travel. */
 export function faceOpacity(progress: number): number {
   return 1 - clamp(progress / FACE_FADE_END, 0, 1)
+}
+
+/**
+ * The sheet's own surface: there almost at once, so the tab bar and its centre button are covered before
+ * the sheet has moved far, and the bar and the workout always have something solid behind them.
+ */
+export function backingOpacity(progress: number): number {
+  return clamp(progress / BACKING_FADE_END, 0, 1)
 }
 
 /** The workout itself: fades in as the bar fades out, so one becomes the other. */

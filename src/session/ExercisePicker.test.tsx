@@ -126,11 +126,11 @@ describe('info button', () => {
   test('should show a plain picture inside the row, with no how-to button, when there is nothing to show', async () => {
     const user = userEvent.setup()
     await db.exercises.add({ ...gobletSquat, id: 'my-sled', name: 'Sled Drag', instructions: [], isCustom: true })
-    const { onPick, container } = renderPickerIn()
+    const { onPick } = renderPickerIn()
     const row = await screen.findByRole('button', { name: /^Sled Drag/ })
     expect(screen.queryByRole('button', { name: 'How to do Sled Drag' })).not.toBeInTheDocument()
     expect(row.closest('li')?.querySelector('[data-how-to]')).not.toBeInTheDocument()
-    expect(container.querySelectorAll('[data-how-to]')).toHaveLength(1)
+    expect(document.body.querySelectorAll('[data-how-to]')).toHaveLength(1)
     await user.click(row)
     expect(onPick).toHaveBeenCalledWith(expect.objectContaining({ id: 'my-sled' }))
   })

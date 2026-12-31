@@ -32,7 +32,7 @@ function Drawer({ status, isOpen, isRestored, children }: DrawerProps) {
   const minimize = useMinimizeWorkout()
   // Decided once: a launch or a reload shows the drawer where it was, a workout started just now rises into place.
   const [isInstantOnMount] = useState(() => isRestored || isFirstPageOfLaunch(location))
-  const { sheetRef, scrimRef, faceRef, contentRef, scrollerRef } = useWorkoutDrawer({
+  const { sheetRef, scrimRef, backingRef, faceRef, contentRef, scrollerRef } = useWorkoutDrawer({
     isOpen,
     isInstantOnMount,
     onOpen: () => void navigate(WORKOUT_PATH),
@@ -45,23 +45,26 @@ function Drawer({ status, isOpen, isRestored, children }: DrawerProps) {
       <div
         ref={sheetRef}
         data-workout-drawer={isOpen ? 'open' : 'minimised'}
-        className="fixed inset-x-0 top-0 z-[47] h-dvh after:absolute after:inset-x-0 after:top-full after:h-20 after:bg-background"
+        className="fixed inset-x-0 top-[var(--gs-drawer-top)] z-[47] h-[calc(100dvh-var(--gs-drawer-top))] after:absolute after:inset-x-0 after:top-full after:h-20 after:bg-background"
       >
         {/* The sheet's own surface. The bar fades out and the workout fades in on top of it, so the page never shows through. */}
         <div
+          ref={backingRef}
           aria-hidden="true"
-          className="absolute inset-0 rounded-t-2xl bg-background shadow-[0_-1px_0_var(--gs-border),0_-6px_24px_rgb(0_0_0/0.3)] [[data-drawer-rest=minimised]_&]:invisible [[data-drawer-rest=open]_&]:rounded-none [[data-drawer-rest=open]_&]:shadow-none"
+          className="absolute inset-0 rounded-t-2xl bg-background shadow-[0_-1px_0_var(--gs-border),0_-6px_24px_rgb(0_0_0/0.3)] [[data-drawer-rest=minimised]_&]:invisible"
         />
         <div
           ref={contentRef}
           aria-hidden={!isOpen}
           {...inertWhen(!isOpen)}
-          className="absolute inset-0 overflow-hidden rounded-t-2xl [[data-drawer-rest=open]_&]:rounded-none"
+          // Inside the sheet nothing keeps room for the status bar: the sheet itself rests below it. Everything in the
+          // workout that measures from `--gs-safe-top` (the toolbar, the water reminder) so measures from the sheet's top edge.
+          className="absolute inset-0 overflow-hidden rounded-t-2xl [--gs-safe-top:0px]"
         >
           <div
             ref={scrollerRef}
             data-workout-scroller
-            className="h-full overflow-y-auto overscroll-y-none pt-[var(--gs-safe-top)] pb-[calc(var(--gs-rest-banner-height,0px)+env(safe-area-inset-bottom))]"
+            className="h-full overflow-y-auto overscroll-y-none pb-[calc(var(--gs-rest-banner-height,0px)+env(safe-area-inset-bottom))]"
           >
             {/* Always a little taller than the screen, so the list owns every scroll and none leaks to the page under it. */}
             <div className="min-h-[calc(100%+1px)]">

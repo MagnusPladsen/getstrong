@@ -169,7 +169,7 @@ describe('motion', () => {
     return [...new Set(animate.mock.calls.flatMap(([keyframes]) => (keyframes as Keyframe[]).flatMap((frame) => Object.keys(frame))))].filter((key) => key !== 'offset')
   }
 
-  test('should slide the sheet and the tab bar and fade the rest, touching only transform and opacity', async () => {
+  test('should slide the sheet over the tab bar and fade the rest, touching only transform and opacity', async () => {
     await startBenchWorkout()
     renderAt('/exercises')
     await userEvent.setup().click(await screen.findByRole('link', { name: /Open workout/ }))
@@ -181,6 +181,14 @@ describe('motion', () => {
     await waitFor(() => expect(drawer()).toHaveAttribute('data-drawer-rest', 'open'))
     // At rest the open sheet has no transform, so text is sharp and nothing fixed inside it is displaced.
     expect(drawer().style.transform).toBe('')
+    // The tab bar never moves; it sits one layer under the sheet, which passes over it.
+    const nav = document.querySelector('[data-tab-bar]') as HTMLElement
+    expect(animate.mock.contexts).not.toContain(nav)
+    expect(nav.style.transform).toBe('')
+    expect(Number(nav.style.zIndex)).toBeLessThan(46)
+    // The page stays dimmed above the sheet's top edge.
+    expect(screen.getByTestId('workout-drawer-scrim').style.visibility).toBe('')
+    expect(Number(screen.getByTestId('workout-drawer-scrim').style.opacity)).toBeCloseTo(0.55)
   })
 
   test('should cross-fade without travel when reduced motion is asked for', async () => {
@@ -195,6 +203,33 @@ describe('motion', () => {
   })
 })
 
+test('should rest the sheet below the status bar and keep the status bar inset out of the sheet', async () => {
+  await startBenchWorkout()
+  renderAt('/exercises', '/workout')
+  const toolbar = (await screen.findByRole('button', { name: 'Minimize workout' })).closest('[data-drawer-drag-zone]') as HTMLElement
+  // The sheet itself starts under the status bar...
+  expect(drawer()).toHaveClass('top-[var(--gs-drawer-top)]', 'h-[calc(100dvh-var(--gs-drawer-top))]')
+  // ...so nothing inside it adds the inset again: the toolbar is the sheet's top edge, with the grabber on it.
+  expect(toolbar.className).not.toContain('gs-safe-top')
+  expect(toolbar).toHaveClass('sticky', 'top-0', 'pt-3')
+  expect(within(toolbar).getByTestId('workout-drawer-handle')).toHaveClass('top-1.5')
+  const scroller = document.querySelector('[data-workout-scroller]') as HTMLElement
+  expect(scroller.className).not.toContain('gs-safe-top')
+  // Whatever else inside measures from the inset (the water reminder) measures from the sheet's top edge.
+  expect(scroller.parentElement).toHaveClass('[--gs-safe-top:0px]', 'rounded-t-2xl')
+  expect(toolbar.closest('.\\[--gs-safe-top\\:0px\\]')).toBe(scroller.parentElement)
+})
+
+test('should open the exercise picker over the drawer, outside it', async () => {
+  const user = userEvent.setup()
+  await startBenchWorkout()
+  renderAt('/exercises', '/workout')
+  await user.click(await screen.findByRole('button', { name: 'Add exercise' }))
+  const picker = await screen.findByRole('dialog', { name: 'Add exercise' })
+  expect(drawer().contains(picker)).toBe(false)
+  expect(picker.parentElement?.parentElement).toBe(document.body)
+})
+
 test('should keep the workout as a plain page on a wide screen', async () => {
   stubMedia(['min-width: 1024px'])
   await startBenchWorkout()
@@ -202,6 +237,8 @@ test('should keep the workout as a plain page on a wide screen', async () => {
   expect(await screen.findByRole('button', { name: 'Finish' })).toBeInTheDocument()
   expect(drawer()).toBeNull()
   expect(screen.getByRole('navigation', { name: 'Main' })).toBeInTheDocument()
+  // The page still keeps room for the status bar itself.
+  expect((screen.getByRole('button', { name: 'Minimize workout' }).closest('.sticky') as HTMLElement).className).toContain('pt-[calc(var(--gs-safe-top)+0.5rem)]')
   fireEvent.click(screen.getByRole('button', { name: 'Minimize workout' }))
   expect(await screen.findByRole('link', { name: /Open workout/ })).toBeInTheDocument()
   expect(drawer()).toBeNull()

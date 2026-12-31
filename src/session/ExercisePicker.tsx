@@ -1,6 +1,7 @@
 import { ExerciseSummary } from '@/exercises/ExerciseSummary'
 import { ChevronLeft, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import type { Exercise, MuscleGroup } from '@/db/types'
 import { ExerciseInfoSheet } from '@/exercises/ExerciseInfoSheet'
 import { hasHowToContent } from '@/exercises/how-to-content'
@@ -103,7 +104,9 @@ export default function ExercisePicker({ onPick, onClose, title = t('session.pic
     return () => window.removeEventListener('keydown', handleKeyDown)
   }, [onClose])
 
-  return (
+  // In the page itself, not inside whatever opened it: the workout drawer is its own layer with its own sizes,
+  // and the picker must cover it, the rest countdown and the status bar area like any full-screen page.
+  return createPortal(
     <div
       className="fixed inset-0 z-[60] flex justify-center bg-background lg:items-center lg:bg-black/60 lg:p-8"
       onClick={(event) => {
@@ -165,6 +168,7 @@ export default function ExercisePicker({ onPick, onClose, title = t('session.pic
         )}
       </div>
       {infoExercise && <ExerciseInfoSheet exercise={infoExercise} initialTab="howTo" onClose={() => setInfoExercise(undefined)} />}
-    </div>
+    </div>,
+    document.body,
   )
 }

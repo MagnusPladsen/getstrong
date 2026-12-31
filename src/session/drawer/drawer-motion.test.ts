@@ -1,8 +1,10 @@
 import {
   CONTENT_FADE_END,
+  CONTENT_FADE_START,
   FACE_FADE_END,
   FLICK_PX_PER_MS,
   SCRIM_MAX_OPACITY,
+  backingOpacity,
   contentOpacity,
   faceOpacity,
   keyframeStops,
@@ -124,6 +126,13 @@ test('should swap the bar for the workout early in the travel', () => {
   expect(contentOpacity(CONTENT_FADE_END)).toBe(1)
   expect(faceOpacity(1)).toBe(0)
   expect(contentOpacity(1)).toBe(1)
+})
+
+test('should make the sheet surface solid before the workout starts to show', () => {
+  expect(backingOpacity(0)).toBe(0)
+  expect(backingOpacity(CONTENT_FADE_START)).toBe(1)
+  expect(contentOpacity(CONTENT_FADE_START)).toBe(0)
+  expect(backingOpacity(1)).toBe(1)
 })
 
 test('keyframeStops should include every bend between the two ends, in travel order', () => {

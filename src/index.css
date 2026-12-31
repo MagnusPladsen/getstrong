@@ -79,6 +79,11 @@
      * Without a status bar inset it stays 0.
      */
     --gs-safe-top: max(env(safe-area-inset-top), min(env(safe-area-inset-top) * 100, env(safe-area-inset-top) + 0.625rem));
+    /*
+     * Where the open workout drawer's top edge rests: just under the status bar, like a phone's own sheets.
+     * Without a status bar inset it still leaves a little of the page showing, so it reads as a card.
+     */
+    --gs-drawer-top: max(var(--gs-safe-top), 0.625rem);
     --gs-tab-bar-height: 72px;
     /* How far the raised centre button of the tab bar sticks out above the bar; pages keep this much extra room at the bottom. */
     --gs-tab-bar-overhang: 16px;
@@ -268,7 +273,7 @@
         --gs-toast-from: -16px;
     }
     :root[data-workout-full-screen] .gs-toast-host {
-        top: calc(var(--gs-safe-top) + 5.25rem);
+        top: calc(var(--gs-drawer-top) + 5.25rem);
     }
 }
 @media (min-width: 1024px) {

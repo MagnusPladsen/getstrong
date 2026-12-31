@@ -120,15 +120,16 @@ function WorkoutToolbar({ startedAt, progress, volumeText, onMinimize, onFinish,
     <div
       {...(isDrawerHandle ? { [DRAG_ZONE_ATTRIBUTE]: '' } : {})}
       className={cn(
-        'sticky top-0 z-30 -mx-4 -mt-[var(--gs-safe-top)] bg-background/95 px-4 pt-[calc(var(--gs-safe-top)+0.5rem)] backdrop-blur-sm lg:-mt-6 lg:pt-6',
-        isDrawerHandle && 'touch-none',
+        'sticky top-0 z-30 -mx-4 bg-background/95 px-4 backdrop-blur-sm',
+        // In the drawer the toolbar is the sheet's top edge: a little room for the grabber, nothing for the status bar.
+        isDrawerHandle ? 'touch-none pt-3' : '-mt-[var(--gs-safe-top)] pt-[calc(var(--gs-safe-top)+0.5rem)] lg:-mt-6 lg:pt-6',
       )}
     >
       {isDrawerHandle && (
         <span
           aria-hidden="true"
           data-testid="workout-drawer-handle"
-          className="absolute top-[calc(var(--gs-safe-top)+0.3125rem)] left-1/2 h-1 w-9 -translate-x-1/2 rounded-full bg-muted-foreground/50"
+          className="absolute top-1.5 left-1/2 h-[5px] w-9 -translate-x-1/2 rounded-full bg-muted-foreground/50"
         />
       )}
       {/* Equal side columns keep the clock centred; when a long line under it needs the room, they give way instead of overlapping. */}

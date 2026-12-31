@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, type RefObject } from 'react'
 import { DRAG_ZONE_ATTRIBUTE, decideClaim, swipeDirection, zoneForTouch, type DragZone } from './drawer-gesture'
 import {
   clampProgress,
+  backingOpacity,
   contentOpacity,
   faceOpacity,
   keyframeStops,
@@ -18,8 +19,8 @@ import {
 
 /** The tab bar slides out under the drawer; `TabBar` carries this attribute. */
 const TAB_BAR_SELECTOR = '[data-tab-bar]'
-/** The raised centre button and its shadow reach above the tab bar, so the bar travels a little further than its height. */
-const TAB_BAR_EXTRA_TRAVEL_PX = 40
+/** While the sheet travels or is open, the tab bar goes one layer under the scrim and the sheet, which pass over it. */
+const TAB_BAR_UNDER_SHEET_Z_INDEX = '45'
 /** Without travel (reduced motion) the drawer fades out, changes place and fades back in. */
 const FADE_MS = 120
 /** A tap that ends a drag must not also follow the link under the finger. */
@@ -41,6 +42,8 @@ interface DrawerParts {
   sheet: HTMLElement
   /** Dims the page under the drawer. */
   scrim: HTMLElement
+  /** The sheet's own surface, under the bar and the workout. */
+  backing: HTMLElement
   /** The minimised bar, on the top edge of the sheet. */
   face: HTMLElement
   /** The workout itself. */
@@ -68,11 +71,10 @@ interface ActiveTouch {
 
 /** Moves the drawer's parts. Lives outside React: a drag must never wait for a render. */
 function createDrawerController(parts: DrawerParts, callbacks: () => DrawerCallbacks, initial: { target: DrawerTarget; isInstant: boolean }) {
-  const { sheet, scrim, face, content, scroller } = parts
+  const { sheet, scrim, backing, face, content, scroller } = parts
   let routeTarget = initial.target
   let progress = 0
   let travelPx = 0
-  let tabTravelPx = 0
   let restAt: DrawerTarget | undefined
   let settlingTo: DrawerTarget | undefined
   let running: Animation[] = []
@@ -87,7 +89,6 @@ function createDrawerController(parts: DrawerParts, callbacks: () => DrawerCallb
   function measure() {
     const navHeight = tabBar()?.offsetHeight ?? 0
     travelPx = Math.max(0, sheet.offsetHeight - navHeight - face.offsetHeight)
-    tabTravelPx = navHeight + TAB_BAR_EXTRA_TRAVEL_PX
   }
 
   function apply(nextProgress: number) {
@@ -96,8 +97,7 @@ function createDrawerController(parts: DrawerParts, callbacks: () => DrawerCallb
     scrim.style.opacity = scrimOpacity(nextProgress).toFixed(3)
     face.style.opacity = faceOpacity(nextProgress).toFixed(3)
     content.style.opacity = contentOpacity(nextProgress).toFixed(3)
-    const nav = tabBar()
-    if (nav) nav.style.transform = translateY(clampProgress(nextProgress) * tabTravelPx)
+    backing.style.opacity = backingOpacity(nextProgress).toFixed(3)
   }
 
   function cancelRunning() {
@@ -122,7 +122,10 @@ function createDrawerController(parts: DrawerParts, callbacks: () => DrawerCallb
     content.style.visibility = ''
     scrim.style.visibility = ''
     const nav = tabBar()
-    if (nav) nav.style.visibility = 'visible'
+    if (!nav) return
+    nav.style.zIndex = TAB_BAR_UNDER_SHEET_Z_INDEX
+    // Still painted until the sheet has passed over it, also when the route already says "open".
+    nav.style.visibility = 'visible'
   }
 
   /** The drawer has arrived: only what shows is painted, and the open sheet has no transform (sharp text, plain fixed children). */
@@ -133,20 +136,24 @@ function createDrawerController(parts: DrawerParts, callbacks: () => DrawerCallb
     apply(progressOf(target))
     sheet.setAttribute(REST_ATTRIBUTE, target)
     sheet.style.willChange = ''
-    scrim.style.visibility = 'hidden'
     const nav = tabBar()
     if (nav) nav.style.visibility = ''
     if (target === 'open') {
+      // The page stays dimmed above the sheet's top edge, as under a phone's own sheets.
+      scrim.style.visibility = ''
       sheet.style.transform = ''
       face.style.visibility = 'hidden'
       content.style.visibility = ''
       content.style.opacity = ''
+      backing.style.opacity = ''
+      if (nav) nav.style.zIndex = TAB_BAR_UNDER_SHEET_Z_INDEX
       return
     }
+    scrim.style.visibility = 'hidden'
     content.style.visibility = 'hidden'
     face.style.visibility = ''
     face.style.opacity = ''
-    if (nav) nav.style.transform = ''
+    if (nav) nav.style.zIndex = ''
   }
 
   function blurInsideContent() {
@@ -194,13 +201,12 @@ function createDrawerController(parts: DrawerParts, callbacks: () => DrawerCallb
     const stops = keyframeStops(from, to)
     const timing: KeyframeAnimationOptions = { duration: durationMs, easing }
     const frames = (style: (stop: number) => Keyframe): Keyframe[] => stops.map((stop) => ({ ...style(stop), offset: (stop - from) / (to - from) }))
-    const nav = tabBar()
     running = [
       sheet.animate(frames((stop) => ({ transform: translateY(sheetOffsetPx(stop, travelPx)) })), timing),
       scrim.animate(frames((stop) => ({ opacity: scrimOpacity(stop) })), timing),
       face.animate(frames((stop) => ({ opacity: faceOpacity(stop) })), timing),
       content.animate(frames((stop) => ({ opacity: contentOpacity(stop) })), timing),
-      ...(nav ? [nav.animate(frames((stop) => ({ transform: translateY(clampProgress(stop) * tabTravelPx) })), timing)] : []),
+      backing.animate(frames((stop) => ({ opacity: backingOpacity(stop) })), timing),
     ]
     // The end state is already in place under the animations, so nothing flickers when they finish.
     apply(to)
@@ -355,7 +361,7 @@ function createDrawerController(parts: DrawerParts, callbacks: () => DrawerCallb
       sheet.removeEventListener('click', handleClickCapture, true)
       const nav = tabBar()
       if (!nav) return
-      nav.style.transform = ''
+      nav.style.zIndex = ''
       nav.style.visibility = ''
     },
   }
@@ -370,6 +376,7 @@ interface WorkoutDrawerOptions extends DrawerCallbacks {
 interface WorkoutDrawerRefs {
   sheetRef: RefObject<HTMLDivElement>
   scrimRef: RefObject<HTMLDivElement>
+  backingRef: RefObject<HTMLDivElement>
   faceRef: RefObject<HTMLDivElement>
   contentRef: RefObject<HTMLDivElement>
   scrollerRef: RefObject<HTMLDivElement>
@@ -382,6 +389,7 @@ interface WorkoutDrawerRefs {
 export function useWorkoutDrawer({ isOpen, isInstantOnMount, onOpen, onMinimise }: WorkoutDrawerOptions): WorkoutDrawerRefs {
   const sheetRef = useRef<HTMLDivElement>(null)
   const scrimRef = useRef<HTMLDivElement>(null)
+  const backingRef = useRef<HTMLDivElement>(null)
   const faceRef = useRef<HTMLDivElement>(null)
   const contentRef = useRef<HTMLDivElement>(null)
   const scrollerRef = useRef<HTMLDivElement>(null)
@@ -393,9 +401,9 @@ export function useWorkoutDrawer({ isOpen, isInstantOnMount, onOpen, onMinimise 
   })
 
   useLayoutEffect(() => {
-    const [sheet, scrim, face, content, scroller] = [sheetRef.current, scrimRef.current, faceRef.current, contentRef.current, scrollerRef.current]
-    if (!sheet || !scrim || !face || !content || !scroller) return
-    const controller = createDrawerController({ sheet, scrim, face, content, scroller }, () => callbacksRef.current, initialRef.current)
+    const [sheet, scrim, backing, face, content, scroller] = [sheetRef.current, scrimRef.current, backingRef.current, faceRef.current, contentRef.current, scrollerRef.current]
+    if (!sheet || !scrim || !backing || !face || !content || !scroller) return
+    const controller = createDrawerController({ sheet, scrim, backing, face, content, scroller }, () => callbacksRef.current, initialRef.current)
     controllerRef.current = controller
     return () => {
       controller.destroy()
@@ -407,5 +415,5 @@ export function useWorkoutDrawer({ isOpen, isInstantOnMount, onOpen, onMinimise 
     controllerRef.current?.setRouteTarget(isOpen ? 'open' : 'minimised')
   }, [isOpen])
 
-  return { sheetRef, scrimRef, faceRef, contentRef, scrollerRef }
+  return { sheetRef, scrimRef, backingRef, faceRef, contentRef, scrollerRef }
 }
