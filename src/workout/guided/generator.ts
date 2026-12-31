@@ -1,6 +1,6 @@
 import type { Exercise } from '@/db/types'
 import { buildWarmupItem, isWarmupExercise, pickWarmup, warmupOptions } from './warmup'
-import { fitsEquipment, GUIDED_TARGETS, traitsOf, type ExerciseTraits, type GuidedEquipment, type Kit, type GuidedLevel, type GuidedTarget } from './exercise-traits'
+import { fitsEquipment, GUIDED_TARGETS, PULL_TARGETS, PUSH_TARGETS, traitsOf, type ExerciseTraits, type GuidedEquipment, type Kit, type GuidedLevel, type GuidedTarget } from './exercise-traits'
 
 /*
  * HOW START WITH HELP BUILDS A WORKOUT
@@ -12,7 +12,8 @@ import { fitsEquipment, GUIDED_TARGETS, traitsOf, type ExerciseTraits, type Guid
  *     a pull-up bar) or "Gym" for everything. Floor exercises always fit. A dumbbell bench press needs dumbbells
  *     and a bench; pull-ups, chin-ups and hanging leg raises need a bar to hang from.
  *     A beginner gets level 1 only (machines, cables, dumbbell basics, bodyweight basics): no free barbell
- *     squat, deadlift or bench, no pull-ups or dips. Intermediate adds those. Technical lifts (front squat,
+ *     squat, deadlift or bench, no pull-ups or dips. On a bar a beginner hangs, pulls the shoulder blades down
+ *     and raises the knees instead, in two exercises at most, because the grip tires first. Intermediate adds the full lifts. Technical lifts (front squat,
  *     push press, good morning, sumo deadlift) are for advanced plans only. Custom exercises join the pool
  *     when their muscles and equipment fit.
  *  2. Size. Time and level set how many exercises (30 min: 4 to 5, 45 min: 5 to 6, 60 min: 6 to 7), and no
@@ -23,6 +24,8 @@ import { fitsEquipment, GUIDED_TARGETS, traitsOf, type ExerciseTraits, type Guid
  *     helping muscle (a bench press covers triceps). So four exercises can cover a whole body.
  *  4. Then fill the remaining places in the same coach order, which lets push and pull areas take turns:
  *     second leg lift, second back lift, glutes, second chest lift, biceps, triceps and so on.
+ *     When both pushing and pulling areas are chosen and the plan already holds more pushes than pulls, the
+ *     next place goes to a pull while one is left (at home that is floor work for the back and rear shoulders).
  *  5. Inside an area, movements come in a fixed order: the big compound lift first (press, row or pull-down,
  *     squat), then a second angle (incline press, the other kind of pull, a hip hinge), then isolation.
  *  6. Never two near-identical exercises: a movement pattern (flat press, curl, squat) is used once per plan,
@@ -130,8 +133,8 @@ const HELPED_TARGETS: ReadonlySet<GuidedTarget> = new Set(['shoulders', 'glutes'
 const PATTERN_ORDER: Readonly<Record<GuidedTarget, readonly (readonly string[])[]>> = {
   chest: [['press-flat', 'pushup'], ['press-incline', 'pushup-decline', 'pushup-incline', 'pushup-wide'], ['fly'], ['press-decline', 'pushup-incline', 'pushup-decline', 'pushup-wide', 'pushup-knee']],
   back: [
-    ['row-machine', 'row-free', 'row-body', 'pulldown', 'pullup', 'prone-pull'],
-    ['pulldown', 'pullup', 'chinup', 'row-machine', 'row-free', 'row-body'],
+    ['row-machine', 'row-free', 'row-body', 'pulldown', 'pullup', 'scap-pull', 'prone-pull'],
+    ['pulldown', 'pullup', 'chinup', 'row-machine', 'row-free', 'row-body', 'hang', 'scap-pull'],
     ['back-extension', 'pulldown-straight', 'hinge', 'prone-raise'],
     ['shrug', 'pulldown-straight', 'row-machine', 'row-free', 'prone-raise', 'back-extension'],
     ['bird-dog'],
@@ -167,8 +170,11 @@ const TECHNICAL_COMPOUND_SCORE = 1.5
 /** With weights at hand, a plain push-up, air squat or band curl is a weaker pick than its loaded version. */
 const BODYWEIGHT_WITH_KIT_SCORE = -4
 const ADVANCED_HEAVY_SCORE = 1
-/** Bands or a bar ticked and no weights: the band row, band press or pull-up is the loaded version, so it beats the plain floor move. */
-const HOME_KIT_SCORE = 3
+/**
+ * Bands or a bar ticked and no weights: the band row, band press or pull-up is the loaded version, so it beats the plain floor move.
+ * More than a how-to drawing and the random nudge together, so the kit a person ticked always shows up.
+ */
+const HOME_KIT_SCORE = 5
 const HOME_KIT: readonly Kit[] = ['bands', 'pullup-bar']
 
 /** With no curl at hand, these train an area hard enough to take its place: a chin-up is the biceps lift on a bar. */
@@ -201,6 +207,9 @@ const REPS = {
 } satisfies Record<string, ByLevel<RepRange>>
 
 const HOLD_SEC: ByLevel<number> = { beginner: 30, intermediate: 45, advanced: 60 }
+/** Hanging from a bar: the grip gives out long before a plank would, so the holds are shorter. */
+const HANG_HOLD_SEC: ByLevel<number> = { beginner: 15, intermediate: 30, advanced: 45 }
+const HANG_IDS: ReadonlySet<string> = new Set(['gs_Dead_Hang'])
 const REST_SEC = {
   heavy: { beginner: 120, intermediate: 150, advanced: 180 },
   compound: { beginner: 90, intermediate: 120, advanced: 120 },
@@ -214,8 +223,14 @@ const REST_SEC = {
 const HARD_BODYWEIGHT_IDS: ReadonlySet<string> = new Set(['Pullups', 'Chin-Up', 'Dips_-_Triceps_Version', 'gs_Diamond_Push_Up'])
 
 /** Light floor moves without a load: more reps, or the set is over before it does anything. */
-const EASY_BODYWEIGHT_IDS: ReadonlySet<string> = new Set(['Bodyweight_Squat', 'gs_Glute_Bridge'])
+const EASY_BODYWEIGHT_IDS: ReadonlySet<string> = new Set(['Bodyweight_Squat', 'gs_Glute_Bridge', 'gs_Band_Glute_Bridge'])
 const EASY_BODYWEIGHT_REPS: RepRange = [12, 15]
+
+/** A beginner's moves on a bar are done hanging, so a set is a few good reps: the grip sets the limit, not the muscle. */
+const BAR_BASICS_REPS: Readonly<Record<string, RepRange>> = { gs_Scapular_Pull_Up: [6, 8], gs_Hanging_Knee_Raise: [6, 10] }
+/** Everything a beginner does hanging from a bar. A plan holds two at most, so the hands last the whole workout. */
+const BAR_BASICS_IDS: ReadonlySet<string> = new Set(['gs_Dead_Hang', 'gs_Scapular_Pull_Up', 'gs_Hanging_Knee_Raise'])
+const MAX_BAR_BASICS = 2
 
 /** Back work lying face down on the floor. They feel alike, so a plan holds two at most, and one when there are weights to row with. */
 const FLOOR_BACK_IDS: ReadonlySet<string> = new Set(['Superman', 'gs_Superman_Pull', 'gs_Reverse_Snow_Angel'])
@@ -344,8 +359,12 @@ function pickFor(target: GuidedTarget, pool: Candidate[], state: PickState, inpu
   const usedFamilies = new Set(state.picked.map((entry) => entry.traits.family))
   const maxFloorBack = hasWeights(input.equipment) ? MAX_FLOOR_BACK.withWeights : MAX_FLOOR_BACK.without
   const hasFloorBack = state.picked.filter((entry) => FLOOR_BACK_IDS.has(entry.exercise.id)).length >= maxFloorBack
+  const hasBarBasics = state.picked.filter((entry) => BAR_BASICS_IDS.has(entry.exercise.id)).length >= MAX_BAR_BASICS
   const isFree = (candidate: Candidate) =>
-    !usedIds.has(candidate.exercise.id) && !usedPatterns.has(candidate.traits.pattern) && !(hasFloorBack && FLOOR_BACK_IDS.has(candidate.exercise.id))
+    !usedIds.has(candidate.exercise.id) &&
+    !usedPatterns.has(candidate.traits.pattern) &&
+    !(hasFloorBack && FLOOR_BACK_IDS.has(candidate.exercise.id)) &&
+    !(hasBarBasics && BAR_BASICS_IDS.has(candidate.exercise.id))
   const direct = pool.filter((candidate) => candidate.traits.target === target && isFree(candidate))
   const scores = new Map<string, number>()
   const score = (candidate: Candidate) => baseScore(candidate, input) + (usedFamilies.has(candidate.traits.family) ? SCORE.usedFamily : 0)
@@ -379,8 +398,36 @@ function addPick(state: PickState, target: GuidedTarget, candidate: Candidate): 
   state.countByTarget.set(target, (state.countByTarget.get(target) ?? 0) + 1)
 }
 
+/** The most exercises an area can get: the number of places it has in the coach order. */
+function maxPlaces(target: GuidedTarget): number {
+  return SLOT_ORDER.filter((slot) => slot === target).length
+}
+
+function hasRoom(target: GuidedTarget, state: PickState, chosen: ReadonlySet<GuidedTarget>): boolean {
+  const held = state.countByTarget.get(target) ?? 0
+  if (chosen.size > 1 && SMALL_TARGETS.has(target) && held >= MAX_SHARED_SMALL_TARGET) return false
+  return held < maxPlaces(target)
+}
+
+function leansPush(picked: Picked[]): boolean {
+  const count = (side: ExerciseTraits['side']) => picked.filter((entry) => entry.traits.side === side).length
+  return count('push') > count('pull')
+}
+
+/** Rule 4, last part: the next pull a plan can take, looking at the chosen areas in coach order. */
+function pickPull(pullPool: Candidate[], state: PickState, input: GuidedPlanInput, chosen: ReadonlySet<GuidedTarget>): Picked | undefined {
+  for (const target of new Set(SLOT_ORDER)) {
+    if (!chosen.has(target) || !hasRoom(target, state, chosen)) continue
+    const candidate = pickFor(target, pullPool, state, input)
+    if (candidate) return { ...candidate, forTarget: target }
+  }
+  return undefined
+}
+
 function pickExercises(input: GuidedPlanInput, pool: Candidate[], count: number): Picked[] {
   const chosen = new Set(input.targets)
+  const keepsSidesEven = input.targets.some((target) => PUSH_TARGETS.has(target)) && input.targets.some((target) => PULL_TARGETS.has(target))
+  const pullPool = keepsSidesEven ? pool.filter((candidate) => candidate.traits.side === 'pull') : []
   const state: PickState = { picked: [], countByTarget: new Map() }
   // Rule 3: every chosen area gets its main lift, unless a lift already picked works it.
   for (const target of new Set(SLOT_ORDER)) {
@@ -399,12 +446,17 @@ function pickExercises(input: GuidedPlanInput, pool: Candidate[], count: number)
     if (place < (state.countByTarget.get(target) ?? 0)) continue
     if (chosen.size > 1 && SMALL_TARGETS.has(target) && (state.countByTarget.get(target) ?? 0) >= MAX_SHARED_SMALL_TARGET) continue
     const candidate = pickFor(target, pool, state, input)
-    if (candidate) addPick(state, target, candidate)
+    // A push that would tip the plan further gives its place to a pull. Its area comes round again in the coach order.
+    const pull = candidate?.traits.side === 'push' && leansPush(state.picked) ? pickPull(pullPool, state, input, chosen) : undefined
+    if (pull) addPick(state, pull.forTarget, pull)
+    else if (candidate) addPick(state, target, candidate)
   }
   return state.picked
 }
 
 function repRange(exercise: Exercise, traits: ExerciseTraits, level: GuidedLevel): RepRange {
+  const barBasics = BAR_BASICS_REPS[exercise.id]
+  if (barBasics) return barBasics
   if (traits.kind === 'core') return REPS.core[level]
   if (traits.pattern === 'calf') return REPS.calf[level]
   if (traits.kind === 'isolation') return REPS.isolation[level]
@@ -432,7 +484,7 @@ export function buildPlanItem(exercise: Exercise, level: GuidedLevel): PlanItem 
     warmupSets: 0,
     restSec: traits ? restFor(exercise, traits, level) : REST_SEC.isolation[level],
   }
-  if (exercise.setType === 'time') return { ...item, durationSec: HOLD_SEC[level] }
+  if (exercise.setType === 'time') return { ...item, durationSec: (HANG_IDS.has(exercise.id) ? HANG_HOLD_SEC : HOLD_SEC)[level] }
   if (exercise.setType === 'distance_time' || exercise.setType === 'weight_distance') return item
   const [repsLow, repsHigh] = traits ? repRange(exercise, traits, level) : REPS.isolation[level]
   return { ...item, repsLow, repsHigh }

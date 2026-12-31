@@ -15,6 +15,10 @@ const DUMBBELLS_AND_BENCH: GuidedEquipment[] = ['dumbbells', 'bench']
 const EQUIPMENT: GuidedEquipment[][] = [GYM, DUMBBELLS_AND_BENCH, BODYWEIGHT, ['bands'], ['pullup-bar'], ['dumbbells'], ['dumbbells', 'bench', 'bands', 'pullup-bar']]
 const TARGET_SETS: GuidedTarget[][] = [...PRESET_IDS.map((id) => [...PRESET_TARGETS[id]]), ['chest', 'triceps'], ['legs', 'glutes'], ['core'], ['biceps'], ['shoulders', 'core']]
 
+/** What a beginner does on a pull-up bar: hang, pull the shoulder blades down, raise the knees. */
+const BAR_BASICS = ['gs_Dead_Hang', 'gs_Scapular_Pull_Up', 'gs_Hanging_Knee_Raise']
+const UPPER: GuidedTarget[] = ['chest', 'back', 'shoulders', 'biceps', 'triceps']
+
 function input(overrides: Partial<GuidedPlanInput> = {}): GuidedPlanInput {
   return { targets: GUIDED_TARGETS, level: 'intermediate', minutes: 45, equipment: GYM, exercises: library, figureIds: new Set(figureIds), seed: 1, ...overrides }
 }
@@ -276,7 +280,8 @@ describe('generatePlan', () => {
     for (const combination of everyCombination()) {
       for (const item of liftPlan(combination).items) {
         if (item.repsLow === undefined || item.repsHigh === undefined) continue
-        const [low, high] = item.kind === 'compound' ? [5, 15] : item.kind === 'isolation' ? [10, 15] : [10, 20]
+        const isDoneHanging = BAR_BASICS.includes(item.exerciseId)
+        const [low, high] = isDoneHanging ? [6, 10] : item.kind === 'compound' ? [5, 15] : item.kind === 'isolation' ? [10, 15] : [10, 20]
         expect(item.repsLow).toBeGreaterThanOrEqual(low)
         expect(item.repsHigh).toBeLessThanOrEqual(high)
       }
@@ -448,6 +453,120 @@ describe('training at home', () => {
     const plan = liftPlan(input({ targets: ['chest', 'back', 'shoulders', 'biceps', 'triceps'], equipment: ['bands'] }))
     expect(ids(plan)).toEqual(expect.arrayContaining(['gs_Band_Row', 'gs_Band_Shoulder_Press', 'gs_Band_Curl']))
     expect(ids(plan)).not.toContain('gs_Pike_Push_Up')
+  })
+})
+
+describe('a beginner with a pull-up bar', () => {
+  const ids = (plan: GuidedPlan) => plan.items.map((item) => item.exerciseId)
+  const beginner = (overrides: Partial<GuidedPlanInput>) => liftPlan(input({ level: 'beginner', equipment: ['pullup-bar'], ...overrides }))
+  const onBar = (plan: GuidedPlan) => ids(plan).filter((id) => traitsOf(byId.get(id)!)!.needs.includes('pullup-bar'))
+
+  it('should use the bar in a plan for the back, at every length', () => {
+    for (const minutes of MINUTES) {
+      expect(ids(beginner({ targets: ['back'], minutes })).slice(0, 2)).toEqual(['gs_Scapular_Pull_Up', 'gs_Dead_Hang'])
+    }
+  })
+
+  it('should use the bar for the upper body, the whole body, the core and "I am not sure"', () => {
+    for (const minutes of MINUTES) {
+      expect(onBar(beginner({ targets: UPPER, minutes })).length).toBeGreaterThanOrEqual(1)
+      expect(onBar(beginner({ minutes })).length).toBeGreaterThanOrEqual(1)
+      expect(onBar(beginner({ minutes, isEasy: true })).length).toBeGreaterThanOrEqual(1)
+      expect(ids(beginner({ targets: ['core'], minutes }))).toContain('gs_Hanging_Knee_Raise')
+    }
+  })
+
+  it('should still leave pull-ups, chin-ups and hanging leg raises for later', () => {
+    for (const combination of everyCombination().filter((entry) => entry.level === 'beginner')) {
+      expect(ids(liftPlan(combination)).filter((id) => ['Pullups', 'Chin-Up', 'Hanging_Leg_Raise'].includes(id))).toEqual([])
+    }
+  })
+
+  it('should hang from the bar in two exercises at most, because the grip tires first', () => {
+    for (const targets of [['back', 'core'], ['back', 'biceps', 'core'], GUIDED_TARGETS] as GuidedTarget[][]) {
+      for (const seedValue of [1, 2, 3, 4, 5]) {
+        expect(onBar(beginner({ targets, minutes: 60, seed: seedValue })).length).toBeLessThanOrEqual(2)
+      }
+    }
+  })
+
+  it('should ask for a short hang and a few good reps', () => {
+    expect(buildPlanItem(byId.get('gs_Dead_Hang')!, 'beginner')).toMatchObject({ durationSec: 15, kind: 'isolation', target: 'back' })
+    expect(buildPlanItem(byId.get('gs_Scapular_Pull_Up')!, 'beginner')).toMatchObject({ repsLow: 6, repsHigh: 8 })
+    expect(buildPlanItem(byId.get('gs_Hanging_Knee_Raise')!, 'beginner')).toMatchObject({ repsLow: 6, repsHigh: 10, target: 'core' })
+  })
+
+  it('should give the bar basics to beginners only: the others do the full lifts', () => {
+    for (const combination of everyCombination().filter((entry) => entry.level !== 'beginner')) {
+      expect(ids(liftPlan(combination)).filter((id) => BAR_BASICS.includes(id))).toEqual([])
+    }
+  })
+})
+
+describe('bodyweight only', () => {
+  const sides = (plan: GuidedPlan) => traitsFor(plan).map((entry) => entry.side)
+  const count = (plan: GuidedPlan, side: string) => sides(plan).filter((entry) => entry === side).length
+
+  it('should hold at least one pull or rear-chain move in every upper body plan', () => {
+    for (const level of LEVELS) {
+      for (const minutes of MINUTES) {
+        for (const isEasy of [false, true]) {
+          const targets = isEasy ? GUIDED_TARGETS : UPPER
+          expect(count(liftPlan(input({ targets, level, minutes, equipment: BODYWEIGHT, isEasy })), 'pull')).toBeGreaterThanOrEqual(1)
+        }
+      }
+    }
+  })
+
+  it('should never push more than one exercise ahead of pulling in an upper body plan', () => {
+    for (const equipment of [BODYWEIGHT, ['bands'], ['pullup-bar']] as GuidedEquipment[][]) {
+      for (const level of LEVELS) {
+        for (const minutes of MINUTES) {
+          const plan = liftPlan(input({ targets: UPPER, level, minutes, equipment }))
+          expect([equipment, level, minutes, count(plan, 'push') - count(plan, 'pull') <= 1]).toEqual([equipment, level, minutes, true])
+        }
+      }
+    }
+  })
+
+  it('should train the rear shoulders on the floor, so a shoulder plan is more than one press', () => {
+    const plan = liftPlan(input({ targets: ['shoulders'], equipment: BODYWEIGHT }))
+    expect(plan.items.map((item) => item.exerciseId)).toEqual(['gs_Pike_Push_Up', 'gs_Prone_T_Raise'])
+    expect(traitsOf(byId.get('gs_Prone_T_Raise')!)).toMatchObject({ target: 'shoulders', side: 'pull', needs: [], level: 1 })
+  })
+
+  it('should not count the bird dog as a pull', () => {
+    expect(traitsOf(byId.get('gs_Bird_Dog')!)).toMatchObject({ target: 'back', side: 'none' })
+  })
+})
+
+describe('bands only', () => {
+  const BANDS: GuidedEquipment[] = ['bands']
+  const ids = (overrides: Partial<GuidedPlanInput>) => liftPlan(input({ equipment: BANDS, ...overrides })).items.map((item) => item.exerciseId)
+
+  it('should start a chest plan with the band press', () => {
+    for (const level of LEVELS) {
+      for (const minutes of MINUTES) expect(ids({ targets: ['chest'], level, minutes })[0]).toBe('gs_Band_Chest_Press')
+    }
+  })
+
+  it('should row and pull down in a back plan', () => {
+    for (const level of LEVELS) {
+      for (const minutes of MINUTES) expect(ids({ targets: ['back'], level, minutes }).slice(0, 2).sort()).toEqual(['gs_Band_Pull_Down', 'gs_Band_Row'])
+    }
+  })
+
+  it('should have a band exercise for every area but the core, which is trained on the floor', () => {
+    for (const target of GUIDED_TARGETS.filter((area) => area !== 'core')) {
+      for (const level of LEVELS) {
+        const usesBands = ids({ targets: [target], level }).some((id) => traitsOf(byId.get(id)!)!.needs.includes('bands'))
+        expect([target, level, usesBands]).toEqual([target, level, true])
+      }
+    }
+  })
+
+  it('should use the bands in an "I am not sure" plan', () => {
+    expect(ids({ isEasy: true, level: 'beginner' })).toEqual(expect.arrayContaining(['gs_Band_Squat', 'gs_Band_Chest_Press', 'gs_Band_Row']))
   })
 })
 

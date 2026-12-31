@@ -4,7 +4,7 @@ import type { GetStrongDb } from './db'
 import { buildDefaultTemplates } from './seed'
 import type { Exercise, Template } from './types'
 
-export const EXERCISE_SEED_VERSION = 5
+export const EXERCISE_SEED_VERSION = 6
 export const SEED_VERSION_SETTING = 'exerciseSeedVersion'
 
 export const EXERCISE_MERGES: Readonly<Record<string, string>> = {

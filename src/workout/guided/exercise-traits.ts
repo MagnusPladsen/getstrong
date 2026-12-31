@@ -82,6 +82,9 @@ const PATTERNS = {
   /** Palms towards you: the same pull with far more work for the biceps, so a plan with only a bar can hold both. */
   chinup: { kind: 'compound', family: 'vertical-pull' },
   'pulldown-straight': { kind: 'isolation' },
+  /** Hanging from a bar with straight arms and pulling the shoulders down: the first step towards a pull-up. */
+  'scap-pull': { kind: 'isolation', family: 'vertical-pull' },
+  hang: { kind: 'isolation' },
   'prone-pull': { kind: 'isolation', family: 'vertical-pull' },
   'prone-raise': { kind: 'isolation' },
   'bird-dog': { kind: 'core' },
@@ -187,24 +190,34 @@ const BUILT_IN_PATTERNS: Readonly<Record<string, Pattern>> = {
   Goblet_Squat: 'squat',
   Good_Morning: 'hinge',
   gs_Assisted_Pull_Up_Machine: 'pulldown',
+  gs_Band_Chest_Press: 'press-flat',
   gs_Band_Curl: 'curl',
+  gs_Band_Deadlift: 'hinge',
+  gs_Band_Glute_Bridge: 'hip-thrust',
+  gs_Band_Lateral_Raise: 'lateral-raise',
   gs_Band_Pull_Apart: 'rear-delt',
+  gs_Band_Pull_Down: 'pulldown',
   gs_Band_Row: 'row-free',
   gs_Band_Shoulder_Press: 'ohp',
+  gs_Band_Squat: 'squat',
   gs_Band_Triceps_Extension: 'triceps-overhead',
   gs_Bird_Dog: 'bird-dog',
   gs_Bodyweight_Calf_Raise: 'calf',
   gs_Bodyweight_Lunge: 'lunge',
   gs_Bulgarian_Split_Squat: 'lunge',
+  gs_Dead_Hang: 'hang',
   gs_Diamond_Push_Up: 'triceps-press',
   gs_Glute_Bridge: 'hip-thrust',
+  gs_Hanging_Knee_Raise: 'leg-raise',
   gs_Hollow_Hold: 'hollow',
   gs_Knee_Push_Up: 'pushup-knee',
   gs_Lying_Leg_Raise: 'leg-raise',
   gs_Machine_Lateral_Raise: 'lateral-raise',
   gs_Pike_Push_Up: 'ohp',
+  gs_Prone_T_Raise: 'rear-delt',
   gs_Reverse_Lunge: 'lunge',
   gs_Reverse_Snow_Angel: 'prone-raise',
+  gs_Scapular_Pull_Up: 'scap-pull',
   gs_Single_Leg_Glute_Bridge: 'hip-thrust-single',
   gs_Superman_Pull: 'prone-pull',
   gs_Wall_Sit: 'wall-sit',
@@ -378,6 +391,8 @@ const STAPLES: ReadonlySet<string> = new Set([
   'EZ-Bar_Skullcrusher', 'Bench_Dips', 'Dips_-_Triceps_Version',
   'gs_Bodyweight_Lunge', 'gs_Reverse_Lunge', 'gs_Glute_Bridge', 'gs_Bodyweight_Calf_Raise', 'gs_Wall_Sit', 'gs_Knee_Push_Up', 'gs_Pike_Push_Up', 'gs_Superman_Pull', 'gs_Single_Leg_Glute_Bridge',
   'gs_Band_Row', 'gs_Band_Curl', 'gs_Band_Shoulder_Press', 'gs_Band_Pull_Apart', 'gs_Band_Triceps_Extension', 'gs_Lying_Leg_Raise',
+  'gs_Band_Chest_Press', 'gs_Band_Pull_Down', 'gs_Band_Squat', 'gs_Band_Glute_Bridge', 'gs_Band_Lateral_Raise',
+  'gs_Dead_Hang', 'gs_Scapular_Pull_Up', 'gs_Hanging_Knee_Raise',
   'Plank', 'Crunches', 'Dead_Bug', 'Ab_Crunch_Machine', 'Cable_Crunch', 'Hanging_Leg_Raise', 'Reverse_Crunch', 'Russian_Twist', 'Side_Bridge',
 ])
 
@@ -393,6 +408,9 @@ const KIT_NEEDED: Readonly<Record<string, readonly Kit[]>> = {
   'Dips_-_Triceps_Version': ['dip-bars'],
   Flat_Bench_Lying_Leg_Raise: ['bench'],
   Flutter_Kicks: ['bench'],
+  gs_Dead_Hang: ['pullup-bar'],
+  gs_Hanging_Knee_Raise: ['pullup-bar'],
+  gs_Scapular_Pull_Up: ['pullup-bar'],
   Hanging_Leg_Raise: ['pullup-bar'],
   'Incline_Push-Up': ['bench'],
   Pullups: ['pullup-bar'],
@@ -449,8 +467,11 @@ export function fitsEquipment(needs: readonly Kit[], equipment: readonly GuidedE
   return needs.every((kit) => atHand.includes(kit))
 }
 
-/** Easier versions of a lift, which a plan only offers a beginner. The others do the lift in full. */
-const BEGINNER_ONLY: ReadonlySet<string> = new Set(['gs_Knee_Push_Up'])
+/**
+ * Easier versions of a lift, which a plan only offers a beginner. The others do the lift in full:
+ * push-ups for knee push-ups, pull-ups and chin-ups for the hang and the scapular pull-up, hanging leg raises for knee raises.
+ */
+const BEGINNER_ONLY: ReadonlySet<string> = new Set(['gs_Knee_Push_Up', 'gs_Dead_Hang', 'gs_Scapular_Pull_Up', 'gs_Hanging_Knee_Raise'])
 
 /** Where the generator counts an exercise when its first primary muscle would put it somewhere unhelpful. */
 const TARGET_OVERRIDES: Readonly<Record<string, GuidedTarget>> = {
@@ -464,8 +485,11 @@ const EXTRA_SECONDARY_TARGETS: Readonly<Record<string, GuidedTarget[]>> = {
   Leverage_High_Row: ['biceps'],
 }
 
-const PUSH_TARGETS: ReadonlySet<GuidedTarget> = new Set(['chest', 'shoulders', 'triceps'])
-const PULL_TARGETS: ReadonlySet<GuidedTarget> = new Set(['back', 'biceps'])
+/** Areas that push, and areas that pull. A plan that holds both keeps the two sides about even. */
+export const PUSH_TARGETS: ReadonlySet<GuidedTarget> = new Set(['chest', 'shoulders', 'triceps'])
+export const PULL_TARGETS: ReadonlySet<GuidedTarget> = new Set(['back', 'biceps'])
+/** Back work that steadies the trunk on all fours. It is counted with the back, but it is not a pull. */
+const STEADYING_PATTERNS: ReadonlySet<string> = new Set(['bird-dog'])
 const HEAVY_PATTERNS: ReadonlySet<string> = new Set(['squat', 'hinge', 'press-flat', 'press-incline', 'leg-press'])
 const HEAVY_EQUIPMENT: ReadonlySet<string> = new Set(['barbell', 'other'])
 /** A custom exercise with at least this many helping muscles is treated as a compound lift. */
@@ -504,6 +528,7 @@ function levelOf(exerciseId: string): 1 | 2 | 3 {
 
 function sideOf(target: GuidedTarget, pattern: string): MovementSide {
   if (pattern === 'rear-delt') return 'pull'
+  if (STEADYING_PATTERNS.has(pattern)) return 'none'
   if (PUSH_TARGETS.has(target)) return 'push'
   return PULL_TARGETS.has(target) ? 'pull' : 'none'
 }

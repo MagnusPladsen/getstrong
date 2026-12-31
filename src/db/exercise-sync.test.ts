@@ -52,8 +52,8 @@ describe('syncBuiltInExercises', () => {
   it('should add the newer built-in exercises for a person who already has the older ones', async () => {
     await db.settings.put({ key: SEED_VERSION_SETTING, value: EXERCISE_SEED_VERSION - 1 })
     await syncBuiltInExercises(db)
-    const added = await db.exercises.bulkGet(['gs_Glute_Bridge', 'gs_Knee_Push_Up', 'gs_Superman_Pull', 'gs_Band_Row'])
-    expect(added.map((exercise) => exercise?.name)).toEqual(['Glute Bridge', 'Knee Push-Up', 'Superman Pull', 'Band Row'])
+    const added = await db.exercises.bulkGet(['gs_Glute_Bridge', 'gs_Knee_Push_Up', 'gs_Superman_Pull', 'gs_Band_Row', 'gs_Dead_Hang', 'gs_Band_Chest_Press', 'gs_Prone_T_Raise'])
+    expect(added.map((exercise) => exercise?.name)).toEqual(['Glute Bridge', 'Knee Push-Up', 'Superman Pull', 'Band Row', 'Dead Hang', 'Band Chest Press', 'Prone T Raise'])
     expect(added.every((exercise) => exercise?.isCustom === false)).toBe(true)
     expect((await db.settings.get(SEED_VERSION_SETTING))?.value).toBe(EXERCISE_SEED_VERSION)
   })

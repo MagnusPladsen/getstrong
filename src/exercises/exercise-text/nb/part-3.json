@@ -822,5 +822,105 @@
    "Senk dem rolig ned til skuldrene igjen.",
    "Stram magen så du ikke svaier i korsryggen."
   ]
+ },
+ "gs_Dead_Hang": {
+  "name": "Heng i stang",
+  "instructions": [
+   "Bruk en stang du når fra gulvet eller fra et lavt trinn. Grip den med hendene i skulderbredde og håndflatene vendt fra deg.",
+   "La kroppen henge med strake armer og føttene fri fra gulvet. Bøy knærne hvis stangen er lav.",
+   "Trekk skuldrene litt ned, bort fra ørene, og stram magen.",
+   "Heng rolig og pust jevnt så lenge settet varer.",
+   "Sett føttene ned før grepet glipper. Ikke slipp deg ned fra stangen."
+  ]
+ },
+ "gs_Scapular_Pull_Up": {
+  "name": "Skulderbladsløft i stang",
+  "instructions": [
+   "Heng i stangen med strake armer, hendene i skulderbredde og håndflatene vendt fra deg.",
+   "Hold armene strake og trekk skuldrene ned, bort fra ørene, så kroppen løftes noen centimeter.",
+   "Hold i ett sekund og kjenn at musklene under skulderbladene jobber.",
+   "Slipp rolig opp til du henger helt ut igjen.",
+   "Bevegelsen er liten. Ikke bøy albuene og ikke sving."
+  ]
+ },
+ "gs_Hanging_Knee_Raise": {
+  "name": "Hengende kneløft",
+  "instructions": [
+   "Heng i stangen med strake armer og hendene i skulderbredde.",
+   "Stram magen og trekk skuldrene litt ned.",
+   "Løft knærne mot brystet til lårene er minst vannrette.",
+   "Senk beina rolig til de er strake.",
+   "Ikke sving. Start hver repetisjon fra rolig heng."
+  ]
+ },
+ "gs_Prone_T_Raise": {
+  "name": "T-løft på magen",
+  "instructions": [
+   "Ligg på magen med armene rett ut til sidene, så kroppen danner en T. Pek tomlene mot taket.",
+   "Hvil pannen mot gulvet, eller hold den like over gulvet og se ned.",
+   "Løft armene så høyt du kan ved å klemme skulderbladene sammen.",
+   "Hold i ett sekund på toppen.",
+   "Senk armene rolig. Hold skuldrene nede, bort fra ørene."
+  ]
+ },
+ "gs_Band_Chest_Press": {
+  "name": "Brystpress med strikk",
+  "instructions": [
+   "Legg strikken over øvre del av ryggen, under armhulene, og hold én ende i hver hånd.",
+   "Stå rett med den ene foten litt foran den andre og hendene ved siden av brystet, med albuene pekende bakover.",
+   "Press begge hendene rett fram til armene er strake.",
+   "Før hendene rolig tilbake til brystet.",
+   "Hold skuldrene nede og ikke len deg framover. Grip strikken kortere for å gjøre det tyngre."
+  ]
+ },
+ "gs_Band_Pull_Down": {
+  "name": "Nedtrekk med strikk",
+  "instructions": [
+   "Stå rett og hold strikken over hodet med strake armer og hendene litt bredere enn skuldrene.",
+   "Strekk strikken litt, så den er stram.",
+   "Trekk albuene ned og ut til sidene til strikken treffer øverst på brystet.",
+   "Klem skulderbladene sammen i ett sekund.",
+   "Strekk armene rolig opp igjen. Stram magen så du ikke svaier i korsryggen."
+  ]
+ },
+ "gs_Band_Squat": {
+  "name": "Knebøy med strikk",
+  "instructions": [
+   "Stå midt på strikken med føttene i skulderbreddes avstand.",
+   "Hold én ende i hver hånd ved skuldrene, med strikken bak armene.",
+   "Skyv hoften bakover og bøy knærne til lårene er omtrent vannrette.",
+   "Hold brystet oppe, hælene i gulvet og knærne i linje med tærne.",
+   "Press gjennom hele foten og reis deg opp igjen."
+  ]
+ },
+ "gs_Band_Deadlift": {
+  "name": "Markløft med strikk",
+  "instructions": [
+   "Stå midt på strikken med føttene i hoftebreddes avstand.",
+   "Skyv hoften bakover, bøy knærne litt og grip strikken nær føttene med begge hender.",
+   "Hold ryggen rett og brystet oppe, og reis deg helt opp ved å skyve hoften fram.",
+   "Klem setemusklene på toppen i ett sekund.",
+   "Skyv hoften bakover og senk hendene rolig. Ikke krum ryggen."
+  ]
+ },
+ "gs_Band_Glute_Bridge": {
+  "name": "Glute bridge med strikk",
+  "instructions": [
+   "Ligg på ryggen med bøyde knær og føttene flatt i gulvet, i hoftebreddes avstand.",
+   "Legg strikken over hoftene og press én ende mot gulvet på hver side med hendene.",
+   "Press gjennom hælene og løft hoftene mot strikken til kroppen er rett fra skuldre til knær.",
+   "Klem setemusklene på toppen i ett sekund. Ikke svai i korsryggen.",
+   "Senk hoftene rolig ned til gulvet."
+  ]
+ },
+ "gs_Band_Lateral_Raise": {
+  "name": "Sidehev med strikk",
+  "instructions": [
+   "Stå midt på strikken med føttene i hoftebreddes avstand og hold én ende i hver hånd.",
+   "La armene henge langs siden med lett bøyde albuer.",
+   "Løft armene ut til sidene til hendene er i skulderhøyde.",
+   "Hold i ett sekund, og senk armene rolig.",
+   "Hold skuldrene nede og ikke sving med kroppen. Stå på strikken med én fot for å gjøre det lettere."
+  ]
  }
 }
