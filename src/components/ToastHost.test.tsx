@@ -12,7 +12,7 @@ test('should show a message and take it away after a few seconds', () => {
   render(<ToastHost />)
   act(() => showToast('Saved to your templates'))
   expect(screen.getByText('Saved to your templates')).toBeInTheDocument()
-  act(() => void vi.advanceTimersByTime(4100))
+  act(() => void vi.advanceTimersByTime(2600))
   expect(screen.queryByText('Saved to your templates')).not.toBeInTheDocument()
 })
 

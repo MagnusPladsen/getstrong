@@ -1,3 +1,4 @@
+import { Check } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { setToastListener, type Toast } from '@/lib/toast'
 
@@ -5,7 +6,7 @@ const DEFAULT_DURATION_MS = 2500
 /** A message with Undo stays a little longer, so there is time to tap it. */
 const ACTION_DURATION_MS = 4000
 
-/** Renders `showToast` messages: at the top on a phone, above the bottom bars on a wide screen (see `.gs-toast-host`). Mount once near the app root. */
+/** Renders `showToast` messages as a small dark pill floating above the bottom bars (see `.gs-toast-host`). Mount once near the app root. */
 export function ToastHost() {
   const [toast, setToast] = useState<Toast>()
 
@@ -30,9 +31,12 @@ export function ToastHost() {
       {toast && (
         <div
           key={toast.id}
-          className="pointer-events-auto flex min-h-12 w-full max-w-md items-center gap-3 rounded-2xl border border-border bg-popover py-1 pl-4 pr-1 text-popover-foreground shadow-xl motion-safe:animate-[gs-toast-in_220ms_cubic-bezier(0.2,0.9,0.3,1.2)]"
+          className="pointer-events-auto flex min-h-11 max-w-full items-center gap-2.5 rounded-[1.375rem] bg-foreground py-1 pr-1.5 pl-3 text-background shadow-lg shadow-black/30 motion-safe:animate-[gs-toast-in_220ms_cubic-bezier(0.2,0.9,0.3,1.2)]"
         >
-          <span className="min-w-0 flex-1 py-2 text-sm font-medium">{toast.message}</span>
+          <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground">
+            <Check aria-hidden="true" strokeWidth={3} className="size-3" />
+          </span>
+          <span className="min-w-0 py-1.5 pr-2 text-sm leading-snug font-semibold">{toast.message}</span>
           {toast.action && (
             <button
               type="button"
@@ -40,12 +44,11 @@ export function ToastHost() {
                 toast.action?.onSelect()
                 setToast(undefined)
               }}
-              className="min-h-11 shrink-0 rounded-xl px-3 text-sm font-bold text-primary active:bg-muted"
+              className="-my-1 flex min-h-11 shrink-0 items-center"
             >
-              {toast.action.label}
+              <span className="flex h-8 items-center rounded-full bg-background/15 px-3.5 text-sm font-bold active:bg-background/30">{toast.action.label}</span>
             </button>
           )}
-          {!toast.action && <span className="w-3" />}
         </div>
       )}
     </div>
