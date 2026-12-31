@@ -1,9 +1,6 @@
 import { CircleQuestionMark } from 'lucide-react'
-import { useState } from 'react'
-import type { Exercise } from '@/db/types'
 import { t } from '@/i18n/translate'
 import { cn } from '@/lib/utils'
-import { ExerciseInfoSheet } from './ExerciseInfoSheet'
 
 /** `sm` is 36px tall inside a 44px tap area for list rows, `md` is 40px for cards, `lg` is 44px. */
 export type HowToSize = 'sm' | 'md' | 'lg'
@@ -23,7 +20,7 @@ interface HowToChipProps {
 
 /**
  * The "How to" chip that opens the how-to sheet on a card about one exercise. It is the one accent-tinted chip there,
- * so it stands out from the quiet chips around it. List rows use the picture instead (`HowToThumb`). The text is body colour, never accent on accent.
+ * so it stands out from the quiet chips around it. List rows and History's workout cards use the picture instead (`HowToThumb`). The text is body colour, never accent on accent.
  */
 export function HowToChip({ exerciseName, onOpen, size = 'md', className }: HowToChipProps) {
   return (
@@ -46,29 +43,5 @@ export function HowToChip({ exerciseName, onOpen, size = 'md', className }: HowT
         {t('exercises.info.howTo')}
       </span>
     </button>
-  )
-}
-
-/** The sheet renders in a portal, but React still bubbles its events here: keep taps and drags inside it away from a swipeable or sortable row. */
-function stopBubbling(event: { stopPropagation: () => void }) {
-  event.stopPropagation()
-}
-
-interface HowToButtonProps extends Omit<HowToChipProps, 'exerciseName' | 'onOpen'> {
-  exercise: Exercise
-}
-
-/** The how-to chip together with the sheet it opens. */
-export function HowToButton({ exercise, ...chipProps }: HowToButtonProps) {
-  const [isOpen, setIsOpen] = useState(false)
-  return (
-    <>
-      <HowToChip exerciseName={exercise.name} onOpen={() => setIsOpen(true)} {...chipProps} />
-      {isOpen && (
-        <div className="contents" onClick={stopBubbling} onPointerDown={stopBubbling} onPointerMove={stopBubbling} onPointerUp={stopBubbling}>
-          <ExerciseInfoSheet exercise={exercise} initialTab="howTo" onClose={() => setIsOpen(false)} />
-        </div>
-      )}
-    </>
   )
 }

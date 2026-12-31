@@ -85,6 +85,19 @@ describe('what’s new after an update', () => {
     expect(currentState().unseen).toEqual([])
   })
 
+  it('should show a later release of a day to a device that saw the first release of that day, then remember it', async () => {
+    const later: WhatsNewItem = { ...item('later', '2026-12-29'), part: 2 }
+    localStorage.setItem(WHATS_NEW_SEEN_KEY, '2026-12-29')
+    await addWorkout()
+    await startFirstRun(db, [later, ...ITEMS])
+    expect(currentState().unseen.map((entry) => entry.id)).toEqual(['later'])
+    markWhatsNewSeen([later, ...ITEMS])
+    expect(localStorage.getItem(WHATS_NEW_SEEN_KEY)).toBe('2026-12-29.2')
+    resetFirstRunForTests()
+    await startFirstRun(db, [later, ...ITEMS])
+    expect(currentState().unseen).toEqual([])
+  })
+
   it('should treat a damaged seen date like a missing one', async () => {
     localStorage.setItem(WHATS_NEW_SEEN_KEY, 'yesterday')
     await addWorkout()

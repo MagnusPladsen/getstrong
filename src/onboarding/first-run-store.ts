@@ -1,16 +1,14 @@
 import { useSyncExternalStore } from 'react'
 import type { GetStrongDb } from '@/db/db'
-import { latestRelease, unseenWhatsNew, WHATS_NEW, type WhatsNewItem } from '@/home/whats-new'
+import { isRelease, latestRelease, unseenWhatsNew, WHATS_NEW, type WhatsNewItem } from '@/home/whats-new'
 import { hasChosenLocale } from '@/i18n/locale-store'
 
 /** Set once the person has answered (or closed) the language question, or picked a language in Settings. */
 export const LANGUAGE_CONFIRMED_KEY = 'gs-language-confirmed'
-/** The newest release date (`since`) this device has been shown. */
+/** The newest release this device has been shown: its date, with '.2' and up for a later release of the same day. */
 export const WHATS_NEW_SEEN_KEY = 'gs-whats-new-seen'
 /** Automated browsers and tests skip both sheets unless this is set, so tours are not blocked by them. */
 export const FORCE_FIRST_RUN_KEY = 'gs-force-first-run'
-
-const RELEASE_DATE = /^\d{4}-\d{2}-\d{2}$/
 
 export interface FirstRunState {
   /** True while the language question still has to be answered. */
@@ -54,14 +52,14 @@ function isAutomatedRun(): boolean {
 
 function readSeenRelease(): string | undefined {
   const stored = readItem(WHATS_NEW_SEEN_KEY)
-  return stored !== null && RELEASE_DATE.test(stored) ? stored : undefined
+  return stored !== null && isRelease(stored) ? stored : undefined
 }
 
 /**
  * Works out, once per launch, whether to ask about the language and what to announce.
  * - Language: asked when it has never been confirmed. Someone who picked one in Settings has answered already.
  * - What's new: a brand-new install (first launch, no workouts) gets the newest release marked as seen without a sheet.
- *   Anyone else sees what was released after the date this device last saw, or the latest release when it has no date yet.
+ *   Anyone else sees what was released after the release this device last saw, or the latest day's when it has none yet.
  * The result lives outside React, because switching language re-mounts the whole app.
  */
 export async function startFirstRun(db: GetStrongDb, items: readonly WhatsNewItem[] = WHATS_NEW): Promise<void> {

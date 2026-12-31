@@ -15,6 +15,7 @@ import {
   settleFor,
   settleTarget,
   sheetOffsetPx,
+  tabBarOpacity,
 } from './drawer-motion'
 
 const TRAVEL = 700
@@ -133,6 +134,17 @@ test('should make the sheet surface solid before the workout starts to show', ()
   expect(backingOpacity(CONTENT_FADE_START)).toBe(1)
   expect(contentOpacity(CONTENT_FADE_START)).toBe(0)
   expect(backingOpacity(1)).toBe(1)
+})
+
+test('should leave the tab bar as it is when a drag starts, and fade it only once the sheet surface is solid', () => {
+  expect(tabBarOpacity(0)).toBe(1)
+  // Pulled a little below its resting place (the rubber band): still untouched.
+  expect(tabBarOpacity(-0.05)).toBe(1)
+  expect(tabBarOpacity(CONTENT_FADE_START)).toBe(1)
+  expect(backingOpacity(CONTENT_FADE_START)).toBe(1)
+  expect(tabBarOpacity((CONTENT_FADE_START + FACE_FADE_END) / 2)).toBeCloseTo(0.5)
+  expect(tabBarOpacity(FACE_FADE_END)).toBe(0)
+  expect(tabBarOpacity(1)).toBe(0)
 })
 
 test('keyframeStops should include every bend between the two ends, in travel order', () => {

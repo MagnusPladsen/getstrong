@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
-import { groupByRelease, WHATS_NEW } from '@/home/whats-new'
+import { groupByRelease, latestRelease, WHATS_NEW } from '@/home/whats-new'
 import { t } from '@/i18n/translate'
 import { WHATS_NEW_SEEN_KEY, resetFirstRunForTests } from './first-run-store'
 import WhatsNewPage from './WhatsNewPage'
@@ -38,5 +38,5 @@ it('should show the build version', () => {
 
 it('should mark the latest release as seen', () => {
   renderPage()
-  expect(localStorage.getItem(WHATS_NEW_SEEN_KEY)).toBe(WHATS_NEW[0]!.since)
+  expect(localStorage.getItem(WHATS_NEW_SEEN_KEY)).toBe(latestRelease())
 })

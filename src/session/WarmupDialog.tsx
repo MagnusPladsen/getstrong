@@ -1,6 +1,6 @@
 import { BottomSheet } from '@/components/BottomSheet'
-import { JOG_WARMUP_SECONDS } from '@/exercises/default-templates'
 import { t } from '@/i18n/translate'
+import { GENERAL_WARMUP_SECONDS } from './warmup-length'
 
 const OPTION_CLASS = 'flex min-h-14 w-full flex-col justify-center rounded-xl border border-border bg-card px-4 py-2 text-left active:bg-secondary'
 
@@ -19,7 +19,7 @@ export default function WarmupDialog({ onJog, onOtherCardio, onSkip, onCancel }:
         {t('session.warmup.title')}
       </h2>
       <button type="button" onClick={onJog} className={`${OPTION_CLASS} border-primary`}>
-        <span className="font-medium">{t('session.warmup.jog', { minutes: JOG_WARMUP_SECONDS / 60 })}</span>
+        <span className="font-medium">{t('session.warmup.jog', { minutes: GENERAL_WARMUP_SECONDS / 60 })}</span>
         <span className="text-sm text-primary">{t('session.warmup.recommended')}</span>
       </button>
       <button type="button" onClick={onOtherCardio} className={OPTION_CLASS}>

@@ -5,8 +5,11 @@ import { t } from '@/i18n/translate'
 import { markWhatsNewSeen } from './first-run-store'
 import { WhatsNewList } from './WhatsNewList'
 
-/** A long list on launch is a wall of text; the rest is one tap away on the What's new page. */
-export const WHATS_NEW_SHEET_LIMIT = 18
+/**
+ * A long list on launch is a wall of text; the rest is one tap away on the What's new page.
+ * It holds the whole of the largest day so far (31 December 2026, both releases), for a phone that never saw the list.
+ */
+export const WHATS_NEW_SHEET_LIMIT = 22
 
 interface WhatsNewSheetProps {
   /** Entries this device has not been shown yet, newest first. */

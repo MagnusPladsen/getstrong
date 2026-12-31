@@ -134,6 +134,15 @@ export function backingOpacity(progress: number): number {
   return clamp(progress / BACKING_FADE_END, 0, 1)
 }
 
+/**
+ * The tab bar under the minimised bar. It keeps its own layer, on top of the sheet, so nothing changes when a drag
+ * starts (its raised centre button overlaps the bar). It stays solid until the sheet's surface is solid under it,
+ * then fades away with the bar, so the page never shows through and the sheet ends up over it.
+ */
+export function tabBarOpacity(progress: number): number {
+  return 1 - clamp((progress - BACKING_FADE_END) / (FACE_FADE_END - BACKING_FADE_END), 0, 1)
+}
+
 /** The workout itself: fades in as the bar fades out, so one becomes the other. */
 export function contentOpacity(progress: number): number {
   return clamp((progress - CONTENT_FADE_START) / (CONTENT_FADE_END - CONTENT_FADE_START), 0, 1)

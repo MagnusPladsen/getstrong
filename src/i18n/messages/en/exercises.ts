@@ -82,7 +82,7 @@ export const exercises = {
     alt: '{name}: start and end position',
     start: 'Start',
     end: 'End',
-    moving: 'Bold outline: the part that moves.',
+    moving: 'Slightly stronger outline: the part that moves.',
     muscles: 'Strong colour: primary muscles. Faint: secondary.',
   },
   diagram: {

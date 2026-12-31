@@ -1,9 +1,9 @@
 import { newId, type GetStrongDb } from '@/db/db'
 import type { Exercise, Session, SessionExercise, SetEntry, SetKind, SetValues, TemplateExercise } from '@/db/types'
-import { JOG_WARMUP_SECONDS } from '@/exercises/default-templates'
 import { t } from '@/i18n/translate'
 import { templateDisplayName } from '@/templates/template-display-name'
 import { loadSessionPlan } from './session-plan'
+import { GENERAL_WARMUP_SECONDS } from './warmup-length'
 import { buildPrefilledSet, buildWarmupValues, defaultSetPlan, getPreviousSets, planSets, type SetPlan } from './prefill'
 
 type Direction = 'up' | 'down'
@@ -183,7 +183,7 @@ export async function getActiveSession(db: GetStrongDb): Promise<Session | undef
   return (await db.sessions.toArray()).find((session) => session.endedAt === undefined)
 }
 
-const WARMUP_PLAN: SetPlan = { sets: 1, warmupSets: 1, durationSec: JOG_WARMUP_SECONDS }
+const WARMUP_PLAN: SetPlan = { sets: 1, warmupSets: 1, durationSec: GENERAL_WARMUP_SECONDS }
 
 async function insertWarmupExercise(db: GetStrongDb, sessionId: string, exerciseId: string): Promise<void> {
   const existing = await listSessionExercises(db, sessionId)

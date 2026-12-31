@@ -2,7 +2,7 @@ import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter, Route, Routes, useLocation, useNavigate } from 'react-router'
 import { db } from '@/db/db'
-import { WHATS_NEW } from '@/home/whats-new'
+import { latestRelease, WHATS_NEW } from '@/home/whats-new'
 import { LocaleBoundary } from '@/i18n/LocaleBoundary'
 import { getLocale, resetLocaleForTests } from '@/i18n/locale-store'
 import { t } from '@/i18n/translate'
@@ -127,7 +127,7 @@ describe('what’s new sheet', () => {
     await userEvent.click(await screen.findByRole('button', { name: 'Keep English' }))
     await settle()
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
-    expect(localStorage.getItem(WHATS_NEW_SEEN_KEY)).toBe(LATEST.since)
+    expect(localStorage.getItem(WHATS_NEW_SEEN_KEY)).toBe(latestRelease())
   })
 
   it('should show an existing person the latest release once the language is confirmed', async () => {
@@ -145,7 +145,7 @@ describe('what’s new sheet', () => {
     renderHost()
     await userEvent.click(await screen.findByRole('button', { name: 'Got it' }))
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
-    expect(localStorage.getItem(WHATS_NEW_SEEN_KEY)).toBe(LATEST.since)
+    expect(localStorage.getItem(WHATS_NEW_SEEN_KEY)).toBe(latestRelease())
   })
 
   it('should go to the place a line is about and mark it seen', async () => {
@@ -157,7 +157,7 @@ describe('what’s new sheet', () => {
     await userEvent.click(within(sheet).getByRole('link', { name: t(settingsEntry.textKey) }))
     expect(screen.getByTestId('path')).toHaveTextContent('/settings')
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
-    expect(localStorage.getItem(WHATS_NEW_SEEN_KEY)).toBe(LATEST.since)
+    expect(localStorage.getItem(WHATS_NEW_SEEN_KEY)).toBe(latestRelease())
   })
 
   it('should lead to the full list from See everything', async () => {

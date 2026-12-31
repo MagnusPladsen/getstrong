@@ -90,7 +90,7 @@ export const exercises: Widen<Messages['exercises']> = {
     alt: '{name}: pozycja początkowa i końcowa',
     start: 'Początek',
     end: 'Koniec',
-    moving: 'Gruby kontur: część, która się rusza.',
+    moving: 'Nieco wyraźniejszy kontur: część, która się rusza.',
     muscles: 'Mocny kolor: główne mięśnie. Słaby: pomocnicze.',
   },
   diagram: {

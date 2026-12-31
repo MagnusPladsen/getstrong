@@ -181,11 +181,18 @@ describe('motion', () => {
     await waitFor(() => expect(drawer()).toHaveAttribute('data-drawer-rest', 'open'))
     // At rest the open sheet has no transform, so text is sharp and nothing fixed inside it is displaced.
     expect(drawer().style.transform).toBe('')
-    // The tab bar never moves; it sits one layer under the sheet, which passes over it.
+    // The tab bar never moves and keeps its layer while the sheet travels: it only fades, after the sheet's surface is solid.
     const nav = document.querySelector('[data-tab-bar]') as HTMLElement
-    expect(animate.mock.contexts).not.toContain(nav)
+    const navFrames = animate.mock.calls.find(([, , ], index) => animate.mock.contexts[index] === nav)?.[0] as Keyframe[]
+    expect(navFrames.map((frame) => Object.keys(frame).filter((key) => key !== 'offset')).flat()).toEqual(navFrames.map(() => 'opacity'))
+    expect(navFrames[0].opacity).toBe(1)
+    expect(navFrames[1].opacity).toBe(1)
+    expect(navFrames[navFrames.length - 1].opacity).toBe(0)
     expect(nav.style.transform).toBe('')
+    // Under the open sheet it rests one layer below, with nothing left over from the travel.
     expect(Number(nav.style.zIndex)).toBeLessThan(46)
+    expect(nav.style.opacity).toBe('')
+    expect(nav.style.pointerEvents).toBe('')
     // The page stays dimmed above the sheet's top edge.
     expect(screen.getByTestId('workout-drawer-scrim').style.visibility).toBe('')
     expect(Number(screen.getByTestId('workout-drawer-scrim').style.opacity)).toBeCloseTo(0.55)

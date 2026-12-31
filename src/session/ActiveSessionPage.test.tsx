@@ -12,6 +12,8 @@ import { setSetting } from '@/settings/settings-repo'
 import { ToastHost } from '@/components/ToastHost'
 import ActiveSessionPage from './ActiveSessionPage'
 import { addExerciseToSession, addSet, startSession, toggleSetDone } from './session-repo'
+import { GENERAL_WARMUP_SECONDS } from './warmup-length'
+import { WARMUP_SECONDS } from '@/workout/guided/warmup'
 
 vi.mock('./session-repo', async (importOriginal) => {
   const original = await importOriginal<typeof import('./session-repo')>()
@@ -84,15 +86,16 @@ test('Workout tab starts an empty workout', async () => {
   expect(await db.sessions.count()).toBe(1)
 })
 
-test('should add a 10 minute jog to an empty workout when that warm-up is chosen', async () => {
+test('should add a 5 minute jog to an empty workout when that warm-up is chosen, the same length as a Start with help plan', async () => {
   const user = userEvent.setup()
   await db.exercises.add({ ...bench, id: 'Running_Treadmill', name: 'Treadmill Jog / Run', group: 'cardio', setType: 'distance_time' })
   renderWorkout()
   await user.click(await screen.findByRole('button', { name: 'Empty workout' }))
-  await user.click(await screen.findByRole('button', { name: /min jog/ }))
+  await user.click(await screen.findByRole('button', { name: /^5 min jog/ }))
   expect(await screen.findByRole('region', { name: 'Treadmill Jog / Run' })).toBeInTheDocument()
   const jogSet = (await db.sets.toArray()).find((set) => set.exerciseId === 'Running_Treadmill')
-  expect([jogSet?.kind, jogSet?.durationSec]).toEqual(['warmup', 600])
+  expect([jogSet?.kind, jogSet?.durationSec]).toEqual(['warmup', GENERAL_WARMUP_SECONDS])
+  expect(GENERAL_WARMUP_SECONDS).toBe(WARMUP_SECONDS)
 })
 
 test('should start a template at once, without the warm-up question, even when it has no warm-up', async () => {

@@ -13,13 +13,18 @@ import {
   settleFor,
   settleTarget,
   sheetOffsetPx,
+  tabBarOpacity,
   type DragSample,
   type DrawerTarget,
 } from './drawer-motion'
 
-/** The tab bar slides out under the drawer; `TabBar` carries this attribute. */
+/** The tab bar the minimised drawer rests behind; `TabBar` carries this attribute. */
 const TAB_BAR_SELECTOR = '[data-tab-bar]'
-/** While the sheet travels or is open, the tab bar goes one layer under the scrim and the sheet, which pass over it. */
+/**
+ * Under the open sheet the tab bar sits one layer below the scrim and the sheet. While the sheet travels it keeps
+ * its own layer and fades instead (`tabBarOpacity`): a change of layer at the start of a drag made the raised centre
+ * button jump behind the bar.
+ */
 const TAB_BAR_UNDER_SHEET_Z_INDEX = '45'
 /** Without travel (reduced motion) the drawer fades out, changes place and fades back in. */
 const FADE_MS = 120
@@ -98,6 +103,8 @@ function createDrawerController(parts: DrawerParts, callbacks: () => DrawerCallb
     face.style.opacity = faceOpacity(nextProgress).toFixed(3)
     content.style.opacity = contentOpacity(nextProgress).toFixed(3)
     backing.style.opacity = backingOpacity(nextProgress).toFixed(3)
+    const nav = tabBar()
+    if (nav) nav.style.opacity = tabBarOpacity(nextProgress).toFixed(3)
   }
 
   function cancelRunning() {
@@ -123,8 +130,10 @@ function createDrawerController(parts: DrawerParts, callbacks: () => DrawerCallb
     scrim.style.visibility = ''
     const nav = tabBar()
     if (!nav) return
-    nav.style.zIndex = TAB_BAR_UNDER_SHEET_Z_INDEX
-    // Still painted until the sheet has passed over it, also when the route already says "open".
+    // On its own layer, above the sheet, exactly as at rest: it fades out as the sheet rises and takes no taps meanwhile.
+    nav.style.zIndex = ''
+    nav.style.pointerEvents = 'none'
+    // Still painted until it has faded, also when the route already says "open".
     nav.style.visibility = 'visible'
   }
 
@@ -137,7 +146,11 @@ function createDrawerController(parts: DrawerParts, callbacks: () => DrawerCallb
     sheet.setAttribute(REST_ATTRIBUTE, target)
     sheet.style.willChange = ''
     const nav = tabBar()
-    if (nav) nav.style.visibility = ''
+    if (nav) {
+      nav.style.visibility = ''
+      nav.style.pointerEvents = ''
+      nav.style.opacity = ''
+    }
     if (target === 'open') {
       // The page stays dimmed above the sheet's top edge, as under a phone's own sheets.
       scrim.style.visibility = ''
@@ -208,6 +221,8 @@ function createDrawerController(parts: DrawerParts, callbacks: () => DrawerCallb
       content.animate(frames((stop) => ({ opacity: contentOpacity(stop) })), timing),
       backing.animate(frames((stop) => ({ opacity: backingOpacity(stop) })), timing),
     ]
+    const nav = tabBar()
+    if (nav) running.push(nav.animate(frames((stop) => ({ opacity: tabBarOpacity(stop) })), timing))
     // The end state is already in place under the animations, so nothing flickers when they finish.
     apply(to)
     const token = settleToken
@@ -363,6 +378,8 @@ function createDrawerController(parts: DrawerParts, callbacks: () => DrawerCallb
       if (!nav) return
       nav.style.zIndex = ''
       nav.style.visibility = ''
+      nav.style.opacity = ''
+      nav.style.pointerEvents = ''
     },
   }
 }
