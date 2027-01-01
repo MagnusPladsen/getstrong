@@ -25,23 +25,48 @@ const RUBBER_BAND_STIFFNESS = 0.55
 
 /** How dark the page under the drawer gets when the drawer is fully open. */
 export const SCRIM_MAX_OPACITY = 0.55
-/** The minimised bar has faded out by this point of the travel. */
-export const FACE_FADE_END = 0.12
-/** The workout fades in between these two points, just as the bar goes, so the two are never both readable at once. */
-export const CONTENT_FADE_START = 0.06
-/** The sheet's surface is solid by this point; it shares the bend with the workout's fade so no extra keyframe is needed. */
-export const BACKING_FADE_END = CONTENT_FADE_START
-export const CONTENT_FADE_END = 0.22
+
+/** A stretch of the travel, as progress values: where a change starts and where it ends. */
+export type Span = readonly [start: number, end: number]
+
+/*
+ * The hand-off: the first stretch of the travel, where the minimised bar becomes the top of the open sheet.
+ * Each pair is the share of the travel where one change starts and ends. Read upwards (opening):
+ * the bar's name and dot go, its clock and set count slide to their place in the toolbar, the bar's tint fades
+ * off the sheet, the toolbar's own clock and set count appear under the moved ones, and the bar lets go.
+ */
+/** The bar's name, status dot and countdown: gone early, so only the shared parts are left to move. */
+export const FACE_FADE: Span = [0, 0.1]
+/** The bar's arrow turns and fades where it is. */
+export const BAR_ARROW_FADE: Span = [0, 0.14]
+/** The tab bar slides in from under the screen edge, and is in place a little before the bar lands on it. */
+export const TAB_BAR_SLIDE: Span = [0.04, 0.3]
+/** The workout under the toolbar: only once the name in the bar has gone, since the workout shows the same name. */
+export const CONTENT_FADE: Span = [0.12, 0.3]
+/** The bar's tint and coloured edge fade off the sheet's own surface, which has the same shape. */
+export const SURFACE_FADE: Span = [0.02, 0.2]
+/** The toolbar's arrow turns into place as the bar's arrow has gone. */
+export const TOOLBAR_ARROW_FADE: Span = [BAR_ARROW_FADE[1], 0.28]
+/** The bar's clock and set count move from their place in the bar to their place in the toolbar, once the name beside them has nearly gone. */
+export const SHARED_MOVE: Span = [0.06, 0.28]
+/** The toolbar's clock and set count appear exactly under the ones that moved there. */
+export const TOOLBAR_SHARED_FADE: Span = [SHARED_MOVE[1], 0.32]
+/** Then the bar, with its moved parts and its grabber, fades off the toolbar, whose grabber fades in at the same pace. */
+export const BAR_RELEASE: Span = [TOOLBAR_SHARED_FADE[1], 0.38]
+/** Finish is the last to come when opening and the first to go when minimising. */
+export const FINISH_FADE: Span = [BAR_RELEASE[1], 0.6]
+/** How far each arrow turns while it fades: the bar's arrow up and the toolbar's arrow down meet pointing sideways. */
+export const ARROW_TURN_DEG = 90
 
 const SETTLE_MIN_MS = 200
-const SETTLE_MAX_MS = 380
+const SETTLE_MAX_MS = 420
 /** A tap (no finger speed) takes this long for a full travel, and a little less for a short one. */
-const SETTLE_TAP_BASE_MS = 240
-const SETTLE_TAP_TRAVEL_MS = 140
+const SETTLE_TAP_BASE_MS = 260
+const SETTLE_TAP_TRAVEL_MS = 160
 /** With a decelerating curve the sheet covers the distance in about this many times `distance / start speed`. */
 const SETTLE_SPEED_FACTOR = 1.4
-/** A calm ease-out for a tap, close to what a phone's own sheets use. */
-const TAP_EASING = 'cubic-bezier(0.32, 0.72, 0, 1)'
+/** A calm ease-out for a tap. Its tail is not too long, so the hand-off at the bar gets about half of the time instead of a blink. */
+const TAP_EASING = 'cubic-bezier(0.3, 0.5, 0.3, 1)'
 const RELEASE_EASING_X1 = 0.2
 
 function clamp(value: number, low: number, high: number): number {
@@ -121,31 +146,106 @@ export function sheetOffsetPx(progress: number, travelPx: number): number {
   return (1 - progress) * travelPx
 }
 
-/** The minimised bar on top of the sheet: solid when down, gone early in the travel. */
+/** How far along a span the sheet is: 0 before it, 1 after it. */
+export function shareOf(progress: number, [start, end]: Span): number {
+  return clamp((progress - start) / (end - start), 0, 1)
+}
+
+/** The bar's own parts (name, dot, countdown): solid when down, gone early in the travel. */
 export function faceOpacity(progress: number): number {
-  return 1 - clamp(progress / FACE_FADE_END, 0, 1)
+  return 1 - shareOf(progress, FACE_FADE)
+}
+
+/** The bar's tint over the sheet's surface. */
+export function surfaceOpacity(progress: number): number {
+  return 1 - shareOf(progress, SURFACE_FADE)
+}
+
+/** The whole bar layer, with the parts that moved up into the toolbar: it lets go once the toolbar's own parts are under them. */
+export function barOpacity(progress: number): number {
+  return 1 - shareOf(progress, BAR_RELEASE)
+}
+
+/** The toolbar's grabber takes over from the bar's at the same pace, so there is only ever one. */
+export function toolbarGrabberOpacity(progress: number): number {
+  return shareOf(progress, BAR_RELEASE)
+}
+
+/** The toolbar's clock and set count: hidden until the bar's have arrived on top of them. */
+export function toolbarSharedOpacity(progress: number): number {
+  return shareOf(progress, TOOLBAR_SHARED_FADE)
+}
+
+/** A toolbar clock or set count with no twin in the bar (the bar shows a rest or "next set" instead) simply fades in. */
+export function toolbarLoneOpacity(progress: number): number {
+  return shareOf(progress, TOOLBAR_ARROW_FADE)
+}
+
+export function finishOpacity(progress: number): number {
+  return shareOf(progress, FINISH_FADE)
+}
+
+/** How far a shared part has moved from its place in the bar (0) to its place in the toolbar (1). */
+export function sharedMoveShare(progress: number): number {
+  return shareOf(progress, SHARED_MOVE)
+}
+
+/** An arrow that fades while it turns. */
+export interface ArrowPose {
+  opacity: number
+  turnDeg: number
+}
+
+/** The bar's arrow up: turns towards sideways as it goes. */
+export function barArrowPose(progress: number): ArrowPose {
+  const share = shareOf(progress, BAR_ARROW_FADE)
+  return { opacity: 1 - share, turnDeg: share * ARROW_TURN_DEG }
+}
+
+/** The toolbar's arrow down: comes from sideways, so the two read as one arrow turning over. */
+export function toolbarArrowPose(progress: number): ArrowPose {
+  const share = shareOf(progress, TOOLBAR_ARROW_FADE)
+  return { opacity: share, turnDeg: (share - 1) * ARROW_TURN_DEG }
 }
 
 /**
- * The sheet's own surface: there almost at once, so the tab bar and its centre button are covered before
- * the sheet has moved far, and the bar and the workout always have something solid behind them.
+ * The tab bar under the minimised bar, as the share of its own height it is pushed down by. It keeps its layer,
+ * on top of the sheet, and slides in from under the screen edge while the sheet comes down behind it: the sheet is
+ * solid, so the page never shows between them, and the raised centre button moves with the bar it belongs to.
  */
-export function backingOpacity(progress: number): number {
-  return clamp(progress / BACKING_FADE_END, 0, 1)
+export function tabBarHiddenShare(progress: number): number {
+  return shareOf(progress, TAB_BAR_SLIDE)
 }
 
-/**
- * The tab bar under the minimised bar. It keeps its own layer, on top of the sheet, so nothing changes when a drag
- * starts (its raised centre button overlaps the bar). It stays solid until the sheet's surface is solid under it,
- * then fades away with the bar, so the page never shows through and the sheet ends up over it.
- */
-export function tabBarOpacity(progress: number): number {
-  return 1 - clamp((progress - BACKING_FADE_END) / (FACE_FADE_END - BACKING_FADE_END), 0, 1)
-}
-
-/** The workout itself: fades in as the bar fades out, so one becomes the other. */
+/** The workout itself: fades in under the bar as the sheet rises. */
 export function contentOpacity(progress: number): number {
-  return clamp((progress - CONTENT_FADE_START) / (CONTENT_FADE_END - CONTENT_FADE_START), 0, 1)
+  return shareOf(progress, CONTENT_FADE)
+}
+
+/** Where a shared part sits, measured from the sheet's top left corner. */
+export interface PartPlace {
+  left: number
+  /** The middle of its box: the bar and the toolbar give the same text different line heights. */
+  centreY: number
+  fontSizePx: number
+}
+
+/** A move and a scale about the part's left middle. */
+export interface PartShift {
+  x: number
+  y: number
+  scale: number
+}
+
+/** What takes a part from its place in the bar onto its twin in the toolbar. */
+export function shiftBetween(inBar: PartPlace, inToolbar: PartPlace): PartShift {
+  const scale = inBar.fontSizePx > 0 && inToolbar.fontSizePx > 0 ? inToolbar.fontSizePx / inBar.fontSizePx : 1
+  return { x: inToolbar.left - inBar.left, y: inToolbar.centreY - inBar.centreY, scale }
+}
+
+/** The part of a shift that is done at `share` of the way. */
+export function shiftAt(shift: PartShift, share: number): PartShift {
+  return { x: shift.x * share, y: shift.y * share, scale: 1 + (shift.scale - 1) * share }
 }
 
 export function scrimOpacity(progress: number): number {
@@ -153,13 +253,13 @@ export function scrimOpacity(progress: number): number {
 }
 
 /**
- * The progress values an animation from `from` to `to` needs a keyframe at: both ends, plus every
- * point between them where one of the fades bends.
+ * The progress values an animation from `from` to `to` needs a keyframe at: both ends, plus every point between
+ * them where the animated value bends, which is where one of its `spans` starts or ends.
  */
-export function keyframeStops(from: number, to: number): number[] {
+export function keyframeStops(from: number, to: number, spans: readonly Span[] = []): number[] {
   const low = Math.min(from, to)
   const high = Math.max(from, to)
-  const bends = [0, CONTENT_FADE_START, FACE_FADE_END, CONTENT_FADE_END, 1].filter((bend) => bend > low && bend < high)
+  const bends = [...new Set(spans.flat())].sort((a, b) => a - b).filter((bend) => bend > low && bend < high)
   const stops = [low, ...bends, high]
   return from <= to ? stops : stops.reverse()
 }

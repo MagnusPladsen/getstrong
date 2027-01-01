@@ -1,9 +1,13 @@
 import { useEffect, useRef } from 'react'
 
-/** Keeps a CSS variable on <html> equal to the element's height, so fixed bars can stack and pages can pad for them. */
-export function usePublishedHeight<T extends HTMLElement>(variableName: string) {
+/**
+ * Keeps a CSS variable on <html> equal to the element's height, so fixed bars can stack and pages can pad for them.
+ * With `isPublished` false the variable is left unset: the element is there but takes no room on screen.
+ */
+export function usePublishedHeight<T extends HTMLElement>(variableName: string, isPublished = true) {
   const elementRef = useRef<T>(null)
   useEffect(() => {
+    if (!isPublished) return
     const root = document.documentElement
     const element = elementRef.current
     const publishHeight = () => root.style.setProperty(variableName, `${element?.offsetHeight ?? 0}px`)
@@ -14,6 +18,6 @@ export function usePublishedHeight<T extends HTMLElement>(variableName: string) 
       observer?.disconnect()
       root.style.removeProperty(variableName)
     }
-  }, [variableName])
+  }, [variableName, isPublished])
   return elementRef
 }

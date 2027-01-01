@@ -5,6 +5,7 @@ import { t } from '@/i18n/translate'
 import { formatDuration } from '@/lib/parse-number'
 import { useNow } from '@/lib/use-now'
 import { usePublishedHeight } from '@/lib/use-published-height'
+import { cn } from '@/lib/utils'
 
 const BANNER_HEIGHT_VARIABLE = '--gs-rest-banner-height'
 const FLASH_DURATION_MS = 600
@@ -14,14 +15,21 @@ interface RestTimerBannerProps {
   state: RestTimerState
   onAdjust: (deltaSec: number) => void
   onSkip: () => void
+  /**
+   * `sheet`: the banner is the bottom edge of the phone's workout drawer and travels with it.
+   * It is then mounted also while the drawer is minimised (below the screen), so it can come back up with the sheet.
+   */
+  placement?: 'screen' | 'sheet'
+  /** False while the banner is out of sight: it then keeps no room on screen. */
+  isOnScreen?: boolean
 }
 
 const BANNER_BUTTON_CLASS =
   'flex min-h-11 min-w-11 items-center justify-center rounded-full border border-current px-3 text-sm font-bold whitespace-nowrap max-[359px]:px-2.5'
 
-export default function RestTimerBanner({ state, onAdjust, onSkip }: RestTimerBannerProps) {
+export default function RestTimerBanner({ state, onAdjust, onSkip, placement = 'screen', isOnScreen = true }: RestTimerBannerProps) {
   const now = useNow(TICK_INTERVAL_MS)
-  const bannerRef = usePublishedHeight<HTMLElement>(BANNER_HEIGHT_VARIABLE)
+  const bannerRef = usePublishedHeight<HTMLElement>(BANNER_HEIGHT_VARIABLE, isOnScreen)
   const remaining = remainingSec(state, now)
   const progressPercent = state.durationSec > 0 ? Math.min(100, (remaining / state.durationSec) * 100) : 0
 
@@ -29,7 +37,10 @@ export default function RestTimerBanner({ state, onAdjust, onSkip }: RestTimerBa
     <section
       ref={bannerRef}
       aria-label={t('restTimer.banner.label')}
-      className="gs-rest-banner fixed inset-x-0 z-40 mx-auto flex max-w-xl flex-col gap-2 rounded-t-2xl p-3 shadow-lg lg:right-[var(--gs-floating-gap)] lg:left-auto lg:mx-0 lg:w-96 lg:rounded-2xl"
+      className={cn(
+        'mx-auto flex max-w-xl flex-col gap-2 rounded-t-2xl p-3 shadow-lg',
+        placement === 'sheet' ? 'gs-rest-banner-in-sheet absolute inset-x-0 bottom-0' : 'gs-rest-banner fixed inset-x-0 z-40 lg:right-[var(--gs-floating-gap)] lg:left-auto lg:mx-0 lg:w-96 lg:rounded-2xl',
+      )}
       style={{
         background: 'var(--gs-rest)',
         color: 'var(--gs-on-rest)',

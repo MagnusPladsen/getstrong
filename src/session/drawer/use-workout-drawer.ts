@@ -1,10 +1,22 @@
 import { useEffect, useLayoutEffect, useRef, type RefObject } from 'react'
 import { DRAG_ZONE_ATTRIBUTE, decideClaim, swipeDirection, zoneForTouch, type DragZone } from './drawer-gesture'
 import {
+  BAR_ARROW_FADE,
+  BAR_RELEASE,
+  CONTENT_FADE,
+  FACE_FADE,
+  FINISH_FADE,
+  SHARED_MOVE,
+  SURFACE_FADE,
+  TAB_BAR_SLIDE,
+  TOOLBAR_ARROW_FADE,
+  TOOLBAR_SHARED_FADE,
+  barArrowPose,
+  barOpacity,
   clampProgress,
-  backingOpacity,
   contentOpacity,
   faceOpacity,
+  finishOpacity,
   keyframeStops,
   progressForDrag,
   progressOf,
@@ -12,20 +24,39 @@ import {
   scrimOpacity,
   settleFor,
   settleTarget,
+  sharedMoveShare,
   sheetOffsetPx,
-  tabBarOpacity,
+  shiftAt,
+  shiftBetween,
+  surfaceOpacity,
+  tabBarHiddenShare,
+  toolbarArrowPose,
+  toolbarGrabberOpacity,
+  toolbarLoneOpacity,
+  toolbarSharedOpacity,
+  type ArrowPose,
   type DragSample,
   type DrawerTarget,
+  type PartPlace,
+  type PartShift,
+  type Span,
 } from './drawer-motion'
+import { HANDOFF_ATTRIBUTE, type HandoffPart } from './handoff-parts'
 
 /** The tab bar the minimised drawer rests behind; `TabBar` carries this attribute. */
 const TAB_BAR_SELECTOR = '[data-tab-bar]'
 /**
  * Under the open sheet the tab bar sits one layer below the scrim and the sheet. While the sheet travels it keeps
- * its own layer and fades instead (`tabBarOpacity`): a change of layer at the start of a drag made the raised centre
- * button jump behind the bar.
+ * its own layer and slides out under the screen edge instead (`tabBarHiddenShare`): a change of layer at the start
+ * of a drag made the raised centre button jump behind the bar.
  */
 const TAB_BAR_UNDER_SHEET_Z_INDEX = '45'
+/** The centre button, its ring and its shadow reach this far above the tab bar; the bar slides down by its height plus this. */
+const TAB_BAR_RAISED_PART_PX = 36
+/** The scrim darkens evenly, but stops at both ends when the sheet is pulled past them. */
+const FULL_TRAVEL: Span = [0, 1]
+/** Shared parts scale about the middle of their left edge, which is what `shiftBetween` measures. */
+const SHARED_PART_ORIGIN = '0 50%'
 /** Without travel (reduced motion) the drawer fades out, changes place and fades back in. */
 const FADE_MS = 120
 /** A tap that ends a drag must not also follow the link under the finger. */
@@ -42,13 +73,41 @@ function translateY(px: number): string {
   return `translate3d(0, ${px.toFixed(1)}px, 0)`
 }
 
+function shiftTransform({ x, y, scale }: PartShift): string {
+  return `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0) scale(${scale.toFixed(4)})`
+}
+
+function arrowStyle({ opacity, turnDeg }: ArrowPose): PartStyle {
+  return { opacity: opacity.toFixed(3), transform: `rotate(${turnDeg.toFixed(1)}deg)` }
+}
+
+function fadeStyle(opacity: number): PartStyle {
+  return { opacity: opacity.toFixed(3) }
+}
+
+/** The only two properties the drawer ever changes while it moves. */
+interface PartStyle {
+  opacity?: string
+  transform?: string
+}
+
+/** One element the drawer drives, and what it looks like at a given progress. */
+interface Track {
+  element: HTMLElement
+  styleAt: (progress: number) => PartStyle
+  /** The stretches of the travel where its look changes; outside them it stands still. None: it changes evenly all the way. */
+  spans: readonly Span[]
+}
+
+function partsIn(container: HTMLElement): { element: HTMLElement; part: HandoffPart }[] {
+  return [...container.querySelectorAll<HTMLElement>(`[${HANDOFF_ATTRIBUTE}]`)].map((element) => ({ element, part: element.getAttribute(HANDOFF_ATTRIBUTE) as HandoffPart }))
+}
+
 interface DrawerParts {
   /** The full-height panel that travels. */
   sheet: HTMLElement
   /** Dims the page under the drawer. */
   scrim: HTMLElement
-  /** The sheet's own surface, under the bar and the workout. */
-  backing: HTMLElement
   /** The minimised bar, on the top edge of the sheet. */
   face: HTMLElement
   /** The workout itself. */
@@ -76,10 +135,11 @@ interface ActiveTouch {
 
 /** Moves the drawer's parts. Lives outside React: a drag must never wait for a render. */
 function createDrawerController(parts: DrawerParts, callbacks: () => DrawerCallbacks, initial: { target: DrawerTarget; isInstant: boolean }) {
-  const { sheet, scrim, backing, face, content, scroller } = parts
+  const { sheet, scrim, face, content, scroller } = parts
   let routeTarget = initial.target
   let progress = 0
   let travelPx = 0
+  let tracks: Track[] = []
   let restAt: DrawerTarget | undefined
   let settlingTo: DrawerTarget | undefined
   let running: Animation[] = []
@@ -96,15 +156,69 @@ function createDrawerController(parts: DrawerParts, callbacks: () => DrawerCallb
     travelPx = Math.max(0, sheet.offsetHeight - navHeight - face.offsetHeight)
   }
 
+  function placeOf(element: HTMLElement, sheetBox: DOMRect): PartPlace {
+    const box = element.getBoundingClientRect()
+    return { left: box.left - sheetBox.left, centreY: box.top + box.height / 2 - sheetBox.top, fontSizePx: parseFloat(getComputedStyle(element).fontSize) }
+  }
+
+  /** The sheet, the scrim, the two layers and the tab bar: all the drawer needs when it is not moving. */
+  function layerTracks(): Track[] {
+    const layers: Track[] = [
+      { element: sheet, spans: [], styleAt: (at) => ({ transform: translateY(sheetOffsetPx(at, travelPx)) }) },
+      { element: scrim, spans: [FULL_TRAVEL], styleAt: (at) => fadeStyle(scrimOpacity(at)) },
+      { element: content, spans: [CONTENT_FADE], styleAt: (at) => fadeStyle(contentOpacity(at)) },
+      { element: face, spans: [BAR_RELEASE], styleAt: (at) => fadeStyle(barOpacity(at)) },
+    ]
+    const nav = tabBar()
+    if (nav) {
+      const slidePx = nav.offsetHeight + TAB_BAR_RAISED_PART_PX
+      layers.push({ element: nav, spans: [TAB_BAR_SLIDE], styleAt: (at) => ({ transform: translateY(tabBarHiddenShare(at) * slidePx) }) })
+    }
+    return layers
+  }
+
+  /**
+   * The pieces of the bar and the toolbar, found and measured as a motion starts (both are laid out, whichever is
+   * hidden). A clock or set count that exists in both travels from one place to the other; everything else fades.
+   */
+  function partTracks(): Track[] {
+    const sheetBox = sheet.getBoundingClientRect()
+    const inToolbar = partsIn(content)
+    const found: Track[] = []
+    const twinned = new Set<HTMLElement>()
+    for (const { element, part } of partsIn(face)) {
+      const twin = part === 'clock' || part === 'sets' ? inToolbar.find((other) => other.part === part)?.element : undefined
+      if (twin) {
+        twinned.add(twin)
+        const shift = shiftBetween(placeOf(element, sheetBox), placeOf(twin, sheetBox))
+        element.style.transformOrigin = SHARED_PART_ORIGIN
+        found.push({ element, spans: [SHARED_MOVE], styleAt: (at) => ({ transform: shiftTransform(shiftAt(shift, sharedMoveShare(at))) }) })
+      } else if (part === 'arrow') found.push({ element, spans: [BAR_ARROW_FADE], styleAt: (at) => arrowStyle(barArrowPose(at)) })
+      else if (part === 'surface') found.push({ element, spans: [SURFACE_FADE], styleAt: (at) => fadeStyle(surfaceOpacity(at)) })
+      else found.push({ element, spans: [FACE_FADE], styleAt: (at) => fadeStyle(faceOpacity(at)) })
+    }
+    for (const { element, part } of inToolbar) {
+      if (part === 'arrow') found.push({ element, spans: [TOOLBAR_ARROW_FADE], styleAt: (at) => arrowStyle(toolbarArrowPose(at)) })
+      else if (part === 'grabber') found.push({ element, spans: [BAR_RELEASE], styleAt: (at) => fadeStyle(toolbarGrabberOpacity(at)) })
+      else if (part === 'finish') found.push({ element, spans: [FINISH_FADE], styleAt: (at) => fadeStyle(finishOpacity(at)) })
+      else if (twinned.has(element)) found.push({ element, spans: [TOOLBAR_SHARED_FADE], styleAt: (at) => fadeStyle(toolbarSharedOpacity(at)) })
+      else found.push({ element, spans: [TOOLBAR_ARROW_FADE], styleAt: (at) => fadeStyle(toolbarLoneOpacity(at)) })
+    }
+    return found
+  }
+
+  /** Hands every part back to its stylesheet look. */
+  function releaseParts() {
+    for (const { element } of partsIn(face).concat(partsIn(content))) {
+      element.style.opacity = ''
+      element.style.transform = ''
+      element.style.transformOrigin = ''
+    }
+  }
+
   function apply(nextProgress: number) {
     progress = nextProgress
-    sheet.style.transform = translateY(sheetOffsetPx(nextProgress, travelPx))
-    scrim.style.opacity = scrimOpacity(nextProgress).toFixed(3)
-    face.style.opacity = faceOpacity(nextProgress).toFixed(3)
-    content.style.opacity = contentOpacity(nextProgress).toFixed(3)
-    backing.style.opacity = backingOpacity(nextProgress).toFixed(3)
-    const nav = tabBar()
-    if (nav) nav.style.opacity = tabBarOpacity(nextProgress).toFixed(3)
+    for (const { element, styleAt } of tracks) Object.assign(element.style, styleAt(nextProgress))
   }
 
   function cancelRunning() {
@@ -125,15 +239,18 @@ function createDrawerController(parts: DrawerParts, callbacks: () => DrawerCallb
     restAt = undefined
     sheet.setAttribute(REST_ATTRIBUTE, 'moving')
     sheet.style.willChange = 'transform'
+    // Measured with every part in its own place, before anything is moved.
+    releaseParts()
+    tracks = [...layerTracks(), ...partTracks()]
     face.style.visibility = ''
     content.style.visibility = ''
     scrim.style.visibility = ''
     const nav = tabBar()
     if (!nav) return
-    // On its own layer, above the sheet, exactly as at rest: it fades out as the sheet rises and takes no taps meanwhile.
+    // On its own layer, above the sheet, exactly as at rest: it slides away as the sheet rises and takes no taps meanwhile.
     nav.style.zIndex = ''
     nav.style.pointerEvents = 'none'
-    // Still painted until it has faded, also when the route already says "open".
+    // Still painted until it has left the screen, also when the route already says "open".
     nav.style.visibility = 'visible'
   }
 
@@ -142,6 +259,8 @@ function createDrawerController(parts: DrawerParts, callbacks: () => DrawerCallb
     cancelRunning()
     settlingTo = undefined
     restAt = target
+    releaseParts()
+    tracks = layerTracks()
     apply(progressOf(target))
     sheet.setAttribute(REST_ATTRIBUTE, target)
     sheet.style.willChange = ''
@@ -149,7 +268,7 @@ function createDrawerController(parts: DrawerParts, callbacks: () => DrawerCallb
     if (nav) {
       nav.style.visibility = ''
       nav.style.pointerEvents = ''
-      nav.style.opacity = ''
+      nav.style.transform = ''
     }
     if (target === 'open') {
       // The page stays dimmed above the sheet's top edge, as under a phone's own sheets.
@@ -158,7 +277,6 @@ function createDrawerController(parts: DrawerParts, callbacks: () => DrawerCallb
       face.style.visibility = 'hidden'
       content.style.visibility = ''
       content.style.opacity = ''
-      backing.style.opacity = ''
       if (nav) nav.style.zIndex = TAB_BAR_UNDER_SHEET_Z_INDEX
       return
     }
@@ -211,18 +329,13 @@ function createDrawerController(parts: DrawerParts, callbacks: () => DrawerCallb
     const { durationMs, easing } = settleFor(from, to, velocityY, travelPx)
     if (durationMs === 0) return rest(target)
     beginMotion()
-    const stops = keyframeStops(from, to)
     const timing: KeyframeAnimationOptions = { duration: durationMs, easing }
-    const frames = (style: (stop: number) => Keyframe): Keyframe[] => stops.map((stop) => ({ ...style(stop), offset: (stop - from) / (to - from) }))
-    running = [
-      sheet.animate(frames((stop) => ({ transform: translateY(sheetOffsetPx(stop, travelPx)) })), timing),
-      scrim.animate(frames((stop) => ({ opacity: scrimOpacity(stop) })), timing),
-      face.animate(frames((stop) => ({ opacity: faceOpacity(stop) })), timing),
-      content.animate(frames((stop) => ({ opacity: contentOpacity(stop) })), timing),
-      backing.animate(frames((stop) => ({ opacity: backingOpacity(stop) })), timing),
-    ]
-    const nav = tabBar()
-    if (nav) running.push(nav.animate(frames((stop) => ({ opacity: tabBarOpacity(stop) })), timing))
+    running = tracks.map(({ element, styleAt, spans }) =>
+      element.animate(
+        keyframeStops(from, to, spans).map((stop) => ({ ...styleAt(stop), offset: (stop - from) / (to - from) })),
+        timing,
+      ),
+    )
     // The end state is already in place under the animations, so nothing flickers when they finish.
     apply(to)
     const token = settleToken
@@ -378,7 +491,7 @@ function createDrawerController(parts: DrawerParts, callbacks: () => DrawerCallb
       if (!nav) return
       nav.style.zIndex = ''
       nav.style.visibility = ''
-      nav.style.opacity = ''
+      nav.style.transform = ''
       nav.style.pointerEvents = ''
     },
   }
@@ -393,7 +506,6 @@ interface WorkoutDrawerOptions extends DrawerCallbacks {
 interface WorkoutDrawerRefs {
   sheetRef: RefObject<HTMLDivElement>
   scrimRef: RefObject<HTMLDivElement>
-  backingRef: RefObject<HTMLDivElement>
   faceRef: RefObject<HTMLDivElement>
   contentRef: RefObject<HTMLDivElement>
   scrollerRef: RefObject<HTMLDivElement>
@@ -406,7 +518,6 @@ interface WorkoutDrawerRefs {
 export function useWorkoutDrawer({ isOpen, isInstantOnMount, onOpen, onMinimise }: WorkoutDrawerOptions): WorkoutDrawerRefs {
   const sheetRef = useRef<HTMLDivElement>(null)
   const scrimRef = useRef<HTMLDivElement>(null)
-  const backingRef = useRef<HTMLDivElement>(null)
   const faceRef = useRef<HTMLDivElement>(null)
   const contentRef = useRef<HTMLDivElement>(null)
   const scrollerRef = useRef<HTMLDivElement>(null)
@@ -418,9 +529,9 @@ export function useWorkoutDrawer({ isOpen, isInstantOnMount, onOpen, onMinimise 
   })
 
   useLayoutEffect(() => {
-    const [sheet, scrim, backing, face, content, scroller] = [sheetRef.current, scrimRef.current, backingRef.current, faceRef.current, contentRef.current, scrollerRef.current]
-    if (!sheet || !scrim || !backing || !face || !content || !scroller) return
-    const controller = createDrawerController({ sheet, scrim, backing, face, content, scroller }, () => callbacksRef.current, initialRef.current)
+    const [sheet, scrim, face, content, scroller] = [sheetRef.current, scrimRef.current, faceRef.current, contentRef.current, scrollerRef.current]
+    if (!sheet || !scrim || !face || !content || !scroller) return
+    const controller = createDrawerController({ sheet, scrim, face, content, scroller }, () => callbacksRef.current, initialRef.current)
     controllerRef.current = controller
     return () => {
       controller.destroy()
@@ -432,5 +543,5 @@ export function useWorkoutDrawer({ isOpen, isInstantOnMount, onOpen, onMinimise 
     controllerRef.current?.setRouteTarget(isOpen ? 'open' : 'minimised')
   }, [isOpen])
 
-  return { sheetRef, scrimRef, backingRef, faceRef, contentRef, scrollerRef }
+  return { sheetRef, scrimRef, faceRef, contentRef, scrollerRef }
 }

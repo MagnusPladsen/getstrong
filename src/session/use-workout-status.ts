@@ -23,6 +23,11 @@ export function isWorkoutBarShown(pathname: string, status: WorkoutStatus | null
   return !!status && pathname !== '/workout' && pathname !== `/done/${status.sessionId}`
 }
 
+/** True where the phone's workout drawer is on screen: a workout is open and this is not its own finish screen, which already shows it. */
+export function isWorkoutDrawerShown(pathname: string, status: WorkoutStatus | null | undefined): status is WorkoutStatus {
+  return !!status && pathname !== `/done/${status.sessionId}`
+}
+
 /** The open workout's name, start time and set progress, or null when none is open. Undefined while loading. */
 export function useWorkoutStatus(): WorkoutStatus | null | undefined {
   return useLiveQuery(loadWorkoutStatus, [])

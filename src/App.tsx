@@ -9,7 +9,7 @@ import { ActiveWorkoutBar } from '@/session/ActiveWorkoutBar'
 import { WorkoutDrawer } from '@/session/WorkoutDrawer'
 import { WorkoutPresentationContext } from '@/session/drawer/presentation'
 import { useIsPhoneLayout } from '@/session/drawer/use-is-phone-layout'
-import { isWorkoutBarShown, useWorkoutStatus } from '@/session/use-workout-status'
+import { isWorkoutBarShown, isWorkoutDrawerShown, useWorkoutStatus } from '@/session/use-workout-status'
 import { UpdateBanner } from '@/pwa/UpdateBanner'
 import { useSync } from '@/sync/use-sync'
 import RestTimerProvider from '@/rest-timer/RestTimerProvider'
@@ -112,7 +112,11 @@ export default function App() {
     return () => document.documentElement.removeAttribute('data-workout-full-screen')
   }, [isWorkoutFullScreen])
   return (
-    <RestTimerProvider isBannerShown={!isWorkoutBarShown(location.pathname, workoutStatus)} isWorkoutOpen={!!workoutStatus}>
+    // The phone's drawer carries the rest countdown itself, on its bottom edge; elsewhere the minimised bar shows the rest.
+    <RestTimerProvider
+      isBannerShown={!isWorkoutBarShown(location.pathname, workoutStatus) && !(isPhoneLayout && isWorkoutDrawerShown(location.pathname, workoutStatus))}
+      isWorkoutOpen={!!workoutStatus}
+    >
       <div className="min-h-dvh bg-background pt-[var(--gs-safe-top)] lg:pl-[var(--gs-sidebar-width)] lg:pt-6 pb-[calc(var(--gs-tab-bar-height)+var(--gs-tab-bar-overhang)+var(--gs-rest-banner-height,0px)+var(--gs-workout-bar-height,0px)+env(safe-area-inset-bottom))] text-foreground">
         {/* The phone's clock and battery sit over the page (the status bar is see-through); this keeps scrolled text from showing behind them. */}
         <div aria-hidden="true" data-status-bar-cover className="pointer-events-none fixed inset-x-0 top-0 z-[45] h-[var(--gs-safe-top)] bg-background lg:hidden" />

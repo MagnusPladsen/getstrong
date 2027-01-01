@@ -45,6 +45,7 @@ import { findNextSet } from './next-set'
 import { useNextSetScroll } from './use-next-set-scroll'
 import { useWorkoutStatus, type WorkoutStatus } from './use-workout-status'
 import { DRAG_ZONE_ATTRIBUTE } from './drawer/drawer-gesture'
+import { handoffPart } from './drawer/handoff-parts'
 import { useWorkoutPresentation } from './drawer/presentation'
 import { useMinimizeWorkout } from './use-minimize-workout'
 
@@ -129,6 +130,7 @@ function WorkoutToolbar({ startedAt, progress, volumeText, onMinimize, onFinish,
         <span
           aria-hidden="true"
           data-testid="workout-drawer-handle"
+          {...handoffPart('grabber')}
           className="absolute top-1.5 left-1/2 h-[5px] w-9 -translate-x-1/2 rounded-full bg-muted-foreground/50"
         />
       )}
@@ -139,14 +141,15 @@ function WorkoutToolbar({ startedAt, progress, volumeText, onMinimize, onFinish,
           onClick={onMinimize}
           aria-label={t('session.page.minimize')}
           title={t('session.page.minimize')}
+          {...(isDrawerHandle ? handoffPart('arrow') : {})}
           className="-ml-2 flex size-11 shrink-0 items-center justify-center justify-self-start rounded-full text-muted-foreground transition-colors duration-150 hover:bg-secondary hover:text-foreground"
         >
           <ChevronDown aria-hidden="true" className="size-6" />
         </button>
         <div className="pointer-events-none flex flex-col items-center gap-0.5">
-          <ElapsedTimer startedAt={startedAt} className="font-display text-2xl leading-none font-bold tabular-nums" />
+          <ElapsedTimer startedAt={startedAt} {...handoffPart('clock')} className="font-display text-2xl leading-none font-bold tabular-nums" />
           {progress.total > 0 && (
-            <span className="text-xs leading-none whitespace-nowrap tabular-nums text-muted-foreground">
+            <span {...handoffPart('sets')} className="text-xs leading-none whitespace-nowrap tabular-nums text-muted-foreground">
               {t('session.bar.setProgress', { done: progress.done, count: progress.total })}
               {volumeText && (
                 <span className="max-[359px]:hidden">
@@ -161,6 +164,7 @@ function WorkoutToolbar({ startedAt, progress, volumeText, onMinimize, onFinish,
           type="button"
           disabled={!onFinish}
           onClick={onFinish}
+          {...handoffPart('finish')}
           className="flex min-h-11 items-center justify-self-end rounded-full bg-primary px-5 font-bold text-primary-foreground disabled:opacity-60"
         >
           {t('session.page.finish')}

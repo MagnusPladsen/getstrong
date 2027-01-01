@@ -10,6 +10,7 @@ import { useRestTimerState } from '@/rest-timer/rest-timer-context'
 import ElapsedTimer from './ElapsedTimer'
 import { isWorkoutBarShown, useWorkoutStatus, type WorkoutStatus } from './use-workout-status'
 import { BAR_HEIGHT_VARIABLE, useIsNextSetDue } from './workout-bar-state'
+import { handoffPart } from './drawer/handoff-parts'
 
 const REST_TICK_MS = 250
 /** Three rings, each a full-size circle that scales up from the dot and fades, so only transform and opacity change. */
@@ -23,7 +24,7 @@ function formatSetProgress({ doneSets, totalSets }: WorkoutStatus): string {
 function StatusDot({ isDue, isResting }: { isDue: boolean; isResting: boolean }) {
   if (isDue) {
     return (
-      <span aria-hidden="true" className="relative flex size-11 shrink-0 items-center justify-center">
+      <span aria-hidden="true" {...handoffPart('fade')} className="relative flex size-11 shrink-0 items-center justify-center">
         {RADAR_RING_DELAYS_MS.map((delayMs) => (
           <span
             key={delayMs}
@@ -36,7 +37,7 @@ function StatusDot({ isDue, isResting }: { isDue: boolean; isResting: boolean })
     )
   }
   return (
-    <span aria-hidden="true" className="relative flex size-3 shrink-0 items-center justify-center">
+    <span aria-hidden="true" {...handoffPart('fade')} className="relative flex size-3 shrink-0 items-center justify-center">
       {!isResting && <span className="absolute inset-0 rounded-full bg-primary motion-safe:animate-ping" />}
       <span className={cn('relative size-2.5 rounded-full', isResting ? 'bg-rest' : 'bg-primary')} />
     </span>
@@ -49,11 +50,11 @@ function RestCountdown({ rest }: { rest: RestTimerState }) {
   const percentLeft = rest.durationSec > 0 ? Math.min(100, (remaining / rest.durationSec) * 100) : 0
   return (
     <>
-      <span className="flex flex-col items-end leading-tight">
+      <span {...handoffPart('fade')} className="flex flex-col items-end leading-tight">
         <span className="text-[10px] font-semibold uppercase tracking-wide text-rest">{t('session.bar.rest')}</span>
         <span className="font-display text-lg font-bold tabular-nums text-rest">{formatDuration(remaining)}</span>
       </span>
-      <span aria-hidden="true" className="absolute inset-x-4 top-0 h-0.5 overflow-hidden rounded-full bg-border">
+      <span aria-hidden="true" {...handoffPart('fade')} className="absolute inset-x-4 top-0 h-0.5 overflow-hidden rounded-full bg-border">
         <span className="block h-full bg-rest transition-[width] duration-200 ease-linear" style={{ width: `${percentLeft}%` }} />
       </span>
     </>
@@ -72,46 +73,59 @@ interface WorkoutBarFaceProps {
   isDue: boolean
   /** Extra classes for the link, e.g. the wide-screen card shape. */
   className?: string
+  /** Extra classes for the coloured surface behind the link's content. */
+  surfaceClassName?: string
 }
 
 /**
  * What the minimised workout looks like: a grab handle on its top edge, the name, the sets done, the clock
- * or the rest countdown, and an arrow up. One link that opens the workout.
+ * or the rest countdown, and an arrow up. One link that opens the workout. Its tint and edge are a layer of
+ * their own, and its pieces are marked, so the phone's drawer can turn the bar into the top of the open workout.
  */
-export function WorkoutBarFace({ status, rest, isDue, className }: WorkoutBarFaceProps) {
+export function WorkoutBarFace({ status, rest, isDue, className, surfaceClassName }: WorkoutBarFaceProps) {
   return (
     <Link
       to="/workout"
       aria-label={describeBar(status, rest, isDue)}
+      // The padding holds the room of the surface's 1px edge.
       className={cn(
-        'relative flex min-h-[3.75rem] items-center gap-3 overflow-hidden rounded-t-2xl border border-b-0 bg-card px-4 pt-3.5 pb-2 shadow-lg transition-colors duration-150 hover:bg-secondary focus-visible:outline-2 focus-visible:outline-primary',
-        isDue ? 'border-primary' : 'border-primary/40',
+        'group relative isolate flex min-h-[3.75rem] items-center gap-3 overflow-hidden rounded-t-2xl px-[calc(1rem+1px)] pt-[calc(0.875rem+1px)] pb-2 focus-visible:outline-2 focus-visible:outline-primary',
         className,
       )}
     >
-      {/* Says "pull me up" the way every sheet in the app does. */}
-      <span aria-hidden="true" data-testid="workout-bar-handle" className="absolute top-1.5 left-1/2 h-1 w-9 -translate-x-1/2 rounded-full bg-muted-foreground/50 lg:hidden" />
+      <span
+        aria-hidden="true"
+        {...handoffPart('surface')}
+        className={cn(
+          'absolute inset-0 -z-10 rounded-[inherit] border border-b-0 bg-card transition-colors duration-150 group-hover:bg-secondary',
+          isDue ? 'border-primary' : 'border-primary/40',
+          surfaceClassName,
+        )}
+      />
+      {/* Says "pull me up" the way every sheet in the app does. Same size and place as the grabber of the open workout. */}
+      <span aria-hidden="true" data-testid="workout-bar-handle" className="absolute top-1.5 left-1/2 h-[5px] w-9 -translate-x-1/2 rounded-full bg-muted-foreground/50 lg:hidden" />
       <StatusDot isDue={isDue} isResting={rest !== undefined} />
-      <span className="flex min-w-0 flex-1 flex-col">
-        <span className="truncate font-semibold">{isDue ? t('session.bar.nextSetDue') : status.name}</span>
-        <span className="flex gap-1 text-xs text-muted-foreground">
-          {isDue ? <span className="truncate">{status.name}</span> : <span>{formatSetProgress(status)}</span>}
+      <span className="relative flex min-w-0 flex-1 flex-col">
+        <span {...handoffPart('fade')} className="truncate font-semibold">{isDue ? t('session.bar.nextSetDue') : status.name}</span>
+        {/* The set count travels to the toolbar when the workout opens; what follows it on the line goes along and fades. */}
+        <span {...(isDue ? {} : handoffPart('sets'))} className="flex gap-1 text-xs tabular-nums text-muted-foreground">
+          {isDue ? <span {...handoffPart('fade')} className="truncate">{status.name}</span> : <span className="whitespace-nowrap">{formatSetProgress(status)}</span>}
           {rest && (
-            <>
+            <span {...handoffPart('fade')} className="flex gap-1">
               <span aria-hidden="true">·</span>
               <ElapsedTimer startedAt={status.startedAt} className="tabular-nums" />
-            </>
+            </span>
           )}
         </span>
       </span>
       {rest ? (
         <RestCountdown rest={rest} />
       ) : isDue ? (
-        <span className="rounded-full bg-primary px-3 py-1 text-sm font-bold text-primary-foreground">{t('session.bar.go')}</span>
+        <span {...handoffPart('fade')} className="relative rounded-full bg-primary px-3 py-1 text-sm font-bold text-primary-foreground">{t('session.bar.go')}</span>
       ) : (
-        <ElapsedTimer startedAt={status.startedAt} className="font-display text-lg font-bold tabular-nums text-primary" />
+        <ElapsedTimer startedAt={status.startedAt} {...handoffPart('clock')} className="relative font-display text-lg font-bold tabular-nums text-primary" />
       )}
-      <span aria-hidden="true" className="flex size-7 shrink-0 items-center justify-center rounded-full bg-secondary text-foreground">
+      <span aria-hidden="true" {...handoffPart('arrow')} className="relative flex size-7 shrink-0 items-center justify-center rounded-full bg-secondary text-foreground">
         <ChevronUp className="size-5" />
       </span>
     </Link>
@@ -132,7 +146,7 @@ function FloatingWorkoutBar({ status, rest, isDue }: { status: WorkoutStatus; re
       style={{ bottom: 'calc(var(--gs-tab-bar-height) + env(safe-area-inset-bottom) + var(--gs-floating-gap))' }}
     >
       {isDue && <DueGlow />}
-      <WorkoutBarFace status={status} rest={rest} isDue={isDue} className="lg:rounded-2xl lg:border-b lg:pt-2" />
+      <WorkoutBarFace status={status} rest={rest} isDue={isDue} className="shadow-lg lg:rounded-2xl lg:pt-[calc(0.5rem+1px)] lg:pb-[calc(0.5rem+1px)]" surfaceClassName="lg:border-b" />
       <RestOverAnnouncement isDue={isDue} />
     </div>
   )

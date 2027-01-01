@@ -233,18 +233,17 @@
 .gs-rest-banner {
     bottom: calc(var(--gs-tab-bar-height) + env(safe-area-inset-bottom) + var(--gs-floating-gap) + var(--gs-workout-bar-height, 0px));
 }
-/* In a full-screen workout nothing is under it, so it reaches the bottom edge and keeps its buttons above the home indicator. */
-@media (max-width: 1023.98px) {
-    :root[data-workout-full-screen] .gs-rest-banner {
-        bottom: 0;
-        padding-bottom: max(0.75rem, calc(0.25rem + env(safe-area-inset-bottom)));
-        /* Above the workout drawer, and it comes up from the edge the tab bar left by. */
-        z-index: 48;
-        animation: gs-banner-up 280ms cubic-bezier(0.2, 0.9, 0.3, 1) backwards;
-    }
+/*
+ * On a phone the rest countdown of a running workout is the bottom edge of the workout drawer (`placement="sheet"`):
+ * it reaches the screen edge, keeps its buttons above the home indicator, and goes down and comes up with the sheet.
+ * When a rest starts it slides up from that edge.
+ */
+.gs-rest-banner-in-sheet {
+    padding-bottom: max(0.75rem, calc(0.25rem + env(safe-area-inset-bottom)));
+    animation: gs-banner-up 280ms cubic-bezier(0.2, 0.9, 0.3, 1) backwards;
 }
-@media (max-width: 1023.98px) and (prefers-reduced-motion: reduce) {
-    :root[data-workout-full-screen] .gs-rest-banner {
+@media (prefers-reduced-motion: reduce) {
+    .gs-rest-banner-in-sheet {
         animation: none;
     }
 }

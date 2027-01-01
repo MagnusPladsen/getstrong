@@ -1,12 +1,19 @@
 import {
-  CONTENT_FADE_END,
-  CONTENT_FADE_START,
-  FACE_FADE_END,
+  ARROW_TURN_DEG,
+  BAR_RELEASE,
+  CONTENT_FADE,
+  FACE_FADE,
+  FINISH_FADE,
   FLICK_PX_PER_MS,
   SCRIM_MAX_OPACITY,
-  backingOpacity,
+  SHARED_MOVE,
+  TAB_BAR_SLIDE,
+  TOOLBAR_SHARED_FADE,
+  barArrowPose,
+  barOpacity,
   contentOpacity,
   faceOpacity,
+  finishOpacity,
   keyframeStops,
   progressForDrag,
   releaseVelocity,
@@ -14,8 +21,16 @@ import {
   scrimOpacity,
   settleFor,
   settleTarget,
+  sharedMoveShare,
   sheetOffsetPx,
-  tabBarOpacity,
+  shiftAt,
+  shiftBetween,
+  surfaceOpacity,
+  tabBarHiddenShare,
+  toolbarArrowPose,
+  toolbarGrabberOpacity,
+  toolbarLoneOpacity,
+  toolbarSharedOpacity,
 } from './drawer-motion'
 
 const TRAVEL = 700
@@ -93,7 +108,7 @@ describe('settleFor', () => {
     const full = settleFor(0, 1, 0, TRAVEL)
     const short = settleFor(0.8, 1, 0, TRAVEL)
     expect(full.durationMs).toBeGreaterThan(short.durationMs)
-    expect(full.durationMs).toBeLessThanOrEqual(400)
+    expect(full.durationMs).toBeLessThanOrEqual(450)
     expect(full.easing).toMatch(/^cubic-bezier/)
   })
 
@@ -120,36 +135,96 @@ test('should move the sheet by the travel and dim the page with progress', () =>
   expect(scrimOpacity(1.2)).toBe(SCRIM_MAX_OPACITY)
 })
 
-test('should swap the bar for the workout early in the travel', () => {
-  expect(faceOpacity(0)).toBe(1)
-  expect(contentOpacity(0)).toBe(0)
-  expect(faceOpacity(FACE_FADE_END)).toBe(0)
-  expect(contentOpacity(CONTENT_FADE_END)).toBe(1)
-  expect(faceOpacity(1)).toBe(0)
-  expect(contentOpacity(1)).toBe(1)
+test('should be the plain bar when minimised and the plain workout when open', () => {
+  for (const opacity of [faceOpacity, surfaceOpacity, barOpacity]) {
+    expect(opacity(0)).toBe(1)
+    expect(opacity(1)).toBe(0)
+  }
+  for (const opacity of [contentOpacity, toolbarSharedOpacity, toolbarLoneOpacity, toolbarGrabberOpacity, finishOpacity]) {
+    expect(opacity(0)).toBe(0)
+    expect(opacity(1)).toBe(1)
+  }
+  expect(barArrowPose(0)).toEqual({ opacity: 1, turnDeg: 0 })
+  expect(toolbarArrowPose(1)).toEqual({ opacity: 1, turnDeg: 0 })
+  expect(sharedMoveShare(0)).toBe(0)
+  expect(sharedMoveShare(1)).toBe(1)
 })
 
-test('should make the sheet surface solid before the workout starts to show', () => {
-  expect(backingOpacity(0)).toBe(0)
-  expect(backingOpacity(CONTENT_FADE_START)).toBe(1)
-  expect(contentOpacity(CONTENT_FADE_START)).toBe(0)
-  expect(backingOpacity(1)).toBe(1)
+test('should not show the workout under the bar before the bar has lost its name', () => {
+  // The workout starts with the same name the bar shows.
+  expect(CONTENT_FADE[0]).toBeGreaterThanOrEqual(FACE_FADE[1])
+  expect(contentOpacity(FACE_FADE[1])).toBe(0)
 })
 
-test('should leave the tab bar as it is when a drag starts, and fade it only once the sheet surface is solid', () => {
-  expect(tabBarOpacity(0)).toBe(1)
+test('should hand the clock and set count over where they lie on top of each other', () => {
+  // Hidden in the toolbar while the bar's are on their way.
+  expect(toolbarSharedOpacity(SHARED_MOVE[1] - 0.01)).toBe(0)
+  expect(sharedMoveShare(SHARED_MOVE[1])).toBe(1)
+  // Then the toolbar's appear under the bar's, which are still solid, and only then the bar lets go.
+  expect(barOpacity(TOOLBAR_SHARED_FADE[1])).toBe(1)
+  expect(toolbarSharedOpacity(TOOLBAR_SHARED_FADE[1])).toBe(1)
+  expect(barOpacity(BAR_RELEASE[1])).toBe(0)
+})
+
+test('should keep one grabber: the toolbar one comes as the bar one goes', () => {
+  for (const progress of [0, 0.2, 0.33, 0.35, 0.37, 0.5, 1]) expect(barOpacity(progress) + toolbarGrabberOpacity(progress)).toBeCloseTo(1)
+})
+
+test('should turn the two arrows as one: they meet pointing sideways, never both showing', () => {
+  expect(barArrowPose(0.14).opacity).toBe(0)
+  expect(barArrowPose(0.14).turnDeg).toBe(ARROW_TURN_DEG)
+  expect(toolbarArrowPose(0.14).opacity).toBe(0)
+  expect(toolbarArrowPose(0.14).turnDeg).toBe(-ARROW_TURN_DEG)
+  for (const progress of [0.05, 0.1, 0.2, 0.25]) expect(Math.min(barArrowPose(progress).opacity, toolbarArrowPose(progress).opacity)).toBe(0)
+})
+
+test('should bring Finish last when opening, so it goes first when minimising', () => {
+  expect(FINISH_FADE[0]).toBeGreaterThanOrEqual(BAR_RELEASE[1])
+  expect(finishOpacity(FINISH_FADE[0])).toBe(0)
+  expect(finishOpacity(FINISH_FADE[1])).toBe(1)
+})
+
+test('should have the tab bar in place before the bar lands on it, and out of the way of the open sheet', () => {
+  expect(tabBarHiddenShare(0)).toBe(0)
   // Pulled a little below its resting place (the rubber band): still untouched.
-  expect(tabBarOpacity(-0.05)).toBe(1)
-  expect(tabBarOpacity(CONTENT_FADE_START)).toBe(1)
-  expect(backingOpacity(CONTENT_FADE_START)).toBe(1)
-  expect(tabBarOpacity((CONTENT_FADE_START + FACE_FADE_END) / 2)).toBeCloseTo(0.5)
-  expect(tabBarOpacity(FACE_FADE_END)).toBe(0)
-  expect(tabBarOpacity(1)).toBe(0)
+  expect(tabBarHiddenShare(-0.05)).toBe(0)
+  expect(tabBarHiddenShare(TAB_BAR_SLIDE[0])).toBe(0)
+  expect(TAB_BAR_SLIDE[0]).toBeGreaterThan(0)
+  expect(tabBarHiddenShare(TAB_BAR_SLIDE[1])).toBe(1)
+  expect(tabBarHiddenShare(1)).toBe(1)
+})
+
+describe('shiftBetween', () => {
+  const inBar = { left: 294, centreY: 35, fontSizePx: 18 }
+  const inToolbar = { left: 169, centreY: 34, fontSizePx: 24 }
+
+  test('should map the part in the bar onto its twin in the toolbar', () => {
+    const shift = shiftBetween(inBar, inToolbar)
+    // Scaled about the middle of the left edge, so the left edge and the middle line are simply moved.
+    expect(inBar.left + shift.x).toBe(inToolbar.left)
+    expect(inBar.centreY + shift.y).toBe(inToolbar.centreY)
+    expect(inBar.fontSizePx * shift.scale).toBeCloseTo(inToolbar.fontSizePx)
+  })
+
+  test('should leave the part alone at the start and be all there at the end', () => {
+    const shift = shiftBetween(inBar, inToolbar)
+    const atStart = shiftAt(shift, 0)
+    expect([atStart.x, atStart.y, atStart.scale].map(Math.abs)).toEqual([0, 0, 1])
+    expect(shiftAt(shift, 1)).toEqual(shift)
+    expect(shiftAt(shift, 0.5).x).toBeCloseTo(shift.x / 2)
+  })
+
+  test('should not scale when a size is unknown', () => {
+    expect(shiftBetween({ ...inBar, fontSizePx: NaN }, inToolbar).scale).toBe(1)
+    expect(shiftBetween({ ...inBar, fontSizePx: 0 }, inToolbar).scale).toBe(1)
+  })
 })
 
 test('keyframeStops should include every bend between the two ends, in travel order', () => {
-  expect(keyframeStops(0, 1)).toEqual([0, 0.06, 0.12, 0.22, 1])
-  expect(keyframeStops(1, 0)).toEqual([1, 0.22, 0.12, 0.06, 0])
-  expect(keyframeStops(0.5, 1)).toEqual([0.5, 1])
-  expect(keyframeStops(0.1, -0.02)).toEqual([0.1, 0.06, 0, -0.02])
+  expect(keyframeStops(0, 1)).toEqual([0, 1])
+  expect(keyframeStops(0, 1, [CONTENT_FADE])).toEqual([0, ...CONTENT_FADE, 1])
+  expect(keyframeStops(1, 0, [CONTENT_FADE, FACE_FADE])).toEqual([1, CONTENT_FADE[1], CONTENT_FADE[0], FACE_FADE[1], 0])
+  expect(keyframeStops(0.7, 1, [CONTENT_FADE])).toEqual([0.7, 1])
+  // Pulled past the resting place: the bends on the way back are still there.
+  expect(keyframeStops(0.05, -0.02, [TAB_BAR_SLIDE, [0, 1]])).toEqual([0.05, 0.04, 0, -0.02])
 })
